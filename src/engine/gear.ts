@@ -1,0 +1,143 @@
+// Turns a list of items, materia and food into the stats the damage formulas need.
+// The numbers come from the game's own tables (data/gear/library-*.json, written by
+// `npm run build-gear`). How the stats add up is in docs/game-formulas.md.
+import { fl, LEVEL } from "./damage";
+import type { Build, BuildItem, GearSet, JobData } from "./types";
+
+export const SLOTS = ["weapon", "offhand", "head", "body", "hands", "legs", "feet", "ears", "neck", "wrists", "ringLeft", "ringRight"] as const;
+export type Slot = (typeof SLOTS)[number];
+export const SUBSTATS = ["crit", "determination", "directHit", "skillSpeed", "tenacity"] as const;
+export type Substat = (typeof SUBSTATS)[number];
+type Stats = GearSet["stats"];
+
+export interface GearItem {
+  id: number; iconId: number; name: string; ilvl: number;
+  /** Both ring slots use "ring". */
+  slot: string;
+  stats: Partial<Stats>;
+  /** The most of one substat this item can have. Materia past it is wasted. */
+  cap: number;
+  /** Missing = every job of the class. */
+  jobs?: string[];
+  /** Materia slots that always work. */
+  sockets: number;
+  /** Crafted gear: up to 5 materia. */
+  overmeld?: boolean;
+  /** Only one can be worn, which matters for rings. */
+  unique?: boolean;
+  /** Paladin's sword, which leaves room for a shield. */
+  oneHanded?: boolean;
+  /** Relic weapons: the player picks from these stats. Two can be large and one small. */
+  relic?: { stats: Substat[]; large: number; small: number };
+  weaponDamage?: number; delayMs?: number;
+}
+export interface Materia { id: number; name: string; stat: Substat; value: number; /** Doesn't fit in the later overmeld slots. */ big: boolean }
+/** effect is the game's number for what the food does. Etro uses it instead of the item number. */
+export interface Food { id: number; effect: number; name: string; ilvl: number; bonus: { stat: Substat; percent: number; max: number }[] }
+/** The most an item can give when it's synced down. caps: per slot, [strength, any substat]. */
+export interface SyncCaps { weaponDamage: number; caps: Record<string, number[]> }
+/** One job's part of a gear class. */
+export interface GearLibrary { job: string; gearClass: string; level: number; /** For each item level a fight can sync to. */ sync: Record<string, SyncCaps>; items: GearItem[]; materia: Materia[]; food: Food[] }
+
+/** Strength each clan adds. The same at every level. */
+export const CLANS: [name: string, strength: number][] = [
+  ["Midlander", 2], ["Highlander", 3], ["Wildwood", 0], ["Duskwight", 0], ["Plainsfolk", -1], ["Dunesfolk", -1], ["Seeker of the Sun", 2], ["Keeper of the Moon", -1],
+  ["Sea Wolf", 2], ["Hellsguard", 0], ["Raen", -1], ["Xaela", 3], ["Helions", 3], ["The Lost", 3], ["Rava", 0], ["Veena", -1],
+];
+
+export const usesTenacity = (lib: GearLibrary) => lib.materia.some((m) => m.stat === "tenacity");
+/** Only Paladin has an off-hand. */
+export const slotsOf = (lib: GearLibrary) => SLOTS.filter((s) => s !== "offhand" || lib.items.some((x) => x.slot === s));
+export const fits = (item: GearItem, slot: Slot) => item.slot === (slot.startsWith("ring") ? "ring" : slot);
+export const socketsOf = (item: GearItem) => (item.overmeld ? 5 : item.sockets);
+/** The big materia only fits in the normal slots and the first overmeld slot. */
+export const allowed = (item: GearItem, socket: number, m: Materia) => socket < socketsOf(item) && (!m.big || socket <= item.sockets - (item.overmeld ? 0 : 1));
+
+export interface ItemTotals { item: GearItem; stats: Partial<Stats>; /** Stat points lost to the item's limit. */ wasted: number; /** Set when its item level is lowered. Materia then does nothing. */ synced?: SyncCaps }
+/** `syncTo`: the fight's item level. Gear above it loses its materia, and every stat is cut to a limit. */
+export function itemTotals(lib: GearLibrary, b: BuildItem, syncTo?: number): ItemTotals | null {
+  const item = lib.items.find((x) => x.id === b.id);
+  if (!item) return null;
+  const stats: Partial<Stats> = { ...item.stats };
+  let wasted = 0;
+  if (item.relic) for (const s of item.relic.stats) stats[s] = Math.min(item.cap, b.relic?.[s] ?? 0);
+  const synced = syncTo !== undefined && item.ilvl > syncTo ? lib.sync[syncTo] : undefined;
+  if (synced) {
+    const [main, sub] = synced.caps[item.oneHanded ? "oneHanded" : item.slot]!;
+    for (const [k, v] of Object.entries(stats) as [keyof Stats, number][]) stats[k] = Math.min(v, k === "strength" ? main! : sub!);
+    return { item, stats, wasted: 0, synced };
+  }
+  b.materia.slice(0, socketsOf(item)).forEach((id) => {
+    const m = lib.materia.find((x) => x.id === id);
+    if (!m) return;
+    const have = stats[m.stat] ?? 0, room = Math.max(0, item.cap - have), added = Math.min(room, m.value);
+    stats[m.stat] = have + added;
+    wasted += m.value - added;
+  });
+  return { item, stats, wasted };
+}
+
+export type RelicStats = NonNullable<BuildItem["relic"]>;
+const NAMES: Record<Substat, string> = { crit: "Critical hit", determination: "Determination", directHit: "Direct hit", skillSpeed: "Skill speed", tenacity: "Tenacity" };
+/** The right arrow on a relic's stat. Fills it, or goes to the small value once two others are full. Returns why it can't if it can't. */
+export function raiseRelic(rule: NonNullable<GearItem["relic"]>, now: RelicStats, stat: Substat): RelicStats | string {
+  const others = rule.stats.filter((s) => s !== stat && now[s]), full = others.filter((s) => now[s] === rule.large);
+  if (now[stat] === rule.large) return `${NAMES[stat]} is already at its highest`;
+  if (others.length >= 3) return "Only 3 stats can be used at once. Set one to 0 first";
+  if (full.length < 2) return { ...now, [stat]: rule.large };
+  if (now[stat] === rule.small) return `${NAMES[full[0]!]} and ${NAMES[full[1]!].toLowerCase()} are already full. Set one to 0 to fill ${NAMES[stat].toLowerCase()}`;
+  return { ...now, [stat]: rule.small };
+}
+/** Leaves only what the game allows: two large stats, one small. */
+export function cleanRelic(rule: NonNullable<GearItem["relic"]>, from: RelicStats): RelicStats {
+  const of = (v: number, most: number) => rule.stats.filter((s) => from[s] === v).slice(0, most).map((s) => [s, v]);
+  return Object.fromEntries([...of(rule.large, 2), ...of(rule.small, 1)]);
+}
+
+export interface GearTotals {
+  stats: Stats; weaponDamage: number; weaponDelayMs: number; racialBonus: number;
+  /** Average item level. A weapon without an off-hand counts twice. */
+  ilvl: number; wasted: number; empty: Slot[];
+}
+export function gearTotals(lib: GearLibrary, job: JobData, build: Build, syncTo?: number): GearTotals {
+  const racialBonus = CLANS.find(([n]) => n === build.clan)?.[1] ?? 0;
+  const stats: Stats = { strength: fl((LEVEL.main * job.stats.mainStatModifier) / 100) + racialBonus, crit: LEVEL.sub, determination: LEVEL.main, directHit: LEVEL.sub, skillSpeed: LEVEL.sub, tenacity: LEVEL.sub };
+  let weaponDamage = 0, weaponDelayMs = 3000, levels = 0, wasted = 0;
+  const empty: Slot[] = [];
+  const slots = slotsOf(lib), twoHanded = !slots.includes("offhand");
+  for (const slot of slots) {
+    const worn = build.items[slot], t = worn && itemTotals(lib, worn, syncTo);
+    if (!t) { empty.push(slot); continue; }
+    for (const [k, v] of Object.entries(t.stats) as [keyof Stats, number][]) stats[k] += v;
+    levels += (t.synced ? syncTo! : t.item.ilvl) * (slot === "weapon" && twoHanded ? 2 : 1);
+    wasted += t.wasted;
+    if (t.item.weaponDamage) { weaponDamage = Math.min(t.item.weaponDamage, t.synced?.weaponDamage ?? Infinity); weaponDelayMs = t.item.delayMs ?? 3000; }
+  }
+  const food = lib.food.find((f) => f.id === build.food);
+  // Each bonus is a share of the stat before food, up to a limit.
+  if (food) for (const b of food.bonus) stats[b.stat] += Math.min(b.max, fl((stats[b.stat] * b.percent) / 100));
+  return { stats, weaponDamage, weaponDelayMs, racialBonus, ilvl: Math.floor(levels / 12), wasted, empty };
+}
+
+/** Works out a set's stats again from its items. Sets typed in by hand have no items and stay as they are. */
+export function withTotals(lib: GearLibrary, job: JobData, set: GearSet, build: Build, syncTo?: number): GearSet {
+  const { stats, weaponDamage, weaponDelayMs, racialBonus } = gearTotals(lib, job, build, syncTo);
+  return { ...set, build, stats, weaponDamage, weaponDelayMs, racialBonus };
+}
+
+/** The set as it is inside a fight. Sets typed in by hand have no items, so they can't be synced. */
+export const syncedSet = (lib: GearLibrary, job: JobData, set: GearSet, syncTo?: number): GearSet => (set.build && syncTo !== undefined && lib.sync[syncTo] ? withTotals(lib, job, set, set.build, syncTo) : set);
+/** The item level a fight lowers gear to, if PPDP can do it. Fights below level 100 need more than this. */
+export const syncLevel = (lib: GearLibrary, fight: { levelSync: number; itemLevelSync?: number }) => (fight.levelSync === lib.level && fight.itemLevelSync && lib.sync[fight.itemLevelSync] ? fight.itemLevelSync : undefined);
+
+/** Swaps an item. Materia that still fits stays. */
+export function wear(lib: GearLibrary, build: Build, slot: Slot, item: GearItem | null): Build {
+  const items = { ...build.items }, old = items[slot];
+  if (!item) { delete items[slot]; return { ...build, items }; }
+  const materia = (old?.materia ?? []).filter((_, i) => i < socketsOf(item)).map((id, i) => { const m = lib.materia.find((x) => x.id === id); return m && allowed(item, i, m) ? id : 0; });
+  items[slot] = { id: item.id, materia, ...(item.relic ? { relic: old?.relic ?? {} } : {}) };
+  // The game doesn't let you wear two of a unique ring.
+  const other = slot === "ringLeft" ? "ringRight" : slot === "ringRight" ? "ringLeft" : null;
+  if (other && item.unique && items[other]?.id === item.id) delete items[other];
+  return { ...build, items };
+}

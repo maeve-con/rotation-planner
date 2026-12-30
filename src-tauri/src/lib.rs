@@ -2,6 +2,7 @@
 //! ones in fflogs.rs. It has no other network access and no general file access.
 
 mod fflogs;
+mod gear;
 
 use std::{fs, io::Write, path::{Path, PathBuf}, sync::Once};
 use tauri::{AppHandle, Manager};
@@ -148,7 +149,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             store_list, store_save, store_delete,
-            fflogs::fflogs_has_key, fflogs::fflogs_save_key, fflogs::fflogs_forget_key, fflogs::fflogs_query
+            fflogs::fflogs_has_key, fflogs::fflogs_save_key, fflogs::fflogs_forget_key, fflogs::fflogs_query,
+            gear::gear_fetch
         ])
         .run(tauri::generate_context!())
         .expect("error while running PPDP");

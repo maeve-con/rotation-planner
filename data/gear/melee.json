@@ -1,0 +1,184 @@
+[
+ {
+  "id": "drg-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "DRG",
+  "sourceUrl": "https://xivgear.app/?page=bis|drg|current",
+  "build": {
+   "clan": "The Lost",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51003,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "determination": 447,
+      "directHit": 108
+     }
+    },
+    "head": {
+     "id": 49608,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49686,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49610,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "legs": {
+     "id": 49611,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49689,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49639,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49644,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49726,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49731,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49654,
+     "materia": [
+      41771,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "rpr-bis-249",
+  "name": "BiS 2.49 relic",
+  "job": "RPR",
+  "sourceUrl": "https://xivgear.app/?page=bis|rpr|current",
+  "build": {
+   "clan": "Xaela",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51017,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "determination": 447,
+      "directHit": 108
+     }
+    },
+    "head": {
+     "id": 49608,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49686,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49610,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "legs": {
+     "id": 49611,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49689,
+     "materia": [
+      41771,
+      41781
+     ]
+    },
+    "ears": {
+     "id": 49639,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49644,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49726,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49731,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49654,
+     "materia": [
+      41771,
+      41773
+     ]
+    }
+   }
+  }
+ }
+]

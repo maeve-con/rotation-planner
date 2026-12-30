@@ -1,0 +1,283 @@
+[
+ {
+  "id": "war-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "WAR",
+  "sourceUrl": "https://xivgear.app/?page=bis|war|current",
+  "build": {
+   "clan": "Xaela",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51002,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "determination": 447,
+      "tenacity": 108
+     }
+    },
+    "head": {
+     "id": 49680,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49604,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "hands": {
+     "id": 49682,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49683,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49607,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49715,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49643,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49648,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49730,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49653,
+     "materia": [
+      41771,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "gnb-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "GNB",
+  "sourceUrl": "https://xivgear.app/?page=bis|gnb|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51015,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "determination": 447,
+      "tenacity": 108
+     }
+    },
+    "head": {
+     "id": 49680,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49604,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "hands": {
+     "id": 49682,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49683,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49607,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49715,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49643,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49648,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49730,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49653,
+     "materia": [
+      41771,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "pld-bis-250",
+  "name": "BiS 2.50 UMAD sword, relic shield",
+  "job": "PLD",
+  "sourceUrl": "https://xivgear.app/?page=bis|pld|current",
+  "build": {
+   "clan": "The Lost",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52299,
+     "materia": [
+      41771,
+      41771,
+      41771
+     ]
+    },
+    "offhand": {
+     "id": 51021,
+     "materia": [],
+     "relic": {
+      "crit": 128,
+      "determination": 128,
+      "tenacity": 32
+     }
+    },
+    "head": {
+     "id": 49680,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49604,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "hands": {
+     "id": 49682,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49683,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49607,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49715,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49643,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49648,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49730,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49653,
+     "materia": [
+      41771,
+      41771
+     ]
+    }
+   }
+  }
+ }
+]

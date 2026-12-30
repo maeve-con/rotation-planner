@@ -17,6 +17,91 @@
       "skillSpeed": 420,
       "tenacity": 676
     },
-    "note": "Strength is before the 5% party bonus (6795 with it). Food included. Race: The Lost."
+    "note": "Strength is before the 5% party bonus (6795 with it). Food included. Race: The Lost.",
+    "build": {
+      "clan": "The Lost",
+      "food": 49240,
+      "items": {
+        "weapon": {
+          "id": 51010,
+          "materia": [],
+          "relic": {
+            "crit": 447,
+            "determination": 447,
+            "tenacity": 108
+          }
+        },
+        "head": {
+          "id": 49680,
+          "materia": [
+            41771,
+            41771
+          ]
+        },
+        "body": {
+          "id": 49604,
+          "materia": [
+            41771,
+            41771
+          ]
+        },
+        "hands": {
+          "id": 49682,
+          "materia": [
+            41772,
+            41771
+          ]
+        },
+        "legs": {
+          "id": 49683,
+          "materia": [
+            41771,
+            41771
+          ]
+        },
+        "feet": {
+          "id": 49607,
+          "materia": [
+            41772,
+            41771
+          ]
+        },
+        "ears": {
+          "id": 49715,
+          "materia": [
+            41771,
+            41771
+          ]
+        },
+        "neck": {
+          "id": 49643,
+          "materia": [
+            41772,
+            41771
+          ]
+        },
+        "wrists": {
+          "id": 49648,
+          "materia": [
+            41772,
+            41771
+          ]
+        },
+        "ringLeft": {
+          "id": 49730,
+          "materia": [
+            41772,
+            41771
+          ]
+        },
+        "ringRight": {
+          "id": 49653,
+          "materia": [
+            41771,
+            41771
+          ]
+        }
+      }
+    }
   }
 ]
