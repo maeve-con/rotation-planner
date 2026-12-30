@@ -1,18 +1,25 @@
 # Status
 
-Last updated: 29 December 2026. Version 0.1.0, first prototype.
+Last updated: 30 December 2026. Version 0.1.0, first prototype.
 
 ## Works
 
+- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon and Reaper at level 100. Every skill matches the game's own data (`npm run check-jobs`). That data matches XIVAPI too, checked 30 December 2026 on patch 7.58: 155 skills, 97 traits, 599 items and the item level limits
+- Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB
 - Engine: GCDs, weaving, clipping, cooldowns, charges, combos, MP and Blood, buffs, Living Shadow, Salted Earth, casts, downtime, ghosting
 - Timeline with up to 4 rows, drag and drop, copy and paste, undo, zoom
 - Potency, PPS and DPS per row, compared with the first row
 - Gear per row, with custom sets
+- Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game
 - Focus on a time range or phase, starting with any resources
 - Skill icons, and tooltips with potency, damage and timing
 - MP and Blood graph, buff windows, and Living Shadow's actions on every row
-- Combos fill themselves in
+- Combos fill themselves in, and can only be broken on purpose
 - Cleave windows from the log, with "Enemies hit" capped to match
+- Real UMAD timings at full length, with kill times for the phases that end on a kill
+- Unsnapping actions, to test a moment without filling the time before it
+- Drag to select, and paste by right-click, including into another row or later in the fight
+- Folders for fights and saved plans. Right-click a plan to rename, export or delete it
 - Save, autosave, export and import
 - Import from FF Logs inside the app, with the key saved once. Works with a real UMAD log
 
@@ -26,13 +33,18 @@ See [to-verify.md](to-verify.md).
 
 ## Known limits
 
-- No potions, party buffs or positionals yet
-- Reapplying a DoT before it ends would count both sets of ticks. Can't happen with Salted Earth. Fix when adding a job with a refreshable DoT
+- No potions, or buffs from other players
+- Positionals always count as hit
 - AoE hits one enemy unless you raise "Enemies hit" on that action
 - "Enemies hit" doesn't know how far apart bosses are, only whether they can be hurt
-- Phase lengths can't be edited in the app
-- Levels other than 100 need their own potencies
+- Kill times can only be set on built-in fights, not imported logs
+- Levels other than 100 need their own potencies. Synced fights (every Ultimate except UMAD and FRU) say so in the side menu
+- Rows in a plan share one job
+- Paladin's Requiescat, Divine Might and MP matter, but Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
+- The gear library only has level 100 tank, Dragoon and Reaper gear from item level 730 up
+- Item level sync works in FRU only. Older Ultimates need lower-level skills first. Sets with typed stats can't be lowered
+- Gear links were tested with stand-in replies, not from the desktop app itself
 
 ## Decision log
 
@@ -60,3 +72,41 @@ See [to-verify.md](to-verify.md).
 | 29 Dec 2026 | Anything unsure goes in `to-verify.md` |
 | 29 Dec 2026 | Living Shadow starts, and carries on after downtime or a phase change, only once you hit something |
 | 29 Dec 2026 | App identifier is now `com.ppdp.rotation-planner`, with no personal names anywhere. Saved items and the FF Logs key move over by themselves |
+| 29 Dec 2026 | Built-in fights are stored at their longest and built from a recipe, cactbot and one kill log. Kill times are saved in the plan and shorten the fight when shown. See [adding-a-fight.md](adding-a-fight.md) |
+| 29 Dec 2026 | A kill counts until the boss can't be targeted, not until the enrage goes off. UMAD P5 runs to 3:44.8, and P3 to 5:11.5 with 5:01.5 as the starting value |
+| 29 Dec 2026 | Unsnapped actions are the one exception to never storing times. Needed to test a single moment without filler |
+| 29 Dec 2026 | Cooldowns are checked forwards as well as backwards. A clash with a later use is now refused, not just marked red |
+| 30 Dec 2026 | Gear sets keep their items (`build`) as well as their totals. The engine only reads the totals, so sets typed in by hand still work |
+| 30 Dec 2026 | The gear library ships with the app, made from the game's data by `npm run build-gear`. No live lookups, so it works offline |
+| 30 Dec 2026 | Links are read by ID through fixed addresses in Rust. An imported set opens for a look before it's saved |
+| 30 Dec 2026 | Deleting a plan asks first, and can still be undone |
+| 30 Dec 2026 | When one row is left it's called Rotation A again, unless the user named it |
+| 30 Dec 2026 | A log without your job still imports. Only the timing report needs it |
+| 30 Dec 2026 | Job rules go in the job data and the engine stays general: branching combos, GCDs with their own cooldown, guaranteed critical direct hits, stronger versions under a buff, and buffs that raise a gauge's limit |
+| 30 Dec 2026 | When the game's data and Xivgear disagree on a potency, the game's data wins |
+| 30 Dec 2026 | Jobs with the same armour share one gear library |
+| 30 Dec 2026 | The app doesn't go online for data. Dev tools use saved copies, and `npm run sync` is the one place that looks for newer ones |
+| 30 Dec 2026 | Changing the job starts a new plan if the open one has skills in it |
+| 30 Dec 2026 | Positionals always count as hit |
+| 30 Dec 2026 | Party buffs you give count as your own, and what they do for others is ignored |
+| 30 Dec 2026 | Crit rate buffs and guaranteed crits raise potency as well as DPS, so both can be used to compare |
+| 30 Dec 2026 | A DoT used again early replaces the old one, whose remaining ticks are lost |
+| 30 Dec 2026 | Drakesbane finishes the combo you're in. Outside one, it brings the combo used longest ago |
+| 30 Dec 2026 | Rules of the game that aren't formulas go in `game-interactions.md` |
+| 30 Dec 2026 | A combo can be broken if the user chooses to, one action at a time (`breaksCombo` on the step). It's saved in the plan, not a setting, so a plan works the same for everyone. Breaking starts a new combo. Combo skills still can't be used out of order |
+| 30 Dec 2026 | Templates can take each boss's time away from the log, for fights where bosses come and go separately |
+| 30 Dec 2026 | UWU's Ultima phase is split at Ultimate Suppression, because damage brings it on early |
+| 30 Dec 2026 | A boss that is untargetable or invincible takes no damage from anything, including DoTs already on it |
+| 30 Dec 2026 | TOP P2 counts as one target, except for the 5s between Packet Filter ending and one boss turning invincible |
+| 30 Dec 2026 | DSR's P1 is left out for good |
+| 30 Dec 2026 | Death's Design has one timer for the main enemy and one for the rest, so cleave only gets the 10% on enemies that have it. Shadow of Death can be put on the other enemy (`otherEnemy` on the step) |
+| 30 Dec 2026 | Losing Soul Reaver or Executioner is allowed, with a warning. Skills locked out by Enshroud are refused |
+| 30 Dec 2026 | Reaper always has all 8 stacks for Plentiful Harvest, and starts with Soulsow |
+| 30 Dec 2026 | A cast can start before the pull if it finishes after it, such as Harpe |
+| 30 Dec 2026 | FRU's intermission is its own phase, because the Ice Veil can be broken early |
+| 30 Dec 2026 | Unchecked rules about how a job works are high priority in `to-verify.md`, because they change plans |
+| 30 Dec 2026 | FRU P4 ends on a kill, but not before the second Morn Afah |
+| 30 Dec 2026 | Gear is lowered for item level sync when a fight is at level 100. Saved sets keep their full stats, so the same set works in every fight |
+| 30 Dec 2026 | FRU gear presets from The Balance's lists on Xivgear, rebuilt with `npm run build-bis`. Changing fight swaps a built-in set for that fight's preset, never one of your own |
+| 30 Dec 2026 | Credits are in `data/credits.json`, shown in the app and in `CREDITS.md` |
+| 30 Dec 2026 | `check-jobs` also covers levels, range, buff durations and strength, gauge costs and gains, and shared cooldowns. It lists what the game doesn't say |

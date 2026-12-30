@@ -1,0 +1,67 @@
+# How the game works
+
+Rules of the game that PPDP follows, apart from the numbers. Formulas are in [game-formulas.md](game-formulas.md). Anything unsure is also in [to-verify.md](to-verify.md).
+
+**Status:** *Confirmed* (sources or a test agree), *User* (from the user's experience, not checked yet), *Assumed* (our best guess).
+
+## Snapshots
+
+- **Your damage keeps the buffs and debuffs from when you used the skill.** What starts or ends later doesn't change it. The boss works the same way. *User*
+- **This includes every tick of a DoT.** Put one on during your buffs, a potion or a debuff on the boss, and all its ticks keep that bonus, even if the buffs end a second later. Your other skills lose the bonus as soon as the buffs end. *Confirmed: the user, and The Balance's [Paladin guide](https://www.thebalanceffxiv.com/jobs/tanks/paladin/skills-overview/) says the same of Goring Blade's old DoT*
+- **Skills with a cast** snapshot when the cast finishes. *Assumed*
+- **Pets are the exception.** Their buffs are checked at each of their own hits, not when you summon them. See [Pets](game-formulas.md#pets). *Confirmed*
+
+## Damage over time
+
+- **Damage:** same as a normal hit, then multiplied by a small bonus from Skill Speed or Spell Speed. Auto-attacks get it too. Other hits don't. See [Stats](game-formulas.md#stats). *Confirmed*
+- **Ticks can crit and direct hit,** using the crit rate from the snapshot. *Confirmed*
+- **Guaranteed crits don't apply to ticks.** Life Surge on Chaotic Spring only affects the first hit. *Confirmed, from the skill's description*
+- **Using it again early replaces it.** The old DoT is removed first, along with every tick it hadn't dealt yet. The new one starts at full length with a new snapshot. *User*
+- **The timer runs during downtime,** but ticks do nothing while the boss can't be targeted or is invincible. This beats the snapshot rule. *User*
+- **A phase change removes it,** because the next boss is a new one. *User*
+- **If the skill ghosts, the DoT isn't applied.** *Assumed*
+
+## Critical hits
+
+- **Crit rate buffs add up.** Two 10% buffs are 20%. Damage buffs multiply instead. *Confirmed*
+- **Guaranteed crits still gain from crit rate buffs.** They can't crit more often, so the buff becomes damage: `1 + buff rate × (crit damage − 1)`. With crit damage of 1.628, Battle Litany's 10% makes Life Surge hits about 6.2% stronger. *Confirmed*
+- **Guaranteed direct hits work the same way** with direct hit rate buffs: `1 + buff rate × 0.25`. *Confirmed. No job in PPDP has one yet*
+- **Your own Direct Hit stat** also helps guaranteed direct hits, through Determination. *Confirmed*
+
+## Combos
+
+- **Dragoon:** both combos have five parts and end in Drakesbane. After Wheeling Thrust, Fang and Claw becomes Drakesbane. After Fang and Claw, Wheeling Thrust does. *Confirmed*
+- **Draconian Fire** comes from Drakesbane (or Coerthan Torment) and lasts 30s. Raiden Thrust or Draconian Fury uses it up, and so does a wrong melee GCD. *Confirmed: the skill descriptions, and the user*
+- **Piercing Talon** doesn't touch the combo or Draconian Fire. *Confirmed: the user*
+- **Starting a new combo drops the old one.** PPDP only does this if you allow it on that action. *Confirmed*
+- Weaponskills that don't touch a combo can go in the middle of it. *Confirmed, in the game's data*
+
+## What PPDP leaves out on purpose
+
+- **Positionals always hit.** No True North, and no missed ones.
+- **Combo skills are never used out of order,** even though most still do reduced damage in game.
+- **Party buffs you give only count for you,** such as Battle Litany. Buffs from others aren't included.
+- **No random numbers.** Crits, direct hits and the 5% damage spread are averages.
+
+## Debuffs you put on one enemy
+
+- **Death's Design** only raises damage to enemies that have it. Shadow of Death puts it on one enemy, and Whorl of Death on every enemy it hits. *Confirmed*
+- **It lasts 30s, and each use adds 30s, up to 60s.** The hit that first puts it on doesn't get the bonus. *Confirmed, except for that first hit*
+- **All debuffs are cleared when the boss changes,** even if it's the same one in the story. TOP's Omega loses them when he becomes untargetable after P3. *User*
+
+## Reaper
+
+- **Soul Reaver and Executioner** are lost if you press any other GCD. oGCDs are fine. *User, and the game's trait text*
+- **Infuriate** only works in combat, so not before the pull. *Game text*
+- **Starting Enshroud** removes Perfectio Parata, so a saved Perfectio is lost. *Game text (Enhanced Enshroud trait)*
+- **During Enshroud** only its own GCDs, Shadow of Death, Whorl of Death and Harvest Moon can be used. *User, to be checked*
+
+## Debuffs that limit targets
+
+- **UMAD P3 (Epic Hero, Fated Hero)** and **TOP P2 (Packet Filter)** let you hurt only one of the two bosses, so extra targets don't count. *Confirmed*
+- **TOP P2:** Packet Filter falls off after Limitless Synergy. Both bosses can be hit for about two GCDs, then one turns invincible until the other dies. *User*
+
+## Ghosting and downtime
+
+- **A boss that can't be targeted, or is invincible, takes no damage at all.** Hits already in the air, new hits and DoTs already on it all do nothing. *User*
+- **Pets wait when there's nothing to hit.** They start again after your next hit. *User*

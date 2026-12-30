@@ -18,8 +18,8 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 - A plan can focus on part of a fight. Only then is the user asked for resources, and they can enter **any** amount, reachable or not, because kill times vary.
 - Each row shows total potency, PPS and estimated DPS. Individual DPS only: no party buffs for now.
 - Damage that lands after the target is gone ("ghosted") counts as 0.
-- Rows can have their own gear, but rarely will. Default Dark Knight set: 2.50 GCD.
-- Custom gear sets show only for the selected job. BiS from a link comes later.
+- Rows can have their own gear, but rarely will. Every job's default set has a 2.50 GCD.
+- Custom gear sets show only for the selected job. Sets can come from an Xivgear or Etro link, or be built from the gear library.
 - First test case: Dark Knight in UMAD, chosen because it avoids item level sync.
 - FF Logs through the official API only.
 - Later: import your own rotation from a log and compare it with a plan.
@@ -49,6 +49,17 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 - **Buff bars** show every status with a `color`, with the game's buff icon (`iconId`). If a skill needs the status, or is free with it, the bar names that skill and is brighter until it's used. This comes from `requires` and `freeWith` on the skills, so it's never listed twice. The part past the last action is faded.
 - **Cleave windows** are highlighted in bone across the timeline and labelled "2 targets" on their own line under the phase names. Only bosses that can be targeted count, so UMAD phase 4 (three bosses, one targetable) has none. They are worked out from when bosses are up (`targets`) and when a debuff ties the player to one boss (`locks`), never typed in per phase. "Enemies hit" can't go above that number.
 - **Debuffs on the boss** (`debuff` on the status), such as Salted Earth, get a bar too. It is striped during downtime and stops at a phase change. A phase change is when the earlier phase ends in the fight data, and every one counts as a new boss (the user's rule).
+- **Kill times** open in a panel under their button, not a window, so the timeline stays in view.
+- **End of fight** is a solid black block with a light edge, so it can't be mistaken for striped downtime.
+- **Zoom** is minus, a list of sizes, and plus. The middle of the screen stays in place.
+- **Cooldowns are checked both ways** (`src/engine/checks.ts`), for clicks and drags. An action can't go where it's still on cooldown, or where it would leave a later use of the same skill on cooldown. While dragging to a time, blocked stretches are red and the line says why. A refused drop offers the closest time that works. Dropping into the chain offers "anyway" instead, for a later use. Other later problems, such as MP, still go through and turn red.
+- **Dropping a skill from the panel:** on or close behind the chain, it joins the chain. In empty time, or with Alt held, it's unsnapped.
+- **Selecting:** dragging over empty space draws a box and selects what it touches, in one row. Selection is per row.
+- **Pasting** joins the chain. Right-clicking in empty time pastes unsnapped at that spot, keeping any gaps inside the copy. A cooldown clash is refused, with "Paste anyway".
+- **Side menu folders:** fights are in Ultimates, Savage, Practice and From logs (`category` on the fight). Plans get a folder per fight, made automatically. Which ones are open is remembered on this PC.
+- **Lock icon:** closed and filled for snapped, open and outlined for unsnapped.
+- **Unsnapped actions** start at their own time, or as soon after as they can. What's after them follows on. When one that holds empty time open is moved or removed, the next action takes over its time, so nothing else moves. With several selected, the first is unsnapped and the rest follow it. They move with their phase when a kill time changes, and are pasted snapped. Pets treat time left empty before one as if you kept attacking.
+- **Kill times** (`killTimes` on the plan) are counted from the start of the phase, so changing one never changes another. Only phases with `latestKillMs` have one. `usualKillMs` is the starting value, if the latest is unlikely. A focused section moves with its phase.
 - **Pets** (`summon` on the action) work through a fixed list on their own timer. They start, and carry on after downtime or a phase change, once one of your hits lands. Waiting pushes the rest back, and anything not started when they leave is lost. Past the end of the plan, it's assumed you keep attacking. They carry through a phase change. Their bar shows each action as an icon at the moment it's used. Each AoE action has its own "Enemies hit", set in the details bar (the user's rule: only the player knows if a pet will reach both bosses).
 - **Ready buffs** that let you use a skill (`readyFor` on the status) show as a filled label in the details bar, such as "Dark Arts: Ready". Dark Arts is violet `#7a35d6`, Scorn crimson `#b8325f`.
 - **Joined skills** in the bottom panel are combos, in order.
@@ -57,7 +68,7 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 
 ## Timing rules
 
-1. A plan stores the order of actions, never start times. Times are always calculated, in whole milliseconds.
+1. A plan stores the order of actions, never start times, except for **unsnapped** actions (`atMs`). Times are always calculated, in whole milliseconds.
 2. An action starts at the earliest legal moment, plus any wait the user added.
 3. What happens when something is in the way:
 
@@ -68,7 +79,8 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 | No target, and it's an oGCD that needs one | Refused (waits if before the pull) |
 | On cooldown, but a short oGCD that can be double weaved | Waits until it's ready |
 | On cooldown, missing a buff | Refused |
-| Out of combo order, or would break a combo | Refused. Applies to every combo |
+| Out of combo order | Refused. Applies to every combo |
+| Would break a combo | Refused, with a "Break the combo" button. The details bar has the same choice for actions already placed |
 | Not enough Blood | Refused |
 | Not enough MP | Refused, but only a warning if one regen tick would cover it |
 
@@ -85,7 +97,8 @@ Four kinds, kept apart. All JSON, never containing code.
 |---|---|---|
 | Job | `data/jobs/<job>.<mode>.json` | One per job, patch and mode, because 8.0 splits jobs into Reborn and Evolved |
 | Fight | `data/fights/`, or imported | Presets and logs use the same shape. Downtime isn't stored: it is any time with nothing targetable |
-| Gear set | `data/gear/`, or saved by the user | Totals, not individual pieces. Strength is before the party bonus |
+| Gear set | `data/gear/`, or saved by the user | Totals, plus the items they come from unless typed in by hand. Strength is before the party bonus |
+| Gear library | `data/gear/library-*.json` | Items, materia and food from the game's data. Made by `npm run build-gear` |
 | Plan | Saved by the user | Order of actions, gear, focus. Totals are recalculated on load |
 
 Job data terms worth knowing:
@@ -94,9 +107,11 @@ Job data terms worth knowing:
 - `onHit` (on Blood Weapon): pays out when one of your GCDs lands, using up a stack.
 - `effects[].at`: whether an effect happens on `press` or `impact`. One action can have both.
 - `costs[].freeWith`: a buff that pays the cost instead, such as Dark Arts.
-- `combo`: the skill that must come right before. Combos can't be broken (the user's rule): finish one, or let its 30s run out, before starting another. A focused section can start mid-combo (`initialState.combos`).
+- `combo`: the skill that must come right before. Finish one, or let its 30s run out, before starting another, unless the step has `breaksCombo`. A focused section can start mid-combo (`initialState.combos`).
 - `preservesCombo`: true means it fits in the middle of the main combo, such as Bloodspiller.
 - `comboTrack`: keeps Scarlet Delirium's chain apart from the main combo.
+- `on`, `others` (on a status): a debuff that is on one enemy at a time, such as Death's Design.
+- `endsOnOtherGcds`, `excludes`, `endsWith`, `startsUp`, `quiet` (on a status): how Reaper's buffs end, clash, begin and are drawn. See the comments in `src/engine/types.ts`.
 - `summon`, `ticks`: Living Shadow and Salted Earth.
 - `passiveRegen`: 200 MP every 3s. Use `null` for a job without it (Black Mage, as the user understands it; confirm when adding it).
 - `unverified`: fields that are blank or approximate.

@@ -28,6 +28,7 @@ average = d × (1 + crit rate × (crit damage − 1)) × (1 + dh rate × 0.25) �
 ## Row totals
 
 - PPS = potency / time measured. DPS = damage / time measured. Potency includes Darkside.
+- **Potency includes crit effects.** Crit rate buffs and guaranteed crits raise a hit's potency by as much as they raise its average damage, so potency and DPS agree. How much depends on your gear's Crit, and Direct Hit for guaranteed direct hits. Speed's bonus to DoTs only shows in DPS.
 - What you press counts in full as soon as it's placed. Pets, DoT ticks and auto-attacks count one by one as they land, up to the end of the last action. Nothing counts after the end of the fight or section.
 - All rows are measured from the start to the end of the longest row.
 - GCD % = time with a GCD rolling / time with something to hit.
@@ -48,6 +49,18 @@ Weapon damage and delay match the game's Item table (Phantom Guillotine Occultum
 
 - Hits: 100,000 average hits over 20,000 gear sets (direct, auto, tick, Living Shadow) were run through Xivgear's own functions and ours. No differences, and the GCDs matched too. Five of those values are kept as a test. This checks the formulas, not potencies, delays or buff rules.
 - Whole rotation: Xivgear's simulator gives 27,659 DPS for this set. A simple priority rotation in our engine gives about 26,500 over 6 minutes. Being a little lower makes sense, because ours has no potions and isn't optimised.
+
+## Stats from gear
+
+Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datamining](https://github.com/xivapi/ffxiv-datamining)).
+
+- **Total** = base value for the level (420, or 440 for Determination) + every item + materia, then food.
+- **Strength** = 462 (440 × 105%, rounded down) + clan bonus + items.
+- **Limit per item:** a substat can't go past `ItemLevel × BaseParam ÷ 1000`, rounded, for the item's level and slot. Extra materia is wasted.
+- **Crafted gear** counts as high quality. It takes 5 materia, and the big size only fits up to the first overmeld slot.
+- **Food** adds a percentage of the total, rounded down, up to its limit.
+- **Relic weapon (item level 795):** two stats at 447, the item's normal limit, and one at 108. From the [Console Games Wiki](https://ffxiv.consolegameswiki.com/wiki/Phantom_Weapons_Occultum/Quest) and Xivgear's code. Tanks pick from Critical hit, Determination, Tenacity and Skill speed; other roles need their own list in `tools/build-gear.mjs`.
+- **Checked against:** the default Xivgear set, and two crafted sets on Etro ([2.50](https://etro.gg/gearset/85b68c0c-1447-463e-a353-4733f3133b76), [2.46](https://etro.gg/gearset/f2f1ca8b-c427-47d7-b9ef-4ca52d418590)). Every stat matches. Etro shows strength with the 5% party bonus.
 
 ## Timing
 

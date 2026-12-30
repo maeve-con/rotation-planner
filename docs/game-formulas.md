@@ -58,8 +58,12 @@ These are fixed numbers for each level, not your character's stats. AkhMorning c
 | Speed, DoTs and autos | `⌊130 × (speed − baseSub) / divisor + 1000⌋ / 1000` | |
 | GCD and cast time (ms) | `⌊(1000 + ⌈130 × (baseSub − speed) / divisor⌉) × base ms / 10000⌋ × 10` | |
 | Guaranteed direct hits | add `⌊140 × (dh − baseSub) / divisor⌋ / 1000` to determination | 6.2 |
+| Crit rate buff on a guaranteed crit | `⌊1000 × (1 + buff rate × (crit damage − 1))⌋ / 1000` | |
+| Direct hit rate buff on a guaranteed direct hit | `⌊1000 × (1 + buff rate × 0.25)⌋ / 1000` | |
 | Piety, MP per tick | `200 + ⌊150 × (piety − baseMain) / divisor⌋` | |
 | Defense, damage taken | `(100 − ⌊15 × defense / divisor⌋) / 100` | |
+
+**Crit rate buffs on guaranteed crits:** confirmed by [XG], [AMA] and The Balance's [Machinist guide](https://www.thebalanceffxiv.com/jobs/ranged/machinist/advanced-guide/), which uses it for Reassemble. The guide is from Endwalker, but both simulators still use it. AkhMorning's crit page doesn't mention it.
 
 Haste, one source [CPR]: `⌊⌊(1000 + ⌈130 × (baseSub − speed) / divisor⌉) × base ms / 1000⌋ × (100 − haste %) / 1000⌋ × 10`
 
@@ -74,6 +78,36 @@ Haste, one source [CPR]: `⌊⌊(1000 + ⌈130 × (baseSub − speed) / divisor�
 | Party bonus | main stat +1% for each role in the party, up to 5% | Confirmed at 5%: [BAL], [AMA] |
 
 AkhMorning has no main stat page yet, and calls it the hardest stat to work out. The stat itself is shown in game. The hard part is the attack value, which decides how much damage each point gives: the game never shows it, so it has to be worked out from damage tests.
+
+## Item level sync
+
+What happens to gear above a duty's item level. PPDP does this in FRU. Fights below level 100 also need lower-level skills first. Source: [XG]'s [Item Level Sync page](https://github.com/xiv-gear-planner/gear-planner/blob/main/docs/xiv-docs/Item-Level-Syncing.md) and its tests, some with values read in game.
+
+1. Items at or below the limit don't change, and keep their materia.
+2. An item above it loses **all** its materia.
+3. Each of its stats, weapon damage included, is cut to a cap. Stats already under the cap stay as they are, so nothing goes up.
+
+```
+cap = round(⌊⌊ItemLevel stat × MeldParam / 100⌋ × slot % / 100⌋ / 10)
+```
+
+`ItemLevel stat` is from the ItemLevel table's row for the synced level. `MeldParam` (picked by the item's BaseParamModifier) and `slot %` are from BaseParam. Weapon damage uses the same formula.
+
+- **Checked 30 December 2026:** at an item's own level, the cap has to equal its Strength and its biggest substat. That held for all 1,438 values on 719 items in the gear library.
+- **Relics** follow the same rule. A stat under the cap, such as the small 108, stays. *[XG], and confirmed by the user*
+- **Food and potions** aren't changed by the sync. *Confirmed by the user, and [XG] does the same*
+- **Level sync:** at a lower level with no item level given, the highest item level for that level is used. *[XG]*
+- **Effect in FRU (735):** the default sets lose about 34% damage per hit, and Reaper's GCD goes from 2.49s to 2.50s.
+
+| Fight | Level | Item level |
+|---|---|---|
+| UMAD | 100 | 795 |
+| FRU | 100 | 735 |
+| TOP | 90 | 635 |
+| DSR | 90 | 605 |
+| TEA | 80 | 475 |
+| UWU | 70 | 375 |
+| UCoB | 70 | 345 |
 
 ## Damage of one hit
 
@@ -234,3 +268,19 @@ Your gear is scaled down to this in each Ultimate. The numbers come from [GAME],
 These aren't fully independent: Xivgear and Ama's sim both credit AkhMorning for parts.
 
 **Not used:** the [Final Fantasy Wiki attributes page](https://finalfantasy.fandom.com/wiki/Final_Fantasy_XIV_attributes). It copies AkhMorning's Shadowbringers formulas, so it isn't a separate check, and it's out of date: tenacity still uses 100, and its level 80 row has 3300 where today's value is 1300. It has nothing for 90 or 100.
+
+## Where lower-level skill values come from
+
+Checked 30 December 2026, for levels 70 (UWU, UCoB), 80 (TEA) and 90 (DSR, TOP).
+
+| Source | What it gives | What it doesn't |
+|---|---|---|
+| XIVAPI and ffxiv-datamining (the same game tables) | The level each skill and trait is learned, which skill replaces which, cast times and recasts, and "Increases the potency of X to Y" for each trait | A skill's text is only stored for level 100. Potency before the first trait, and most combo and positional potencies at lower levels, aren't there |
+| Xivgear's simulator | Dragoon and all four tanks at 70, 80 and 90 | Reaper, Samurai |
+| Ama's Combat Sim | Every job at 90 | Nearly everything at 70 and 80 |
+
+From trait text alone, damage skills with a known potency at level 90: Dark Knight 9 of 14, Warrior 10 of 15, Gunbreaker 8 of 19, Paladin 12 of 19, Dragoon 13 of 19, Reaper 15 of 26. At 70 and 80 about half are missing.
+
+- **Plan:** unlock levels and upgrades from the game's tables, potencies from the simulators, and trait text to check them. A conflict goes in [to-verify.md](to-verify.md), and the game's own text wins.
+- **Gap:** Reaper and Samurai at 70 and 80. The game shows those values while you're synced, so they can be read from the tooltips.
+- **Not in the tables at all:** how much MP a skill gives (The Balance has it), what Enshroud locks out, Grim Reaping's GCD, and Soul when a boss dies with Death's Design.
