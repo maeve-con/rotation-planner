@@ -1,0 +1,145 @@
+{
+ "schemaVersion": 1,
+ "job": "PLD",
+ "name": "Paladin",
+ "gearClass": "fending",
+ "logName": "Paladin",
+ "patch": "7.5",
+ "mode": "reborn",
+ "validForLevels": [
+  100,
+  100
+ ],
+ "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. Checked against the game's own tables with `npm run check-jobs`.",
+ "sources": [
+  "https://na.finalfantasyxiv.com/jobguide/paladin/",
+  "https://github.com/xivapi/ffxiv-datamining (Action.csv, ActionTransient.csv, Status.csv)",
+  "https://github.com/xiv-gear-planner/gear-planner (Paladin simulator)"
+ ],
+ "comboTimeoutMs": 30000,
+ "gauges": [
+  {
+   "id": "mp",
+   "max": 10000,
+   "start": 10000,
+   "color": "#8c9cff",
+   "passiveRegen": {
+    "amount": 200,
+    "everyMs": 3000
+   }
+  }
+ ],
+ "statuses": [
+  {
+   "id": "fight_or_flight",
+   "damageMultiplier": 1.25,
+   "color": "#e0803a",
+   "iconId": 210155
+  },
+  {
+   "id": "requiescat",
+   "maxStacks": 4,
+   "color": "#4f8fd0",
+   "iconId": 218348
+  },
+  {
+   "id": "goring_blade_ready",
+   "readyFor": [
+    "goring_blade"
+   ],
+   "color": "#b8325f",
+   "iconId": 213053
+  },
+  {
+   "id": "confiteor_ready",
+   "readyFor": [
+    "confiteor"
+   ],
+   "color": "#7a5bd6",
+   "iconId": 212520
+  },
+  {
+   "id": "blade_of_honor_ready",
+   "readyFor": [
+    "blade_of_honor"
+   ],
+   "color": "#d9b13a",
+   "iconId": 213052
+  },
+  {
+   "id": "atonement_ready",
+   "readyFor": [
+    "atonement"
+   ],
+   "color": "#4cc2ad",
+   "iconId": 212522
+  },
+  {
+   "id": "supplication_ready",
+   "readyFor": [
+    "supplication"
+   ],
+   "color": "#3fa08f",
+   "iconId": 212523
+  },
+  {
+   "id": "sepulchre_ready",
+   "readyFor": [
+    "sepulchre"
+   ],
+   "color": "#6fd6c4",
+   "iconId": 212524
+  },
+  {
+   "id": "divine_might",
+   "readyFor": [
+    "holy_spirit",
+    "holy_circle"
+   ],
+   "color": "#8fb7ea",
+   "iconId": 212521
+  },
+  {
+   "id": "circle_of_scorn",
+   "debuff": true,
+   "color": "#9b8b5c",
+   "iconId": 210158
+  }
+ ],
+ "defaults": {
+  "animationLockMs": 600,
+  "applicationDelayMs": 600,
+  "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+ },
+ "autoAttack": {
+  "potency": 90
+ },
+ "stats": {
+  "mainStatModifier": 100,
+  "attackPowerModifier": 190
+ },
+ "actions": [
+  {"id": "fast_blade", "gameId": 9, "iconId": 158, "name": "Fast Blade", "kind": "gcd", "category": "weaponskill", "learnedAt": 1, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 220}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "main", "short": "FB", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 1},
+  {"id": "riot_blade", "gameId": 15, "iconId": 156, "name": "Riot Blade", "kind": "gcd", "category": "weaponskill", "learnedAt": 4, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 170, "combo": 330}, "combo": "fast_blade", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "mp", "amount": 1000, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "RB", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "royal_authority", "gameId": 3539, "iconId": 2507, "name": "Royal Authority", "kind": "gcd", "category": "weaponskill", "learnedAt": 60, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 200, "combo": 460}, "combo": "riot_blade", "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "atonement_ready", "at": "press", "durationMs": 30000}, {"type": "grantStatus", "status": "divine_might", "at": "press", "durationMs": 30000}], "preservesCombo": false, "panel": "main", "short": "RA", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "atonement", "gameId": 16460, "iconId": 2519, "name": "Atonement", "kind": "gcd", "category": "weaponskill", "learnedAt": 76, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 460}, "costs": [], "requires": [{"type": "status", "status": "atonement_ready"}], "effects": [{"type": "consumeStatus", "status": "atonement_ready", "stacks": 1, "at": "press"}, {"type": "grantStatus", "status": "supplication_ready", "at": "press", "durationMs": 30000}, {"type": "changeGauge", "gauge": "mp", "amount": 400, "at": "impact"}], "preservesCombo": true, "panel": "main", "short": "Ato", "tone": "ability", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "supplication", "gameId": 36918, "iconId": 2522, "name": "Supplication", "kind": "gcd", "category": "weaponskill", "learnedAt": 76, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 500}, "costs": [], "requires": [{"type": "status", "status": "supplication_ready"}], "effects": [{"type": "consumeStatus", "status": "supplication_ready", "stacks": 1, "at": "press"}, {"type": "grantStatus", "status": "sepulchre_ready", "at": "press", "durationMs": 30000}, {"type": "changeGauge", "gauge": "mp", "amount": 400, "at": "impact"}], "preservesCombo": true, "panel": "main", "short": "Sup", "tone": "ability", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5},
+  {"id": "sepulchre", "gameId": 36919, "iconId": 2523, "name": "Sepulchre", "kind": "gcd", "category": "weaponskill", "learnedAt": 76, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 540}, "costs": [], "requires": [{"type": "status", "status": "sepulchre_ready"}], "effects": [{"type": "consumeStatus", "status": "sepulchre_ready", "stacks": 1, "at": "press"}, {"type": "changeGauge", "gauge": "mp", "amount": 400, "at": "impact"}], "preservesCombo": true, "panel": "main", "short": "Sep", "tone": "ability", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 6},
+  {"id": "holy_spirit", "gameId": 7384, "iconId": 2514, "name": "Holy Spirit", "kind": "gcd", "category": "spell", "learnedAt": 64, "castMs": 1500, "recastMs": 2500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 400}, "variants": [{"status": "divine_might", "potency": 500, "instant": true}, {"status": "requiescat", "potency": 700, "instant": true}], "costs": [{"type": "gauge", "gauge": "mp", "amount": 1000}], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "HoS", "tone": "mp", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 7},
+  {"id": "goring_blade", "gameId": 3538, "iconId": 2506, "name": "Goring Blade", "kind": "gcd", "category": "weaponskill", "learnedAt": 54, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "goring_blade_ready"}], "effects": [{"type": "consumeStatus", "status": "goring_blade_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "GB", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 8},
+  {"id": "confiteor", "gameId": 16459, "iconId": 2518, "name": "Confiteor", "kind": "gcd", "category": "spell", "learnedAt": 80, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 500}, "comboTrack": "blades", "variants": [{"status": "requiescat", "potency": 1000}], "costs": [{"type": "gauge", "gauge": "mp", "amount": 1000}], "requires": [{"type": "status", "status": "confiteor_ready"}], "effects": [{"type": "consumeStatus", "status": "confiteor_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "Con", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 9},
+  {"id": "blade_of_faith", "gameId": 25748, "iconId": 2952, "name": "Blade of Faith", "kind": "gcd", "category": "spell", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 260}, "combo": "confiteor", "comboTrack": "blades", "variants": [{"status": "requiescat", "potency": 760}], "costs": [{"type": "gauge", "gauge": "mp", "amount": 1000}], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "BoF", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 10},
+  {"id": "blade_of_truth", "gameId": 25749, "iconId": 2953, "name": "Blade of Truth", "kind": "gcd", "category": "spell", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 380}, "combo": "blade_of_faith", "comboTrack": "blades", "variants": [{"status": "requiescat", "potency": 880}], "costs": [{"type": "gauge", "gauge": "mp", "amount": 1000}], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "BoT", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 11},
+  {"id": "blade_of_valor", "gameId": 25750, "iconId": 2954, "name": "Blade of Valor", "kind": "gcd", "category": "spell", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 500}, "combo": "blade_of_truth", "comboTrack": "blades", "variants": [{"status": "requiescat", "potency": 1000}], "costs": [{"type": "gauge", "gauge": "mp", "amount": 1000}], "requires": [], "effects": [{"type": "grantStatus", "status": "blade_of_honor_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "main", "short": "BoV", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 12},
+  {"id": "fight_or_flight", "gameId": 20, "iconId": 166, "name": "Fight or Flight", "kind": "ogcd", "learnedAt": 2, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "fight_or_flight", "at": "press", "durationMs": 20000}, {"type": "grantStatus", "status": "goring_blade_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "FoF", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "imperator", "gameId": 36921, "iconId": 2955, "name": "Imperator", "kind": "ogcd", "learnedAt": 96, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 580}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "requiescat", "at": "press", "durationMs": 30000, "stacks": 4}, {"type": "grantStatus", "status": "confiteor_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "Imp", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "blade_of_honor", "gameId": 36922, "iconId": 2956, "name": "Blade of Honor", "kind": "ogcd", "learnedAt": 100, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 1000}, "costs": [], "requires": [{"type": "status", "status": "blade_of_honor_ready"}], "effects": [{"type": "consumeStatus", "status": "blade_of_honor_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "BoH", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "expiacion", "gameId": 25747, "iconId": 2951, "name": "Expiacion", "kind": "ogcd", "learnedAt": 86, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 3, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 450}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "mp", "amount": 500, "at": "impact"}], "preservesCombo": true, "panel": "ogcd", "short": "Exp", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "circle_of_scorn", "gameId": 23, "iconId": 161, "name": "Circle of Scorn", "kind": "ogcd", "learnedAt": 50, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 140}, "ticks": {"potency": 30, "immediate": false, "count": 5, "intervalMs": 3000}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "circle_of_scorn", "at": "press", "durationMs": 15000}], "preservesCombo": true, "panel": "ogcd", "short": "CoS", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5},
+  {"id": "intervene", "gameId": 16461, "iconId": 2520, "name": "Intervene", "kind": "ogcd", "learnedAt": 66, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 2, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 150}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "Int", "tone": "utility", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 6},
+  {"id": "shield_lob", "gameId": 24, "iconId": 164, "name": "Shield Lob", "kind": "gcd", "category": "weaponskill", "learnedAt": 15, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 100}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "SL", "tone": "utility", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 1},
+  {"id": "total_eclipse", "gameId": 7381, "iconId": 2511, "name": "Total Eclipse", "kind": "gcd", "category": "weaponskill", "learnedAt": 6, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 120}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "situational", "short": "TE", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "prominence", "gameId": 16457, "iconId": 2516, "name": "Prominence", "kind": "gcd", "category": "weaponskill", "learnedAt": 40, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100, "combo": 220}, "combo": "total_eclipse", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "mp", "amount": 500, "at": "impact", "onCombo": true}, {"type": "grantStatus", "status": "divine_might", "at": "press", "durationMs": 30000}], "preservesCombo": false, "panel": "situational", "short": "Pro", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "holy_circle", "gameId": 16458, "iconId": 2517, "name": "Holy Circle", "kind": "gcd", "category": "spell", "learnedAt": 72, "castMs": 1500, "recastMs": 2500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100}, "variants": [{"status": "divine_might", "potency": 250, "instant": true}, {"status": "requiescat", "potency": 350, "instant": true}], "costs": [{"type": "gauge", "gauge": "mp", "amount": 1000}], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "HC", "tone": "mp", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4}
+ ]
+}

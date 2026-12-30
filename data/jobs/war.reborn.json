@@ -1,0 +1,112 @@
+{
+ "schemaVersion": 1,
+ "job": "WAR",
+ "name": "Warrior",
+ "gearClass": "fending",
+ "logName": "Warrior",
+ "patch": "7.5",
+ "mode": "reborn",
+ "validForLevels": [
+  100,
+  100
+ ],
+ "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. Checked against the game's own tables with `npm run check-jobs`.",
+ "sources": [
+  "https://na.finalfantasyxiv.com/jobguide/warrior/",
+  "https://github.com/xivapi/ffxiv-datamining (Action.csv, ActionTransient.csv, Status.csv)",
+  "https://github.com/xiv-gear-planner/gear-planner (Warrior simulator)"
+ ],
+ "comboTimeoutMs": 30000,
+ "gauges": [
+  {
+   "id": "beast",
+   "max": 100,
+   "start": 0,
+   "color": "#e0803a"
+  }
+ ],
+ "statuses": [
+  {
+   "id": "surging_tempest",
+   "damageMultiplier": 1.1,
+   "color": "#f08a3c",
+   "iconId": 212561
+  },
+  {
+   "id": "inner_release",
+   "maxStacks": 3,
+   "color": "#d9435f",
+   "iconId": 217249
+  },
+  {
+   "id": "nascent_chaos",
+   "readyFor": [
+    "inner_chaos",
+    "chaotic_cyclone"
+   ],
+   "color": "#7a5bd6",
+   "iconId": 212560
+  },
+  {
+   "id": "burgeoning_fury",
+   "maxStacks": 3
+  },
+  {
+   "id": "wrathful",
+   "readyFor": [
+    "primal_wrath"
+   ],
+   "color": "#4f8fd0",
+   "iconId": 212571
+  },
+  {
+   "id": "primal_rend_ready",
+   "readyFor": [
+    "primal_rend"
+   ],
+   "color": "#b8325f",
+   "iconId": 212566
+  },
+  {
+   "id": "primal_ruination_ready",
+   "readyFor": [
+    "primal_ruination"
+   ],
+   "color": "#4cc2ad",
+   "iconId": 212569
+  }
+ ],
+ "defaults": {
+  "animationLockMs": 600,
+  "applicationDelayMs": 600,
+  "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+ },
+ "autoAttack": {
+  "potency": 90
+ },
+ "stats": {
+  "mainStatModifier": 105,
+  "attackPowerModifier": 190
+ },
+ "actions": [
+  {"id": "heavy_swing", "gameId": 31, "iconId": 260, "name": "Heavy Swing", "kind": "gcd", "category": "weaponskill", "learnedAt": 1, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 240}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "main", "short": "HS", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 1},
+  {"id": "maim", "gameId": 37, "iconId": 255, "name": "Maim", "kind": "gcd", "category": "weaponskill", "learnedAt": 4, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 190, "combo": 340}, "combo": "heavy_swing", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "beast", "amount": 10, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "Ma", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "storms_path", "gameId": 42, "iconId": 258, "name": "Storm's Path", "kind": "gcd", "category": "weaponskill", "learnedAt": 26, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 220, "combo": 500}, "combo": "maim", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "beast", "amount": 20, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "SP", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "storms_eye", "gameId": 45, "iconId": 264, "name": "Storm's Eye", "kind": "gcd", "category": "weaponskill", "learnedAt": 50, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 220, "combo": 500}, "combo": "maim", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "beast", "amount": 10, "at": "impact", "onCombo": true}, {"type": "grantStatus", "status": "surging_tempest", "at": "press", "durationMs": 30000, "extendToMaxMs": 60000}], "preservesCombo": false, "panel": "main", "short": "SE", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "fell_cleave", "gameId": 3549, "iconId": 2557, "name": "Fell Cleave", "kind": "gcd", "category": "weaponskill", "learnedAt": 54, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 580}, "sureHit": {"during": "inner_release"}, "blockedBy": ["nascent_chaos"], "costs": [{"type": "gauge", "gauge": "beast", "amount": 50, "freeWith": "inner_release"}], "requires": [], "effects": [{"type": "grantStatus", "status": "burgeoning_fury", "at": "press", "durationMs": 30000, "during": "inner_release", "addsStacks": {"max": 3, "becomes": "wrathful", "durationMs": 30000}}, {"type": "reduceCooldown", "action": "infuriate", "ms": 5000, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "FC", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5},
+  {"id": "inner_chaos", "gameId": 16465, "iconId": 2568, "name": "Inner Chaos", "kind": "gcd", "category": "weaponskill", "learnedAt": 80, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 700}, "sureHit": true, "replaces": "fell_cleave", "costs": [{"type": "gauge", "gauge": "beast", "amount": 50}], "requires": [{"type": "status", "status": "nascent_chaos"}], "effects": [{"type": "consumeStatus", "status": "nascent_chaos", "stacks": 1, "at": "press"}, {"type": "reduceCooldown", "action": "infuriate", "ms": 5000, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "IC", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 6},
+  {"id": "primal_rend", "gameId": 25753, "iconId": 2571, "name": "Primal Rend", "kind": "gcd", "category": "weaponskill", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 20, "radiusYalms": 5, "falloff": 0.5, "potency": {"base": 720}, "sureHit": true, "note": "Has a longer animation lock in the game. The exact time is still to be measured.", "costs": [], "requires": [{"type": "status", "status": "primal_rend_ready"}], "effects": [{"type": "consumeStatus", "status": "primal_rend_ready", "stacks": 1, "at": "press"}, {"type": "grantStatus", "status": "primal_ruination_ready", "at": "press", "durationMs": 20000}], "preservesCombo": true, "panel": "main", "short": "PR", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 7},
+  {"id": "primal_ruination", "gameId": 36925, "iconId": 2050, "name": "Primal Ruination", "kind": "gcd", "category": "weaponskill", "learnedAt": 100, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 3, "radiusYalms": 5, "falloff": 0.5, "potency": {"base": 800}, "sureHit": true, "replaces": "primal_rend", "costs": [], "requires": [{"type": "status", "status": "primal_ruination_ready"}], "effects": [{"type": "consumeStatus", "status": "primal_ruination_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "PRu", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 8},
+  {"id": "inner_release", "gameId": 7389, "iconId": 2564, "name": "Inner Release", "kind": "ogcd", "learnedAt": 70, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "inner_release", "at": "press", "durationMs": 15000, "stacks": 3}, {"type": "grantStatus", "status": "surging_tempest", "at": "press", "durationMs": 10000, "extendToMaxMs": 60000, "onlyExtends": true}, {"type": "grantStatus", "status": "primal_rend_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "IR", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "primal_wrath", "gameId": 36924, "iconId": 2574, "name": "Primal Wrath", "kind": "ogcd", "learnedAt": 96, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0.5, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "wrathful"}], "effects": [{"type": "consumeStatus", "status": "wrathful", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "PW", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "infuriate", "needsCombat": true, "gameId": 52, "iconId": 2555, "name": "Infuriate", "kind": "ogcd", "learnedAt": 50, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 2, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "beast", "amount": 50, "at": "press"}, {"type": "grantStatus", "status": "nascent_chaos", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "Inf", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 3},
+  {"id": "upheaval", "gameId": 7387, "iconId": 2562, "name": "Upheaval", "kind": "ogcd", "learnedAt": 64, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "recastGroup": "upheaval", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 420}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "Uph", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "onslaught", "gameId": 7386, "iconId": 2561, "name": "Onslaught", "kind": "ogcd", "learnedAt": 62, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 3, "animationLockMs": 800, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 150}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "Ons", "tone": "utility", "unverified": ["applicationDelayMs"], "panelOrder": 5},
+  {"id": "tomahawk", "gameId": 46, "iconId": 261, "name": "Tomahawk", "kind": "gcd", "category": "weaponskill", "learnedAt": 15, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 150}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "Tom", "tone": "utility", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 1},
+  {"id": "overpower", "gameId": 41, "iconId": 254, "name": "Overpower", "kind": "gcd", "category": "weaponskill", "learnedAt": 10, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 110}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "situational", "short": "Ovp", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "mythril_tempest", "gameId": 16462, "iconId": 2565, "name": "Mythril Tempest", "kind": "gcd", "category": "weaponskill", "learnedAt": 40, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100, "combo": 140}, "combo": "overpower", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "beast", "amount": 20, "at": "impact", "onCombo": true}, {"type": "grantStatus", "status": "surging_tempest", "at": "press", "durationMs": 30000, "extendToMaxMs": 60000}], "preservesCombo": false, "panel": "situational", "short": "MT", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "decimate", "gameId": 3550, "iconId": 2558, "name": "Decimate", "kind": "gcd", "category": "weaponskill", "learnedAt": 60, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 180}, "sureHit": {"during": "inner_release"}, "blockedBy": ["nascent_chaos"], "costs": [{"type": "gauge", "gauge": "beast", "amount": 50, "freeWith": "inner_release"}], "requires": [], "effects": [{"type": "grantStatus", "status": "burgeoning_fury", "at": "press", "durationMs": 30000, "during": "inner_release", "addsStacks": {"max": 3, "becomes": "wrathful", "durationMs": 30000}}, {"type": "reduceCooldown", "action": "infuriate", "ms": 5000, "at": "press"}], "preservesCombo": true, "panel": "situational", "short": "Dec", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "chaotic_cyclone", "gameId": 16463, "iconId": 2566, "name": "Chaotic Cyclone", "kind": "gcd", "category": "weaponskill", "learnedAt": 72, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 200}, "sureHit": true, "replaces": "decimate", "costs": [{"type": "gauge", "gauge": "beast", "amount": 50}], "requires": [{"type": "status", "status": "nascent_chaos"}], "effects": [{"type": "consumeStatus", "status": "nascent_chaos", "stacks": 1, "at": "press"}, {"type": "reduceCooldown", "action": "infuriate", "ms": 5000, "at": "press"}], "preservesCombo": true, "panel": "situational", "short": "CC", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5},
+  {"id": "orogeny", "gameId": 25752, "iconId": 2570, "name": "Orogeny", "kind": "ogcd", "learnedAt": 86, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "recastGroup": "upheaval", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 150}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "Oro", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 6}
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "schemaVersion": 1,
+ "job": "GNB",
+ "name": "Gunbreaker",
+ "gearClass": "fending",
+ "logName": "Gunbreaker",
+ "patch": "7.5",
+ "mode": "reborn",
+ "validForLevels": [
+  100,
+  100
+ ],
+ "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. Checked against the game's own tables with `npm run check-jobs`.",
+ "sources": [
+  "https://na.finalfantasyxiv.com/jobguide/gunbreaker/",
+  "https://github.com/xivapi/ffxiv-datamining (Action.csv, ActionTransient.csv, Status.csv)",
+  "https://github.com/xiv-gear-planner/gear-planner (Gunbreaker simulator)"
+ ],
+ "comboTimeoutMs": 30000,
+ "gauges": [
+  {
+   "id": "cartridges",
+   "short": "Carts",
+   "max": 3,
+   "highest": 6,
+   "start": 0,
+   "color": "#5aa9e6"
+  }
+ ],
+ "statuses": [
+  {
+   "id": "no_mercy",
+   "damageMultiplier": 1.2,
+   "color": "#e0803a",
+   "iconId": 213601
+  },
+  {
+   "id": "bloodfest",
+   "raisesMax": {
+    "cartridges": 6
+   },
+   "color": "#d9435f",
+   "iconId": 213623
+  },
+  {
+   "id": "ready_to_break",
+   "readyFor": [
+    "sonic_break"
+   ],
+   "color": "#b8325f",
+   "iconId": 213622
+  },
+  {
+   "id": "ready_to_reign",
+   "readyFor": [
+    "reign_of_beasts"
+   ],
+   "color": "#7a5bd6",
+   "iconId": 213621
+  },
+  {
+   "id": "ready_to_rip",
+   "readyFor": [
+    "jugular_rip"
+   ],
+   "color": "#4cc2ad",
+   "iconId": 213611,
+   "endsOnWeaponskill": true
+  },
+  {
+   "id": "ready_to_tear",
+   "readyFor": [
+    "abdomen_tear"
+   ],
+   "color": "#3fa08f",
+   "iconId": 213612,
+   "endsOnWeaponskill": true
+  },
+  {
+   "id": "ready_to_gouge",
+   "readyFor": [
+    "eye_gouge"
+   ],
+   "color": "#6fd6c4",
+   "iconId": 213613,
+   "endsOnWeaponskill": true
+  },
+  {
+   "id": "ready_to_blast",
+   "readyFor": [
+    "hypervelocity"
+   ],
+   "color": "#4f8fd0",
+   "iconId": 213618,
+   "endsOnWeaponskill": true
+  },
+  {
+   "id": "ready_to_raze",
+   "readyFor": [
+    "fated_brand"
+   ],
+   "color": "#8fb7ea",
+   "iconId": 213620,
+   "endsOnWeaponskill": true
+  },
+  {
+   "id": "sonic_break",
+   "debuff": true,
+   "color": "#c7a13a",
+   "iconId": 213607
+  },
+  {
+   "id": "bow_shock",
+   "debuff": true,
+   "color": "#9b8b5c",
+   "iconId": 213608
+  }
+ ],
+ "defaults": {
+  "animationLockMs": 600,
+  "applicationDelayMs": 600,
+  "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+ },
+ "autoAttack": {
+  "potency": 90
+ },
+ "stats": {
+  "mainStatModifier": 100,
+  "attackPowerModifier": 190
+ },
+ "actions": [
+  {"id": "keen_edge", "gameId": 16137, "iconId": 3401, "name": "Keen Edge", "kind": "gcd", "category": "weaponskill", "learnedAt": 1, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 300}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "main", "short": "KE", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 1},
+  {"id": "brutal_shell", "gameId": 16139, "iconId": 3403, "name": "Brutal Shell", "kind": "gcd", "category": "weaponskill", "learnedAt": 4, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 240, "combo": 380}, "combo": "keen_edge", "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "main", "short": "BrS", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "solid_barrel", "gameId": 16145, "iconId": 3409, "name": "Solid Barrel", "kind": "gcd", "category": "weaponskill", "learnedAt": 26, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 240, "combo": 460}, "combo": "brutal_shell", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "cartridges", "amount": 1, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "SB", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "burst_strike", "gameId": 16162, "iconId": 3426, "name": "Burst Strike", "kind": "gcd", "category": "weaponskill", "learnedAt": 30, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 420}, "costs": [{"type": "gauge", "gauge": "cartridges", "amount": 1}], "requires": [], "effects": [{"type": "grantStatus", "status": "ready_to_blast", "at": "press", "durationMs": 10000}], "preservesCombo": true, "panel": "main", "short": "BuS", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "gnashing_fang", "gameId": 16146, "iconId": 3410, "name": "Gnashing Fang", "kind": "gcd", "category": "weaponskill", "learnedAt": 60, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "cooldownMs": 30000, "charges": 2, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 440}, "comboTrack": "gnashing", "costs": [{"type": "gauge", "gauge": "cartridges", "amount": 1}], "requires": [], "effects": [{"type": "grantStatus", "status": "ready_to_rip", "at": "press", "durationMs": 10000}], "preservesCombo": true, "panel": "main", "short": "GF", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5},
+  {"id": "savage_claw", "gameId": 16147, "iconId": 3411, "name": "Savage Claw", "kind": "gcd", "category": "weaponskill", "learnedAt": 60, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 500}, "combo": "gnashing_fang", "comboTrack": "gnashing", "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "ready_to_tear", "at": "press", "durationMs": 10000}], "preservesCombo": true, "panel": "main", "short": "SC", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 6},
+  {"id": "wicked_talon", "gameId": 16150, "iconId": 3414, "name": "Wicked Talon", "kind": "gcd", "category": "weaponskill", "learnedAt": 60, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 560}, "combo": "savage_claw", "comboTrack": "gnashing", "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "ready_to_gouge", "at": "press", "durationMs": 10000}], "preservesCombo": true, "panel": "main", "short": "WT", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 7},
+  {"id": "double_down", "gameId": 25760, "iconId": 3432, "name": "Double Down", "kind": "gcd", "category": "weaponskill", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "cooldownMs": 60000, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0.15, "potency": {"base": 1000}, "costs": [{"type": "gauge", "gauge": "cartridges", "amount": 2}], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "DD", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 8},
+  {"id": "sonic_break", "gameId": 16153, "iconId": 3417, "name": "Sonic Break", "kind": "gcd", "category": "weaponskill", "learnedAt": 54, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 340}, "ticks": {"potency": 120, "immediate": false, "count": 5, "intervalMs": 3000}, "costs": [], "requires": [{"type": "status", "status": "ready_to_break"}], "effects": [{"type": "consumeStatus", "status": "ready_to_break", "stacks": 1, "at": "press"}, {"type": "grantStatus", "status": "sonic_break", "at": "press", "durationMs": 15000}], "preservesCombo": true, "panel": "main", "short": "SoB", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 9},
+  {"id": "reign_of_beasts", "gameId": 36937, "iconId": 3437, "name": "Reign of Beasts", "kind": "gcd", "category": "weaponskill", "learnedAt": 100, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 3, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 800}, "comboTrack": "reign", "costs": [], "requires": [{"type": "status", "status": "ready_to_reign"}], "effects": [{"type": "consumeStatus", "status": "ready_to_reign", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "RoB", "tone": "ability", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 10},
+  {"id": "noble_blood", "gameId": 36938, "iconId": 3438, "name": "Noble Blood", "kind": "gcd", "category": "weaponskill", "learnedAt": 100, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 3, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 900}, "combo": "reign_of_beasts", "comboTrack": "reign", "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "NB", "tone": "ability", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 11},
+  {"id": "lion_heart", "gameId": 36939, "iconId": 3439, "name": "Lion Heart", "kind": "gcd", "category": "weaponskill", "learnedAt": 100, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "aoe", "rangeYalms": 3, "radiusYalms": 5, "falloff": 0.6, "potency": {"base": 1000}, "combo": "noble_blood", "comboTrack": "reign", "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "LH", "tone": "ability", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 12},
+  {"id": "no_mercy", "gameId": 16138, "iconId": 3402, "name": "No Mercy", "kind": "ogcd", "learnedAt": 2, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "no_mercy", "at": "press", "durationMs": 20000}, {"type": "grantStatus", "status": "ready_to_break", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "NM", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "bloodfest", "gameId": 16164, "iconId": 3428, "name": "Bloodfest", "kind": "ogcd", "learnedAt": 76, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "bloodfest", "at": "press", "durationMs": 30000}, {"type": "changeGauge", "gauge": "cartridges", "amount": 3, "at": "press"}, {"type": "grantStatus", "status": "ready_to_reign", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "Bf", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 2},
+  {"id": "jugular_rip", "gameId": 16156, "iconId": 3420, "name": "Jugular Rip", "kind": "ogcd", "learnedAt": 70, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "continuation", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 5, "radiusYalms": 0, "potency": {"base": 220}, "costs": [], "requires": [{"type": "status", "status": "ready_to_rip"}], "effects": [{"type": "consumeStatus", "status": "ready_to_rip", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "JR", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "abdomen_tear", "gameId": 16157, "iconId": 3421, "name": "Abdomen Tear", "kind": "ogcd", "learnedAt": 70, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "continuation", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 5, "radiusYalms": 0, "potency": {"base": 260}, "costs": [], "requires": [{"type": "status", "status": "ready_to_tear"}], "effects": [{"type": "consumeStatus", "status": "ready_to_tear", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "AT", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "eye_gouge", "gameId": 16158, "iconId": 3422, "name": "Eye Gouge", "kind": "ogcd", "learnedAt": 70, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "continuation", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 5, "radiusYalms": 0, "potency": {"base": 300}, "costs": [], "requires": [{"type": "status", "status": "ready_to_gouge"}], "effects": [{"type": "consumeStatus", "status": "ready_to_gouge", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "EG", "tone": "burst", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5},
+  {"id": "hypervelocity", "gameId": 25759, "iconId": 3431, "name": "Hypervelocity", "kind": "ogcd", "learnedAt": 86, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "continuation", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 5, "radiusYalms": 0, "potency": {"base": 180}, "costs": [], "requires": [{"type": "status", "status": "ready_to_blast"}], "effects": [{"type": "consumeStatus", "status": "ready_to_blast", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "Hyp", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 6},
+  {"id": "blasting_zone", "gameId": 16165, "iconId": 3429, "name": "Blasting Zone", "kind": "ogcd", "learnedAt": 80, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 800}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "BZ", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 7},
+  {"id": "bow_shock", "gameId": 16159, "iconId": 3423, "name": "Bow Shock", "kind": "ogcd", "learnedAt": 62, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 150}, "ticks": {"potency": 60, "immediate": false, "count": 5, "intervalMs": 3000}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "bow_shock", "at": "press", "durationMs": 15000}], "preservesCombo": true, "panel": "ogcd", "short": "BoS", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 8},
+  {"id": "trajectory", "gameId": 36934, "iconId": 3434, "name": "Trajectory", "kind": "ogcd", "learnedAt": 56, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 2, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "Traj", "tone": "utility", "unverified": ["animationLockMs"], "panelOrder": 9},
+  {"id": "lightning_shot", "gameId": 16143, "iconId": 3407, "name": "Lightning Shot", "kind": "gcd", "category": "weaponskill", "learnedAt": 15, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 720, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 150}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "LS", "tone": "utility", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "demon_slice", "gameId": 16141, "iconId": 3405, "name": "Demon Slice", "kind": "gcd", "category": "weaponskill", "learnedAt": 10, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "situational", "short": "DS", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 2},
+  {"id": "demon_slaughter", "gameId": 16149, "iconId": 3413, "name": "Demon Slaughter", "kind": "gcd", "category": "weaponskill", "learnedAt": 40, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100, "combo": 160}, "combo": "demon_slice", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "cartridges", "amount": 1, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "situational", "short": "DSl", "tone": "combo", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 3},
+  {"id": "fated_circle", "gameId": 16163, "iconId": 3427, "name": "Fated Circle", "kind": "gcd", "category": "weaponskill", "learnedAt": 72, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 300}, "costs": [{"type": "gauge", "gauge": "cartridges", "amount": 1}], "requires": [], "effects": [{"type": "grantStatus", "status": "ready_to_raze", "at": "press", "durationMs": 10000}], "preservesCombo": true, "panel": "situational", "short": "FCi", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 4},
+  {"id": "fated_brand", "gameId": 36936, "iconId": 3436, "name": "Fated Brand", "kind": "ogcd", "learnedAt": 96, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "continuation", "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 120}, "costs": [], "requires": [{"type": "status", "status": "ready_to_raze"}], "effects": [{"type": "consumeStatus", "status": "ready_to_raze", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "situational", "short": "FB", "tone": "blood", "unverified": ["animationLockMs", "applicationDelayMs"], "panelOrder": 5}
+ ]
+}

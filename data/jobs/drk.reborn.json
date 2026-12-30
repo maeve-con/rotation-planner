@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "job": "DRK",
+  "name": "Dark Knight",
+  "gearClass": "fending",
+  "logName": "DarkKnight",
   "patch": "7.5",
   "mode": "reborn",
   "validForLevels": [
@@ -18,7 +21,7 @@
   "comboTimeoutMs": 30000,
   "gauges": [
     {
-      "id": "mp",
+      "id": "mp", "color": "#8c9cff",
       "max": 10000,
       "start": 10000,
       "passiveRegen": {
@@ -27,7 +30,7 @@
       }
     },
     {
-      "id": "blood",
+      "id": "blood", "color": "#e2606b",
       "max": 100,
       "start": 0
     }
