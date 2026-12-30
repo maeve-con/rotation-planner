@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "umad-placeholder",
+  "name": "UMAD (placeholder timings)",
+  "source": "preset",
+  "provisional": true,
+  "note": "Phase names are real. Every time in this file is made up until the FF Logs script has been run.",
+  "levelSync": 100,
+  "itemLevelSync": 795,
+  "durationMs": 720000,
+  "phases": [
+    {
+      "id": "p1",
+      "name": "P1: Kefka",
+      "startMs": 0,
+      "endMs": 110000
+    },
+    {
+      "id": "p2",
+      "name": "P2: God Kefka",
+      "startMs": 120000,
+      "endMs": 250000
+    },
+    {
+      "id": "p3",
+      "name": "P3: Exdeath and Chaos",
+      "startMs": 265000,
+      "endMs": 410000
+    },
+    {
+      "id": "p4",
+      "name": "P4: Kefka Says",
+      "startMs": 425000,
+      "endMs": 550000
+    },
+    {
+      "id": "p5",
+      "name": "P5: Ultimate Kefka",
+      "startMs": 570000,
+      "endMs": 720000
+    }
+  ],
+  "targets": [
+    {
+      "id": "kefka",
+      "name": "Kefka",
+      "targetable": [
+        {
+          "startMs": 0,
+          "endMs": 110000
+        },
+        {
+          "startMs": 120000,
+          "endMs": 250000
+        },
+        {
+          "startMs": 425000,
+          "endMs": 550000
+        },
+        {
+          "startMs": 570000,
+          "endMs": 720000
+        }
+      ]
+    },
+    {
+      "id": "exdeath",
+      "name": "Exdeath",
+      "targetable": [
+        {
+          "startMs": 265000,
+          "endMs": 410000
+        }
+      ]
+    },
+    {
+      "id": "chaos",
+      "name": "Chaos",
+      "targetable": [
+        {
+          "startMs": 265000,
+          "endMs": 410000
+        }
+      ]
+    }
+  ],
+  "locks": [
+    { "name": "Epic Hero or Fated Hero", "startMs": 268000, "endMs": 307000 },
+    { "name": "Epic Hero or Fated Hero", "startMs": 383000, "endMs": 410000 }
+  ],
+  "bossCasts": []
+}

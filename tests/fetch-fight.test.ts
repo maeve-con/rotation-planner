@@ -1,0 +1,130 @@
+// Runs the real script against a fake FF Logs server.
+import { execFile } from "node:child_process";
+import { appendFileSync } from "node:fs";
+import { mkdtemp, readFile, readdir } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { FightSchema } from "../src/engine/types";
+import { targetWindows } from "../tools/convert-fight.mjs";
+import { downloadFight, parseLink } from "../tools/download-fight.mjs";
+
+let server: Server, host: string, sawSecretInUrl = false, withTargetability = true;
+const T0 = 1000;
+const hit = (t: number, src: number, tgt: number, ability: number, packetID: number, delay: number) => [
+  { type: "calculateddamage", timestamp: T0 + t, sourceID: src, targetID: tgt, abilityGameID: ability, packetID },
+  { type: "damage", timestamp: T0 + t + delay, sourceID: src, targetID: tgt, abilityGameID: ability, packetID, amount: 1000 },
+];
+const damage = [...hit(0, 1, 10, 7392, 1, 800), ...hit(2500, 1, 10, 7392, 2, 802), ...hit(5000, 1, 10, 3617, 3, 580), ...hit(6800, 5, 10, 17904, 4, 700), ...hit(20_000, 2, 11, 99, 5, 600), ...hit(22_000, 2, 11, 99, 6, 600)];
+
+beforeAll(async () => {
+  server = createServer(async (req, res) => {
+    let body = "";
+    for await (const c of req) body += c;
+    if (/s3cret/.test(req.url!)) sawSecretInUrl = true;
+    const send = (x: unknown) => res.end(JSON.stringify(x));
+    if (req.url === "/oauth/token") return req.headers.authorization === `Basic ${btoa("id:s3cret")}` ? send({ access_token: "tok" }) : ((res.statusCode = 401), res.end());
+    const { query, variables } = JSON.parse(body);
+    if (process.env.SAVE_QUERIES) appendFileSync(process.env.SAVE_QUERIES, JSON.stringify({ query, variables }) + "\n");
+    // FF Logs refuses variables that are declared but not used, or sent but not declared.
+    const declared = [...query.slice(0, query.indexOf("{")).matchAll(/\$(\w+):/g)].map((m: RegExpMatchArray) => m[1]!);
+    const unused = declared.filter((v) => query.split(new RegExp(`\\$${v}\\b`)).length < 3);
+    const extra = Object.keys(variables).filter((v) => !declared.includes(v));
+    if (unused.length || extra.length) return send({ errors: [{ message: `Variable "$${[...unused, ...extra][0]}" is never used.` }] });
+    const report = (r: unknown) => send({ data: { reportData: { report: r } } });
+    if (query.includes("masterData")) return report({
+      phases: [{ encounterID: 7, phases: [{ id: 1, name: "P1: Kefka" }, { id: 2, name: "P2: God Kefka" }] }],
+      fights: [{ id: 8, name: "Dancing Mad", kill: true, encounterID: 7, startTime: T0, endTime: T0 + 40_000, friendlyPlayers: [1, 2], phaseTransitions: [{ id: 1, startTime: T0 }, { id: 2, startTime: T0 + 15_000 }] }],
+      masterData: {
+        actors: [{ id: 1, name: "Secret Tankname", type: "Player", subType: "DarkKnight" }, { id: 2, name: "Other Person", type: "Player", subType: "Monk" }, { id: 5, name: "Esteem", type: "Pet", petOwner: 1 }, { id: 10, name: "Kefka", type: "NPC" }, { id: 11, name: "Kefka", type: "NPC" }],
+        abilities: [{ gameID: 7392, name: "Bloodspiller" }, { gameID: 3617, name: "Hard Slash" }, { gameID: 17904, name: "Abyssal Drain" }, { gameID: 50, name: "Light of Judgment" }, { gameID: 99, name: "x" }, { gameID: 1004192, name: "Epic Hero" }, { gameID: 1004194, name: "Fated Hero" }],
+      },
+    });
+    const page = (data: unknown[], next: number | null = null) => report({ events: { data, nextPageTimestamp: next } });
+    if (query.includes("DamageDone")) return variables.from === T0 ? page(damage.slice(0, 5), T0 + 4000) : page(damage.slice(5));
+    if (query.includes("targetabilityupdate")) return page(withTargetability && query.includes("hostilityType:Enemies") ? [{ type: "targetabilityupdate", timestamp: T0 + 12_000, sourceID: 10, targetID: 10, targetable: 0 }, { type: "targetabilityupdate", timestamp: T0 + 18_000, sourceID: 11, targetID: 11, targetable: 1 }] : []);
+    if (query.includes("ability.id in (1004192,1004194)")) return page(query.includes("hostilityType:Friendlies") ? [] : [
+      { type: "applydebuff", timestamp: T0 + 19_000, sourceID: 10, targetID: 1, abilityGameID: 1004192 }, { type: "applydebuff", timestamp: T0 + 19_000, sourceID: 10, targetID: 2, abilityGameID: 1004194 },
+      { type: "removedebuff", timestamp: T0 + 25_000, sourceID: 10, targetID: 1, abilityGameID: 1004192 }, { type: "applydebuff", timestamp: T0 + 35_000, sourceID: 10, targetID: 1, abilityGameID: 1004194 }]);
+    if (query.includes("Enemies")) return page([{ type: "begincast", timestamp: T0 + 8000, sourceID: 10, abilityGameID: 50 }, { type: "cast", timestamp: T0 + 12_000, sourceID: 10, abilityGameID: 50 }]);
+    return page([{ type: "cast", timestamp: T0, sourceID: 1, abilityGameID: 7392 }]);
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  host = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+});
+afterAll(() => server.close());
+
+async function run(secret = "s3cret", ...extra: string[]) {
+  const dir = await mkdtemp(join(tmpdir(), "rp-"));
+  const env = { ...process.env, FFLOGS_CLIENT_ID: "id", FFLOGS_CLIENT_SECRET: secret, FFLOGS_TEST_HOST: host, FFLOGS_TEST_OUT: dir };
+  const r = await new Promise<{ code: number; text: string }>((done) =>
+    execFile("node", ["tools/fetch-fight.mjs", "https://www.fflogs.com/reports/MLnkgjXYfQJqmD6x?fight=8&type=damage-done", ...extra], { env }, (e, o, s) => done({ code: e ? 1 : 0, text: o + s })));
+  const files = Object.fromEntries(await Promise.all((await readdir(dir)).map(async (f) => [f.split(".").at(-2)!, await readFile(join(dir, f), "utf8")])));
+  return { ...r, files };
+}
+
+it("builds a fight the planner accepts, with delays and no names", async () => {
+  const { files, text } = await run();
+  const fight = FightSchema.parse(JSON.parse(files.fight!));
+  expect(fight.phases).toEqual([{ id: "p1", name: "P1: Kefka", startMs: 0, endMs: 15_000 }, { id: "p2", name: "P2: God Kefka", startMs: 15_000, endMs: 40_000 }]);
+  expect(fight.targets.map((t) => [t.id, t.targetable])).toEqual([["kefka", [{ startMs: 0, endMs: 12_000 }]], ["kefka-2", [{ startMs: 18_000, endMs: 40_000 }]]]);
+  expect(fight.bossCasts).toEqual([{ name: "Light of Judgment", startMs: 8000, endMs: 12_000 }]);
+  // Only this player's debuffs. One that never drops lasts to the end.
+  expect(fight.locks).toEqual([{ name: "Epic Hero", startMs: 19_000, endMs: 25_000 }, { name: "Fated Hero", startMs: 35_000, endMs: 40_000 }]);
+  const report = JSON.parse(files.report!);
+  expect(report.damageDelays).toMatchObject([{ name: "Bloodspiller", samples: 2, minMs: 800, maxMs: 802 }, { name: "Hard Slash", medianMs: 580 }]);
+  expect(report.petDamageDelays).toMatchObject([{ name: "Abyssal Drain", medianMs: 700 }]);
+  expect(files.fight! + files.report! + text).not.toMatch(/Tankname|Other Person|s3cret/);
+  expect(sawSecretInUrl).toBe(false);
+});
+it("says when downtime is only a guess", async () => {
+  withTargetability = false;
+  const { text, files } = await run();
+  expect(text).toMatch(/guessed from gaps/);
+  expect(JSON.parse(files.fight!).targets[0].targetable[0].startMs).toBe(0);
+  withTargetability = true;
+});
+it("a boss with no 'gone' event leaves at its last hit, not at the end of the fight", () => {
+  const t = (enemyId: number, on: boolean, at: number) => ({ targetID: enemyId, targetable: on, t: at });
+  const windows = (enemyId: number, hitTimes: number[], ...events: object[]) =>
+    targetWindows({ enemyId, targetability: events, hitTimes, durationMs: 1_115_300, lastPartyHit: 1_115_000 }).windows;
+  // As in UMAD: phase 2 Kefka appears at 3:29.2 and never gets the event.
+  expect(windows(2, [212_000, 420_000], t(2, true, 209_200))).toEqual([{ startMs: 209_200, endMs: 420_001 }]);
+  // The last boss is still being hit when the fight ends.
+  expect(windows(6, [900_000, 1_114_000], t(6, true, 897_000))).toEqual([{ startMs: 897_000, endMs: 1_115_300 }]);
+  // First seen leaving, long after the pull: it wasn't there from the start.
+  expect(windows(7, [500_000, 510_000], t(7, false, 520_000))).toEqual([{ startMs: 500_000, endMs: 520_000 }]);
+});
+it("a wrong key gives a clear message", async () => {
+  expect(await run("nope")).toMatchObject({ code: 1, text: expect.stringMatching(/refused the key/) });
+});
+it("a stray word after the link says what's wrong", async () => {
+  const r = await run("s3cret", "v");
+  expect(r.text).toMatch(/"v" isn't a job in that fight. Jobs there: DarkKnight, Monk/);
+  expect(r.text).not.toMatch(/Tankname|Other Person/);
+});
+
+const CODE = "MLnkgjXYfQJqmD6x";
+it("takes only the code and fight number from a link", () => {
+  for (const l of [`https://www.fflogs.com/reports/${CODE}?fight=8&type=damage-done`, `https://www.fflogs.com/reports/${CODE}#fight=8`, `  fflogs.com/reports/${CODE}?type=x&fight=8`, `https://ja.fflogs.com/reports/${CODE}?fight=8`])
+    expect(parseLink(l)).toEqual({ code: CODE, fightId: 8 });
+});
+it("refuses anything that isn't an FF Logs report link", () => {
+  for (const l of ["", "javascript:alert(1)", "file:///C:/x?fight=8", `https://evil.example/fflogs.com/reports/${CODE}?fight=8`, `https://fflogs.com.evil.example/reports/${CODE}?fight=8`, `https://evilfflogs.com/reports/${CODE}?fight=8`, `https://www.fflogs.com@evil.example/reports/${CODE}?fight=8`, "https://www.fflogs.com/reports/../../x?fight=8"])
+    expect(() => parseLink(l), l).toThrow(/isn't a link to an FF Logs report/);
+  for (const l of [`https://www.fflogs.com/reports/${CODE}`, `https://www.fflogs.com/reports/${CODE}?fight=last`]) expect(() => parseLink(l)).toThrow(/number such as fight=8/);
+});
+it("only sends requests the desktop side allows", async () => {
+  // Same rule as allowed() in src-tauri/src/fflogs.rs. The link's own text never gets into a request.
+  const sent: string[] = [];
+  await downloadFight({
+    link: `https://www.fflogs.com/reports/${CODE}?fight=8&x="){evil}`, job: "DarkKnight",
+    query: async (query: string, variables: object) => { sent.push(query); return (await fetch(`${host}/api/v2/client`, { method: "POST", body: JSON.stringify({ query, variables }) })).json(); },
+  });
+  expect(sent.length).toBeGreaterThan(5);
+  sent.forEach((q) => { expect(q.startsWith("query(") && q.length <= 4000).toBe(true); expect(q).not.toMatch(/evil/); });
+});
+it("shows what FF Logs said when it refuses a request", async () => {
+  await expect(downloadFight({ link: `https://www.fflogs.com/reports/${CODE}?fight=8`, job: "DarkKnight", query: async () => ({ errors: [{ message: "nope" }] }) })).rejects.toThrow("FF Logs: nope");
+});

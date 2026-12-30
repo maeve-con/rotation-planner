@@ -1,0 +1,70 @@
+import { formatTime, gaugeLabel, statusLabel, type Hit, type PetWindow, type StepResult } from "../engine/simulate";
+import type { JobData, Step } from "../engine/types";
+
+export function Inspector({ job, step, result, hits, pet, last, count, onChange, onDelete }: {
+  job: JobData; step: Step | null; result: StepResult | null; hits: Hit[]; pet?: PetWindow; last: StepResult | null; count: number;
+  onChange: (patch: Partial<Step>) => void; onDelete: () => void;
+}) {
+  const at = result ?? last;
+  const a = step && job.actions.find((x) => x.id === step.actionId);
+  const most = result?.maxTargets ?? 1;
+  const mine = step ? hits.filter((h) => h.stepId === step.id) : [];
+  // Anything ready to use goes first.
+  const statuses = (at?.after.statuses ?? [])
+    .map((s) => ({ s, def: job.statuses.find((d) => d.id === s.id) }))
+    .sort((x, y) => Number(!!y.def?.readyFor) - Number(!!x.def?.readyFor));
+  const potency = mine.filter((h) => !h.ghosted).reduce((n, h) => n + h.potency, 0);
+  return (
+    <aside className="inspector" aria-label="Details">
+      <div className="ins-main">
+        {step && result && a ? (
+          <>
+            <strong>{a.name}</strong>
+            <span>at {formatTime(result.pressMs, 2)}</span>
+            {mine.length > 0 && <span>{Math.round(potency)} potency{mine[0] && !mine[0].ghosted && mine.length === 1 ? `, lands ${formatTime(mine[0].impactMs, 2)}` : ""}</span>}
+            <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>
+            {a.shape === "aoe" && !result.problem && (
+              <label title={most > 1 ? undefined : "Only one enemy can be hit when this lands"}>Enemies hit
+                <input type="number" min={1} max={most} disabled={most === 1} value={Math.min(step.targets ?? 1, most)} onChange={(e) => onChange({ targets: Math.max(1, Math.min(most, Math.round(+e.target.value))) })} />
+                {most > 1 && `of ${most}`}
+              </label>
+            )}
+            {pet && (
+              <span className="pet-targets">Enemies hit
+                {pet.actions.map((x, i) => x.aoe && x.startMs !== null && (
+                  <label key={x.name} title={x.maxTargets > 1 ? `Up to ${x.maxTargets} at ${formatTime(x.startMs, 1)}` : "Only one enemy can be hit when this lands"}>{x.name}
+                    <input type="number" min={1} max={x.maxTargets} disabled={x.maxTargets === 1} value={x.targets}
+                      onChange={(e) => onChange({ petTargets: pet.actions.map((_, j) => (i === j ? Math.max(1, Math.min(x.maxTargets, Math.round(+e.target.value))) : step.petTargets?.[j] ?? 1)) })} />
+                  </label>
+                ))}
+              </span>
+            )}
+            {pet?.actions.some((x) => x.lost) && <span className="warn-text">Lost: {pet.actions.filter((x) => x.lost).map((x) => x.name).join(", ")}</span>}
+            {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />Shield breaks</label>}
+            <button onClick={onDelete}>Remove</button>
+          </>
+        ) : count > 1 ? (
+          <><strong>{count} actions selected</strong><button onClick={onDelete}>Remove</button><span>Ctrl+C copies them</span></>
+        ) : <span className="muted">Hover over an action to see its details</span>}
+        {result?.problem && <span className="bad">{result.problem.text}</span>}
+        {result?.warnings.map((w) => <span key={w} className="warn-text">{w}</span>)}
+        {result && result.clipMs > 0 && <span className="warn-text">Clips the GCD by {(result.clipMs / 1000).toFixed(2)}s</span>}
+      </div>
+      {at && (
+        <div className="ins-state">
+          {job.gauges.map((g) => (
+            <span key={g.id} className={`gauge g-${g.id}`}>{gaugeLabel(g.id)} <b>{Math.round(at.after.gauges[g.id] ?? 0).toLocaleString()}</b>
+              <meter min={0} max={g.max} value={at.after.gauges[g.id] ?? 0} />
+            </span>
+          ))}
+          {statuses.map(({ s, def }) => {
+            const left = s.remainingMs < 600_000 ? ` ${(s.remainingMs / 1000).toFixed(1)}s` : "";
+            return def?.readyFor
+              ? <span key={s.id} className="ready" style={{ background: def.color }} title={`Use it with ${def.readyFor.map((id) => job.actions.find((x) => x.id === id)?.name ?? id).join(" or ")}`}><b>{statusLabel(s.id)}: Ready</b>{left}</span>
+              : <span key={s.id} className="status" style={{ color: def?.color }}>{statusLabel(s.id)}{s.stacks > 1 ? ` ×${s.stacks}` : ""}{left}</span>;
+          })}
+        </div>
+      )}
+    </aside>
+  );
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "ghosting-test",
+  "name": "Ghosting test dummy (2:00)",
+  "source": "preset",
+  "provisional": false,
+  "note": "Made-up fight with short, frequent downtime, for testing ghosted hits.",
+  "levelSync": 100,
+  "durationMs": 120000,
+  "phases": [
+    {
+      "id": "all",
+      "name": "Test",
+      "startMs": 0,
+      "endMs": 120000
+    }
+  ],
+  "targets": [
+    {
+      "id": "dummy",
+      "name": "Dummy",
+      "targetable": [
+        {
+          "startMs": 0,
+          "endMs": 20000
+        },
+        {
+          "startMs": 26000,
+          "endMs": 55000
+        },
+        {
+          "startMs": 65000,
+          "endMs": 90500
+        },
+        {
+          "startMs": 95000,
+          "endMs": 120000
+        }
+      ]
+    }
+  ],
+  "bossCasts": [
+    {
+      "name": "Vanish",
+      "startMs": 16000,
+      "endMs": 20000
+    },
+    {
+      "name": "Vanish",
+      "startMs": 51000,
+      "endMs": 55000
+    },
+    {
+      "name": "Vanish",
+      "startMs": 86500,
+      "endMs": 90500
+    }
+  ]
+}

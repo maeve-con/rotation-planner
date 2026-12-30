@@ -1,0 +1,12 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Never commit keys
+.env
+.env.*
+*.local
+
+# Square Enix's artwork. Each person downloads it with: npm run fetch-icons
+src/assets/icons/*.png

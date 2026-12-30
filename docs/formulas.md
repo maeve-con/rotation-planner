@@ -1,0 +1,80 @@
+# How the app calculates damage and timing
+
+Code: `src/engine/damage.ts` and `simulate.ts`. The tests check the numbers here. Formulas come from [Xivgear's source](https://github.com/xiv-gear-planner/gear-planner/blob/main/packages/xivmath/src/xivmath.ts), which credits AkhMorning.
+
+`⌊ ⌋` means round down.
+
+## Stats and level values
+
+The app only does level 100 so far. The constants and stat formulas for every level, with sources, are in [game-formulas.md](game-formulas.md).
+
+Party bonus: Strength × 1.05, rounded down. Spells (Unmend, Unleash, Stalwart Soul) ignore skill speed, so they stay at 2.50s.
+
+## One hit
+
+```
+d = ⌊⌊⌊⌊potency × attack power⌋ × determination⌋ × tenacity⌋ × weapon⌋
+ticks and autos:       d = ⌊d × speed⌋
+potency under 100:     d + 1
+average = d × (1 + crit rate × (crit damage − 1)) × (1 + dh rate × 0.25) × buffs
+```
+
+- **Auto-attacks:** 90 potency every weapon delay. Weapon part is `⌊⌊440 × 105 / 1000 + weapon damage⌋ × delay / 3⌋ / 100`. They count for DPS, not potency or PPS, and only once the row has an action that works.
+- **Living Shadow** (`stats.pet` in the job data; every pet is in [game-formulas.md](game-formulas.md#pets)): about 16% stronger than your own hit at the same potency with the default set (6% if you have Darkside), because attack power uses 237 instead of 190, the weapon part uses 100 instead of 105, and there is no party bonus. Its Strength is `strength − (462 + racial bonus) + 440 + 2`.
+- **AoE:** first target full, each other target `1 − falloff`. "Enemies hit" is capped by how many can be hurt when it lands: bosses up, or 1 while a debuff ties you to one boss.
+- **DoTs (Salted Earth):** a debuff on the boss. The timer runs during downtime, but ticks then do nothing. A phase change removes it, along with any ticks left.
+- **Darkside:** ×1.10. Not applied to the Edge that starts it (assumed) or to Living Shadow.
+
+## Row totals
+
+- PPS = potency / time measured. DPS = damage / time measured. Potency includes Darkside.
+- What you press counts in full as soon as it's placed. Pets, DoT ticks and auto-attacks count one by one as they land, up to the end of the last action. Nothing counts after the end of the fight or section.
+- All rows are measured from the start to the end of the longest row.
+- GCD % = time with a GCD rolling / time with something to hit.
+
+## Default gear: 2.50 relic set
+
+From [Xivgear](https://xivgear.app/sl/d1f62921-5a1d-4e87-b6eb-5739ae6ffa55), read 28 December 2026. Food included.
+
+| Strength | Crit | Det | Direct hit | Skill speed | Tenacity | Weapon | Delay |
+|---|---|---|---|---|---|---|---|
+| 6472 (6795 with party bonus) | 3595 | 3146 | 1230 | 420 | 676 | 158 | 2.96s |
+
+Gives: 27.8% crit at ×1.628, 16.0% direct hit, det ×1.136, tenacity ×1.010, attack power ×28.44, weapon ×2.04.
+
+Weapon damage and delay match the game's Item table (Phantom Guillotine Occultum, item level 795).
+
+**Checks:**
+
+- Hits: 100,000 average hits over 20,000 gear sets (direct, auto, tick, Living Shadow) were run through Xivgear's own functions and ours. No differences, and the GCDs matched too. Five of those values are kept as a test. This checks the formulas, not potencies, delays or buff rules.
+- Whole rotation: Xivgear's simulator gives 27,659 DPS for this set. A simple priority rotation in our engine gives about 26,500 over 6 minutes. Being a little lower makes sense, because ours has no potions and isn't optimised.
+
+## Timing
+
+| Value | Used | Source |
+|---|---|---|
+| Animation lock | 600ms + 100ms ping | Xivgear's standard value. Ping is a setting |
+| Application delay when unknown | 600ms | Xivgear's standard value |
+| Combo timeout | 30s | Not checked in game |
+| MP regen | 200 every 3s | The user, and Xivgear |
+| MP tick timing | Exactly 3s, 6s, 9s… after the start | Simplification. In game it depends on the server tick |
+| Salted Earth | 1 tick at once, then 5 every 3s. The first timed one at 1.5s | [The Balance](https://thebalanceffxiv.com/jobs/tanks/dark-knight/skills-overview). It is random in game, so this is the midpoint |
+| Living Shadow | First action about 6.8s, then every 2.18s: Abyssal Drain, Shadowstride (no damage), Shadowbringer, Edge, Bloodspiller, Disesteem. Leaves after 22s | [The Balance](https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/advanced-guide/) |
+
+### Application delays
+
+| Action | ms | Action | ms |
+|---|---|---|---|
+| Hard Slash | 580 | Disesteem | 1650 |
+| Syphon Strike | 620 | Edge of Shadow | 620 |
+| Souleater | 620 | Shadowbringer | 620 |
+| Bloodspiller | 800 | Carve and Spit | 1470 |
+| Scarlet Delirium | 620 | Salted Earth | 760 |
+| Comeuppance | 670 | Salt and Darkness | 760 |
+| Torcleaver | 620 | Unmend | 1000 (about) |
+
+Unknown, using 600: Unleash, Stalwart Soul, Quietus, Impalement, Flood of Shadow, Abyssal Drain, and each Living Shadow hit.
+
+## Checked against the game's own data
+
+Game IDs, recasts, charges, shared cooldowns, `needsTarget` and `preservesCombo` match the [Action table](https://github.com/xivapi/ffxiv-datamining). Potencies are from the [official job guide](https://na.finalfantasyxiv.com/jobguide/darkknight/), patch 7.5.

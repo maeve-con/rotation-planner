@@ -1,0 +1,60 @@
+// Saving and loading. In the desktop app each item is one JSON file written by
+// Rust (src-tauri/src/lib.rs). In a plain browser, localStorage stands in.
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import type { z } from "zod";
+import { FightSchema, GearSetSchema, PlanSchema, type Fight } from "./engine/types";
+import { repairFight } from "./repair";
+
+const SCHEMAS = { plans: PlanSchema, fights: FightSchema, gear: GearSetSchema, draft: PlanSchema };
+export type Kind = keyof typeof SCHEMAS;
+type Item<K extends Kind> = z.infer<(typeof SCHEMAS)[K]>;
+
+const lsPrefix = (kind: Kind) => `rotation-planner:${kind}:`;
+
+const backend = isTauri()
+  ? {
+      list: (kind: Kind) => invoke<string[]>("store_list", { kind }),
+      save: (kind: Kind, id: string, body: string) => invoke<void>("store_save", { kind, id, body }),
+      remove: (kind: Kind, id: string) => invoke<void>("store_delete", { kind, id }),
+    }
+  : {
+      list: async (kind: Kind) => Object.keys(localStorage).filter((k) => k.startsWith(lsPrefix(kind))).map((k) => localStorage.getItem(k)!),
+      save: async (kind: Kind, id: string, body: string) => localStorage.setItem(lsPrefix(kind) + id, body),
+      remove: async (kind: Kind, id: string) => localStorage.removeItem(lsPrefix(kind) + id),
+    };
+
+/** Reads every item of a kind. Files that fail the check are skipped and counted. */
+export async function loadAll<K extends Kind>(kind: K): Promise<{ items: Item<K>[]; bad: number }> {
+  const items: Item<K>[] = [];
+  let bad = 0;
+  for (const text of await backend.list(kind)) {
+    try {
+      const item = SCHEMAS[kind].parse(JSON.parse(text)) as Item<K>;
+      items.push(kind === "fights" ? (repairFight(item as Fight) as Item<K>) : item);
+    } catch { bad++; }
+  }
+  return { items, bad };
+}
+export const save = <K extends Kind>(kind: K, item: Item<K>) => backend.save(kind, item.id, JSON.stringify(item, null, 1));
+export const remove = (kind: Kind, id: string) => backend.remove(kind, id);
+
+const MAX_IMPORT_BYTES = 5_000_000;
+export async function readImport(file: File): Promise<{ kind: "plans" | "fights" | "gear"; item: Item<"plans"> | Item<"fights"> | Item<"gear"> }> {
+  if (file.size > MAX_IMPORT_BYTES) throw new Error("That file is too large to be a plan or fight");
+  let data: unknown;
+  try { data = JSON.parse(await file.text()); } catch { throw new Error("That file isn't valid JSON"); }
+  for (const kind of ["plans", "fights", "gear"] as const) {
+    const r = SCHEMAS[kind].safeParse(data);
+    if (r.success) return { kind, item: kind === "fights" ? repairFight(r.data as Fight) : r.data };
+  }
+  throw new Error("That file isn't a PPDP plan, fight or gear set");
+}
+
+export function download(name: string, item: unknown) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(item, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "plan"}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

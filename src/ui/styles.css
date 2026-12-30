@@ -1,0 +1,214 @@
+/* Colour belongs to skills. Everything else is graphite and bone, so a glance at
+   the timeline shows only what you pressed. The exceptions are red and amber, for
+   problems. */
+@font-face { font-family: "Encode"; font-weight: 400; font-display: block; src: url("../assets/fonts/encode-sans-semi-condensed-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Encode"; font-weight: 600; font-display: block; src: url("../assets/fonts/encode-sans-semi-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Encode"; font-weight: 700; font-display: block; src: url("../assets/fonts/encode-sans-semi-condensed-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --ground: #232227; --track: #2b2a30; --track-on: #333138; --bar: #38363e; --raised: #454249; --line: #4b4851;
+  --bone: #f2ebdf; --muted: #b7b0b4; --ink: #1b181d;
+  --bad: #ff7d73; --warn: #f5c451;
+  --combo: #a7b1c6; --blood: #e2606b; --burst: #ef9a57; --mp: #8c9cff; --ability: #67c0b4; --utility: #98939b;
+  --head-w: 232px; --menu-w: 272px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--ground); color: var(--bone); font: 400 14px/1.4 "Encode", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { background: var(--raised); border: 0; border-radius: 4px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: #55515a; }
+button:disabled { opacity: .35; cursor: default; }
+button.primary { background: var(--bone); color: var(--ink); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: #fff; }
+button.danger { background: #a83530; color: #fff; font-weight: 600; }
+button.danger:hover:not(:disabled) { background: #c2413b; }
+button.on { box-shadow: inset 0 0 0 1.5px var(--bone); }
+button.icon { background: none; padding: 5px; line-height: 0; border-radius: 4px; color: var(--muted); }
+button.icon:hover:not(:disabled) { background: var(--raised); color: var(--bone); }
+.ico { vertical-align: -3px; }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+input, select { background: var(--ground); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; min-width: 0; }
+input:hover, select:hover { border-color: var(--muted); }
+input[type=checkbox], input[type=range] { accent-color: var(--bone); }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h2 { font-size: 14px; }
+h3 { font-size: 14px; margin: 18px 0 6px; }
+.bad { color: var(--bad); } .warn-text { color: var(--warn); } .muted, .note { color: var(--muted); }
+.note { margin: 6px 0 10px; font-size: 13px; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+
+/* Top bar */
+.top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bar); }
+.top .grow { flex: 1; }
+.top h1 { font-size: 18px; font-weight: 700; color: var(--muted); }
+.top .plan-name { width: 280px; font-size: 18px; font-weight: 600; background: none; border-color: transparent; padding: 3px 8px; margin-left: 4px; }
+.top .plan-name:hover, .top .plan-name:focus { border-color: var(--line); background: var(--ground); }
+.top button small { color: var(--muted); margin-right: 7px; font-size: 13px; }
+.top button .ico { margin-right: 7px; } .top button.icon .ico { margin: 0; }
+.group { display: flex; }
+.zoom { display: flex; align-items: center; gap: 8px; margin: 0 6px; color: var(--muted); font-size: 13px; } .zoom input { width: 96px; }
+
+.middle { display: flex; min-height: 0; overflow: hidden; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Side menu, on the right */
+.menu { width: 0; flex: none; overflow: hidden; background: var(--bar); visibility: hidden; transition: width .2s cubic-bezier(.2, .7, .2, 1), visibility 0s .2s; }
+.menu.open { width: var(--menu-w); visibility: visible; transition-delay: 0s; }
+.menu-inner { width: var(--menu-w); height: 100%; overflow-y: auto; padding: 14px; }
+.menu h2 { margin: 24px 0 8px; } .menu h2:first-child { margin-top: 0; }
+.menu ul { list-style: none; margin: 0 -8px 8px; padding: 0; }
+.item { display: block; width: 100%; text-align: left; background: none; padding: 6px 8px; white-space: normal; }
+.item.on { background: var(--raised); box-shadow: inset 3px 0 var(--bone); }
+.item small, .choice small { display: block; color: var(--muted); font-size: 13px; }
+.plan { display: flex; align-items: center; } .plan .item { min-width: 0; overflow-wrap: anywhere; }
+.wide { width: 100%; } .wide + .wide { margin-top: 8px; } .dialog footer > .bad, .dialog footer > [role=status] { margin-right: auto; } .log-notes { margin: 8px 0; padding-left: 18px; color: var(--muted); font-size: 13px; } .pair { display: flex; gap: 8px; } .pair button { flex: 1; padding-inline: 4px; }
+.setting { display: block; margin-bottom: 10px; } .setting span { display: flex; align-items: center; gap: 8px; margin-top: 3px; } .setting input[type=number] { width: 76px; }
+
+/* Timeline */
+.timeline { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.ruler { display: flex; position: sticky; top: 0; z-index: 6; height: 58px; background: var(--ground); box-shadow: 0 1px var(--line); }
+.corner, .row-head { position: sticky; left: 0; z-index: 5; width: var(--head-w); flex: none; padding: 7px 12px 6px; }
+.corner { display: flex; flex-direction: column; justify-content: center; background: var(--ground); line-height: 1.3; } .corner strong { font-weight: 600; } .corner span { font-size: 13px; }
+.track, .lane { position: relative; flex: 1; }
+.phase { position: absolute; top: 6px; height: 20px; background: var(--track-on); border-radius: 3px; overflow: clip; white-space: nowrap; font-size: 13px; line-height: 20px; padding-left: 7px; }
+.phase span { position: sticky; left: calc(var(--head-w) + 8px); }
+.gone { position: absolute; inset-block: 0; background: repeating-linear-gradient(120deg, #1a191d 0 7px, #232126 7px 9px); pointer-events: none; }
+.track .gone { pointer-events: auto; top: 6px; }
+/* More than one enemy can be hit. Bone, not a colour, because colour belongs to skills. */
+.cleave { position: absolute; inset-block: 0; background: color-mix(in srgb, var(--bone) 9%, transparent); box-shadow: inset 1px 0 color-mix(in srgb, var(--bone) 45%, transparent), inset -1px 0 color-mix(in srgb, var(--bone) 45%, transparent); pointer-events: none; }
+/* Its own line under the phase names, so it never covers them. */
+.ruler.has-cleave { height: 74px; } .has-cleave .boss-cast { top: 44px; }
+.track .cleave { pointer-events: auto; top: 28px; background: linear-gradient(var(--bone) 14px, color-mix(in srgb, var(--bone) 9%, transparent) 0); border-radius: 2px 2px 0 0; overflow: clip; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 14px; color: var(--ink); }
+.track .cleave span { position: sticky; left: calc(var(--head-w) + 8px); padding-left: 7px; }
+.boss-cast { position: absolute; top: 28px; height: 14px; border-radius: 2px; background: #5d5963; font-size: 12px; line-height: 14px; overflow: hidden; white-space: nowrap; padding-left: 4px; }
+.tick { position: absolute; bottom: 0; height: 5px; border-left: 1px solid var(--line); } .tick.major { height: 14px; border-color: var(--muted); }
+.tick span { position: absolute; bottom: 0; left: 6px; font-size: 13px; line-height: 1; color: var(--muted); }
+
+.row { display: flex; margin-top: 3px; background: var(--track); }
+.row.active, .row.active .row-head { background: var(--track-on); }
+.row-head { display: flex; flex-direction: column; background: var(--track); }
+.row.active .row-head { box-shadow: inset 3px 0 var(--bone); }
+.row-title { display: flex; align-items: center; margin: -2px 34px 0 -7px; } .row-title input { flex: 1; background: none; border-color: transparent; padding: 1px 6px; font-weight: 600; }
+.row-title input:hover, .row-title input:focus { border-color: var(--line); }
+.row-title .icon { opacity: 0; } .row:hover .row-title .icon, .row.active .row-title .icon, .row-title .icon:focus-visible { opacity: 1; } .row-title .icon:disabled { opacity: .25; }
+.stats { display: flex; align-items: baseline; gap: 10px; }
+.stats b { font-size: 25px; line-height: 1.1; font-weight: 700; } .stats small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 5px; }
+.stats em { font-style: normal; font-weight: 600; } .up { color: var(--bone); } .down { color: var(--bad); }
+.sub-stats { display: flex; gap: 14px; font-size: 13px; color: var(--muted); } .sub-stats b { color: var(--bone); font-weight: 600; }
+.flags { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 1px; font-size: 13px; line-height: 1.3; color: var(--muted); } .flags .ghost { color: var(--bone); }
+.row-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: auto; font-size: 13px; line-height: 1.3; color: var(--muted); }
+/* Lines up with the graph in the lane beside it */
+.legend { position: absolute; right: 9px; top: 7px; height: 32px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 12.5px; line-height: 1.15; color: var(--muted); pointer-events: none; }
+.legend .res-mp { color: var(--mp); } .legend .res-blood { color: #f08a93; }
+.row-foot input { width: 50px; padding: 1px 4px; margin: 0 4px 0 6px; }
+.gear { background: none; color: var(--muted); padding: 1px 6px; margin-left: -6px; max-width: 146px; overflow: hidden; text-overflow: ellipsis; }
+.gear.own { background: var(--warn); color: var(--ink); font-weight: 600; margin-left: 0; } .gear.own:hover:not(:disabled) { background: #ffd674; }
+
+/* Its own layer, so nothing on the timeline can cover the info panel */
+.lane { cursor: text; isolation: isolate; }
+.line { position: absolute; inset-block: 0; border-left: 1px solid #35333a; pointer-events: none; } .line.major { border-color: var(--line); }
+.row.active .line { border-color: #3e3c44; } .row.active .line.major { border-color: #57535d; }
+
+/* Skills on the timeline are clips on a track: GCDs are the beat, weaves hang below it */
+.block { position: absolute; padding: 0; border-radius: 3px; font-weight: 700; font-size: 14px; color: var(--ink); overflow: visible; z-index: 1; animation: drop-in .14s cubic-bezier(.2, .8, .3, 1.2); }
+@keyframes drop-in { from { transform: translateY(-5px) scaleY(.7); } }
+.block.gcd { top: 44px; height: 44px; }
+.block.ogcd { font-size: 12px; line-height: 1; } .block.ogcd.small { font-size: 9px; }
+/* A stem up to the exact moment it was pressed */
+.block.ogcd::after { content: ""; position: absolute; left: 0; bottom: 100%; height: var(--stem); border-left: 2px solid var(--tone); opacity: .9; }
+.t-combo { --tone: var(--combo); } .t-blood { --tone: var(--blood); } .t-burst { --tone: var(--burst); }
+.t-mp { --tone: var(--mp); } .t-ability { --tone: var(--ability); } .t-utility { --tone: var(--utility); }
+.block, .skill, .block:hover:not(:disabled), .skill:hover:not(:disabled) { background: var(--tone); }
+.block:hover { filter: brightness(1.1); }
+.block.has-icon.gcd { display: flex; align-items: center; background: color-mix(in srgb, var(--tone) 12%, #403d46); color: var(--bone); overflow: hidden; text-align: left; box-shadow: inset 0 -4px var(--tone); }
+.block.has-icon.gcd:hover:not(:disabled) { background: color-mix(in srgb, var(--tone) 12%, #403d46); }
+.block.has-icon.gcd img { width: 44px; height: 44px; flex: none; position: relative; }
+.block.has-icon.gcd span { padding-left: 8px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.block.has-icon.ogcd { background: none; } .block.has-icon.ogcd img { display: block; width: 100%; height: 100%; border-radius: 3px; }
+.block.sel, .block.has-icon.gcd.sel { box-shadow: 0 0 0 2px var(--track-on), 0 0 0 4px var(--bone); z-index: 3; }
+.block.broken, .block.broken:hover:not(:disabled) { background: var(--ground); color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.block.broken.sel { box-shadow: inset 0 0 0 1.5px var(--bad), 0 0 0 2px var(--track-on), 0 0 0 4px var(--bone); }
+.block.ghosted, .block.ghosted:hover:not(:disabled) { background: repeating-linear-gradient(120deg, color-mix(in srgb, var(--tone) 30%, var(--ground)) 0 6px, color-mix(in srgb, var(--tone) 50%, var(--ground)) 6px 9px); color: var(--bone); }
+.block.has-icon.broken img { filter: grayscale(1) brightness(.5); } .block.has-icon.broken::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--bad); background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--bad) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.block.has-icon.ghosted img { filter: grayscale(.7); opacity: .4; }
+.block.warned::before { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 2px solid var(--track); }
+/* With an icon, the dot sits in the icon's top right corner, not on the recast bar. */
+.block.has-icon.warned:not(.broken)::before { z-index: 1; top: 2px; right: 2px; border-color: #1b1a1f; }
+.block.has-icon.gcd.warned:not(.broken)::before { right: auto; left: min(29px, max(50% - 6.5px, 100% - 15px)); }
+.clip { position: absolute; right: 100%; bottom: 0; height: 100%; background: repeating-linear-gradient(90deg, var(--warn) 0 2px, transparent 2px 4px); }
+.ghost-mark { position: absolute; top: 83px; width: 9px; height: 9px; margin-left: -5px; border: 2px solid var(--bone); border-radius: 50%; z-index: 3; }
+.caret { position: absolute; top: 6px; bottom: 6px; width: 2px; margin-left: -1px; background: var(--bone); z-index: 4; pointer-events: none; }
+.caret::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top: 7px solid var(--bone); }
+.hint { position: absolute; left: 200px; top: 57px; margin: 0; color: var(--muted); pointer-events: none; white-space: nowrap; }
+.strip { position: absolute; left: 0; top: 7px; pointer-events: none; }
+.strip .edge { fill: none; stroke-width: 1.75; stroke-linejoin: round; } .strip .fill { opacity: .28; }
+/* Buffs and the windows they open. The strong part is where the skill it unlocks can still be used. */
+.buff { position: absolute; height: 20px; border-radius: 2px; background: color-mix(in srgb, var(--c) 30%, var(--ground)); box-shadow: inset 2px 0 var(--c); font-size: 12px; line-height: 20px; white-space: nowrap; overflow: clip; }
+/* Buff icons are taller than wide, unlike skill icons */
+.buff img { height: 20px; width: auto; vertical-align: top; margin: 0 5px 0 -4px; }
+.buff i { position: absolute; inset-block: 0; } .buff .open { background: color-mix(in srgb, var(--c) 62%, var(--ground)); }
+.buff .off { background: repeating-linear-gradient(120deg, #1a191d 0 5px, transparent 5px 8px); } .buff .later { background: color-mix(in srgb, var(--track) 62%, transparent); }
+/* A pet's bar holds its actions as icons, so its name stays at the start instead of following the scroll */
+.buff.pet span { position: static; }
+.pet-act { position: absolute; top: 0; height: 20px; padding: 0; border: 0; border-radius: 3px; background: var(--c); color: var(--bone); font-size: 11px; font-weight: 700; line-height: 20px; overflow: clip; }
+.buff .pet-act img { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; }
+.pet-act.ahead { opacity: .5; } .pet-act.lost { opacity: .3; filter: grayscale(1); }
+.pet-act b { position: absolute; right: 0; bottom: 0; padding: 0 3px; border-radius: 3px 0 0 0; background: rgba(20, 18, 22, .88); font-size: 10.5px; line-height: 12px; }
+.pet-targets { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.buff span { position: sticky; left: calc(var(--head-w) + 6px); padding: 0 7px; font-weight: 600; } .buff em { margin-left: 7px; font-style: normal; font-weight: 400; }
+.res-mp .edge { stroke: var(--mp); } .res-blood .edge { stroke: var(--blood); } .res-blood .fill { fill: var(--blood); }
+.add-row { position: sticky; left: 0; width: var(--head-w); height: 40px; margin-top: 3px; background: var(--track); border-radius: 0; color: var(--muted); }
+.add-row:hover:not(:disabled) { color: var(--bone); background: var(--track-on); }
+
+/* Details of the selected action */
+.inspector { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; padding: 7px 12px; background: var(--ground); box-shadow: 0 -1px var(--line); }
+.ins-main, .ins-state { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; } .ins-state { justify-content: flex-end; }
+.inspector strong { font-weight: 600; font-size: 16px; } .inspector label { display: flex; align-items: center; gap: 6px; } .inspector input[type=number] { width: 68px; padding-block: 3px; } .inspector button { padding-block: 4px; }
+.gauge { color: var(--muted); } .gauge b { color: var(--bone); font-weight: 600; margin-right: 6px; }
+.gauge meter { width: 76px; height: 9px; vertical-align: middle; } .status { color: var(--muted); }
+.ready { padding: 2px 9px; border-radius: 4px; color: #fff; white-space: nowrap; }
+meter::-webkit-meter-bar { background: var(--raised); border: 0; border-radius: 2px; } meter::-webkit-meter-optimum-value { background: var(--mp); } .g-blood meter::-webkit-meter-optimum-value { background: var(--blood); }
+
+/* Skill panel: icons like a hotbar, with combos chained together */
+.skills { display: flex; flex-wrap: wrap; gap: 10px 36px; padding: 9px 12px 12px; background: var(--bar); }
+.skills h2 { margin-bottom: 6px; font-size: 13px; }
+.skill-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.chain { display: flex; gap: 10px; }
+.skill { position: relative; flex: none; width: 48px; height: 48px; padding: 0; border-radius: 5px; color: var(--ink); overflow: visible; }
+.skill img { display: block; width: 100%; height: 100%; border-radius: 5px; }
+/* How many combo skills it brings along */
+.skill em { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 3px; background: rgba(20, 18, 22, .85); color: var(--bone); font-size: 12px; font-style: normal; font-weight: 700; line-height: 16px; }
+.skill b { font-size: 15px; }
+.chain .skill:not(:last-child)::after { content: ""; position: absolute; left: calc(100% + 2px); top: 50%; margin-top: -5px; border: 5px solid transparent; border-right: 0; border-left: 6px solid var(--muted); }
+.skill:hover:not(:disabled) { filter: brightness(1.12); }
+.skill.off img { filter: grayscale(.75) brightness(.42); }
+.skill.off:not(:has(img)), .skill.off:not(:has(img)):hover:not(:disabled) { background: color-mix(in srgb, var(--tone) 22%, var(--bar)); color: var(--muted); }
+.skill i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 17px; color: var(--bone); text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.skill.off:not(:has(img)) i { place-items: end center; font-size: 12px; font-weight: 600; } .skill.off:not(:has(img)):has(i) b { position: relative; top: -7px; }
+
+.tip { position: fixed; z-index: 30; width: 300px; padding: 12px 14px; background: #1b1a1f; border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(0, 0, 0, .55); pointer-events: none; font-size: 13px; line-height: 1.35; }
+.tip header { display: flex; gap: 11px; align-items: center; margin-bottom: 9px; } .tip header img, .tip-initials { width: 44px; height: 44px; border-radius: 5px; flex: none; } .tip-initials { display: grid; place-items: center; background: var(--tone); color: var(--ink); font-size: 15px; }
+.tip strong { display: block; font-size: 17px; font-weight: 600; line-height: 1.2; } .tip header span { color: var(--muted); }
+.tip p { margin: 0 0 7px; } .tip .note { margin: 8px 0 0; }
+.tip dl { margin: 0; } .tip dl > div, .tip .tip-here { display: grid; grid-template-columns: 104px 1fr; } .tip dt { color: var(--muted); } .tip dd { margin: 0; font-weight: 600; }
+.tip .tip-here { margin: 0 -14px 9px; padding: 7px 14px; background: var(--track-on); }
+.tip ul { margin: 9px 0 0; padding: 8px 0 0; list-style: none; border-top: 1px solid var(--line); }
+
+.toast { position: fixed; left: 50%; bottom: 160px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; min-height: 48px; background: var(--bone); color: var(--ink); border-radius: 5px; z-index: 20; font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+.toast.bad { box-shadow: inset 5px 0 #c93a33, 0 6px 24px rgba(0, 0, 0, .45); }
+.toast button { background: var(--ink); color: var(--bone); }
+
+dialog { background: var(--bar); color: var(--bone); border: 0; border-radius: 8px; padding: 0; width: min(740px, 92vw); max-height: 88vh; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); } dialog::backdrop { background: rgba(20, 18, 22, .65); }
+.dialog { padding: 20px 24px; } .dialog > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; } .dialog > header h2 { font-size: 20px; }
+.dialog footer { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
+.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .fields label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); } .fields input, .fields select { color: var(--bone); } .fields .full { grid-column: 1 / -1; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.line-field { display: grid; grid-template-columns: 1fr 72px 48px; gap: 6px; align-items: center; margin-bottom: 5px; } .line-field input { padding-block: 3px; }
+.choice { display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 9px 12px; white-space: normal; } .choice strong { font-weight: 600; } .choice-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 6px; } .choice-row .choice { flex: 1; margin: 0; }
+
+@media (max-width: 1280px) { .skills { column-gap: 22px; } .skill { width: 44px; height: 44px; } .skill-grid { gap: 5px; } }
+.legal { margin-top: 28px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .block { animation: none; } .menu { transition: none; } }

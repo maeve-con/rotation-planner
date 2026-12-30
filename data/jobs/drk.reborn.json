@@ -1,0 +1,1210 @@
+{
+  "schemaVersion": 1,
+  "job": "DRK",
+  "patch": "7.5",
+  "mode": "reborn",
+  "validForLevels": [
+    100,
+    100
+  ],
+  "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. needsTarget, recasts, charges, combo rules and game IDs were checked against the game's own Action table.",
+  "sources": [
+    "https://na.finalfantasyxiv.com/jobguide/darkknight/",
+    "https://thebalanceffxiv.com/jobs/tanks/dark-knight/skills-overview",
+    "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/advanced-guide/",
+    "https://github.com/xivapi/ffxiv-datamining (Action.csv)",
+    "https://github.com/xiv-gear-planner/gear-planner (Dark Knight simulator)"
+  ],
+  "comboTimeoutMs": 30000,
+  "gauges": [
+    {
+      "id": "mp",
+      "max": 10000,
+      "start": 10000,
+      "passiveRegen": {
+        "amount": 200,
+        "everyMs": 3000
+      }
+    },
+    {
+      "id": "blood",
+      "max": 100,
+      "start": 0
+    }
+  ],
+  "statuses": [
+    {
+      "id": "darkside",
+      "damageMultiplier": 1.1,
+      "color": "#c763f2",
+      "iconId": 213106
+    },
+    {
+      "id": "delirium",
+      "maxStacks": 3,
+      "color": "#e0803a",
+      "iconId": 217149
+    },
+    {
+      "id": "blood_weapon",
+      "maxStacks": 3,
+      "onHit": {
+        "categories": [
+          "weaponskill",
+          "spell"
+        ],
+        "consumeStacks": 1,
+        "gauges": {
+          "blood": 10,
+          "mp": 600
+        }
+      }
+    },
+    {
+      "id": "scorn",
+      "readyFor": [
+        "disesteem"
+      ],
+      "color": "#b8325f",
+      "iconId": 213126
+    },
+    {
+      "id": "salted_earth",
+      "debuff": true,
+      "color": "#4cc2ad",
+      "iconId": 213104
+    },
+    {
+      "id": "dark_arts",
+      "readyFor": [
+        "edge_of_shadow",
+        "flood_of_shadow"
+      ],
+      "color": "#7a35d6",
+      "iconId": 213107
+    }
+  ],
+  "actions": [
+    {
+      "id": "hard_slash",
+      "gameId": 3617,
+      "iconId": 3051,
+      "name": "Hard Slash",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 1,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 580,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 300
+      },
+      "costs": [],
+      "requires": [],
+      "effects": [],
+      "panel": "main",
+      "panelOrder": 1,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": false,
+      "short": "HS",
+      "tone": "combo"
+    },
+    {
+      "id": "syphon_strike",
+      "gameId": 3623,
+      "iconId": 3054,
+      "name": "Syphon Strike",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 2,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 620,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 240,
+        "combo": 380
+      },
+      "combo": "hard_slash",
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 600,
+          "at": "impact",
+          "onCombo": true
+        }
+      ],
+      "panel": "main",
+      "panelOrder": 2,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": false,
+      "short": "SyS",
+      "tone": "combo"
+    },
+    {
+      "id": "souleater",
+      "gameId": 3632,
+      "iconId": 3055,
+      "name": "Souleater",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 26,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 620,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 260,
+        "combo": 480
+      },
+      "combo": "syphon_strike",
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "changeGauge",
+          "gauge": "blood",
+          "amount": 20,
+          "at": "impact",
+          "onCombo": true
+        }
+      ],
+      "panel": "main",
+      "panelOrder": 3,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": false,
+      "short": "SE",
+      "tone": "combo"
+    },
+    {
+      "id": "bloodspiller",
+      "gameId": 7392,
+      "iconId": 3080,
+      "name": "Bloodspiller",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 62,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 800,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 600
+      },
+      "costs": [
+        {
+          "type": "gauge",
+          "gauge": "blood",
+          "amount": 50
+        }
+      ],
+      "requires": [],
+      "effects": [],
+      "panel": "main",
+      "panelOrder": 4,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "blockedBy": [
+        "delirium"
+      ],
+      "short": "BS",
+      "tone": "blood"
+    },
+    {
+      "id": "scarlet_delirium",
+      "gameId": 36928,
+      "iconId": 3095,
+      "name": "Scarlet Delirium",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 96,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 620,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 620
+      },
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "delirium"
+        }
+      ],
+      "effects": [
+        {
+          "type": "consumeStatus",
+          "status": "delirium",
+          "stacks": 1,
+          "at": "press"
+        },
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 200,
+          "at": "impact"
+        }
+      ],
+      "replaces": "bloodspiller",
+      "panel": "main",
+      "panelOrder": 5,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "comboTrack": "delirium",
+      "short": "ScD",
+      "tone": "burst"
+    },
+    {
+      "id": "comeuppance",
+      "gameId": 36929,
+      "iconId": 3096,
+      "name": "Comeuppance",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 96,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 670,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 720
+      },
+      "combo": "scarlet_delirium",
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "delirium"
+        }
+      ],
+      "effects": [
+        {
+          "type": "consumeStatus",
+          "status": "delirium",
+          "stacks": 1,
+          "at": "press"
+        },
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 200,
+          "at": "impact"
+        }
+      ],
+      "replaces": "scarlet_delirium",
+      "panel": "main",
+      "panelOrder": 6,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "comboTrack": "delirium",
+      "short": "Com",
+      "tone": "burst"
+    },
+    {
+      "id": "torcleaver",
+      "gameId": 36930,
+      "iconId": 3097,
+      "name": "Torcleaver",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 96,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 620,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 820
+      },
+      "combo": "comeuppance",
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "delirium"
+        }
+      ],
+      "effects": [
+        {
+          "type": "consumeStatus",
+          "status": "delirium",
+          "stacks": 1,
+          "at": "press"
+        },
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 200,
+          "at": "impact"
+        }
+      ],
+      "replaces": "comeuppance",
+      "panel": "main",
+      "panelOrder": 7,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "comboTrack": "delirium",
+      "short": "Tor",
+      "tone": "burst"
+    },
+    {
+      "id": "disesteem",
+      "gameId": 36932,
+      "iconId": 3099,
+      "name": "Disesteem",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 100,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 1650,
+      "needsTarget": true,
+      "shape": "aoe",
+      "rangeYalms": 10,
+      "radiusYalms": 10,
+      "falloff": 0.25,
+      "potency": {
+        "base": 1000
+      },
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "scorn"
+        }
+      ],
+      "effects": [
+        {
+          "type": "consumeStatus",
+          "status": "scorn",
+          "stacks": 1,
+          "at": "press"
+        }
+      ],
+      "replaces": "living_shadow",
+      "panel": "main",
+      "panelOrder": 8,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "short": "Dis",
+      "tone": "burst"
+    },
+    {
+      "id": "edge_of_shadow",
+      "gameId": 16470,
+      "iconId": 3086,
+      "name": "Edge of Shadow",
+      "kind": "ogcd",
+      "learnedAt": 74,
+      "castMs": 0,
+      "recastMs": 1000,
+      "recastScalesWithSpeed": false,
+      "recastGroup": "edge_flood",
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 620,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 460
+      },
+      "costs": [
+        {
+          "type": "gauge",
+          "gauge": "mp",
+          "amount": 3000,
+          "freeWith": "dark_arts"
+        }
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "type": "grantStatus",
+          "status": "darkside",
+          "at": "press",
+          "durationMs": 30000,
+          "extendToMaxMs": 60000
+        }
+      ],
+      "panel": "ogcd",
+      "panelOrder": 1,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "short": "EoS",
+      "tone": "mp"
+    },
+    {
+      "id": "shadowbringer",
+      "gameId": 25757,
+      "iconId": 3091,
+      "name": "Shadowbringer",
+      "kind": "ogcd",
+      "learnedAt": 90,
+      "castMs": 0,
+      "recastMs": 60000,
+      "recastScalesWithSpeed": false,
+      "charges": 2,
+      "animationLockMs": null,
+      "applicationDelayMs": 620,
+      "needsTarget": true,
+      "shape": "aoe",
+      "rangeYalms": 10,
+      "radiusYalms": 10,
+      "falloff": 0.25,
+      "potency": {
+        "base": 600
+      },
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "darkside"
+        }
+      ],
+      "effects": [],
+      "panel": "ogcd",
+      "panelOrder": 2,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "short": "ShB",
+      "tone": "ability"
+    },
+    {
+      "id": "carve_and_spit",
+      "gameId": 3643,
+      "iconId": 3058,
+      "name": "Carve and Spit",
+      "kind": "ogcd",
+      "learnedAt": 60,
+      "castMs": 0,
+      "recastMs": 60000,
+      "recastScalesWithSpeed": false,
+      "recastGroup": "carve_drain",
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 1470,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 3,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 540
+      },
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 600,
+          "at": "impact"
+        }
+      ],
+      "panel": "ogcd",
+      "panelOrder": 3,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "short": "C&S",
+      "tone": "ability"
+    },
+    {
+      "id": "delirium",
+      "gameId": 7390,
+      "iconId": 3078,
+      "name": "Delirium",
+      "kind": "ogcd",
+      "learnedAt": 68,
+      "castMs": 0,
+      "recastMs": 60000,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "self",
+      "rangeYalms": 0,
+      "radiusYalms": 0,
+      "potency": null,
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "grantStatus",
+          "status": "delirium",
+          "at": "press",
+          "stacks": 3,
+          "durationMs": 15000
+        },
+        {
+          "type": "grantStatus",
+          "status": "blood_weapon",
+          "at": "press",
+          "stacks": 3,
+          "durationMs": 15000
+        }
+      ],
+      "panel": "ogcd",
+      "panelOrder": 4,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "short": "Del",
+      "tone": "ability"
+    },
+    {
+      "id": "living_shadow",
+      "gameId": 16472,
+      "iconId": 3088,
+      "name": "Living Shadow",
+      "kind": "ogcd",
+      "learnedAt": 80,
+      "castMs": 0,
+      "recastMs": 120000,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "self",
+      "rangeYalms": 0,
+      "radiusYalms": 0,
+      "potency": null,
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "grantStatus",
+          "status": "scorn",
+          "at": "press",
+          "durationMs": 30000
+        }
+      ],
+      "summon": {
+        "durationMs": 22000,
+        "firstActionMs": 6800,
+        "intervalMs": 2180,
+        "color": "#4f8fd0",
+        "ignoresStatuses": [
+          "darkside"
+        ],
+        "actions": [
+          {
+            "name": "Abyssal Drain",
+            "gameId": 17904,
+            "iconId": 3064,
+            "potency": 420,
+            "aoe": true
+          },
+          {
+            "name": "Shadowstride",
+            "gameId": 38512,
+            "iconId": 3093,
+            "potency": 0
+          },
+          {
+            "name": "Shadowbringer",
+            "gameId": 25881,
+            "iconId": 3091,
+            "potency": 570,
+            "aoe": true,
+            "falloff": 0.25
+          },
+          {
+            "name": "Edge of Shadow",
+            "gameId": 17908,
+            "iconId": 3086,
+            "potency": 420
+          },
+          {
+            "name": "Bloodspiller",
+            "gameId": 17909,
+            "iconId": 3080,
+            "potency": 420
+          },
+          {
+            "name": "Disesteem",
+            "gameId": 36933,
+            "iconId": 3099,
+            "potency": 620,
+            "aoe": true,
+            "falloff": 0.25
+          }
+        ]
+      },
+      "panel": "ogcd",
+      "panelOrder": 5,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs",
+        "summon"
+      ],
+      "note": "Fights beside you on its own timer. Its first action comes about 6.8s after you press it, then one every 2.18s or so. Its hits are about 16% stronger than yours at the same potency, but Darkside doesn't affect them.",
+      "preservesCombo": true,
+      "short": "LS",
+      "tone": "ability"
+    },
+    {
+      "id": "salted_earth",
+      "gameId": 3639,
+      "iconId": 3066,
+      "name": "Salted Earth",
+      "kind": "ogcd",
+      "learnedAt": 52,
+      "castMs": 0,
+      "recastMs": 90000,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 760,
+      "needsTarget": false,
+      "shape": "aoe",
+      "rangeYalms": 0,
+      "radiusYalms": 5,
+      "potency": null,
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "grantStatus",
+          "status": "salted_earth",
+          "at": "press",
+          "durationMs": 15000
+        }
+      ],
+      "ticks": {
+        "potency": 50,
+        "immediate": true,
+        "count": 5,
+        "intervalMs": 3000,
+        "firstTickMs": "random 0-3000",
+        "buffTiming": "press",
+        "scalesWithSpeed": true
+      },
+      "panel": "ogcd",
+      "panelOrder": 6,
+      "unverified": [
+        "animationLockMs",
+        "ticks"
+      ],
+      "note": "One tick straight away, then five more over 15s.",
+      "preservesCombo": true,
+      "short": "Salt",
+      "tone": "ability"
+    },
+    {
+      "id": "salt_and_darkness",
+      "gameId": 25755,
+      "iconId": 3090,
+      "name": "Salt and Darkness",
+      "kind": "ogcd",
+      "learnedAt": 86,
+      "castMs": 0,
+      "recastMs": 20000,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 760,
+      "needsTarget": false,
+      "shape": "aoe",
+      "rangeYalms": 0,
+      "radiusYalms": 0,
+      "falloff": 0.25,
+      "potency": {
+        "base": 500
+      },
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "salted_earth"
+        }
+      ],
+      "effects": [],
+      "panel": "ogcd",
+      "panelOrder": 7,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "preservesCombo": true,
+      "short": "S&D",
+      "tone": "ability"
+    },
+    {
+      "id": "the_blackest_night",
+      "gameId": 7393,
+      "iconId": 3081,
+      "name": "The Blackest Night",
+      "kind": "ogcd",
+      "learnedAt": 70,
+      "castMs": 0,
+      "recastMs": 15000,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "self",
+      "rangeYalms": 30,
+      "radiusYalms": 0,
+      "potency": null,
+      "costs": [
+        {
+          "type": "gauge",
+          "gauge": "mp",
+          "amount": 3000
+        }
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "type": "grantStatus",
+          "status": "dark_arts",
+          "at": "press",
+          "ifShieldBreaks": true
+        }
+      ],
+      "panel": "ogcd",
+      "panelOrder": 8,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "note": "You can turn off \"Shield breaks\" for each use.",
+      "preservesCombo": true,
+      "short": "TBN",
+      "tone": "mp"
+    },
+    {
+      "id": "shadowstride",
+      "gameId": 36926,
+      "iconId": 3093,
+      "name": "Shadowstride",
+      "kind": "ogcd",
+      "learnedAt": 54,
+      "castMs": 0,
+      "recastMs": 30000,
+      "recastScalesWithSpeed": false,
+      "charges": 2,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 20,
+      "radiusYalms": 0,
+      "potency": null,
+      "costs": [],
+      "requires": [],
+      "effects": [],
+      "panel": "ogcd",
+      "panelOrder": 9,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "note": "Deals no damage.",
+      "preservesCombo": true,
+      "short": "Str",
+      "tone": "utility"
+    },
+    {
+      "id": "unmend",
+      "gameId": 3624,
+      "iconId": 3062,
+      "name": "Unmend",
+      "kind": "gcd",
+      "category": "spell",
+      "learnedAt": 15,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": 1000,
+      "needsTarget": true,
+      "shape": "single",
+      "rangeYalms": 20,
+      "radiusYalms": 0,
+      "potency": {
+        "base": 150
+      },
+      "costs": [],
+      "requires": [],
+      "effects": [],
+      "panel": "situational",
+      "panelOrder": 1,
+      "unverified": [
+        "animationLockMs"
+      ],
+      "note": "The hit delay is approximate.",
+      "preservesCombo": true,
+      "short": "Unm",
+      "tone": "utility"
+    },
+    {
+      "id": "unleash",
+      "gameId": 3621,
+      "iconId": 3063,
+      "name": "Unleash",
+      "kind": "gcd",
+      "category": "spell",
+      "learnedAt": 6,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "aoe",
+      "rangeYalms": 0,
+      "radiusYalms": 5,
+      "falloff": 0,
+      "potency": {
+        "base": 120
+      },
+      "costs": [],
+      "requires": [],
+      "effects": [],
+      "panel": "situational",
+      "panelOrder": 2,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs"
+      ],
+      "preservesCombo": false,
+      "short": "Unl",
+      "tone": "combo"
+    },
+    {
+      "id": "stalwart_soul",
+      "gameId": 16468,
+      "iconId": 3084,
+      "name": "Stalwart Soul",
+      "kind": "gcd",
+      "category": "spell",
+      "learnedAt": 40,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": false,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "aoe",
+      "rangeYalms": 0,
+      "radiusYalms": 5,
+      "falloff": 0,
+      "potency": {
+        "base": 120,
+        "combo": 160
+      },
+      "combo": "unleash",
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 600,
+          "at": "impact",
+          "onCombo": true
+        },
+        {
+          "type": "changeGauge",
+          "gauge": "blood",
+          "amount": 20,
+          "at": "impact",
+          "onCombo": true
+        }
+      ],
+      "panel": "situational",
+      "panelOrder": 3,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs"
+      ],
+      "preservesCombo": false,
+      "short": "StS",
+      "tone": "combo"
+    },
+    {
+      "id": "quietus",
+      "gameId": 7391,
+      "iconId": 3079,
+      "name": "Quietus",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 64,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "aoe",
+      "rangeYalms": 0,
+      "radiusYalms": 5,
+      "falloff": 0,
+      "potency": {
+        "base": 240
+      },
+      "costs": [
+        {
+          "type": "gauge",
+          "gauge": "blood",
+          "amount": 50
+        }
+      ],
+      "requires": [],
+      "effects": [],
+      "panel": "situational",
+      "panelOrder": 4,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs"
+      ],
+      "preservesCombo": true,
+      "blockedBy": [
+        "delirium"
+      ],
+      "short": "Qui",
+      "tone": "blood"
+    },
+    {
+      "id": "impalement",
+      "gameId": 36931,
+      "iconId": 3098,
+      "name": "Impalement",
+      "kind": "gcd",
+      "category": "weaponskill",
+      "learnedAt": 96,
+      "castMs": 0,
+      "recastMs": 2500,
+      "recastScalesWithSpeed": true,
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": false,
+      "shape": "aoe",
+      "rangeYalms": 0,
+      "radiusYalms": 5,
+      "falloff": 0,
+      "potency": {
+        "base": 300
+      },
+      "costs": [],
+      "requires": [
+        {
+          "type": "status",
+          "status": "delirium"
+        }
+      ],
+      "effects": [
+        {
+          "type": "consumeStatus",
+          "status": "delirium",
+          "stacks": 1,
+          "at": "press"
+        },
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 500,
+          "at": "impact"
+        }
+      ],
+      "replaces": "quietus",
+      "panel": "situational",
+      "panelOrder": 5,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs"
+      ],
+      "preservesCombo": true,
+      "short": "Imp",
+      "tone": "burst"
+    },
+    {
+      "id": "flood_of_shadow",
+      "gameId": 16469,
+      "iconId": 3085,
+      "name": "Flood of Shadow",
+      "kind": "ogcd",
+      "learnedAt": 74,
+      "castMs": 0,
+      "recastMs": 1000,
+      "recastScalesWithSpeed": false,
+      "recastGroup": "edge_flood",
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": true,
+      "shape": "aoe",
+      "rangeYalms": 10,
+      "radiusYalms": 10,
+      "falloff": 0,
+      "potency": {
+        "base": 160
+      },
+      "costs": [
+        {
+          "type": "gauge",
+          "gauge": "mp",
+          "amount": 3000,
+          "freeWith": "dark_arts"
+        }
+      ],
+      "requires": [],
+      "effects": [
+        {
+          "type": "grantStatus",
+          "status": "darkside",
+          "at": "press",
+          "durationMs": 30000,
+          "extendToMaxMs": 60000
+        }
+      ],
+      "panel": "situational",
+      "panelOrder": 6,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs"
+      ],
+      "preservesCombo": true,
+      "short": "FoS",
+      "tone": "mp"
+    },
+    {
+      "id": "abyssal_drain",
+      "gameId": 3641,
+      "iconId": 3064,
+      "name": "Abyssal Drain",
+      "kind": "ogcd",
+      "learnedAt": 56,
+      "castMs": 0,
+      "recastMs": 60000,
+      "recastScalesWithSpeed": false,
+      "recastGroup": "carve_drain",
+      "charges": 1,
+      "animationLockMs": null,
+      "applicationDelayMs": null,
+      "needsTarget": true,
+      "shape": "aoe",
+      "rangeYalms": 20,
+      "radiusYalms": 5,
+      "falloff": 0,
+      "potency": {
+        "base": 240
+      },
+      "costs": [],
+      "requires": [],
+      "effects": [
+        {
+          "type": "changeGauge",
+          "gauge": "mp",
+          "amount": 600,
+          "at": "impact"
+        }
+      ],
+      "panel": "situational",
+      "panelOrder": 7,
+      "unverified": [
+        "animationLockMs",
+        "applicationDelayMs"
+      ],
+      "preservesCombo": true,
+      "short": "AbD",
+      "tone": "ability"
+    }
+  ],
+  "defaults": {
+    "animationLockMs": 600,
+    "applicationDelayMs": 600,
+    "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+  },
+  "autoAttack": {
+    "potency": 90
+  },
+  "stats": {
+    "mainStatModifier": 105,
+    "attackPowerModifier": 190,
+    "pet": {
+      "jobModifier": 100,
+      "attackPowerModifier": 237,
+      "raceBonus": 2
+    }
+  }
+}

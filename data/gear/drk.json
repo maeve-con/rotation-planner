@@ -1,0 +1,22 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "drk-bis-250",
+    "name": "BiS 2.50 (relic)",
+    "job": "DRK",
+    "origin": "default",
+    "sourceUrl": "https://xivgear.app/sl/d1f62921-5a1d-4e87-b6eb-5739ae6ffa55",
+    "weaponDamage": 158,
+    "weaponDelayMs": 2960,
+    "racialBonus": 3,
+    "stats": {
+      "strength": 6472,
+      "crit": 3595,
+      "determination": 3146,
+      "directHit": 1230,
+      "skillSpeed": 420,
+      "tenacity": 676
+    },
+    "note": "Strength is before the 5% party bonus (6795 with it). Food included. Race: The Lost."
+  }
+]

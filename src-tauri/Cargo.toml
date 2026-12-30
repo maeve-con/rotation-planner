@@ -1,0 +1,26 @@
+[package]
+name = "rotation-planner"
+version = "0.1.0"
+description = "PuPu Damage Planner"
+edition = "2021"
+
+[lib]
+name = "rotation_planner_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+# The FF Logs key lives in the system's credential store, never in the page
+keyring = { version = "3", features = ["windows-native", "apple-native"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json", "form"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

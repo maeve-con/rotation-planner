@@ -1,0 +1,109 @@
+# PPDP design spec
+
+PPDP stands for PuPu Damage Planner.
+
+The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact data shapes are in `src/engine/types.ts`.
+
+**Goal:** plan an ideal damage rotation for a fight timeline, with as little time between GCDs as possible, and compare alternatives.
+
+## Decided by the user
+
+- Desktop app, for personal use and a few friends as testers. It should end up polished.
+- Up to 4 rows: one, plus 3 added with "+". Rows are alternative rotations over the same fight. "+" adds a blank row; duplicating and copy/paste are separate.
+- 5s ticks unmarked, 30s ticks labelled.
+- Bottom panel: single-target GCDs left, oGCDs middle, AoE and situational GCDs right.
+- Side menu that slides in and out, on the right: fights, log import, saved plans.
+- Actions on cooldown are blocked. Actions that need a target are blocked during downtime; others can be used to prepare.
+- Editing early in a plan shifts everything after it.
+- A plan can focus on part of a fight. Only then is the user asked for resources, and they can enter **any** amount, reachable or not, because kill times vary.
+- Each row shows total potency, PPS and estimated DPS. Individual DPS only: no party buffs for now.
+- Damage that lands after the target is gone ("ghosted") counts as 0.
+- Rows can have their own gear, but rarely will. Default Dark Knight set: 2.50 GCD.
+- Custom gear sets show only for the selected job. BiS from a link comes later.
+- First test case: Dark Knight in UMAD, chosen because it avoids item level sync.
+- FF Logs through the official API only.
+- Later: import your own rotation from a log and compare it with a plan.
+
+## Chosen by Claude, open to change
+
+- **Gear on rows.** Each row follows the plan's gear unless changed (`gearSetId: null`). Following is shown quietly as "Plan gear". A different set stands out in yellow with "≠". "All rows" sets everything back to one set.
+- **Double weaving one oGCD** (the user's rule). If its recast is 1.50s or less and the player's GCD is 2.40s or slower, a repeat waits until it's ready instead of being refused. Edge of Shadow twice in one GCD is the main case. The limits may change: `REPEAT_WEAVE` in `src/engine/simulate.ts`.
+- **Cooldowns count down.** A skill on cooldown shows the seconds left, as in game, not the fight time it returns. It counts from the moment the skill would be pressed at the insertion point. Shown in tenths, rounded up.
+- **Refuse, then offer.** Placing a skill on cooldown is refused, with a button to place it as soon as it is ready.
+- **Combos fill themselves in.** Placing a combo skill too early also adds the skills before it, as few as needed, as one undo step. Its button shows how many, such as "+2". It never breaks or finishes a combo already under way: that's still refused.
+- **Broken later actions.** If an edit breaks something later in the row, the edit goes through and the broken action turns red and counts as 0.
+- **Fair comparison.** All rows are measured to the same moment: the end of the longest row.
+- **Ping.** 100ms is added to each animation lock by default. This makes double weaves fit and triple weaves clip. It can be changed in the side menu.
+
+## Look
+
+- **Idea:** a rotation is a rhythm, so the timeline works like a music editor. GCDs are clips on the beat and weaves hang below them.
+- **Colour belongs to skills.** Everything else is graphite and bone. The only exceptions are red and amber, for problems, and red for buttons that remove something for good, such as "Forget my key". Don't add accent colours to buttons or headings.
+- **Skill colours:** grey-blue basic combo, red Blood, orange burst, blue-violet MP, teal cooldowns, grey utility. Set by `tone` in the job data.
+- **Icons:** the game's own, on clips and in the skill panel. If one hasn't been downloaded, the skill's initials show instead.
+- **Tooltips:** like the game's. In the panel they show potency, costs and effects. On the timeline they also show that use's time, potency and damage. The text is built from the job data (`src/ui/describe.ts`), so it can't disagree with the engine.
+- **Graph:** MP and Blood drawn along the top of each row, in the same colours as the skills that spend them.
+- **Damage buffs** each have their own colour, set by `color` on the status in the job data and used for the bar, the label and the details panel. Darkside is purple `#c763f2`. The user's picks for later jobs: Warrior's Surging Tempest (from Storm's Eye) orange, Dragoon's Power Surge green.
+- **Row order**, top to bottom: MP and Blood graph, GCDs, oGCDs, then buff bars. A row grows to fit its bars.
+- **oGCDs** alternate between two fixed heights, starting high after every GCD: first weave high, second low, third high. Zooming never moves them up or down (the user's rule). They never shrink below 18px, and a stem shows the exact press time.
+- **Buff bars** show every status with a `color`, with the game's buff icon (`iconId`). If a skill needs the status, or is free with it, the bar names that skill and is brighter until it's used. This comes from `requires` and `freeWith` on the skills, so it's never listed twice. The part past the last action is faded.
+- **Cleave windows** are highlighted in bone across the timeline and labelled "2 targets" on their own line under the phase names. Only bosses that can be targeted count, so UMAD phase 4 (three bosses, one targetable) has none. They are worked out from when bosses are up (`targets`) and when a debuff ties the player to one boss (`locks`), never typed in per phase. "Enemies hit" can't go above that number.
+- **Debuffs on the boss** (`debuff` on the status), such as Salted Earth, get a bar too. It is striped during downtime and stops at a phase change. A phase change is when the earlier phase ends in the fight data, and every one counts as a new boss (the user's rule).
+- **Pets** (`summon` on the action) work through a fixed list on their own timer. They start, and carry on after downtime or a phase change, once one of your hits lands. Waiting pushes the rest back, and anything not started when they leave is lost. Past the end of the plan, it's assumed you keep attacking. They carry through a phase change. Their bar shows each action as an icon at the moment it's used. Each AoE action has its own "Enemies hit", set in the details bar (the user's rule: only the player knows if a pet will reach both bosses).
+- **Ready buffs** that let you use a skill (`readyFor` on the status) show as a filled label in the details bar, such as "Dark Arts: Ready". Dark Arts is violet `#7a35d6`, Scorn crimson `#b8325f`.
+- **Joined skills** in the bottom panel are combos, in order.
+- **Type:** Encode Sans Semi Condensed, stored in `src/assets/fonts` so it works offline. Figures are fixed width so totals don't jump.
+- All colours are variables at the top of `src/ui/styles.css`.
+
+## Timing rules
+
+1. A plan stores the order of actions, never start times. Times are always calculated, in whole milliseconds.
+2. An action starts at the earliest legal moment, plus any wait the user added.
+3. What happens when something is in the way:
+
+| Obstacle | Result |
+|---|---|
+| GCD rolling or animation lock | Starts when it ends. GCD delay from weaving is shown as clipping |
+| No target, and it's a GCD that needs one | Waits for the target |
+| No target, and it's an oGCD that needs one | Refused (waits if before the pull) |
+| On cooldown, but a short oGCD that can be double weaved | Waits until it's ready |
+| On cooldown, missing a buff | Refused |
+| Out of combo order, or would break a combo | Refused. Applies to every combo |
+| Not enough Blood | Refused |
+| Not enough MP | Refused, but only a warning if one regen tick would cover it |
+
+4. Every damaging action has three moments:
+   - **Press:** cooldown and costs are spent. Darkside starts.
+   - **Snapshot:** press for instants, end of cast for casts. Buffs lock in.
+   - **Impact:** snapshot + application delay. MP and Blood arrive. If nothing can be targeted, the hit is ghosted.
+
+## Data
+
+Four kinds, kept apart. All JSON, never containing code.
+
+| Kind | Where | Notes |
+|---|---|---|
+| Job | `data/jobs/<job>.<mode>.json` | One per job, patch and mode, because 8.0 splits jobs into Reborn and Evolved |
+| Fight | `data/fights/`, or imported | Presets and logs use the same shape. Downtime isn't stored: it is any time with nothing targetable |
+| Gear set | `data/gear/`, or saved by the user | Totals, not individual pieces. Strength is before the party bonus |
+| Plan | Saved by the user | Order of actions, gear, focus. Totals are recalculated on load |
+
+Job data terms worth knowing:
+
+- `gameId`: the number the game uses for the skill. FF Logs uses it too, so it matches log data to our skills. `iconId` is its icon number.
+- `onHit` (on Blood Weapon): pays out when one of your GCDs lands, using up a stack.
+- `effects[].at`: whether an effect happens on `press` or `impact`. One action can have both.
+- `costs[].freeWith`: a buff that pays the cost instead, such as Dark Arts.
+- `combo`: the skill that must come right before. Combos can't be broken (the user's rule): finish one, or let its 30s run out, before starting another. A focused section can start mid-combo (`initialState.combos`).
+- `preservesCombo`: true means it fits in the middle of the main combo, such as Bloodspiller.
+- `comboTrack`: keeps Scarlet Delirium's chain apart from the main combo.
+- `summon`, `ticks`: Living Shadow and Salted Earth.
+- `passiveRegen`: 200 MP every 3s. Use `null` for a job without it (Black Mage, as the user understands it; confirm when adding it).
+- `unverified`: fields that are blank or approximate.
+
+## Dark Knight and UMAD
+
+- UMAD is level 100, item level 795, so normal gear stats apply.
+- Living Shadow's hits check buffs as they happen, ignore Darkside, use different scaling, and can ghost one by one.
+- The Blackest Night gives a free Edge only if the shield breaks. That is a tick box on each use, on by default. The mit planner could answer it one day.
+- Phase lengths depend on the group's damage.

@@ -1,0 +1,203 @@
+//! Desktop shell. The page can only reach the store commands below, and the FF Logs
+//! ones in fflogs.rs. It has no other network access and no general file access.
+
+mod fflogs;
+
+use std::{fs, io::Write, path::{Path, PathBuf}, sync::Once};
+use tauri::{AppHandle, Manager};
+
+const KINDS: [&str; 4] = ["plans", "fights", "gear", "draft"];
+const MAX_BYTES: usize = 5_000_000;
+
+/// <app data>/<kind>, after checking the kind is one we know.
+fn folder(root: &Path, kind: &str) -> Result<PathBuf, String> {
+    if !KINDS.contains(&kind) {
+        return Err(format!("Unknown kind: {kind}"));
+    }
+    Ok(root.join(kind))
+}
+
+/// IDs become file names, so only plain lowercase ones are allowed.
+fn file(root: &Path, kind: &str, id: &str) -> Result<PathBuf, String> {
+    let ok = !id.is_empty()
+        && id.len() <= 64
+        && !id.starts_with('-')
+        && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_');
+    if !ok {
+        return Err("Invalid ID".into());
+    }
+    // The prefix keeps clear of names Windows reserves, such as "con".
+    Ok(folder(root, kind)?.join(format!("item-{id}.json")))
+}
+
+fn list(root: &Path, kind: &str) -> Result<Vec<String>, String> {
+    let dir = folder(root, kind)?;
+    if !dir.exists() {
+        return Ok(vec![]);
+    }
+    let mut out = vec![];
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let is_json = entry.path().extension().is_some_and(|x| x == "json");
+        let small = entry.metadata().is_ok_and(|m| m.is_file() && m.len() <= MAX_BYTES as u64);
+        if is_json && small {
+            // An unreadable file comes back empty, so the page counts it as damaged.
+            out.push(fs::read_to_string(entry.path()).unwrap_or_default());
+        }
+    }
+    Ok(out)
+}
+
+/// Writes to a temporary file first, so a crash can't leave half a plan.
+fn save(root: &Path, kind: &str, id: &str, body: &str) -> Result<(), String> {
+    if body.len() > MAX_BYTES {
+        return Err("Too large to save".into());
+    }
+    let path = file(root, kind, id)?;
+    fs::create_dir_all(folder(root, kind)?).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension("tmp");
+    let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
+    f.write_all(body.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())?;
+    drop(f);
+    fs::rename(&tmp, &path).map_err(|e| e.to_string())
+}
+
+fn delete(root: &Path, kind: &str, id: &str) -> Result<(), String> {
+    match fs::remove_file(file(root, kind, id)?) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+        _ => Ok(()),
+    }
+}
+
+/// Folders beside ours from when the app had another identifier.
+fn older_folders(root: &Path) -> Vec<PathBuf> {
+    let (Some(parent), Some(own)) = (root.parent(), root.file_name()) else { return vec![] };
+    let Ok(entries) = fs::read_dir(parent) else { return vec![] };
+    entries
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()) && e.file_name() != own)
+        .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with("com.") && n.ends_with(".rotation-planner")))
+        .map(|e| e.path())
+        .collect()
+}
+
+/// Moves saved items from an older folder. An item we already have is left where it is.
+fn move_items(old: &Path, root: &Path) -> std::io::Result<()> {
+    for kind in KINDS {
+        let (from, to) = (old.join(kind), root.join(kind));
+        if !from.is_dir() {
+            continue;
+        }
+        fs::create_dir_all(&to)?;
+        for entry in fs::read_dir(&from)? {
+            let entry = entry?;
+            let target = to.join(entry.file_name());
+            if !target.exists() {
+                fs::rename(entry.path(), target)?;
+            }
+        }
+        // Only works when empty, so nothing left behind is lost.
+        let _ = fs::remove_dir(&from);
+    }
+    let _ = fs::remove_dir(old);
+    Ok(())
+}
+
+/// One-time move after the identifier changed. A problem here never stops the app.
+fn move_from_older(root: &Path) {
+    for old in older_folders(root) {
+        // The key goes first: the folder's name is how the old one is found.
+        let key = old.file_name().and_then(|n| n.to_str()).map_or(Ok(()), fflogs::move_key_from);
+        if let Err(e) = key {
+            eprintln!("Couldn't move the FF Logs key: {e}");
+            continue;
+        }
+        if let Err(e) = move_items(&old, root) {
+            eprintln!("Couldn't move saved items: {e}");
+        }
+    }
+}
+
+/// Every store command goes through here, so the move always happens before anything is read.
+fn root(app: &AppHandle) -> Result<PathBuf, String> {
+    static MOVED: Once = Once::new();
+    let root = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    MOVED.call_once(|| move_from_older(&root));
+    Ok(root)
+}
+
+#[tauri::command]
+fn store_list(app: AppHandle, kind: String) -> Result<Vec<String>, String> {
+    list(&root(&app)?, &kind)
+}
+#[tauri::command]
+fn store_save(app: AppHandle, kind: String, id: String, body: String) -> Result<(), String> {
+    save(&root(&app)?, &kind, &id, &body)
+}
+#[tauri::command]
+fn store_delete(app: AppHandle, kind: String, id: String) -> Result<(), String> {
+    delete(&root(&app)?, &kind, &id)
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .manage(fflogs::TokenCache::default())
+        .setup(|app| {
+            root(app.handle())?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            store_list, store_save, store_delete,
+            fflogs::fflogs_has_key, fflogs::fflogs_save_key, fflogs::fflogs_forget_key, fflogs::fflogs_query
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running PPDP");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn saves_overwrites_lists_and_deletes() {
+        let root = std::env::temp_dir().join(format!("rp-test-{}", std::process::id()));
+        assert_eq!(list(&root, "plans").unwrap(), Vec::<String>::new());
+        save(&root, "plans", "abc-1", "one").unwrap();
+        save(&root, "plans", "abc-1", "two").unwrap();
+        assert_eq!(list(&root, "plans").unwrap(), vec!["two"]);
+        delete(&root, "plans", "abc-1").unwrap();
+        delete(&root, "plans", "abc-1").unwrap();
+        assert_eq!(list(&root, "plans").unwrap(), Vec::<String>::new());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn moves_items_from_an_older_identifier() {
+        let base = std::env::temp_dir().join(format!("rp-move-{}", std::process::id()));
+        let (old, new, other) = (base.join("com.old.rotation-planner"), base.join("com.new.rotation-planner"), base.join("com.old.something-else"));
+        save(&old, "plans", "a", "old a").unwrap();
+        save(&old, "plans", "b", "old b").unwrap();
+        save(&old, "fights", "f", "fight").unwrap();
+        save(&new, "plans", "b", "new b").unwrap();
+        save(&other, "plans", "x", "x").unwrap();
+        assert_eq!(older_folders(&new), vec![old.clone()]);
+        move_items(&old, &new).unwrap();
+        let read = |r: &Path, k: &str, id: &str| fs::read_to_string(file(r, k, id).unwrap()).ok();
+        assert_eq!(read(&new, "plans", "a").as_deref(), Some("old a"));
+        assert_eq!(read(&new, "fights", "f").as_deref(), Some("fight"));
+        // Ours wins, and the older copy is kept rather than lost.
+        assert_eq!(read(&new, "plans", "b").as_deref(), Some("new b"));
+        assert_eq!(read(&old, "plans", "b").as_deref(), Some("old b"));
+        assert_eq!(read(&other, "plans", "x").as_deref(), Some("x"));
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn cannot_leave_its_folder() {
+        let root = Path::new("/data");
+        for id in ["", "..", "../x", "a/b", "a\\b", "C:x", "a.b", "A", "-x"] {
+            assert!(file(root, "plans", id).is_err(), "{id}");
+        }
+        assert!(folder(root, "../plans").is_err());
+    }
+}
