@@ -1,0 +1,781 @@
+{
+ "schemaVersion": 1,
+ "id": "fru",
+ "name": "Futures Rewritten (Ultimate)",
+ "source": "preset",
+ "category": "ultimate",
+ "note": "The kill times come from one log. The intermission's time is when the Ice Veil breaks. P4's bosses stop at 1 HP until the second Morn Afah, so they can't die sooner.",
+ "levelSync": 100,
+ "itemLevelSync": 735,
+ "durationMs": 1135691,
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Fatebreaker",
+   "startMs": 0,
+   "endMs": 164430,
+   "latestKillMs": 160200,
+   "usualKillMs": 155777
+  },
+  {
+   "id": "p2",
+   "name": "P2: Usurper of Frost",
+   "startMs": 164430,
+   "endMs": 349501
+  },
+  {
+   "id": "p2b",
+   "name": "Intermission: Crystals of Light",
+   "startMs": 349501,
+   "endMs": 444059,
+   "latestKillMs": 416443,
+   "usualKillMs": 414459
+  },
+  {
+   "id": "p3",
+   "name": "P3: Oracle of Darkness",
+   "startMs": 444059,
+   "endMs": 610983
+  },
+  {
+   "id": "p4",
+   "name": "P4: Enter the Dragon",
+   "startMs": 610983,
+   "endMs": 863681,
+   "latestKillMs": 786605,
+   "usualKillMs": 776772,
+   "earliestKillMs": 773405
+  },
+  {
+   "id": "p5",
+   "name": "P5: Pandora",
+   "startMs": 863681,
+   "endMs": 1135691,
+   "latestKillMs": 1135691,
+   "usualKillMs": 1130692
+  }
+ ],
+ "targets": [
+  {
+   "id": "fatebreaker",
+   "name": "Fatebreaker",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 34558
+    },
+    {
+     "startMs": 79759,
+     "endMs": 160200
+    }
+   ]
+  },
+  {
+   "id": "usurper-of-frost",
+   "name": "Usurper of Frost",
+   "targetable": [
+    {
+     "startMs": 164431,
+     "endMs": 199532
+    },
+    {
+     "startMs": 236552,
+     "endMs": 296164
+    },
+    {
+     "startMs": 325123,
+     "endMs": 349501
+    },
+    {
+     "startMs": 610984,
+     "endMs": 709537
+    },
+    {
+     "startMs": 759441,
+     "endMs": 786605
+    }
+   ]
+  },
+  {
+   "id": "ice-veil",
+   "name": "Ice Veil",
+   "targetable": [
+    {
+     "startMs": 375249,
+     "endMs": 416443
+    }
+   ]
+  },
+  {
+   "id": "crystal-of-light",
+   "name": "Crystal of Light",
+   "targetable": [
+    {
+     "startMs": 372309,
+     "endMs": 390978
+    }
+   ]
+  },
+  {
+   "id": "oracle-of-darkness",
+   "name": "Oracle of Darkness",
+   "targetable": [
+    {
+     "startMs": 444060,
+     "endMs": 605488
+    },
+    {
+     "startMs": 636379,
+     "endMs": 710605
+    },
+    {
+     "startMs": 759441,
+     "endMs": 786605
+    }
+   ]
+  },
+  {
+   "id": "pandora",
+   "name": "Pandora",
+   "targetable": [
+    {
+     "startMs": 863682,
+     "endMs": 1135691
+    }
+   ]
+  }
+ ],
+ "locks": [],
+ "bossCasts": [
+  {
+   "name": "Cyclonic Break",
+   "startMs": 7015,
+   "endMs": 13479
+  },
+  {
+   "name": "Powder Mark Trail",
+   "startMs": 18964,
+   "endMs": 23952
+  },
+  {
+   "name": "Utopian Sky",
+   "startMs": 30595,
+   "endMs": 34558
+  },
+  {
+   "name": "Burnout",
+   "startMs": 56397,
+   "endMs": 66066
+  },
+  {
+   "name": "Blastburn",
+   "startMs": 62414,
+   "endMs": 72402
+  },
+  {
+   "name": "Burnished Glory",
+   "startMs": 81008,
+   "endMs": 86000
+  },
+  {
+   "name": "Fall of Faith",
+   "startMs": 92550,
+   "endMs": 101508
+  },
+  {
+   "name": "Burnished Glory",
+   "startMs": 116433,
+   "endMs": 121422
+  },
+  {
+   "name": "Powder Mark Trail",
+   "startMs": 124938,
+   "endMs": 129932
+  },
+  {
+   "name": "Burnt Strike",
+   "startMs": 134969,
+   "endMs": 141426
+  },
+  {
+   "name": "Blastburn",
+   "startMs": 134969,
+   "endMs": 143432
+  },
+  {
+   "name": "Explosion",
+   "startMs": 134969,
+   "endMs": 145440
+  },
+  {
+   "name": "Burnished Glory",
+   "startMs": 150500,
+   "endMs": 160200
+  },
+  {
+   "name": "Quadruple Slap",
+   "startMs": 170669,
+   "endMs": 175659
+  },
+  {
+   "name": "Quadruple Slap",
+   "startMs": 177306,
+   "endMs": 179800
+  },
+  {
+   "name": "Mirror Image",
+   "startMs": 186300,
+   "endMs": 189287
+  },
+  {
+   "name": "Diamond Dust",
+   "startMs": 191427,
+   "endMs": 196413
+  },
+  {
+   "name": "Icicle Impact",
+   "startMs": 207103,
+   "endMs": 208081
+  },
+  {
+   "name": "Frigid Needle",
+   "startMs": 209727,
+   "endMs": 214722
+  },
+  {
+   "name": "Hallowed Ray",
+   "startMs": 238780,
+   "endMs": 243775
+  },
+  {
+   "name": "Mirror, Mirror",
+   "startMs": 250452,
+   "endMs": 253434
+  },
+  {
+   "name": "Scythe Kick",
+   "startMs": 261585,
+   "endMs": 267554
+  },
+  {
+   "name": "Banish III",
+   "startMs": 278692,
+   "endMs": 283690
+  },
+  {
+   "name": "Light Rampant",
+   "startMs": 288099,
+   "endMs": 293090
+  },
+  {
+   "name": "Banish III",
+   "startMs": 317063,
+   "endMs": 322053
+  },
+  {
+   "name": "The House of Light",
+   "startMs": 325213,
+   "endMs": 330206
+  },
+  {
+   "name": "Absolute Zero",
+   "startMs": 339521,
+   "endMs": 349501
+  },
+  {
+   "name": "Sinbound Blizzard III",
+   "startMs": 381350,
+   "endMs": 384651
+  },
+  {
+   "name": "Sinbound Blizzard III",
+   "startMs": 386743,
+   "endMs": 390043
+  },
+  {
+   "name": "Sinbound Blizzard III",
+   "startMs": 392134,
+   "endMs": 395443
+  },
+  {
+   "name": "Sinbound Blizzard III",
+   "startMs": 397567,
+   "endMs": 400866
+  },
+  {
+   "name": "Sinbound Blizzard III",
+   "startMs": 402962,
+   "endMs": 406261
+  },
+  {
+   "name": "Sinbound Blizzard III",
+   "startMs": 408355,
+   "endMs": 411651
+  },
+  {
+   "name": "Hell's Judgment",
+   "startMs": 444150,
+   "endMs": 448110
+  },
+  {
+   "name": "Ultimate Relativity",
+   "startMs": 452391,
+   "endMs": 462385
+  },
+  {
+   "name": "Speed",
+   "startMs": 466524,
+   "endMs": 472006
+  },
+  {
+   "name": "Shell Crusher",
+   "startMs": 507203,
+   "endMs": 510188
+  },
+  {
+   "name": "Shockwave Pulsar",
+   "startMs": 513665,
+   "endMs": 518658
+  },
+  {
+   "name": "Black Halo",
+   "startMs": 521816,
+   "endMs": 527026
+  },
+  {
+   "name": "Spell-in-Waiting Refrain",
+   "startMs": 534202,
+   "endMs": 536164
+  },
+  {
+   "name": "Dark Water III",
+   "startMs": 539327,
+   "endMs": 544316
+  },
+  {
+   "name": "Apocalypse",
+   "startMs": 547482,
+   "endMs": 551450
+  },
+  {
+   "name": "Spirit Taker",
+   "startMs": 553587,
+   "endMs": 556569
+  },
+  {
+   "name": "Dark Eruption",
+   "startMs": 563076,
+   "endMs": 567038
+  },
+  {
+   "name": "Darkest Dance",
+   "startMs": 570731,
+   "endMs": 575721
+  },
+  {
+   "name": "Shockwave Pulsar",
+   "startMs": 583341,
+   "endMs": 588330
+  },
+  {
+   "name": "Memory's End",
+   "startMs": 592043,
+   "endMs": 602030
+  },
+  {
+   "name": "Materialization",
+   "startMs": 616195,
+   "endMs": 619180
+  },
+  {
+   "name": "Edge of Oblivion",
+   "startMs": 630409,
+   "endMs": 635400
+  },
+  {
+   "name": "Darklit Dragonsong",
+   "startMs": 640032,
+   "endMs": 645020
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 648182,
+   "endMs": 656155
+  },
+  {
+   "name": "Spirit Taker",
+   "startMs": 656200,
+   "endMs": 659187
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 659277,
+   "endMs": 664261
+  },
+  {
+   "name": "Somber Dance",
+   "startMs": 662346,
+   "endMs": 667334
+  },
+  {
+   "name": "Edge of Oblivion",
+   "startMs": 669382,
+   "endMs": 674379
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 676787,
+   "endMs": 680754
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 684943,
+   "endMs": 690909
+  },
+  {
+   "name": "Crystallize Time",
+   "startMs": 696474,
+   "endMs": 706460
+  },
+  {
+   "name": "Edge of Oblivion",
+   "startMs": 707531,
+   "endMs": 712520
+  },
+  {
+   "name": "Speed",
+   "startMs": 710693,
+   "endMs": 716170
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 724817,
+   "endMs": 727805
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 727940,
+   "endMs": 729901
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 729990,
+   "endMs": 731951
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 732039,
+   "endMs": 734005
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 731194,
+   "endMs": 734182
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 734319,
+   "endMs": 736278
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 736365,
+   "endMs": 738328
+  },
+  {
+   "name": "Tidal Light",
+   "startMs": 738417,
+   "endMs": 740377
+  },
+  {
+   "name": "Spirit Taker",
+   "startMs": 740644,
+   "endMs": 743631
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 743096,
+   "endMs": 747776
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 749202,
+   "endMs": 749688
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 751782,
+   "endMs": 752272
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 753697,
+   "endMs": 754186
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 759530,
+   "endMs": 763496
+  },
+  {
+   "name": "Edge of Oblivion",
+   "startMs": 766568,
+   "endMs": 771561
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 767680,
+   "endMs": 773657
+  },
+  {
+   "name": "Memory's End + Absolute Zero",
+   "startMs": 776605,
+   "endMs": 786605
+  },
+  {
+   "name": "Fulgent Blade",
+   "startMs": 868939,
+   "endMs": 874910
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 883026,
+   "endMs": 885968
+  },
+  {
+   "name": "The Path of Darkness",
+   "startMs": 883026,
+   "endMs": 885968
+  },
+  {
+   "name": "The Path of Darkness",
+   "startMs": 887039,
+   "endMs": 889981
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 887039,
+   "endMs": 889981
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 893856,
+   "endMs": 901833
+  },
+  {
+   "name": "Paradise Regained",
+   "startMs": 906152,
+   "endMs": 910114
+  },
+  {
+   "name": "Wings Dark and Light",
+   "startMs": 913280,
+   "endMs": 920142
+  },
+  {
+   "name": "Polarizing Strikes",
+   "startMs": 935154,
+   "endMs": 941612
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 941700,
+   "endMs": 942192
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 941700,
+   "endMs": 942192
+  },
+  {
+   "name": "Polarizing Paths",
+   "startMs": 943750,
+   "endMs": 946248
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 946336,
+   "endMs": 946827
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 946336,
+   "endMs": 946827
+  },
+  {
+   "name": "Polarizing Paths",
+   "startMs": 948387,
+   "endMs": 950882
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 950970,
+   "endMs": 951461
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 950970,
+   "endMs": 951461
+  },
+  {
+   "name": "Polarizing Paths",
+   "startMs": 953023,
+   "endMs": 955518
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 955606,
+   "endMs": 956096
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 955606,
+   "endMs": 956096
+  },
+  {
+   "name": "Pandora's Box",
+   "startMs": 964028,
+   "endMs": 976021
+  },
+  {
+   "name": "Fulgent Blade",
+   "startMs": 982219,
+   "endMs": 988191
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 996300,
+   "endMs": 999286
+  },
+  {
+   "name": "The Path of Darkness",
+   "startMs": 996300,
+   "endMs": 999286
+  },
+  {
+   "name": "The Path of Darkness",
+   "startMs": 1000310,
+   "endMs": 1003295
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 1000310,
+   "endMs": 1003295
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 1007169,
+   "endMs": 1015148
+  },
+  {
+   "name": "Paradise Regained",
+   "startMs": 1023617,
+   "endMs": 1027581
+  },
+  {
+   "name": "Wings Dark and Light",
+   "startMs": 1030745,
+   "endMs": 1037604
+  },
+  {
+   "name": "Polarizing Strikes",
+   "startMs": 1047320,
+   "endMs": 1053783
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 1053872,
+   "endMs": 1054362
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 1053872,
+   "endMs": 1054362
+  },
+  {
+   "name": "Polarizing Paths",
+   "startMs": 1055921,
+   "endMs": 1058419
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 1058508,
+   "endMs": 1058998
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 1058508,
+   "endMs": 1058998
+  },
+  {
+   "name": "Polarizing Paths",
+   "startMs": 1060558,
+   "endMs": 1063050
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 1063138,
+   "endMs": 1063630
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 1063138,
+   "endMs": 1063630
+  },
+  {
+   "name": "Polarizing Paths",
+   "startMs": 1065190,
+   "endMs": 1067688
+  },
+  {
+   "name": "Cruel Path of Light",
+   "startMs": 1067778,
+   "endMs": 1068268
+  },
+  {
+   "name": "Cruel Path of Darkness",
+   "startMs": 1067778,
+   "endMs": 1068268
+  },
+  {
+   "name": "Fulgent Blade",
+   "startMs": 1072989,
+   "endMs": 1078959
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 1087063,
+   "endMs": 1090046
+  },
+  {
+   "name": "The Path of Darkness",
+   "startMs": 1087063,
+   "endMs": 1090046
+  },
+  {
+   "name": "The Path of Darkness",
+   "startMs": 1091069,
+   "endMs": 1094060
+  },
+  {
+   "name": "The Path of Light",
+   "startMs": 1091069,
+   "endMs": 1094060
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 1097853,
+   "endMs": 1105822
+  },
+  {
+   "name": "Paradise Lost",
+   "startMs": 1114333,
+   "endMs": 1126314
+  },
+  {
+   "name": "Paradise Lost",
+   "startMs": 1114191,
+   "endMs": 1135691
+  }
+ ]
+}

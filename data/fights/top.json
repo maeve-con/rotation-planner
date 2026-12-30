@@ -1,0 +1,690 @@
+{
+ "schemaVersion": 1,
+ "id": "top",
+ "name": "The Omega Protocol (Ultimate)",
+ "source": "preset",
+ "category": "ultimate",
+ "note": "The kill times come from one log. In P2 one boss turns invincible after Limitless Synergy, so P2's time is when the second one dies.",
+ "levelSync": 90,
+ "itemLevelSync": 635,
+ "durationMs": 1151450,
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Omega",
+   "startMs": 0,
+   "endMs": 131079,
+   "latestKillMs": 127700,
+   "usualKillMs": 121072
+  },
+  {
+   "id": "p2",
+   "name": "P2: Omega-M and Omega-F",
+   "startMs": 131079,
+   "endMs": 309269,
+   "latestKillMs": 276806,
+   "usualKillMs": 264189
+  },
+  {
+   "id": "p3",
+   "name": "P3: Omega Reconfigured",
+   "startMs": 309269,
+   "endMs": 471712,
+   "latestKillMs": 464495,
+   "usualKillMs": 453120
+  },
+  {
+   "id": "p4",
+   "name": "P4: Blue Screen",
+   "startMs": 471712,
+   "endMs": 543257
+  },
+  {
+   "id": "p5",
+   "name": "P5: Run: Dynamis",
+   "startMs": 543257,
+   "endMs": 884021
+  },
+  {
+   "id": "p6",
+   "name": "P6: Alpha Omega",
+   "startMs": 884021,
+   "endMs": 1151450,
+   "latestKillMs": 1151450,
+   "usualKillMs": 1141466
+  }
+ ],
+ "targets": [
+  {
+   "id": "omega",
+   "name": "Omega",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 127700
+    },
+    {
+     "startMs": 309269,
+     "endMs": 464495
+    },
+    {
+     "startMs": 471712,
+     "endMs": 526376
+    }
+   ]
+  },
+  {
+   "id": "omega-m",
+   "name": "Omega-M",
+   "targetable": [
+    {
+     "startMs": 131080,
+     "endMs": 162855
+    },
+    {
+     "startMs": 191359,
+     "endMs": 276806
+    },
+    {
+     "startMs": 543257,
+     "endMs": 571216
+    },
+    {
+     "startMs": 619394,
+     "endMs": 653342
+    },
+    {
+     "startMs": 713958,
+     "endMs": 765226
+    },
+    {
+     "startMs": 797278,
+     "endMs": 827852
+    }
+   ]
+  },
+  {
+   "id": "omega-f",
+   "name": "Omega-F",
+   "targetable": [
+    {
+     "startMs": 131080,
+     "endMs": 162899
+    },
+    {
+     "startMs": 191403,
+     "endMs": 276806
+    }
+   ]
+  },
+  {
+   "id": "alpha-omega",
+   "name": "Alpha Omega",
+   "targetable": [
+    {
+     "startMs": 884021,
+     "endMs": 1151450
+    }
+   ]
+  }
+ ],
+ "locks": [
+  {
+   "name": "Packet Filter",
+   "startMs": 135806,
+   "endMs": 211806
+  },
+  {
+   "name": "One boss is invincible",
+   "startMs": 216806,
+   "endMs": 276806
+  }
+ ],
+ "bossCasts": [
+  {
+   "name": "Program Loop",
+   "startMs": 10935,
+   "endMs": 14898
+  },
+  {
+   "name": "Blaster",
+   "startMs": 21043,
+   "endMs": 28938
+  },
+  {
+   "name": "Pantokrator",
+   "startMs": 64216,
+   "endMs": 69200
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 71337,
+   "endMs": 75308
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 75353,
+   "endMs": 77317
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 77363,
+   "endMs": 79321
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 79366,
+   "endMs": 81324
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 80879,
+   "endMs": 81859
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 81368,
+   "endMs": 83328
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 82883,
+   "endMs": 83862
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 83373,
+   "endMs": 85331
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 84886,
+   "endMs": 85864
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 85375,
+   "endMs": 87333
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 86887,
+   "endMs": 87866
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 87377,
+   "endMs": 89336
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 88891,
+   "endMs": 89869
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 90894,
+   "endMs": 91875
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 92898,
+   "endMs": 93876
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 94901,
+   "endMs": 95878
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 95343,
+   "endMs": 97302
+  },
+  {
+   "name": "Ballistic Impact",
+   "startMs": 96902,
+   "endMs": 97882
+  },
+  {
+   "name": "Flame Thrower",
+   "startMs": 97347,
+   "endMs": 99306
+  },
+  {
+   "name": "Atomic Ray Enrage",
+   "startMs": 122700,
+   "endMs": 127700
+  },
+  {
+   "name": "Firewall",
+   "startMs": 132283,
+   "endMs": 135270
+  },
+  {
+   "name": "Solar Ray",
+   "startMs": 138471,
+   "endMs": 143454
+  },
+  {
+   "name": "Party Synergy",
+   "startMs": 156804,
+   "endMs": 159785
+  },
+  {
+   "name": "Beyond Strength",
+   "startMs": 168743,
+   "endMs": 170215
+  },
+  {
+   "name": "Optical Laser",
+   "startMs": 175697,
+   "endMs": 176988
+  },
+  {
+   "name": "Efficient Bladework",
+   "startMs": 186731,
+   "endMs": 188198
+  },
+  {
+   "name": "Synthetic Shield",
+   "startMs": 200578,
+   "endMs": 201558
+  },
+  {
+   "name": "Limitless Synergy",
+   "startMs": 206854,
+   "endMs": 211846
+  },
+  {
+   "name": "Synthetic Shield",
+   "startMs": 217188,
+   "endMs": 218166
+  },
+  {
+   "name": "Optimized Bladedance",
+   "startMs": 217188,
+   "endMs": 225064
+  },
+  {
+   "name": "Optimized Sagittarius Arrow",
+   "startMs": 217276,
+   "endMs": 225243
+  },
+  {
+   "name": "Beyond Defense",
+   "startMs": 231341,
+   "endMs": 236234
+  },
+  {
+   "name": "Cosmo Memory",
+   "startMs": 243218,
+   "endMs": 248206
+  },
+  {
+   "name": "Cosmo Memory",
+   "startMs": 248294,
+   "endMs": 249765
+  },
+  {
+   "name": "Hello, World",
+   "startMs": 313408,
+   "endMs": 318395
+  },
+  {
+   "name": "Latent Defect",
+   "startMs": 332591,
+   "endMs": 341572
+  },
+  {
+   "name": "Latent Performance Defect",
+   "startMs": 332591,
+   "endMs": 342553
+  },
+  {
+   "name": "Cascading Latent Defect",
+   "startMs": 332591,
+   "endMs": 342553
+  },
+  {
+   "name": "Latent Defect",
+   "startMs": 353644,
+   "endMs": 362631
+  },
+  {
+   "name": "Latent Performance Defect",
+   "startMs": 353644,
+   "endMs": 363611
+  },
+  {
+   "name": "Cascading Latent Defect",
+   "startMs": 353644,
+   "endMs": 363611
+  },
+  {
+   "name": "Latent Defect",
+   "startMs": 374699,
+   "endMs": 383695
+  },
+  {
+   "name": "Latent Performance Defect",
+   "startMs": 374699,
+   "endMs": 384679
+  },
+  {
+   "name": "Cascading Latent Defect",
+   "startMs": 374699,
+   "endMs": 384679
+  },
+  {
+   "name": "Latent Defect",
+   "startMs": 395759,
+   "endMs": 404754
+  },
+  {
+   "name": "Latent Performance Defect",
+   "startMs": 395759,
+   "endMs": 405733
+  },
+  {
+   "name": "Cascading Latent Defect",
+   "startMs": 395759,
+   "endMs": 405733
+  },
+  {
+   "name": "Critical Error",
+   "startMs": 418910,
+   "endMs": 426889
+  },
+  {
+   "name": "Oversampled Wave Cannon",
+   "startMs": 438360,
+   "endMs": 448357
+  },
+  {
+   "name": "Ion Efflux Enrage",
+   "startMs": 454495,
+   "endMs": 464495
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 481021,
+   "endMs": 486007
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 486096,
+   "endMs": 491394
+  },
+  {
+   "name": "Wave Repeater",
+   "startMs": 489036,
+   "endMs": 494015
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 496284,
+   "endMs": 501576
+  },
+  {
+   "name": "Wave Repeater",
+   "startMs": 506514,
+   "endMs": 511497
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 506514,
+   "endMs": 511809
+  },
+  {
+   "name": "Blue Screen",
+   "startMs": 518753,
+   "endMs": 526722
+  },
+  {
+   "name": "Blue Screen",
+   "startMs": 526810,
+   "endMs": 527789
+  },
+  {
+   "name": "Solar Ray",
+   "startMs": 546378,
+   "endMs": 551369
+  },
+  {
+   "name": "Run: ****mi* (Delta Version)",
+   "startMs": 563145,
+   "endMs": 568137
+  },
+  {
+   "name": "Optical Laser",
+   "startMs": 590057,
+   "endMs": 591352
+  },
+  {
+   "name": "Beyond Defense",
+   "startMs": 591664,
+   "endMs": 596532
+  },
+  {
+   "name": "Hyper Pulse",
+   "startMs": 596757,
+   "endMs": 599213
+  },
+  {
+   "name": "Solar Ray",
+   "startMs": 628630,
+   "endMs": 633628
+  },
+  {
+   "name": "Run: ****mi* (Sigma Version)",
+   "startMs": 645267,
+   "endMs": 650264
+  },
+  {
+   "name": "Optimized Blizzard III",
+   "startMs": 701107,
+   "endMs": 702578
+  },
+  {
+   "name": "Solar Ray",
+   "startMs": 718067,
+   "endMs": 723059
+  },
+  {
+   "name": "Run: ****mi* (Omega Version)",
+   "startMs": 734870,
+   "endMs": 739851
+  },
+  {
+   "name": "Superliminal Steel",
+   "startMs": 756667,
+   "endMs": 758135
+  },
+  {
+   "name": "Diffuse Wave Cannon",
+   "startMs": 757290,
+   "endMs": 758269
+  },
+  {
+   "name": "Superliminal Steel",
+   "startMs": 760681,
+   "endMs": 762149
+  },
+  {
+   "name": "Diffuse Wave Cannon",
+   "startMs": 761348,
+   "endMs": 762326
+  },
+  {
+   "name": "Solar Ray",
+   "startMs": 801424,
+   "endMs": 806420
+  },
+  {
+   "name": "Blind Faith",
+   "startMs": 818147,
+   "endMs": 828122
+  },
+  {
+   "name": "Blind Faith",
+   "startMs": 828210,
+   "endMs": 829368
+  },
+  {
+   "name": "Cosmo Memory",
+   "startMs": 891155,
+   "endMs": 897135
+  },
+  {
+   "name": "Inhale",
+   "startMs": 907541,
+   "endMs": 911021
+  },
+  {
+   "name": "Cosmo Arrow",
+   "startMs": 905531,
+   "endMs": 911511
+  },
+  {
+   "name": "Cosmo Arrow",
+   "startMs": 907541,
+   "endMs": 913520
+  },
+  {
+   "name": "Cosmo Dive",
+   "startMs": 920705,
+   "endMs": 926287
+  },
+  {
+   "name": "Unlimited Wave Cannon",
+   "startMs": 939679,
+   "endMs": 944634
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 942714,
+   "endMs": 951647
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 951692,
+   "endMs": 952674
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 953699,
+   "endMs": 954682
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 955706,
+   "endMs": 956686
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 957713,
+   "endMs": 958692
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 959717,
+   "endMs": 960699
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 962792,
+   "endMs": 973666
+  },
+  {
+   "name": "Inhale",
+   "startMs": 984459,
+   "endMs": 987940
+  },
+  {
+   "name": "Cosmo Arrow",
+   "startMs": 982455,
+   "endMs": 988430
+  },
+  {
+   "name": "Cosmo Arrow",
+   "startMs": 984459,
+   "endMs": 990439
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 996603,
+   "endMs": 1007489
+  },
+  {
+   "name": "Unlimited Wave Cannon",
+   "startMs": 1016263,
+   "endMs": 1021250
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 1019290,
+   "endMs": 1028243
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 1028288,
+   "endMs": 1029270
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 1030297,
+   "endMs": 1031276
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 1032300,
+   "endMs": 1033279
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 1034304,
+   "endMs": 1035284
+  },
+  {
+   "name": "Wave Cannon",
+   "startMs": 1036307,
+   "endMs": 1037286
+  },
+  {
+   "name": "Cosmo Dive",
+   "startMs": 1034438,
+   "endMs": 1040003
+  },
+  {
+   "name": "Cosmo Meteor",
+   "startMs": 1056581,
+   "endMs": 1061570
+  },
+  {
+   "name": "Cosmo Meteor",
+   "startMs": 1061614,
+   "endMs": 1065577
+  },
+  {
+   "name": "Magic Number",
+   "startMs": 1091965,
+   "endMs": 1096945
+  },
+  {
+   "name": "Magic Number",
+   "startMs": 1108112,
+   "endMs": 1113099
+  },
+  {
+   "name": "Run: ****mi*",
+   "startMs": 1122280,
+   "endMs": 1138254
+  },
+  {
+   "name": "Run: ****mi* Enrage",
+   "startMs": 1121450,
+   "endMs": 1151450
+  }
+ ]
+}

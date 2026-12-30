@@ -1,0 +1,119 @@
+{
+ "id": "ucob",
+ "name": "The Unending Coil of Bahamut (Ultimate)",
+ "category": "ultimate",
+ "note": "The kill times come from one log. Nael's and the adds' order of attacks changes from pull to pull, but not the length.",
+ "levelSync": 70,
+ "itemLevelSync": 345,
+ "timeline": "04-sb/ultimate/unending_coil_ultimate.txt",
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Twintania",
+   "from": 0,
+   "to": 180,
+   "endsOnKill": true,
+   "usualKill": 130,
+   "enemies": [
+    "Twintania"
+   ],
+   "path": [
+    [
+     0,
+     27
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "P2: Nael deus Darnus",
+   "from": 421.1,
+   "to": 612.8,
+   "endsOnKill": true,
+   "usualKill": 535.7,
+   "enemies": [
+    "Nael deus Darnus"
+   ],
+   "path": [
+    [
+     421.1,
+     537.6
+    ],
+    [
+     600,
+     633.4
+    ],
+    [
+     720,
+     728
+    ],
+    [
+     800,
+     803
+    ],
+    [
+     850,
+     858
+    ],
+    [
+     940,
+     962.8
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "P3: Bahamut Prime",
+   "from": 1016.3,
+   "to": 1300.5,
+   "enemies": [
+    "Bahamut Prime"
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "P4: Triple Threat",
+   "from": 1505.1,
+   "to": 1645,
+   "endsOnKill": true,
+   "usualKill": 1597.4,
+   "enemies": [
+    "Twintania",
+    "Nael deus Darnus"
+   ],
+   "path": [
+    [
+     1505.1,
+     1532
+    ],
+    [
+     1600,
+     1611.3
+    ],
+    [
+     1800,
+     1851.3
+    ],
+    [
+     2100,
+     2111.3
+    ],
+    [
+     2200,
+     2239.1
+    ]
+   ]
+  },
+  {
+   "id": "p5",
+   "name": "P5: Golden Bahamut",
+   "from": 2361.2,
+   "to": 2578.3,
+   "endsOnKill": true,
+   "usualKill": 2568.3,
+   "enemies": [
+    "Bahamut Prime"
+   ]
+  }
+ ]
+}

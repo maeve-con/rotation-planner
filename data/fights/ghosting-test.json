@@ -3,6 +3,7 @@
   "id": "ghosting-test",
   "name": "Ghosting test dummy (2:00)",
   "source": "preset",
+  "category": "practice",
   "provisional": false,
   "note": "Made-up fight with short, frequent downtime, for testing ghosted hits.",
   "levelSync": 100,

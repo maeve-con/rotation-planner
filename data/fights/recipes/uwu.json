@@ -1,0 +1,119 @@
+{
+ "id": "uwu",
+ "name": "The Weapon's Refrain (Ultimate)",
+ "category": "ultimate",
+ "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early. Ifrit's and Ultima's latest times are estimates.",
+ "levelSync": 70,
+ "itemLevelSync": 375,
+ "timeline": "04-sb/ultimate/ultima_weapon_ultimate.txt",
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Garuda",
+   "from": 0,
+   "to": 176.5,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Garuda"
+   ],
+   "adds": [
+    "Satin Plume"
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "P2: Ifrit",
+   "from": 307.1,
+   "to": 472.1,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Ifrit"
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "P3: Titan",
+   "from": 605.3,
+   "to": 772.5,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Titan"
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "P4: Lahabrea",
+   "from": 803.1,
+   "to": 850.4,
+   "enemies": [],
+   "adds": [
+    {
+     "name": "Magitek Bit",
+     "from": 803.1,
+     "to": 815
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "name": "P5: Ultima, until Suppression",
+   "from": 1000,
+   "to": 1199.4,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "The Ultima Weapon"
+   ]
+  },
+  {
+   "id": "p5b",
+   "name": "P5: Ultima, after Suppression",
+   "logFrom": 627.286,
+   "from": 1199.4,
+   "to": 1393.8,
+   "path": [
+    [
+     1199.4,
+     1280.3
+    ],
+    [
+     1500,
+     1520.1
+    ],
+    [
+     1400,
+     1420.2
+    ],
+    [
+     1300,
+     1322.3
+    ],
+    [
+     1600,
+     1651
+    ]
+   ],
+   "endsOnKill": true,
+   "windows": "log",
+   "enemies": [
+    "The Ultima Weapon"
+   ],
+   "usualKill": "log",
+   "extraCasts": [
+    {
+     "name": "Citadel Siege",
+     "from": 1367.8,
+     "to": 1393.8
+    }
+   ],
+   "sameBoss": true
+  }
+ ]
+}

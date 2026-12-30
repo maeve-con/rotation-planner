@@ -27,6 +27,12 @@ export function measureDelays(events, abilityName) {
   })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Drops a few last hits long after the rest, such as a scripted blow in a cutscene. */
+function withoutStray(hits, gapMs = 10_000) {
+  const i = hits.findLastIndex((t, n) => n > 0 && t - hits[n - 1] > gapMs);
+  return i >= 10 && hits.length - i <= 3 ? hits.slice(0, i) : hits;
+}
+
 /**
  * When each enemy could be hit. Uses FF Logs' targetability events when there
  * are any. Otherwise it falls back to gaps in the party's damage, which is only a guess.
@@ -34,7 +40,7 @@ export function measureDelays(events, abilityName) {
  * the boss's last hit, unless it was still being hit when the fight ended.
  */
 export function targetWindows({ enemyId, targetability, hitTimes, durationMs, lastPartyHit = 0, gapMs = 6000 }) {
-  const hits = sorted(hitTimes);
+  const hits = withoutStray(sorted(hitTimes));
   // The first hit lands a moment after the pull. The boss was there from the start.
   const begins = !hits.length || hits[0] < 5000 ? 0 : hits[0];
   const ends = !hits.length || hits.at(-1) >= lastPartyHit - 5000 ? durationMs : hits.at(-1) + 1;

@@ -3,6 +3,7 @@
   "id": "striking-dummy",
   "name": "Striking dummy (8:00)",
   "source": "preset",
+  "category": "practice",
   "provisional": false,
   "note": "One target, no downtime. Best for pure rotation testing.",
   "levelSync": 100,

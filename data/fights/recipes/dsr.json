@@ -1,0 +1,121 @@
+{
+ "id": "dsr",
+ "name": "Dragonsong's Reprise (Ultimate)",
+ "category": "ultimate",
+ "note": "Starts at the checkpoint, so P1 isn't included. The kill times come from one log, and so does how long P5's meteors last.",
+ "levelSync": 90,
+ "itemLevelSync": 605,
+ "timeline": "06-ew/ultimate/dragonsongs_reprise_ultimate.txt",
+ "phases": [
+  {
+   "id": "p2",
+   "name": "P2: King Thordan",
+   "from": 539.6,
+   "to": 738,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "King Thordan"
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "P3: Nidhogg",
+   "from": 1002.3,
+   "to": 1120.9,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Nidhogg"
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "P4: The Eyes",
+   "from": 1502.9,
+   "to": 1577.8,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Right Eye",
+    "Left Eye"
+   ]
+  },
+  {
+   "id": "p5",
+   "name": "Intermission: Rewind!",
+   "from": 2000.6,
+   "to": 2038.3,
+   "windows": "log",
+   "enemies": [
+    "Ser Charibert"
+   ]
+  },
+  {
+   "id": "p6",
+   "name": "P5: King Thordan II",
+   "from": 2995.9,
+   "to": 3164.9,
+   "path": [
+    [
+     2995.9,
+     3129.4
+    ],
+    [
+     3200,
+     3235.5
+    ]
+   ],
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    {
+     "name": "King Thordan II",
+     "log": "king-thordan-2"
+    }
+   ],
+   "adds": [
+    "Meteor Circle"
+   ]
+  },
+  {
+   "id": "p7",
+   "name": "P6: Nidhogg and Hraesvelgr",
+   "from": 3517.3,
+   "to": 3701.8,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    {
+     "name": "Nidhogg",
+     "log": "nidhogg-2"
+    },
+    "Hraesvelgr"
+   ]
+  },
+  {
+   "id": "p8",
+   "name": "P7: Dragon-king Thordan",
+   "from": 4024.8,
+   "to": 4252.6,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Dragon-king Thordan"
+   ],
+   "extraCasts": [
+    {
+     "name": "Morn Afah's Edge",
+     "from": 4245.6,
+     "to": 4252.6
+    }
+   ]
+  }
+ ]
+}

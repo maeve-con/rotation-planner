@@ -1,0 +1,734 @@
+{
+ "schemaVersion": 1,
+ "id": "umad",
+ "name": "Dancing Mad (Ultimate)",
+ "source": "preset",
+ "category": "ultimate",
+ "note": "P3's time is when the second boss dies. Past 5:01, Chaos is treated as dying at 5:01.",
+ "levelSync": 100,
+ "itemLevelSync": 795,
+ "durationMs": 1132169,
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Kefka",
+   "startMs": 0,
+   "endMs": 208150
+  },
+  {
+   "id": "p2",
+   "name": "P2: Forsaken Kefka",
+   "startMs": 208150,
+   "endMs": 427898
+  },
+  {
+   "id": "p3",
+   "name": "P3: Exdeath and Chaos",
+   "startMs": 427898,
+   "endMs": 743912,
+   "latestKillMs": 739458,
+   "usualKillMs": 729458
+  },
+  {
+   "id": "p4",
+   "name": "P4: Kefka Says",
+   "startMs": 743912,
+   "endMs": 907506
+  },
+  {
+   "id": "p5",
+   "name": "P5: Ultima Kefka",
+   "startMs": 907506,
+   "endMs": 1132169,
+   "latestKillMs": 1132169
+  }
+ ],
+ "targets": [
+  {
+   "id": "kefka",
+   "name": "Kefka",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 197300
+    },
+    {
+     "startMs": 208150,
+     "endMs": 380722
+    },
+    {
+     "startMs": 743912,
+     "endMs": 876325
+    },
+    {
+     "startMs": 907506,
+     "endMs": 1132169
+    }
+   ]
+  },
+  {
+   "id": "chaos",
+   "name": "Chaos",
+   "targetable": [
+    {
+     "startMs": 427898,
+     "endMs": 729458
+    }
+   ]
+  },
+  {
+   "id": "exdeath",
+   "name": "Exdeath",
+   "targetable": [
+    {
+     "startMs": 427898,
+     "endMs": 739458
+    }
+   ]
+  }
+ ],
+ "locks": [
+  {
+   "name": "Epic Hero or Fated Hero",
+   "startMs": 431158,
+   "endMs": 462658
+  },
+  {
+   "name": "Epic Hero or Fated Hero",
+   "startMs": 545358,
+   "endMs": 729458
+  }
+ ],
+ "bossCasts": [
+  {
+   "name": "Revolting Ruin III",
+   "startMs": 10249,
+   "endMs": 15329
+  },
+  {
+   "name": "Graven Image",
+   "startMs": 26206,
+   "endMs": 29196
+  },
+  {
+   "name": "Mystery Magic",
+   "startMs": 32361,
+   "endMs": 37356
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 32361,
+   "endMs": 37356
+  },
+  {
+   "name": "Double-Trouble Trap",
+   "startMs": 41550,
+   "endMs": 44532
+  },
+  {
+   "name": "Explosion",
+   "startMs": 43018,
+   "endMs": 46007
+  },
+  {
+   "name": "Mystery Magic",
+   "startMs": 48639,
+   "endMs": 53628
+  },
+  {
+   "name": "Thrumming Thunder III",
+   "startMs": 48639,
+   "endMs": 53628
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 48639,
+   "endMs": 53628
+  },
+  {
+   "name": "Light of Judgment",
+   "startMs": 57721,
+   "endMs": 62700
+  },
+  {
+   "name": "Graven Image",
+   "startMs": 77282,
+   "endMs": 80266
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 82403,
+   "endMs": 87395
+  },
+  {
+   "name": "Revolting Ruin III",
+   "startMs": 92301,
+   "endMs": 97433
+  },
+  {
+   "name": "Light of Judgment",
+   "startMs": 127519,
+   "endMs": 132511
+  },
+  {
+   "name": "Tele-Trouncing",
+   "startMs": 146753,
+   "endMs": 151742
+  },
+  {
+   "name": "Graven Image",
+   "startMs": 160827,
+   "endMs": 163810
+  },
+  {
+   "name": "Mystery Magic",
+   "startMs": 181583,
+   "endMs": 186571
+  },
+  {
+   "name": "Thrumming Thunder III",
+   "startMs": 181583,
+   "endMs": 186571
+  },
+  {
+   "name": "Ultimate Embrace",
+   "startMs": 215400,
+   "endMs": 220382
+  },
+  {
+   "name": "Forsaken",
+   "startMs": 228616,
+   "endMs": 235612
+  },
+  {
+   "name": "Past's End",
+   "startMs": 251775,
+   "endMs": 258139
+  },
+  {
+   "name": "All Things Ending",
+   "startMs": 264636,
+   "endMs": 269524
+  },
+  {
+   "name": "Future's End",
+   "startMs": 272726,
+   "endMs": 279086
+  },
+  {
+   "name": "All Things Ending",
+   "startMs": 285665,
+   "endMs": 290385
+  },
+  {
+   "name": "Future's End",
+   "startMs": 293900,
+   "endMs": 300273
+  },
+  {
+   "name": "All Things Ending",
+   "startMs": 306809,
+   "endMs": 311562
+  },
+  {
+   "name": "Future's End",
+   "startMs": 315030,
+   "endMs": 321389
+  },
+  {
+   "name": "All Things Ending",
+   "startMs": 327880,
+   "endMs": 332722
+  },
+  {
+   "name": "Light of Judgment",
+   "startMs": 337127,
+   "endMs": 342120
+  },
+  {
+   "name": "Trine",
+   "startMs": 350349,
+   "endMs": 353333
+  },
+  {
+   "name": "Wings of Destruction",
+   "startMs": 356495,
+   "endMs": 360452
+  },
+  {
+   "name": "Wings of Destruction",
+   "startMs": 366623,
+   "endMs": 370584
+  },
+  {
+   "name": "Ultimate Embrace",
+   "startMs": 372804,
+   "endMs": 377784
+  },
+  {
+   "name": "Aero III Assault",
+   "startMs": 384287,
+   "endMs": 387265
+  },
+  {
+   "name": "Definition of Insanity",
+   "startMs": 420874,
+   "endMs": 424835
+  },
+  {
+   "name": "the Decisive Battle",
+   "startMs": 428032,
+   "endMs": 431013
+  },
+  {
+   "name": "Bowels of Agony",
+   "startMs": 445433,
+   "endMs": 450416
+  },
+  {
+   "name": "Thunder III",
+   "startMs": 462554,
+   "endMs": 469543
+  },
+  {
+   "name": "Thunder III",
+   "startMs": 473680,
+   "endMs": 478661
+  },
+  {
+   "name": "Trance",
+   "startMs": 486587,
+   "endMs": 490459
+  },
+  {
+   "name": "Longitudinal Implosion",
+   "startMs": 486631,
+   "endMs": 491616
+  },
+  {
+   "name": "Umbra Smash",
+   "startMs": 506976,
+   "endMs": 511956
+  },
+  {
+   "name": "Vacuum Wave",
+   "startMs": 506842,
+   "endMs": 514802
+  },
+  {
+   "name": "Thunder III",
+   "startMs": 532361,
+   "endMs": 537338
+  },
+  {
+   "name": "the Decisive Battle",
+   "startMs": 542415,
+   "endMs": 545397
+  },
+  {
+   "name": "Thunder III",
+   "startMs": 549627,
+   "endMs": 554612
+  },
+  {
+   "name": "Max",
+   "startMs": 551584,
+   "endMs": 556572
+  },
+  {
+   "name": "Earthquake",
+   "startMs": 554701,
+   "endMs": 559687
+  },
+  {
+   "name": "Slap Happy",
+   "startMs": 570156,
+   "endMs": 575143
+  },
+  {
+   "name": "Slap Happy",
+   "startMs": 577015,
+   "endMs": 578484
+  },
+  {
+   "name": "Black Hole",
+   "startMs": 575811,
+   "endMs": 578795
+  },
+  {
+   "name": "Thunder III",
+   "startMs": 591181,
+   "endMs": 596173
+  },
+  {
+   "name": "Damning Edict",
+   "startMs": 599467,
+   "endMs": 604447
+  },
+  {
+   "name": "Slap Happy",
+   "startMs": 600579,
+   "endMs": 605562
+  },
+  {
+   "name": "Slap Happy",
+   "startMs": 607434,
+   "endMs": 608905
+  },
+  {
+   "name": "Damning Edict",
+   "startMs": 626678,
+   "endMs": 631661
+  },
+  {
+   "name": "Look upon Me and Despair",
+   "startMs": 628055,
+   "endMs": 632019
+  },
+  {
+   "name": "Thunder III",
+   "startMs": 632421,
+   "endMs": 637404
+  },
+  {
+   "name": "White Hole",
+   "startMs": 667114,
+   "endMs": 672098
+  },
+  {
+   "name": "Latitudinal Implosion",
+   "startMs": 667114,
+   "endMs": 672098
+  },
+  {
+   "name": "Slap Happy",
+   "startMs": 668581,
+   "endMs": 673565
+  },
+  {
+   "name": "Slap Happy",
+   "startMs": 675431,
+   "endMs": 676898
+  },
+  {
+   "name": "Look upon Me and Despair",
+   "startMs": 685990,
+   "endMs": 689958
+  },
+  {
+   "name": "Blizzard III",
+   "startMs": 697356,
+   "endMs": 700342
+  },
+  {
+   "name": "Stomp-a-Mole",
+   "startMs": 699227,
+   "endMs": 704216
+  },
+  {
+   "name": "Knock Down",
+   "startMs": 700785,
+   "endMs": 705774
+  },
+  {
+   "name": "Stomp-a-Mole",
+   "startMs": 705730,
+   "endMs": 705908
+  },
+  {
+   "name": "Blizzard III",
+   "startMs": 703457,
+   "endMs": 706445
+  },
+  {
+   "name": "Stomp-a-Mole",
+   "startMs": 707023,
+   "endMs": 707202
+  },
+  {
+   "name": "Stomp-a-Mole",
+   "startMs": 708318,
+   "endMs": 708496
+  },
+  {
+   "name": "Blizzard III",
+   "startMs": 710726,
+   "endMs": 714689
+  },
+  {
+   "name": "Big Bang",
+   "startMs": 710949,
+   "endMs": 715939
+  },
+  {
+   "name": "Meteor",
+   "startMs": 729458,
+   "endMs": 739458
+  },
+  {
+   "name": "Kefka Says",
+   "startMs": 749076,
+   "endMs": 754039
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 758629,
+   "endMs": 763621
+  },
+  {
+   "name": "Mystery Magic",
+   "startMs": 758629,
+   "endMs": 763621
+  },
+  {
+   "name": "Grand Cross",
+   "startMs": 759119,
+   "endMs": 768079
+  },
+  {
+   "name": "Inferno",
+   "startMs": 764154,
+   "endMs": 773117
+  },
+  {
+   "name": "Thrumming Thunder III",
+   "startMs": 773827,
+   "endMs": 778814
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 773827,
+   "endMs": 778814
+  },
+  {
+   "name": "Mystery Magic",
+   "startMs": 773827,
+   "endMs": 778814
+  },
+  {
+   "name": "Grand Cross",
+   "startMs": 774095,
+   "endMs": 783092
+  },
+  {
+   "name": "Tsunami",
+   "startMs": 779124,
+   "endMs": 788120
+  },
+  {
+   "name": "Thrumming Thunder III",
+   "startMs": 789058,
+   "endMs": 794044
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 789058,
+   "endMs": 794044
+  },
+  {
+   "name": "Mystery Magic",
+   "startMs": 789058,
+   "endMs": 794044
+  },
+  {
+   "name": "Grand Cross",
+   "startMs": 789103,
+   "endMs": 798059
+  },
+  {
+   "name": "Flood of Naught",
+   "startMs": 805239,
+   "endMs": 810235
+  },
+  {
+   "name": "Edge of Death",
+   "startMs": 805239,
+   "endMs": 810725
+  },
+  {
+   "name": "Black Antilight",
+   "startMs": 805239,
+   "endMs": 810725
+  },
+  {
+   "name": "White Antilight",
+   "startMs": 805239,
+   "endMs": 810725
+  },
+  {
+   "name": "Mana Charge",
+   "startMs": 816159,
+   "endMs": 819151
+  },
+  {
+   "name": "Thrumming Thunder III",
+   "startMs": 822401,
+   "endMs": 827392
+  },
+  {
+   "name": "Ultima Upsurge",
+   "startMs": 832558,
+   "endMs": 837549
+  },
+  {
+   "name": "Stray Flames",
+   "startMs": 834964,
+   "endMs": 839957
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 840580,
+   "endMs": 845570
+  },
+  {
+   "name": "Mana Release",
+   "startMs": 851765,
+   "endMs": 858761
+  },
+  {
+   "name": "Stray Spray",
+   "startMs": 857785,
+   "endMs": 862772
+  },
+  {
+   "name": "Thrumming Thunder III",
+   "startMs": 858853,
+   "endMs": 863841
+  },
+  {
+   "name": "Blizzard III Blowout",
+   "startMs": 858853,
+   "endMs": 863841
+  },
+  {
+   "name": "Ultima Upsurge",
+   "startMs": 871552,
+   "endMs": 876541
+  },
+  {
+   "name": "Ultima Repeater",
+   "startMs": 910624,
+   "endMs": 914591
+  },
+  {
+   "name": "Flood",
+   "startMs": 927159,
+   "endMs": 932149
+  },
+  {
+   "name": "Maddening Orchestra",
+   "startMs": 940346,
+   "endMs": 945330
+  },
+  {
+   "name": "Celestriad",
+   "startMs": 962043,
+   "endMs": 967036
+  },
+  {
+   "name": "Catastrophic Choice",
+   "startMs": 971226,
+   "endMs": 975499
+  },
+  {
+   "name": "Catastrophic Choice",
+   "startMs": 983345,
+   "endMs": 987621
+  },
+  {
+   "name": "Ultima Repeater",
+   "startMs": 992521,
+   "endMs": 996485
+  },
+  {
+   "name": "Stray Apocalypse",
+   "startMs": 1009585,
+   "endMs": 1011013
+  },
+  {
+   "name": "Stray Apocalypse",
+   "startMs": 1007044,
+   "endMs": 1011013
+  },
+  {
+   "name": "Stray Apocalypse",
+   "startMs": 1012080,
+   "endMs": 1013548
+  },
+  {
+   "name": "Stray Apocalypse",
+   "startMs": 1014570,
+   "endMs": 1016042
+  },
+  {
+   "name": "Stray Apocalypse",
+   "startMs": 1017070,
+   "endMs": 1018539
+  },
+  {
+   "name": "Stray Apocalypse",
+   "startMs": 1019564,
+   "endMs": 1021037
+  },
+  {
+   "name": "Stray Entropy",
+   "startMs": 1023173,
+   "endMs": 1028169
+  },
+  {
+   "name": "Maddening Orchestra",
+   "startMs": 1032354,
+   "endMs": 1037343
+  },
+  {
+   "name": "Forsaken",
+   "startMs": 1057092,
+   "endMs": 1067069
+  },
+  {
+   "name": "Forsaken",
+   "startMs": 1067158,
+   "endMs": 1072151
+  },
+  {
+   "name": "Forsaken Ground",
+   "startMs": 1067158,
+   "endMs": 1072151
+  },
+  {
+   "name": "Forsaken",
+   "startMs": 1075360,
+   "endMs": 1080351
+  },
+  {
+   "name": "Forsaken Ground",
+   "startMs": 1075360,
+   "endMs": 1080351
+  },
+  {
+   "name": "Forsaken",
+   "startMs": 1083511,
+   "endMs": 1088506
+  },
+  {
+   "name": "Forsaken Ground",
+   "startMs": 1083511,
+   "endMs": 1088506
+  },
+  {
+   "name": "Forsaken",
+   "startMs": 1091669,
+   "endMs": 1096658
+  },
+  {
+   "name": "Forsaken Ground",
+   "startMs": 1091669,
+   "endMs": 1096658
+  },
+  {
+   "name": "Forsaken Null",
+   "startMs": 1101769,
+   "endMs": 1127769
+  }
+ ]
+}

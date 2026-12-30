@@ -38,12 +38,10 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
   if (!fight) throw new Error(`Fight ${fightId} isn't in that report, or the report is private`);
   const { actors, abilities } = info.masterData;
   const players = actors.filter((a) => a.type === "Player" && a.subType === job && fight.friendlyPlayers.includes(a.id));
-  if (!players.length) {
-    const jobs = [...new Set(actors.filter((a) => a.type === "Player" && fight.friendlyPlayers.includes(a.id)).map((a) => a.subType))].sort();
-    throw new Error(`"${job}" isn't a job in that fight. Jobs there: ${jobs.join(", ")}.`);
-  }
-  const me = players[0].id;
-  const pets = actors.filter((a) => a.type === "Pet" && a.petOwner === me).map((a) => a.id);
+  // The fight itself doesn't need your job, only the timing report does. Without it, anyone's one-boss debuffs will do.
+  const me = players[0]?.id ?? null;
+  const anyone = me ?? fight.friendlyPlayers[0] ?? null;
+  const pets = actors.filter((a) => me !== null && a.type === "Pet" && a.petOwner === me).map((a) => a.id);
 
   const events = async (label, args) => {
     const all = [];
@@ -68,7 +66,7 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
     ...(await events(`${label} (enemies)`, `dataType:All,hostilityType:Enemies,${args}`)),
   ];
   const targetability = await bothSides("Targetability", `filterExpression:"type='targetabilityupdate'"`);
-  const myCasts = await events("Your job's casts", `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`);
+  const myCasts = me === null ? [] : await events("Your job's casts", `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`);
 
   // Debuffs that tie you to one boss, such as Epic Hero. They decide when cleaving works.
   const lockIds = abilities.filter((a) => LOCK_NAME.test(a.name)).map((a) => Number(a.gameID)).filter(Number.isInteger);
@@ -78,10 +76,10 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
   const abilityName = (x) => names.get(x) ?? `Unknown ${x}`;
   const phaseNames = new Map((info.phases ?? []).find((p) => p.encounterID === fight.encounterID)?.phases.map((p) => [p.id, p.name]) ?? []);
   const mine = partyDamage.filter((e) => e.sourceID === me || pets.includes(e.sourceID));
-  const converted = convertFight({ code, fight, actors, abilities, phaseNames, partyDamage, enemyCasts, targetability, lockEvents, playerId: me });
+  const converted = convertFight({ code, fight, actors, abilities, phaseNames, partyDamage, enemyCasts, targetability, lockEvents, playerId: anyone });
   const report = {
     note: "No player names. Times are ms from the pull.",
-    job, targetWindowsFrom: converted.targetSources,
+    job: me === null ? null : job, targetWindowsFrom: converted.targetSources,
     damageDelays: measureDelays(mine.filter((e) => e.sourceID === me), abilityName),
     petDamageDelays: measureDelays(mine.filter((e) => pets.includes(e.sourceID)), abilityName),
     damageTotal: mine.filter((e) => e.type === "damage").reduce((n, e) => n + (e.amount ?? 0) + (e.absorbed ?? 0), 0),
@@ -91,6 +89,10 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
   };
 
   const notes = [];
+  if (me === null) {
+    const jobs = [...new Set(actors.filter((a) => a.type === "Player" && fight.friendlyPlayers.includes(a.id)).map((a) => a.subType))].sort();
+    notes.push(`No ${job} in this fight, so the timing report has no hit delays or casts. Jobs there: ${jobs.join(", ")}.`);
+  }
   if (players.length > 1) notes.push(`There were ${players.length} of that job. This used the first.`);
   for (const l of converted.fight.locks) notes.push(`Tied to one boss (${l.name}): ${(l.startMs / 1000).toFixed(1)}s to ${(l.endMs / 1000).toFixed(1)}s`);
   for (const [t, s] of Object.entries(converted.targetSources)) if (s.startsWith("guessed")) notes.push(`${t}'s downtime was ${s}, so check it.`);

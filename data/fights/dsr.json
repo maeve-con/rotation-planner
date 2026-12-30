@@ -1,0 +1,644 @@
+{
+ "schemaVersion": 1,
+ "id": "dsr",
+ "name": "Dragonsong's Reprise (Ultimate)",
+ "source": "preset",
+ "category": "ultimate",
+ "note": "Starts at the checkpoint, so P1 isn't included. The kill times come from one log, and so does how long P5's meteors last.",
+ "levelSync": 90,
+ "itemLevelSync": 605,
+ "durationMs": 1146264,
+ "phases": [
+  {
+   "id": "p2",
+   "name": "P2: King Thordan",
+   "startMs": 0,
+   "endMs": 207585,
+   "latestKillMs": 198400,
+   "usualKillMs": 180355
+  },
+  {
+   "id": "p3",
+   "name": "P3: Nidhogg",
+   "startMs": 207585,
+   "endMs": 346436,
+   "latestKillMs": 326249,
+   "usualKillMs": 312604
+  },
+  {
+   "id": "p4",
+   "name": "P4: The Eyes",
+   "startMs": 346436,
+   "endMs": 440649,
+   "latestKillMs": 420532,
+   "usualKillMs": 407738
+  },
+  {
+   "id": "p5",
+   "name": "Intermission: Rewind!",
+   "startMs": 440649,
+   "endMs": 503878
+  },
+  {
+   "id": "p6",
+   "name": "P5: King Thordan II",
+   "startMs": 503878,
+   "endMs": 683822,
+   "latestKillMs": 673563,
+   "usualKillMs": 666167
+  },
+  {
+   "id": "p7",
+   "name": "P6: Nidhogg and Hraesvelgr",
+   "startMs": 683822,
+   "endMs": 919318,
+   "latestKillMs": 868524,
+   "usualKillMs": 844727
+  },
+  {
+   "id": "p8",
+   "name": "P7: Dragon-king Thordan",
+   "startMs": 919318,
+   "endMs": 1146264,
+   "latestKillMs": 1146264,
+   "usualKillMs": 1123907
+  }
+ ],
+ "targets": [
+  {
+   "id": "king-thordan",
+   "name": "King Thordan",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 33811
+    },
+    {
+     "startMs": 64987,
+     "endMs": 102457
+    },
+    {
+     "startMs": 153233,
+     "endMs": 198400
+    }
+   ]
+  },
+  {
+   "id": "nidhogg",
+   "name": "Nidhogg",
+   "targetable": [
+    {
+     "startMs": 207585,
+     "endMs": 326249
+    },
+    {
+     "startMs": 683822,
+     "endMs": 724753
+    },
+    {
+     "startMs": 725951,
+     "endMs": 735113
+    },
+    {
+     "startMs": 738187,
+     "endMs": 827791
+    },
+    {
+     "startMs": 828999,
+     "endMs": 835257
+    },
+    {
+     "startMs": 842367,
+     "endMs": 868524
+    }
+   ]
+  },
+  {
+   "id": "right-eye",
+   "name": "Right Eye",
+   "targetable": [
+    {
+     "startMs": 346436,
+     "endMs": 420532
+    }
+   ]
+  },
+  {
+   "id": "left-eye",
+   "name": "Left Eye",
+   "targetable": [
+    {
+     "startMs": 346436,
+     "endMs": 420532
+    }
+   ]
+  },
+  {
+   "id": "ser-charibert",
+   "name": "Ser Charibert",
+   "targetable": [
+    {
+     "startMs": 440649,
+     "endMs": 478219
+    }
+   ]
+  },
+  {
+   "id": "king-thordan-ii",
+   "name": "King Thordan II",
+   "targetable": [
+    {
+     "startMs": 503878,
+     "endMs": 536635
+    },
+    {
+     "startMs": 559842,
+     "endMs": 598070
+    },
+    {
+     "startMs": 639548,
+     "endMs": 673563
+    }
+   ]
+  },
+  {
+   "id": "meteor-circle",
+   "name": "Meteor Circle",
+   "targetable": [
+    {
+     "startMs": 630835,
+     "endMs": 639504
+    }
+   ]
+  },
+  {
+   "id": "hraesvelgr",
+   "name": "Hraesvelgr",
+   "targetable": [
+    {
+     "startMs": 683822,
+     "endMs": 749661
+    },
+    {
+     "startMs": 750817,
+     "endMs": 760024
+    },
+    {
+     "startMs": 765237,
+     "endMs": 827791
+    },
+    {
+     "startMs": 828999,
+     "endMs": 835257
+    },
+    {
+     "startMs": 842367,
+     "endMs": 868524
+    }
+   ]
+  },
+  {
+   "id": "dragon-king-thordan",
+   "name": "Dragon-king Thordan",
+   "targetable": [
+    {
+     "startMs": 919318,
+     "endMs": 1146264
+    }
+   ]
+  }
+ ],
+ "locks": [],
+ "bossCasts": [
+  {
+   "name": "Ascalon's Mercy Concealed",
+   "startMs": 9109,
+   "endMs": 12102
+  },
+  {
+   "name": "Ascalon's Mercy Concealed",
+   "startMs": 12191,
+   "endMs": 13665
+  },
+  {
+   "name": "Strength of the Ward",
+   "startMs": 26755,
+   "endMs": 30728
+  },
+  {
+   "name": "Lightning Storm",
+   "startMs": 37412,
+   "endMs": 43100
+  },
+  {
+   "name": "Spiral Thrust",
+   "startMs": 37412,
+   "endMs": 43368
+  },
+  {
+   "name": "Ascalon's Mercy Concealed",
+   "startMs": 45504,
+   "endMs": 48481
+  },
+  {
+   "name": "Ascalon's Mercy Concealed",
+   "startMs": 48570,
+   "endMs": 50036
+  },
+  {
+   "name": "Dimensional Collapse",
+   "startMs": 50524,
+   "endMs": 58514
+  },
+  {
+   "name": "The Dragon's Rage",
+   "startMs": 53851,
+   "endMs": 58514
+  },
+  {
+   "name": "Ancient Quaga",
+   "startMs": 65076,
+   "endMs": 71071
+  },
+  {
+   "name": "Heavenly Heel",
+   "startMs": 77287,
+   "endMs": 81281
+  },
+  {
+   "name": "Sanctity of the Ward",
+   "startMs": 95397,
+   "endMs": 99391
+  },
+  {
+   "name": "The Dragon's Gaze",
+   "startMs": 108051,
+   "endMs": 112050
+  },
+  {
+   "name": "Heavens' Stake",
+   "startMs": 123498,
+   "endMs": 130484
+  },
+  {
+   "name": "Conviction",
+   "startMs": 123409,
+   "endMs": 135373
+  },
+  {
+   "name": "Faith Unmoving",
+   "startMs": 141819,
+   "endMs": 145820
+  },
+  {
+   "name": "Conviction",
+   "startMs": 137731,
+   "endMs": 148703
+  },
+  {
+   "name": "Broad Swing",
+   "startMs": 176357,
+   "endMs": 179332
+  },
+  {
+   "name": "Broad Swing",
+   "startMs": 184325,
+   "endMs": 187300
+  },
+  {
+   "name": "Aetheric Burst Enrage",
+   "startMs": 192400,
+   "endMs": 198400
+  },
+  {
+   "name": "Dive from Grace",
+   "startMs": 220816,
+   "endMs": 225801
+  },
+  {
+   "name": "Lash and Gnash",
+   "startMs": 227976,
+   "endMs": 235545
+  },
+  {
+   "name": "Darkdragon Dive",
+   "startMs": 239728,
+   "endMs": 242225
+  },
+  {
+   "name": "Geirskogul",
+   "startMs": 244850,
+   "endMs": 249349
+  },
+  {
+   "name": "Darkdragon Dive",
+   "startMs": 249705,
+   "endMs": 252195
+  },
+  {
+   "name": "Lash and Gnash",
+   "startMs": 249483,
+   "endMs": 257040
+  },
+  {
+   "name": "Geirskogul",
+   "startMs": 254819,
+   "endMs": 259302
+  },
+  {
+   "name": "Darkdragon Dive",
+   "startMs": 260723,
+   "endMs": 263214
+  },
+  {
+   "name": "Geirskogul",
+   "startMs": 265840,
+   "endMs": 270331
+  },
+  {
+   "name": "Drachenlance",
+   "startMs": 272419,
+   "endMs": 275302
+  },
+  {
+   "name": "Darkdragon Dive",
+   "startMs": 277434,
+   "endMs": 282407
+  },
+  {
+   "name": "Geirskogul",
+   "startMs": 285021,
+   "endMs": 289504
+  },
+  {
+   "name": "Drachenlance",
+   "startMs": 310372,
+   "endMs": 313272
+  },
+  {
+   "name": "Hatebound",
+   "startMs": 359104,
+   "endMs": 362081
+  },
+  {
+   "name": "Mirage Dive",
+   "startMs": 385255,
+   "endMs": 388232
+  },
+  {
+   "name": "Skyblind",
+   "startMs": 466564,
+   "endMs": 469054
+  },
+  {
+   "name": "Skyblind",
+   "startMs": 471586,
+   "endMs": 474079
+  },
+  {
+   "name": "Pure of Heart",
+   "startMs": 440738,
+   "endMs": 476219
+  },
+  {
+   "name": "Skyblind",
+   "startMs": 476619,
+   "endMs": 479108
+  },
+  {
+   "name": "Incarnation",
+   "startMs": 503966,
+   "endMs": 507923
+  },
+  {
+   "name": "The Dragon's Eye",
+   "startMs": 511074,
+   "endMs": 514061
+  },
+  {
+   "name": "Wrath of the Heavens",
+   "startMs": 529594,
+   "endMs": 533563
+  },
+  {
+   "name": "Twisting Dive",
+   "startMs": 539454,
+   "endMs": 545437
+  },
+  {
+   "name": "Ascalon's Mercy Revealed",
+   "startMs": 547672,
+   "endMs": 550930
+  },
+  {
+   "name": "Altar Flare",
+   "startMs": 551732,
+   "endMs": 555231
+  },
+  {
+   "name": "Altar Flare",
+   "startMs": 556249,
+   "endMs": 557224
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 552617,
+   "endMs": 558598
+  },
+  {
+   "name": "Empty Dimension",
+   "startMs": 553857,
+   "endMs": 558822
+  },
+  {
+   "name": "Ancient Quaga",
+   "startMs": 559931,
+   "endMs": 565889
+  },
+  {
+   "name": "Heavenly Heel",
+   "startMs": 572431,
+   "endMs": 576429
+  },
+  {
+   "name": "Death of the Heavens",
+   "startMs": 591006,
+   "endMs": 595004
+  },
+  {
+   "name": "Heavy Impact",
+   "startMs": 604207,
+   "endMs": 610171
+  },
+  {
+   "name": "Lightning Storm",
+   "startMs": 606082,
+   "endMs": 611778
+  },
+  {
+   "name": "Spear of the Fury",
+   "startMs": 606082,
+   "endMs": 612045
+  },
+  {
+   "name": "Twisting Dive",
+   "startMs": 606082,
+   "endMs": 612045
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 606082,
+   "endMs": 612045
+  },
+  {
+   "name": "The Dragon's Gaze",
+   "startMs": 620227,
+   "endMs": 624219
+  },
+  {
+   "name": "Faith Unmoving",
+   "startMs": 621336,
+   "endMs": 625326
+  },
+  {
+   "name": "Heavensflame",
+   "startMs": 620227,
+   "endMs": 627188
+  },
+  {
+   "name": "Ancient Quaga",
+   "startMs": 641726,
+   "endMs": 647689
+  },
+  {
+   "name": "Heavenly Heel",
+   "startMs": 653917,
+   "endMs": 657874
+  },
+  {
+   "name": "Great Wyrmsbreath",
+   "startMs": 695355,
+   "endMs": 701627
+  },
+  {
+   "name": "Dread Wyrmsbreath",
+   "startMs": 695355,
+   "endMs": 701627
+  },
+  {
+   "name": "Akh Afah",
+   "startMs": 712753,
+   "endMs": 720711
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 726572,
+   "endMs": 734047
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 730129,
+   "endMs": 735113
+  },
+  {
+   "name": "Wroth Flames",
+   "startMs": 746671,
+   "endMs": 749170
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 751975,
+   "endMs": 759935
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 755046,
+   "endMs": 760024
+  },
+  {
+   "name": "Hot Wing",
+   "startMs": 766397,
+   "endMs": 771882
+  },
+  {
+   "name": "Akh Afah",
+   "startMs": 782006,
+   "endMs": 789964
+  },
+  {
+   "name": "Hallowed Wings",
+   "startMs": 794672,
+   "endMs": 802142
+  },
+  {
+   "name": "Hot Tail",
+   "startMs": 796672,
+   "endMs": 802142
+  },
+  {
+   "name": "Great Wyrmsbreath",
+   "startMs": 815669,
+   "endMs": 821949
+  },
+  {
+   "name": "Dread Wyrmsbreath",
+   "startMs": 815669,
+   "endMs": 821949
+  },
+  {
+   "name": "Swirling Blizzard",
+   "startMs": 815669,
+   "endMs": 822661
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 830295,
+   "endMs": 835257
+  },
+  {
+   "name": "Exaflare's Edge",
+   "startMs": 923587,
+   "endMs": 929545
+  },
+  {
+   "name": "Akh Morn's Edge",
+   "startMs": 944765,
+   "endMs": 950728
+  },
+  {
+   "name": "Gigaflare's Edge",
+   "startMs": 969280,
+   "endMs": 977248
+  },
+  {
+   "name": "Exaflare's Edge",
+   "startMs": 1002470,
+   "endMs": 1008464
+  },
+  {
+   "name": "Akh Morn's Edge",
+   "startMs": 1023696,
+   "endMs": 1029676
+  },
+  {
+   "name": "Gigaflare's Edge",
+   "startMs": 1049223,
+   "endMs": 1057178
+  },
+  {
+   "name": "Exaflare's Edge",
+   "startMs": 1082413,
+   "endMs": 1088374
+  },
+  {
+   "name": "Akh Morn's Edge",
+   "startMs": 1103593,
+   "endMs": 1109591
+  },
+  {
+   "name": "Morn Afah's Edge",
+   "startMs": 1139264,
+   "endMs": 1146264
+  }
+ ]
+}

@@ -1,0 +1,542 @@
+{
+ "schemaVersion": 1,
+ "id": "ucob",
+ "name": "The Unending Coil of Bahamut (Ultimate)",
+ "source": "preset",
+ "category": "ultimate",
+ "note": "The kill times come from one log. Nael's and the adds' order of attacks changes from pull to pull, but not the length.",
+ "levelSync": 70,
+ "itemLevelSync": 345,
+ "durationMs": 1167626,
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Twintania",
+   "startMs": 0,
+   "endMs": 201947,
+   "latestKillMs": 180000,
+   "usualKillMs": 130000
+  },
+  {
+   "id": "p2",
+   "name": "P2: Nael deus Darnus",
+   "startMs": 201947,
+   "endMs": 410255,
+   "latestKillMs": 393895,
+   "usualKillMs": 316795
+  },
+  {
+   "id": "p3",
+   "name": "P3: Bahamut Prime",
+   "startMs": 410255,
+   "endMs": 750205
+  },
+  {
+   "id": "p4",
+   "name": "P4: Triple Threat",
+   "startMs": 750205,
+   "endMs": 950547,
+   "latestKillMs": 890362,
+   "usualKillMs": 842762
+  },
+  {
+   "id": "p5",
+   "name": "P5: Golden Bahamut",
+   "startMs": 950547,
+   "endMs": 1167626,
+   "latestKillMs": 1167626,
+   "usualKillMs": 1157626
+  }
+ ],
+ "targets": [
+  {
+   "id": "twintania",
+   "name": "Twintania",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 180000
+    },
+    {
+     "startMs": 750205,
+     "endMs": 890362
+    }
+   ]
+  },
+  {
+   "id": "nael-deus-darnus",
+   "name": "Nael deus Darnus",
+   "targetable": [
+    {
+     "startMs": 201947,
+     "endMs": 330895
+    },
+    {
+     "startMs": 336395,
+     "endMs": 393895
+    },
+    {
+     "startMs": 750205,
+     "endMs": 890362
+    }
+   ]
+  },
+  {
+   "id": "bahamut-prime",
+   "name": "Bahamut Prime",
+   "targetable": [
+    {
+     "startMs": 410255,
+     "endMs": 433943
+    },
+    {
+     "startMs": 445243,
+     "endMs": 474743
+    },
+    {
+     "startMs": 491143,
+     "endMs": 525943
+    },
+    {
+     "startMs": 542343,
+     "endMs": 577743
+    },
+    {
+     "startMs": 605243,
+     "endMs": 638943
+    },
+    {
+     "startMs": 658143,
+     "endMs": 695143
+    },
+    {
+     "startMs": 950547,
+     "endMs": 1167626
+    }
+   ]
+  }
+ ],
+ "locks": [],
+ "bossCasts": [
+  {
+   "name": "Twister",
+   "startMs": 10643,
+   "endMs": 12600
+  },
+  {
+   "name": "Generate",
+   "startMs": 34126,
+   "endMs": 37102
+  },
+  {
+   "name": "Death Sentence",
+   "startMs": 48303,
+   "endMs": 52302
+  },
+  {
+   "name": "Generate",
+   "startMs": 56522,
+   "endMs": 59503
+  },
+  {
+   "name": "Generate",
+   "startMs": 75871,
+   "endMs": 78849
+  },
+  {
+   "name": "Death Sentence",
+   "startMs": 94227,
+   "endMs": 98225
+  },
+  {
+   "name": "Generate",
+   "startMs": 105558,
+   "endMs": 108534
+  },
+  {
+   "name": "Twister",
+   "startMs": 109688,
+   "endMs": 111647
+  },
+  {
+   "name": "Thermionic Burst",
+   "startMs": 192393,
+   "endMs": 195371
+  },
+  {
+   "name": "Thermionic Burst",
+   "startMs": 196526,
+   "endMs": 199503
+  },
+  {
+   "name": "Bahamut's Favor",
+   "startMs": 208312,
+   "endMs": 211295
+  },
+  {
+   "name": "Ravensbeak",
+   "startMs": 310454,
+   "endMs": 314425
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 330035,
+   "endMs": 333995
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 334135,
+   "endMs": 338095
+  },
+  {
+   "name": "Ravensbeak",
+   "startMs": 375424,
+   "endMs": 379395
+  },
+  {
+   "name": "Flatten",
+   "startMs": 420504,
+   "endMs": 424469
+  },
+  {
+   "name": "Quickmarch Trio",
+   "startMs": 427635,
+   "endMs": 431594
+  },
+  {
+   "name": "Megaflare Dive",
+   "startMs": 435955,
+   "endMs": 439911
+  },
+  {
+   "name": "Lunar Dive",
+   "startMs": 435955,
+   "endMs": 439911
+  },
+  {
+   "name": "Twisting Dive",
+   "startMs": 435955,
+   "endMs": 439911
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 442979,
+   "endMs": 445961
+  },
+  {
+   "name": "Flatten",
+   "startMs": 460592,
+   "endMs": 464551
+  },
+  {
+   "name": "Blackfire Trio",
+   "startMs": 468779,
+   "endMs": 472743
+  },
+  {
+   "name": "Megaflare Dive",
+   "startMs": 477144,
+   "endMs": 481107
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 483111,
+   "endMs": 491075
+  },
+  {
+   "name": "Gigaflare",
+   "startMs": 491429,
+   "endMs": 497392
+  },
+  {
+   "name": "Fellruin Trio",
+   "startMs": 519897,
+   "endMs": 523858
+  },
+  {
+   "name": "Aetheric Profusion",
+   "startMs": 535255,
+   "endMs": 540237
+  },
+  {
+   "name": "Gigaflare",
+   "startMs": 542419,
+   "endMs": 548377
+  },
+  {
+   "name": "Flatten",
+   "startMs": 558883,
+   "endMs": 562884
+  },
+  {
+   "name": "Heavensfall Trio",
+   "startMs": 572190,
+   "endMs": 576150
+  },
+  {
+   "name": "Megaflare Dive",
+   "startMs": 580570,
+   "endMs": 584535
+  },
+  {
+   "name": "Twisting Dive",
+   "startMs": 580570,
+   "endMs": 584535
+  },
+  {
+   "name": "Heavensfall",
+   "startMs": 587032,
+   "endMs": 590012
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 587566,
+   "endMs": 590546
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 586542,
+   "endMs": 594519
+  },
+  {
+   "name": "Thermionic Burst",
+   "startMs": 598666,
+   "endMs": 599113
+  },
+  {
+   "name": "Thermionic Burst",
+   "startMs": 600812,
+   "endMs": 601126
+  },
+  {
+   "name": "Thermionic Burst",
+   "startMs": 601349,
+   "endMs": 601661
+  },
+  {
+   "name": "Gigaflare",
+   "startMs": 605891,
+   "endMs": 611857
+  },
+  {
+   "name": "Tenstrike Trio",
+   "startMs": 633355,
+   "endMs": 637350
+  },
+  {
+   "name": "Generate",
+   "startMs": 641706,
+   "endMs": 644684
+  },
+  {
+   "name": "Generate",
+   "startMs": 645840,
+   "endMs": 648820
+  },
+  {
+   "name": "Gigaflare",
+   "startMs": 665989,
+   "endMs": 671951
+  },
+  {
+   "name": "Flatten",
+   "startMs": 679130,
+   "endMs": 683100
+  },
+  {
+   "name": "Grand Octet",
+   "startMs": 690407,
+   "endMs": 694371
+  },
+  {
+   "name": "Lunar Dive",
+   "startMs": 702776,
+   "endMs": 706772
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 709885,
+   "endMs": 713845
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 713934,
+   "endMs": 717891
+  },
+  {
+   "name": "Cauterize",
+   "startMs": 715936,
+   "endMs": 719936
+  },
+  {
+   "name": "Megaflare Dive",
+   "startMs": 720024,
+   "endMs": 723982
+  },
+  {
+   "name": "Twisting Dive",
+   "startMs": 729011,
+   "endMs": 732980
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 725761,
+   "endMs": 733741
+  },
+  {
+   "name": "Generate",
+   "startMs": 767503,
+   "endMs": 770480
+  },
+  {
+   "name": "Twister",
+   "startMs": 772657,
+   "endMs": 774614
+  },
+  {
+   "name": "Twister",
+   "startMs": 789788,
+   "endMs": 791747
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 797926,
+   "endMs": 802905
+  },
+  {
+   "name": "Death Sentence",
+   "startMs": 806903,
+   "endMs": 810862
+  },
+  {
+   "name": "Ravensbeak",
+   "startMs": 807081,
+   "endMs": 811041
+  },
+  {
+   "name": "Generate",
+   "startMs": 830213,
+   "endMs": 833194
+  },
+  {
+   "name": "Twister",
+   "startMs": 835372,
+   "endMs": 837329
+  },
+  {
+   "name": "Twister",
+   "startMs": 852305,
+   "endMs": 854262
+  },
+  {
+   "name": "Death Sentence",
+   "startMs": 862464,
+   "endMs": 866462
+  },
+  {
+   "name": "Ravensbeak",
+   "startMs": 863091,
+   "endMs": 867062
+  },
+  {
+   "name": "Megaflare",
+   "startMs": 871398,
+   "endMs": 879362
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 950769,
+   "endMs": 956744
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 958886,
+   "endMs": 962846
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 971149,
+   "endMs": 975126
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 976154,
+   "endMs": 977137
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 979191,
+   "endMs": 980127
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 990299,
+   "endMs": 994276
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 1005793,
+   "endMs": 1011768
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1019923,
+   "endMs": 1023892
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1024961,
+   "endMs": 1025896
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1027947,
+   "endMs": 1028929
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 1039063,
+   "endMs": 1045049
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 1053218,
+   "endMs": 1057196
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1069652,
+   "endMs": 1073630
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1074656,
+   "endMs": 1075640
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1077691,
+   "endMs": 1078623
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 1088816,
+   "endMs": 1094788
+  },
+  {
+   "name": "Akh Morn",
+   "startMs": 1102949,
+   "endMs": 1106926
+  },
+  {
+   "name": "Exaflare",
+   "startMs": 1123443,
+   "endMs": 1124426
+  },
+  {
+   "name": "Morn Afah",
+   "startMs": 1139551,
+   "endMs": 1145526
+  }
+ ]
+}

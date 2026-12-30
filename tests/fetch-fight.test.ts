@@ -91,6 +91,9 @@ it("a boss with no 'gone' event leaves at its last hit, not at the end of the fi
     targetWindows({ enemyId, targetability: events, hitTimes, durationMs: 1_115_300, lastPartyHit: 1_115_000 }).windows;
   // As in UMAD: phase 2 Kefka appears at 3:29.2 and never gets the event.
   expect(windows(2, [212_000, 420_000], t(2, true, 209_200))).toEqual([{ startMs: 209_200, endMs: 420_001 }]);
+  // Hits every second until 3:40, then one scripted blow 39s later: the boss left at the last real hit.
+  const steady = Array.from({ length: 170 }, (_, i) => 212_000 + i * 1000);
+  expect(windows(2, [...steady, 420_000], t(2, true, 209_200))).toEqual([{ startMs: 209_200, endMs: 381_001 }]);
   // The last boss is still being hit when the fight ends.
   expect(windows(6, [900_000, 1_114_000], t(6, true, 897_000))).toEqual([{ startMs: 897_000, endMs: 1_115_300 }]);
   // First seen leaving, long after the pull: it wasn't there from the start.
@@ -99,9 +102,9 @@ it("a boss with no 'gone' event leaves at its last hit, not at the end of the fi
 it("a wrong key gives a clear message", async () => {
   expect(await run("nope")).toMatchObject({ code: 1, text: expect.stringMatching(/refused the key/) });
 });
-it("a stray word after the link says what's wrong", async () => {
+it("a fight without your job still imports, and says so", async () => {
   const r = await run("s3cret", "v");
-  expect(r.text).toMatch(/"v" isn't a job in that fight. Jobs there: DarkKnight, Monk/);
+  expect(r.text).toMatch(/No v in this fight.*Jobs there: DarkKnight, Monk/);
   expect(r.text).not.toMatch(/Tankname|Other Person/);
 });
 

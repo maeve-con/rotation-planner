@@ -1,0 +1,546 @@
+{
+ "schemaVersion": 1,
+ "id": "tea",
+ "name": "The Epic of Alexander (Ultimate)",
+ "source": "preset",
+ "category": "ultimate",
+ "note": "The kill times come from one log. P3's time is when Alexander Prime dies.",
+ "levelSync": 80,
+ "itemLevelSync": 475,
+ "durationMs": 1084962,
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Living Liquid",
+   "startMs": 0,
+   "endMs": 146252,
+   "latestKillMs": 142100,
+   "usualKillMs": 123783
+  },
+  {
+   "id": "p2",
+   "name": "Intermission: Limit Cut",
+   "startMs": 146252,
+   "endMs": 175307
+  },
+  {
+   "id": "p3",
+   "name": "P2: Brute Justice and Cruise Chaser",
+   "startMs": 175307,
+   "endMs": 370016,
+   "latestKillMs": 370016,
+   "usualKillMs": 323610
+  },
+  {
+   "id": "p4",
+   "name": "Intermission: Temporal Stasis",
+   "startMs": 370016,
+   "endMs": 396714
+  },
+  {
+   "id": "p5",
+   "name": "P3: Alexander Prime",
+   "startMs": 396714,
+   "endMs": 728842,
+   "latestKillMs": 657594,
+   "usualKillMs": 645533
+  },
+  {
+   "id": "p6",
+   "name": "P4: Perfect Alexander",
+   "startMs": 728842,
+   "endMs": 1084962,
+   "latestKillMs": 1084962,
+   "usualKillMs": 1058250
+  }
+ ],
+ "targets": [
+  {
+   "id": "living-liquid",
+   "name": "Living Liquid",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 142100
+    }
+   ]
+  },
+  {
+   "id": "liquid-hand",
+   "name": "Liquid Hand",
+   "targetable": [
+    {
+     "startMs": 21807,
+     "endMs": 142100
+    }
+   ]
+  },
+  {
+   "id": "brute-justice",
+   "name": "Brute Justice",
+   "targetable": [
+    {
+     "startMs": 175308,
+     "endMs": 370016
+    },
+    {
+     "startMs": 593673,
+     "endMs": 641394
+    }
+   ]
+  },
+  {
+   "id": "cruise-chaser",
+   "name": "Cruise Chaser",
+   "targetable": [
+    {
+     "startMs": 175352,
+     "endMs": 370016
+    },
+    {
+     "startMs": 592735,
+     "endMs": 617394
+    }
+   ]
+  },
+  {
+   "id": "alexander-prime",
+   "name": "Alexander Prime",
+   "targetable": [
+    {
+     "startMs": 396714,
+     "endMs": 426600
+    },
+    {
+     "startMs": 486200,
+     "endMs": 518026
+    },
+    {
+     "startMs": 559947,
+     "endMs": 591531
+    },
+    {
+     "startMs": 592691,
+     "endMs": 657594
+    }
+   ]
+  },
+  {
+   "id": "perfect-alexander",
+   "name": "Perfect Alexander",
+   "targetable": [
+    {
+     "startMs": 728842,
+     "endMs": 820843
+    },
+    {
+     "startMs": 835038,
+     "endMs": 908845
+    },
+    {
+     "startMs": 935028,
+     "endMs": 1084962
+    }
+   ]
+  }
+ ],
+ "locks": [
+  {
+   "name": "Cruise Chaser can't be hurt",
+   "startMs": 260416,
+   "endMs": 266716
+  }
+ ],
+ "bossCasts": [
+  {
+   "name": "Cascade",
+   "startMs": 15246,
+   "endMs": 19219
+  },
+  {
+   "name": "Protean Wave",
+   "startMs": 33431,
+   "endMs": 36428
+  },
+  {
+   "name": "Hand of Pain",
+   "startMs": 39687,
+   "endMs": 42685
+  },
+  {
+   "name": "Protean Wave",
+   "startMs": 66780,
+   "endMs": 69773
+  },
+  {
+   "name": "Hand of Pain",
+   "startMs": 67002,
+   "endMs": 69997
+  },
+  {
+   "name": "Sluice",
+   "startMs": 71876,
+   "endMs": 74870
+  },
+  {
+   "name": "Hand of Pain",
+   "startMs": 86175,
+   "endMs": 89169
+  },
+  {
+   "name": "Cascade",
+   "startMs": 87830,
+   "endMs": 91805
+  },
+  {
+   "name": "Protean Wave",
+   "startMs": 104086,
+   "endMs": 107079
+  },
+  {
+   "name": "Hand of Pain",
+   "startMs": 106006,
+   "endMs": 109000
+  },
+  {
+   "name": "Sluice",
+   "startMs": 109178,
+   "endMs": 112171
+  },
+  {
+   "name": "Protean Wave",
+   "startMs": 110116,
+   "endMs": 113109
+  },
+  {
+   "name": "Hand of Pain",
+   "startMs": 126305,
+   "endMs": 129300
+  },
+  {
+   "name": "Cascade Enrage",
+   "startMs": 138125,
+   "endMs": 142100
+  },
+  {
+   "name": "Whirlwind",
+   "startMs": 180450,
+   "endMs": 184431
+  },
+  {
+   "name": "Judgment Nisi",
+   "startMs": 183447,
+   "endMs": 187423
+  },
+  {
+   "name": "Link-Up",
+   "startMs": 190593,
+   "endMs": 193581
+  },
+  {
+   "name": "Optical Sight",
+   "startMs": 199610,
+   "endMs": 201573
+  },
+  {
+   "name": "Hawk Blaster",
+   "startMs": 201796,
+   "endMs": 206796
+  },
+  {
+   "name": "Photon",
+   "startMs": 205725,
+   "endMs": 208717
+  },
+  {
+   "name": "Spin Crusher",
+   "startMs": 215902,
+   "endMs": 218890
+  },
+  {
+   "name": "Missile Command",
+   "startMs": 227775,
+   "endMs": 230766
+  },
+  {
+   "name": "Earth Missile",
+   "startMs": 231926,
+   "endMs": 234916
+  },
+  {
+   "name": "Verdict",
+   "startMs": 250952,
+   "endMs": 254926
+  },
+  {
+   "name": "Limit Cut",
+   "startMs": 258098,
+   "endMs": 260062
+  },
+  {
+   "name": "Flarethrower",
+   "startMs": 258098,
+   "endMs": 261978
+  },
+  {
+   "name": "Whirlwind",
+   "startMs": 270237,
+   "endMs": 274212
+  },
+  {
+   "name": "Propeller Wind",
+   "startMs": 295384,
+   "endMs": 301371
+  },
+  {
+   "name": "Gavel",
+   "startMs": 298376,
+   "endMs": 303336
+  },
+  {
+   "name": "Photon",
+   "startMs": 310532,
+   "endMs": 313526
+  },
+  {
+   "name": "Double Rocket Punch",
+   "startMs": 317586,
+   "endMs": 321559
+  },
+  {
+   "name": "Super Jump",
+   "startMs": 324535,
+   "endMs": 328416
+  },
+  {
+   "name": "Whirlwind",
+   "startMs": 337335,
+   "endMs": 341316
+  },
+  {
+   "name": "Whirlwind",
+   "startMs": 345435,
+   "endMs": 349416
+  },
+  {
+   "name": "Temporal Stasis",
+   "startMs": 377511,
+   "endMs": 385493
+  },
+  {
+   "name": "Chastening Heat",
+   "startMs": 401978,
+   "endMs": 406973
+  },
+  {
+   "name": "Inception Formation",
+   "startMs": 419553,
+   "endMs": 423522
+  },
+  {
+   "name": "Judgment Crystal",
+   "startMs": 435028,
+   "endMs": 438017
+  },
+  {
+   "name": "Inception",
+   "startMs": 461695,
+   "endMs": 466694
+  },
+  {
+   "name": "Super Jump",
+   "startMs": 480090,
+   "endMs": 483971
+  },
+  {
+   "name": "Chastening Heat",
+   "startMs": 491474,
+   "endMs": 496432
+  },
+  {
+   "name": "Wormhole Formation",
+   "startMs": 510981,
+   "endMs": 514949
+  },
+  {
+   "name": "Limit Cut",
+   "startMs": 521456,
+   "endMs": 523418
+  },
+  {
+   "name": "Link-Up",
+   "startMs": 523462,
+   "endMs": 526451
+  },
+  {
+   "name": "Void of Repentance",
+   "startMs": 526451,
+   "endMs": 529444
+  },
+  {
+   "name": "Super Jump",
+   "startMs": 532611,
+   "endMs": 536487
+  },
+  {
+   "name": "Sacrament",
+   "startMs": 537601,
+   "endMs": 543577
+  },
+  {
+   "name": "Missile Command",
+   "startMs": 549242,
+   "endMs": 552232
+  },
+  {
+   "name": "Incinerating Heat",
+   "startMs": 550760,
+   "endMs": 555756
+  },
+  {
+   "name": "Mega Holy",
+   "startMs": 564726,
+   "endMs": 568697
+  },
+  {
+   "name": "Mega Holy",
+   "startMs": 571864,
+   "endMs": 575832
+  },
+  {
+   "name": "Summon Alexander",
+   "startMs": 582342,
+   "endMs": 585332
+  },
+  {
+   "name": "The Final Word",
+   "startMs": 739020,
+   "endMs": 742991
+  },
+  {
+   "name": "Ordained Stillness",
+   "startMs": 746162,
+   "endMs": 750131
+  },
+  {
+   "name": "Ordained Motion",
+   "startMs": 757311,
+   "endMs": 761283
+  },
+  {
+   "name": "Optical Sight",
+   "startMs": 768469,
+   "endMs": 771457
+  },
+  {
+   "name": "Optical Sight",
+   "startMs": 774621,
+   "endMs": 777611
+  },
+  {
+   "name": "Fate Projection α",
+   "startMs": 787648,
+   "endMs": 792641
+  },
+  {
+   "name": "Fate Calibration α",
+   "startMs": 795806,
+   "endMs": 817762
+  },
+  {
+   "name": "Ordained Capital Punishment",
+   "startMs": 840308,
+   "endMs": 843297
+  },
+  {
+   "name": "Ordained Punishment",
+   "startMs": 847490,
+   "endMs": 852486
+  },
+  {
+   "name": "Fate Projection β",
+   "startMs": 862614,
+   "endMs": 867610
+  },
+  {
+   "name": "Fate Calibration β",
+   "startMs": 870779,
+   "endMs": 905769
+  },
+  {
+   "name": "Ordained Capital Punishment",
+   "startMs": 940340,
+   "endMs": 943331
+  },
+  {
+   "name": "Ordained Punishment",
+   "startMs": 947524,
+   "endMs": 952520
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 959704,
+   "endMs": 962691
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 965815,
+   "endMs": 967288
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 967781,
+   "endMs": 969255
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 969790,
+   "endMs": 971265
+  },
+  {
+   "name": "Irresistible Grace",
+   "startMs": 973897,
+   "endMs": 978854
+  },
+  {
+   "name": "Ordained Capital Punishment",
+   "startMs": 986040,
+   "endMs": 989029
+  },
+  {
+   "name": "Ordained Punishment",
+   "startMs": 993222,
+   "endMs": 998221
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 1005006,
+   "endMs": 1007994
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 1011123,
+   "endMs": 1012597
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 1013088,
+   "endMs": 1014563
+  },
+  {
+   "name": "Almighty Judgment",
+   "startMs": 1015099,
+   "endMs": 1016573
+  },
+  {
+   "name": "Irresistible Grace",
+   "startMs": 1019206,
+   "endMs": 1024163
+  },
+  {
+   "name": "Temporal Interference",
+   "startMs": 1034163,
+   "endMs": 1039118
+  }
+ ]
+}

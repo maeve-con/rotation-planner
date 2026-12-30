@@ -1,0 +1,88 @@
+{
+ "id": "tea",
+ "name": "The Epic of Alexander (Ultimate)",
+ "category": "ultimate",
+ "note": "The kill times come from one log. P3's time is when Alexander Prime dies.",
+ "levelSync": 80,
+ "itemLevelSync": 475,
+ "timeline": "05-shb/ultimate/the_epic_of_alexander.txt",
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Living Liquid",
+   "from": 0,
+   "to": 142.1,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Living Liquid",
+    "Liquid Hand"
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "Intermission: Limit Cut",
+   "from": 200,
+   "to": 229.1,
+   "enemies": []
+  },
+  {
+   "id": "p3",
+   "name": "P2: Brute Justice and Cruise Chaser",
+   "from": 229.1,
+   "to": 423.7,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Brute Justice",
+    "Cruise Chaser"
+   ],
+   "oneTarget": [
+    {
+     "name": "Cruise Chaser can't be hurt",
+     "from": 314.1,
+     "to": 320.4
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "Intermission: Temporal Stasis",
+   "from": 485,
+   "to": 511.4,
+   "enemies": []
+  },
+  {
+   "id": "p5",
+   "name": "P3: Alexander Prime",
+   "from": 511.4,
+   "to": 771.9,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Alexander Prime",
+    "Cruise Chaser",
+    "Brute Justice"
+   ],
+   "leavesEarly": {
+    "Cruise Chaser": 731.7,
+    "Brute Justice": 755.7
+   }
+  },
+  {
+   "id": "p6",
+   "name": "P4: Perfect Alexander",
+   "from": 895,
+   "to": 1249.8,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Perfect Alexander"
+   ]
+  }
+ ]
+}

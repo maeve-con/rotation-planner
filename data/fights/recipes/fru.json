@@ -1,0 +1,18 @@
+{
+ "id": "fru",
+ "name": "Futures Rewritten (Ultimate)",
+ "category": "ultimate",
+ "note": "The kill times come from one log. The intermission's time is when the Ice Veil breaks. P4's bosses stop at 1 HP until the second Morn Afah, so they can't die sooner.",
+ "levelSync": 100,
+ "itemLevelSync": 735,
+ "timeline": "07-dt/ultimate/futures_rewritten.txt",
+ "phases": [
+  { "id": "p1", "name": "P1: Fatebreaker", "from": 0, "to": 160.2, "endsOnKill": true, "usualKill": "log", "windows": "log", "enemies": ["Fatebreaker"] },
+  { "id": "p2", "name": "P2: Usurper of Frost", "from": 204.1, "to": 390.1, "windows": "log", "enemies": ["Usurper of Frost"] },
+  { "id": "p2b", "name": "Intermission: Crystals of Light", "logFrom": 346.217, "from": 390.1, "to": 455.7, "endsOnKill": true, "usualKill": "log", "windows": "log", "enemies": ["Ice Veil"], "adds": ["Crystal of Light"] },
+  { "id": "p3", "name": "P3: Oracle of Darkness", "from": 514.3, "to": 675.4, "windows": "log", "enemies": ["Oracle of Darkness"] },
+  { "id": "p4", "name": "P4: Enter the Dragon", "from": 680.8, "to": 856.5, "endsOnKill": true, "usualKill": "log", "earliestKill": 843.3, "windows": "log",
+   "enemies": [{ "name": "Usurper of Frost", "log": "usurper-of-frost-2" }, { "name": "Oracle of Darkness", "log": "oracle-of-darkness-2" }] },
+  { "id": "p5", "name": "P5: Pandora", "from": 1029.6, "to": 1301.3, "endsOnKill": true, "usualKill": "log", "windows": "log", "enemies": ["Pandora"] }
+ ]
+}

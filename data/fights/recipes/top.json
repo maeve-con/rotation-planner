@@ -1,0 +1,104 @@
+{
+ "id": "top",
+ "name": "The Omega Protocol (Ultimate)",
+ "category": "ultimate",
+ "note": "The kill times come from one log. In P2 one boss turns invincible after Limitless Synergy, so P2's time is when the second one dies.",
+ "levelSync": 90,
+ "itemLevelSync": 635,
+ "timeline": "06-ew/ultimate/the_omega_protocol.txt",
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1: Omega",
+   "from": 0,
+   "to": 127.7,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Omega"
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "P2: Omega-M and Omega-F",
+   "from": 202.3,
+   "to": 347.4,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    {
+     "name": "Omega-M",
+     "log": "omega-2"
+    },
+    {
+     "name": "Omega-F",
+     "log": "omega-2-2"
+    }
+   ],
+   "oneTarget": [
+    {
+     "name": "Packet Filter",
+     "from": 206.4,
+     "to": 282.4
+    },
+    {
+     "name": "One boss is invincible",
+     "from": 287.4,
+     "to": 347.4
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "P3: Omega Reconfigured",
+   "from": 432.3,
+   "to": 587.4,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    {
+     "name": "Omega",
+     "log": "omega-2-2-2"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "P4: Blue Screen",
+   "from": 607.1,
+   "to": 661.6,
+   "windows": "log",
+   "enemies": [
+    {
+     "name": "Omega",
+     "log": "omega-2-2-2"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "name": "P5: Run: Dynamis",
+   "from": 715.6,
+   "to": 999.7,
+   "windows": "log",
+   "enemies": [
+    "Omega-M"
+   ]
+  },
+  {
+   "id": "p6",
+   "name": "P6: Alpha Omega",
+   "from": 1154.7,
+   "to": 1421.9,
+   "endsOnKill": true,
+   "usualKill": "log",
+   "windows": "log",
+   "enemies": [
+    "Alpha Omega"
+   ]
+  }
+ ]
+}
