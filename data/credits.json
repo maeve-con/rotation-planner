@@ -1,0 +1,37 @@
+[
+  { "title": "Game data and art", "note": "FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.", "items": [
+    { "name": "Square Enix", "url": "https://na.finalfantasyxiv.com/jobguide/battle/", "for": "The game, its icons, skill text and numbers" },
+    { "name": "ffxiv-datamining", "url": "https://github.com/xivapi/ffxiv-datamining", "for": "The game's data tables: skills, statuses, traits and gear" },
+    { "name": "XIVAPI", "url": "https://v2.xivapi.com", "for": "Skill, buff and gear icons, and checking the game data" }
+  ] },
+  { "title": "Fights", "items": [
+    { "name": "cactbot", "url": "https://github.com/OverlayPlugin/cactbot", "for": "Fight timelines, reworked here into phases and targetable times", "licence": "Apache License 2.0" },
+    { "name": "FF Logs", "url": "https://www.fflogs.com", "for": "Logs, through its API" },
+    { "name": "Thaliak", "url": "https://thaliak.com", "for": "Dancing Mad phases and mechanics" },
+    { "name": "NAUR", "url": "https://naurffxiv.com", "for": "Futures Rewritten phase 4 rules" },
+    { "name": "dynamis.gg", "url": "https://dynamis.gg", "for": "Futures Rewritten phase 4 rules" },
+    { "name": "Gamer Escape", "url": "https://ffxiv.gamerescape.com", "for": "Dancing Mad details" }
+  ] },
+  { "title": "Jobs and gear", "items": [
+    { "name": "The Balance", "url": "https://www.thebalanceffxiv.com", "for": "Job guides, and the best-in-slot sets behind the gear presets" },
+    { "name": "Xivgear", "url": "https://xivgear.app", "for": "Gear links, best-in-slot lists, stat formulas and the rules for item level sync" },
+    { "name": "Etro", "url": "https://etro.gg", "for": "Gear links and stat checks" },
+    { "name": "Icy Veins", "url": "https://www.icy-veins.com/ffxiv/", "for": "Job guides" },
+    { "name": "Console Games Wiki", "url": "https://ffxiv.consolegameswiki.com", "for": "Relic weapon steps and fight details" }
+  ] },
+  { "title": "Damage formulas", "items": [
+    { "name": "AkhMorning", "url": "https://www.akhmorning.com/allagan-studies/", "for": "Stat and damage formulas" },
+    { "name": "Ama's Combat Sim", "url": "https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source", "for": "Checking formulas, skills and damage delays", "licence": "Apache License 2.0" },
+    { "name": "Character Panel Refined", "url": "https://github.com/Kouzukii/ffxiv-characterstatus-refined", "for": "Checking stat formulas" },
+    { "name": "Final Fantasy Wiki", "url": "https://finalfantasy.fandom.com/wiki/Final_Fantasy_XIV_attributes", "for": "Checking stat formulas" }
+  ] },
+  { "title": "Built with", "items": [
+    { "name": "Tauri", "url": "https://tauri.app", "for": "The desktop app", "licence": "MIT or Apache 2.0" },
+    { "name": "React", "url": "https://react.dev", "for": "The interface", "licence": "MIT" },
+    { "name": "Zod", "url": "https://zod.dev", "for": "Checking files and data", "licence": "MIT" },
+    { "name": "keyring, reqwest and serde_json", "url": "https://crates.io", "for": "Key storage and downloads", "licence": "MIT or Apache 2.0" },
+    { "name": "Encode Sans", "url": "https://github.com/impallari/Encode-Sans", "for": "The typeface", "licence": "SIL Open Font License 1.1" },
+    { "name": "Vite, Vitest and TypeScript", "url": "https://vite.dev", "for": "Building and testing", "licence": "MIT, and Apache 2.0 for TypeScript" },
+    { "name": "Claude", "url": "https://claude.ai", "for": "Help with code and research" }
+  ] }
+]
