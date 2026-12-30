@@ -9,12 +9,12 @@ const H = GRAPH_H;
 export const ResourceLegend = memo(function ResourceLegend({ job }: { job: JobData }) {
   return (
     <div className="legend" aria-hidden="true">
-      {job.gauges.map((g) => <span key={g.id} className={`res-${g.id}`}>{gaugeLabel(g.id)}</span>)}
+      {job.gauges.filter((g) => g.graph !== false).map((g) => <span key={g.id} style={{ color: g.color }}>{g.short ?? gaugeLabel(g.id)}</span>)}
     </div>
   );
 });
 
-/** MP and Blood drawn along the top of a row like automation curves. They start at the info panel: nothing changes before the first action, so that part is flat. */
+/** Gauges drawn along the top of a row like automation curves. They start at the info panel: nothing changes before the first action, so that part is flat. */
 export const ResourceStrip = memo(function ResourceStrip({ job, sim, x, width }: { job: JobData; sim: SimResult; x: (ms: number) => number; width: number }) {
   if (!sim.steps.length) return null;
   const end = x(sim.lastActionEndMs);
@@ -29,9 +29,9 @@ export const ResourceStrip = memo(function ResourceStrip({ job, sim, x, width }:
   };
   return (
     <svg className="strip" width={width} height={H} aria-hidden="true">
-      {job.gauges.map((g) => {
-        const d = line(g.id, g.max);
-        return <g key={g.id} className={`res-${g.id}`}>{g.id !== "mp" && <path className="fill" d={`${d}V${H}H0Z`} />}<path className="edge" d={d} /></g>;
+      {job.gauges.filter((g) => g.graph !== false).map((g) => {
+        const d = line(g.id, g.highest ?? g.max);
+        return <g key={g.id} className="res" style={{ color: g.color }}>{g.id !== "mp" && <path className="fill" d={`${d}V${H}H0Z`} />}<path className="edge" d={d} /></g>;
       })}
     </svg>
   );

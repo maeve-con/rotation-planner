@@ -60,7 +60,7 @@ function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, g
   const type = a.category === "weaponskill" ? "Weaponskill" : a.category === "spell" ? "Spell" : "Ability";
   const landed = hits.filter((h) => !h.ghosted);
   const damage = landed.reduce((n, h) => n + h.damage, 0);
-  const plain = a.potency ? model.hit(fullPotency(a), "direct") : 0;
+  const plain = a.potency ? model.hit(fullPotency(a), "direct", a.sureHit === true ? { sureCrit: true, sureDirect: true } : {}) : 0;
   const issue = result?.problem ?? problem;
   return (
     <div ref={ref} role="tooltip" className="tip" style={at ?? { left: 0, top: 0, visibility: "hidden" }}>
@@ -69,6 +69,7 @@ function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, g
         <div><strong>{a.name}</strong><span>{type}, {a.kind === "gcd" ? "on the GCD" : "off the GCD"}</span></div>
       </header>
       {issue && <p className="bad">{issue.text}</p>}
+      {!result && problem?.code === "combo" && <p>Click it for the option to break the combo</p>}
       {fill.length > 0 && <p>{alsoAdds(fill)}</p>}
       {result && !result.problem && (
         <dl className="tip-here">

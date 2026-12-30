@@ -6,6 +6,8 @@ const PATHS = {
   close: "m4 4 8 8M12 4l-8 8",
   export: "M8 2.5v7M5 7l3 3 3-3M3 13h10",
   plus: "M8 3v10M3 8h10",
+  chevron: "m6 4 4 4-4 4",
+  minus: "M3 8h10",
 };
 export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
   <svg className="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>

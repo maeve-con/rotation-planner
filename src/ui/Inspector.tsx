@@ -1,9 +1,14 @@
 import { formatTime, gaugeLabel, statusLabel, type Hit, type PetWindow, type StepResult } from "../engine/simulate";
 import type { JobData, Step } from "../engine/types";
+import { useEffect, useState } from "react";
+import { LockIcon } from "./LockIcon";
+import { parseTime } from "./parseTime";
 
-export function Inspector({ job, step, result, hits, pet, last, count, onChange, onDelete }: {
+export function Inspector({ job, step, result, hits, pet, last, count, unsnapped, onChange, onDelete, onUnsnap, onSnap, onTime }: {
   job: JobData; step: Step | null; result: StepResult | null; hits: Hit[]; pet?: PetWindow; last: StepResult | null; count: number;
   onChange: (patch: Partial<Step>) => void; onDelete: () => void;
+  /** The first selected action is off the chain. */
+  unsnapped: boolean; onUnsnap: () => void; onSnap: () => void; onTime: (ms: number) => void;
 }) {
   const at = result ?? last;
   const a = step && job.actions.find((x) => x.id === step.actionId);
@@ -14,15 +19,22 @@ export function Inspector({ job, step, result, hits, pet, last, count, onChange,
     .map((s) => ({ s, def: job.statuses.find((d) => d.id === s.id) }))
     .sort((x, y) => Number(!!y.def?.readyFor) - Number(!!x.def?.readyFor));
   const potency = mine.filter((h) => !h.ghosted).reduce((n, h) => n + h.potency, 0);
+  const snap = (
+    <button className={unsnapped ? "on" : ""} aria-pressed={unsnapped} onClick={unsnapped ? onSnap : onUnsnap}
+      title={unsnapped ? "Click to snap it back, right after the action before it" : count > 1 ? "Click to unsnap. The first one can go anywhere, and the others follow it" : "Click to unsnap, so it can go anywhere without filling the time before it"}>
+      <LockIcon open={unsnapped} />{unsnapped ? "Unsnapped" : "Snapped"}
+    </button>
+  );
   return (
     <aside className="inspector" aria-label="Details">
       <div className="ins-main">
         {step && result && a ? (
           <>
             <strong>{a.name}</strong>
-            <span>at {formatTime(result.pressMs, 2)}</span>
+            {unsnapped ? <TimeBox key={step.id} ms={step.atMs ?? result.pressMs} onTime={onTime} /> : <span>at {formatTime(result.pressMs, 2)}</span>}
             {mine.length > 0 && <span>{Math.round(potency)} potency{mine[0] && !mine[0].ghosted && mine.length === 1 ? `, lands ${formatTime(mine[0].impactMs, 2)}` : ""}</span>}
-            <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>
+            {snap}
+            {!unsnapped && <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}
             {a.shape === "aoe" && !result.problem && (
               <label title={most > 1 ? undefined : "Only one enemy can be hit when this lands"}>Enemies hit
                 <input type="number" min={1} max={most} disabled={most === 1} value={Math.min(step.targets ?? 1, most)} onChange={(e) => onChange({ targets: Math.max(1, Math.min(most, Math.round(+e.target.value))) })} />
@@ -41,10 +53,14 @@ export function Inspector({ job, step, result, hits, pet, last, count, onChange,
             )}
             {pet?.actions.some((x) => x.lost) && <span className="warn-text">Lost: {pet.actions.filter((x) => x.lost).map((x) => x.name).join(", ")}</span>}
             {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />Shield breaks</label>}
+            {a.shape === "single" && most > 1 && !result.problem && a.effects.some((e) => e.type === "grantStatus" && job.statuses.find((d) => d.id === e.status)?.others) && (
+              <label><input type="checkbox" checked={!!step.otherEnemy} onChange={(e) => onChange({ otherEnemy: e.target.checked || undefined })} />On the other enemy</label>
+            )}
+            {(step.breaksCombo || (result.problem?.code === "combo" && result.problem.canBreak)) && <label><input type="checkbox" checked={!!step.breaksCombo} onChange={(e) => onChange({ breaksCombo: e.target.checked || undefined })} />Allow it to break the combo</label>}
             <button onClick={onDelete}>Remove</button>
           </>
         ) : count > 1 ? (
-          <><strong>{count} actions selected</strong><button onClick={onDelete}>Remove</button><span>Ctrl+C copies them</span></>
+          <><strong>{count} actions selected</strong>{snap}<button onClick={onDelete}>Remove</button><span>Ctrl+C copies them</span></>
         ) : <span className="muted">Hover over an action to see its details</span>}
         {result?.problem && <span className="bad">{result.problem.text}</span>}
         {result?.warnings.map((w) => <span key={w} className="warn-text">{w}</span>)}
@@ -53,8 +69,8 @@ export function Inspector({ job, step, result, hits, pet, last, count, onChange,
       {at && (
         <div className="ins-state">
           {job.gauges.map((g) => (
-            <span key={g.id} className={`gauge g-${g.id}`}>{gaugeLabel(g.id)} <b>{Math.round(at.after.gauges[g.id] ?? 0).toLocaleString()}</b>
-              <meter min={0} max={g.max} value={at.after.gauges[g.id] ?? 0} />
+            <span key={g.id} className="gauge" style={{ "--gauge": g.color } as React.CSSProperties}>{gaugeLabel(g.id)} <b>{Math.round(at.after.gauges[g.id] ?? 0).toLocaleString()}</b>
+              <meter min={0} max={g.highest ?? g.max} value={at.after.gauges[g.id] ?? 0} />
             </span>
           ))}
           {statuses.map(({ s, def }) => {
@@ -67,4 +83,16 @@ export function Inspector({ job, step, result, hits, pet, last, count, onChange,
       )}
     </aside>
   );
+}
+
+/** The time of an unsnapped action. Applied on Enter or when you leave the box. */
+function TimeBox({ ms, onTime }: { ms: number; onTime: (ms: number) => void }) {
+  const [text, setText] = useState(formatTime(ms, 2));
+  useEffect(() => setText(formatTime(ms, 2)), [ms]);
+  const commit = () => {
+    if (text === formatTime(ms, 2)) return;
+    const before = /^\s*-/.test(text), v = parseTime(text.replace(/^\s*-/, ""));
+    if (v === null) setText(formatTime(ms, 2)); else onTime(before ? -v : v);
+  };
+  return <label>At<input className="time" value={text} aria-label="Time in the fight" onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} /></label>;
 }

@@ -1,25 +1,34 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../data";
-import { DEFAULT_SETTINGS, formatTime, secondsLeft, simulate, totals, tryPlace, type Settings, type SimInput } from "../engine/simulate";
+import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "../data";
+import { syncedSet, syncLevel } from "../engine/gear";
+import { DEFAULT_SETTINGS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
+import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
+import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
-import { addRow, editRow, editStep, insertSteps, moveSteps, newId, newPlan, reducer, removeSteps } from "../state";
+import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, reducer, removeRow, removeSteps } from "../state";
 import { canUseLogs, hasKey } from "../fflogs";
 import { download, loadAll, readImport, remove, save } from "../storage";
 import { FocusDialog } from "./FocusDialog";
+import { CreditsDialog } from "./CreditsDialog";
 import { GearDialog } from "./GearDialog";
+import { DeletePlanDialog } from "./DeletePlanDialog";
 import { ForgetKeyDialog, LogDialog } from "./LogDialog";
 import { Inspector } from "./Inspector";
 import { Icon } from "./Icon";
+import { ContextMenu } from "./ContextMenu";
+import { KillTimes } from "./KillTimes";
+import { LockIcon } from "./LockIcon";
 import { SideMenu } from "./SideMenu";
+import { ZoomControl } from "./ZoomControl";
 import { SkillPanel } from "./SkillPanel";
 import { useTooltip } from "./Tooltip";
 import { Timeline } from "./Timeline";
 
-const JOB = JOBS.DRK!;
+/** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "log" } | { kind: "forget-key" } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -34,10 +43,11 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function App() {
   const [h, dispatch] = useReducer(reducer, null, () => {
-    const plan = newPlan(PRESET_FIGHTS[0]!.id, DEFAULT_GEAR[0]!.id, JOB.patch);
+    const plan = newPlan(PRESET_FIGHTS[0]!.id, defaultGear("DRK", PRESET_FIGHTS[0]!.id), JOBS.DRK!.patch);
     return { past: [], plan, future: [], saved: plan };
   });
   const { plan } = h;
+  const JOB = JOBS[plan.job] ?? JOBS.DRK!;
   const [plans, setPlans] = useState<Plan[]>([]);
   const [myFights, setMyFights] = useState<Fight[]>([]);
   const [myGear, setMyGear] = useState<GearSet[]>([]);
@@ -49,7 +59,11 @@ export function App() {
   /** Is an FF Logs key saved? null while checking. */
   const [logKey, setLogKey] = useState<boolean | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
-  const clipboard = useRef<Step[]>([]);
+  /** Where the right-click menu is open. */
+  const [menu, setMenu] = useState<{ x: number; y: number; spot?: { rowId: string; index: number; ms: number; free: boolean } } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  /** What was copied, and how long after the first one each was used. */
+  const clipboard = useRef<{ step: Step; afterMs: number }[]>([]);
   const ready = useRef(false);
 
   const say = useCallback((text: string, tone: Toast["tone"] = "info", action?: Toast["action"]) => setToast({ text, tone, action }), []);
@@ -70,7 +84,7 @@ export function App() {
         const [p, f, g, d] = await Promise.all([loadAll("plans"), loadAll("fights"), loadAll("gear"), loadAll("draft")]);
         setPlans(p.items); setMyFights(f.items); setMyGear(g.items);
         const draft = d.items[0];
-        if (draft && draft.rows.some((r) => r.steps.length)) dispatch({ do: "load", plan: draft, saved: false });
+        if (draft && (draft.killTimes || draft.rows.some((r) => r.steps.length))) dispatch({ do: "load", plan: draft, saved: false });
         const bad = p.bad + f.bad + g.bad;
         if (bad) say(`${bad} saved file${bad > 1 ? "s" : ""} couldn't be read and ${bad > 1 ? "were" : "was"} skipped`, "bad");
       } catch (e) { say(`Couldn't load your saved plans: ${errorText(e)}`, "bad"); }
@@ -92,59 +106,162 @@ export function App() {
   // ── Derived ──
   const fights = useMemo(() => [...PRESET_FIGHTS, ...myFights], [myFights]);
   const gearSets = useMemo(() => [...DEFAULT_GEAR, ...myGear].filter((g) => g.job === plan.job), [myGear, plan.job]);
-  const fight = fights.find((f) => f.id === plan.fightId) ?? PRESET_FIGHTS[0]!;
+  const fullFight = fights.find((f) => f.id === plan.fightId) ?? PRESET_FIGHTS[0]!;
+  const fight = useMemo(() => withKillTimes(fullFight, plan.killTimes), [fullFight, plan.killTimes]);
   const gearOf = useCallback((id: string | null) => gearSets.find((g) => g.id === (id ?? plan.gearSetId)) ?? gearSets[0]!, [gearSets, plan.gearSetId]);
+  /** The item level this fight lowers gear to. Saved sets always keep their full stats. */
+  const syncTo = syncLevel(GEAR_LIBRARY[JOB.job]!, fight);
+  const inFight = useCallback((g: GearSet) => syncedSet(GEAR_LIBRARY[JOB.job]!, JOB, g, syncTo), [JOB, syncTo]);
   const inputOf = useCallback((r: Row): SimInput => ({
-    job: JOB, fight, gear: gearOf(r.gearSetId), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings,
-  }), [fight, gearOf, plan.focus, settings]);
+    job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings,
+  }), [JOB, fight, gearOf, inFight, plan.focus, settings]);
   const sims = useMemo(() => plan.rows.map((r) => simulate(inputOf(r))), [plan.rows, inputOf]);
   // Every row is measured up to the same moment: the end of the longest one.
   const untilMs = Math.max(...sims.map((s) => s.lastActionEndMs));
   const sums = useMemo(() => sims.map((s) => totals(s, fight, untilMs)), [sims, fight, untilMs]);
 
+  /** What the row the gear window is open for (or the selected one) does with another set. */
+  const gearRowId = dialog?.kind === "gear" ? dialog.rowId ?? sel.rowId : null;
+  const rateGear = useCallback((g: GearSet) => {
+    const r = plan.rows.find((x) => x.id === gearRowId);
+    if (!r?.steps.length) return null;
+    const sim = simulate({ ...inputOf(r), gear: inFight(g) }), t = totals(sim, fight, sim.lastActionEndMs);
+    return { dps: t.dps, problems: t.problems };
+  }, [plan.rows, gearRowId, inputOf, inFight, fight]);
+
   const rowIndex = Math.max(0, plan.rows.findIndex((r) => r.id === sel.rowId));
   const row = plan.rows[rowIndex]!;
   const caret = Math.min(sel.caret, row.steps.length);
+  /** The first selected action. Unsnapping and dragging act on it, and the others follow. */
+  const lead = row.steps.find((s) => sel.ids.has(s.id));
   const availability = useMemo(() => {
     const input = inputOf(row);
     return new Map(JOB.actions.map((a) => [a.id, tryPlace(input, caret, { id: "probe", actionId: a.id }, sims[rowIndex])]));
-  }, [inputOf, row, rowIndex, sims, caret]);
+  }, [JOB, inputOf, row, rowIndex, sims, caret]);
 
   // ── Edits ──
-  const edit = (change: (p: Plan) => Plan) => dispatch({ do: "edit", change });
-  const place = (target: Row, index: number, a: ActionDef, waitMs = 0) => {
-    const step: Step = { id: newId(), actionId: a.id, ...(waitMs ? { waitMs } : {}) };
-    const r = tryPlace(inputOf(target), index, step);
-    if (r.problem) {
-      const wait = r.waitMs;
-      say(r.problem.text, "bad", wait > 0 ? { label: `Place it ${secondsLeft(wait)}s later`, run: () => place(target, index, a, wait) } : undefined);
+  // Any edit clears the message, so its button can't act on a row that has changed since.
+  const edit = (change: (p: Plan) => Plan) => { setToast(null); dispatch({ do: "edit", change }); };
+  /**
+   * Makes a change to a row if it works. Refuses when a changed action can't be used there, or
+   * when it leaves a later use of the same skill on cooldown. Other later problems only get a warning.
+   */
+  const attempt = (r: Row, steps: Step[], changed: Set<string>, opts: { select: Set<string>; anyway?: string; fix?: (() => Toast["action"]) | undefined; reorder?: boolean }) => {
+    const before = simulate(inputOf(r)), after = simulate(inputOf({ ...r, steps }));
+    const { own, tooSoon, broken } = effectsOf(JOB, before, after, changed);
+    const commit = () => {
+      edit(editRow(r.id, (x) => ({ ...x, steps })));
+      setSel({ rowId: r.id, ids: opts.select, caret: steps.findLastIndex((s) => opts.select.has(s.id)) + 1 });
+    };
+    const anyway = opts.anyway ? { label: opts.anyway, run: () => { commit(); setToast(null); } } : undefined;
+    // Reordering may break a combo on the way to something better, so only cooldowns stop it.
+    if (own && !(opts.reorder && own.problem!.code !== "cooldown")) { say(own.problem!.text, "bad", opts.fix?.() ?? (opts.reorder ? anyway : undefined)); return; }
+    if (tooSoon) {
+      const name = JOB.actions.find((a) => a.id === tooSoon.actionId)!.name;
+      say(`${name} is used again at ${formatTime(tooSoon.pressMs, 1)}. It wouldn't be off cooldown by then`, "bad",
+        opts.fix?.() ?? anyway);
       return;
     }
-    const steps = [...r.fill.map((f) => ({ id: newId(), actionId: f.id })), step];
-    edit(insertSteps(target.id, index, steps));
-    setSel({ rowId: target.id, ids: new Set([step.id]), caret: index + steps.length });
-    if (r.breaks) say(`${r.breaks} later action${r.breaks > 1 ? "s" : ""} no longer work${r.breaks > 1 ? "" : "s"}. They're marked in red.`, "bad", { label: "Undo", run: () => dispatch({ do: "undo" }) });
+    commit();
+    const bad = broken + (own ? 1 : 0);
+    if (bad) say(`${bad} action${bad > 1 ? "s" : ""} no longer work${bad > 1 ? ". They're" : "s. It's"} marked in red.`, "bad", { label: "Undo", run: () => dispatch({ do: "undo" }) });
     else setToast(null);
+  };
+  const place = (target: Row, index: number, a: ActionDef, waitMs = 0, breakCombo = false) => {
+    const step: Step = { id: newId(), actionId: a.id, ...(waitMs ? { waitMs } : {}) };
+    const r = tryPlace(inputOf(target), index, step, undefined, breakCombo);
+    if (r.problem) {
+      const wait = r.waitMs;
+      say(r.problem.text, "bad", wait > 0 ? { label: `Place it ${secondsLeft(wait)}s later`, run: () => place(target, index, a, wait, breakCombo) }
+        : !breakCombo && canBreakFor(target, index, a) ? { label: "Break the combo", run: () => place(target, index, a, waitMs, true) } : undefined);
+      return;
+    }
+    const added: Step[] = [...r.fill.map((f) => ({ id: newId(), actionId: f.id })), step];
+    if (breakCombo) added[0] = { ...added[0]!, breaksCombo: true };
+    attempt(target, [...target.steps.slice(0, index), ...added, ...target.steps.slice(index)], new Set(added.map((s) => s.id)), { select: new Set([step.id]), anyway: "Place it anyway" });
+  };
+  /** Would it work here if the combo under way were dropped? */
+  const canBreakFor = (target: Row, index: number, a: ActionDef) => {
+    const input = inputOf(target), probe = { id: "probe", actionId: a.id };
+    return tryPlace(input, index, probe).problem?.code === "combo" && !tryPlace(input, index, probe, undefined, true).problem;
+  };
+  /** For a toast: offers the closest time that isn't on cooldown. */
+  const offerNearest = (r: Row, a: ActionDef | undefined, ignore: Set<string>, ms: number, go: (ms: number) => void) => (): Toast["action"] => {
+    const near = a && cooldownCheck(JOB, simulate(inputOf(r)), a, ignore, plan.focus?.initialState).nearest(ms);
+    return near === undefined || near === null || near === ms ? undefined : { label: `Put it at ${formatTime(near, 1)}`, run: () => go(near) };
+  };
+  /** Drops a skill from the panel at a time, unsnapped. A later combo skill brings the ones before it. */
+  const placeFree = (target: Row, a: ActionDef, ms: number, breakCombo = false) => {
+    const input = inputOf(target), sim = simulate(input);
+    const at = Math.max(sim.windowStartMs, Math.round(ms)), index = indexAtTime(target.steps, sim, at);
+    const alone: Step = { id: newId(), actionId: a.id, atMs: at };
+    const combo = tryInsert(input, index, alone, sim).problem?.code === "combo";
+    const fill = combo ? tryPlace(input, index, { id: alone.id, actionId: a.id }, sim, breakCombo).fill : [];
+    const added: Step[] = fill.length ? [...fill.map((f, i) => ({ id: newId(), actionId: f.id, ...(i ? {} : { atMs: at }) })), { id: alone.id, actionId: a.id }] : [alone];
+    if (breakCombo) added[0] = { ...added[0]!, breaksCombo: true };
+    const offerBreak = combo && !fill.length && !breakCombo && canBreakFor(target, index, a) ? (): Toast["action"] => ({ label: "Break the combo", run: () => placeFree(target, a, ms, true) }) : undefined;
+    attempt(target, [...target.steps.slice(0, index), ...added, ...target.steps.slice(index)], new Set(added.map((s) => s.id)),
+      { select: new Set([alone.id]), fix: offerBreak ?? offerNearest(target, a, new Set(), at, (t) => placeFree(target, a, t, breakCombo)) });
   };
   const deleteSelected = () => {
     if (!sel.ids.size) return;
     const first = row.steps.findIndex((s) => sel.ids.has(s.id));
-    edit(removeSteps(row.id, sel.ids));
+    edit(removeSteps(row.id, sel.ids, sims[rowIndex]!));
     setSel({ rowId: row.id, ids: new Set(), caret: Math.max(0, first) });
   };
-  const paste = (target: Row, index: number) => {
-    if (!clipboard.current.length) return say("Nothing copied yet. Select some actions and press Ctrl+C");
-    const steps = clipboard.current.map((s) => ({ ...s, id: newId() }));
-    edit(insertSteps(target.id, index, steps));
-    setSel({ rowId: target.id, ids: new Set(steps.map((s) => s.id)), caret: index + steps.length });
+  /** Puts the chosen actions at a time. If the ones before run into it, its time becomes the first one that works. */
+  const putAt = (r: Row, ids: Set<string>, ms: number) => {
+    const sim = sims[plan.rows.findIndex((y) => y.id === r.id)]!;
+    const lead = r.steps.find((s) => ids.has(s.id));
+    if (!lead) return;
+    const at = Math.max(sim.windowStartMs, Math.min(sim.windowEndMs - 1000, Math.round(ms)));
+    const tried = placeAt(r.id, ids, at, sim)(plan).rows.find((y) => y.id === r.id)!;
+    const real = simulate(inputOf(tried)).steps.find((s) => s.stepId === lead.id)!.pressMs;
+    const steps = tried.steps.map((s) => (s.id === lead.id ? { ...s, atMs: Math.max(at, real) } : s));
+    attempt(r, steps, ids, { select: ids, fix: offerNearest(r, JOB.actions.find((x) => x.id === lead.actionId), ids, at, (t) => putAt(r, ids, t)) });
+  };
+  const moveInChain = (r: Row, ids: Set<string>, index: number) => attempt(r, moveSteps(r.id, ids, index)(plan).rows.find((x) => x.id === r.id)!.steps, ids, { select: ids, anyway: "Move it anyway", reorder: true });
+  const toggleSnap = () => {
+    if (!lead) return;
+    if (lead.atMs === undefined) putAt(row, sel.ids, sims[rowIndex]!.steps.find((s) => s.stepId === lead.id)!.pressMs);
+    else attempt(row, snapBack(row.id, sel.ids)(plan).rows[rowIndex]!.steps, sel.ids, { select: sel.ids, anyway: "Snap it anyway", reorder: true });
+  };
+  const plural = (n: number) => `${n} action${n > 1 ? "s" : ""}`;
+  /** Pastes into the chain, or, given a time, unsnapped at that time with any gaps inside the copy kept. */
+  const paste = (target: Row, index: number, atMs?: number) => {
+    const copied = clipboard.current;
+    if (!copied.length) return say("Nothing copied yet. Select some actions and press Ctrl+C");
+    const at = atMs === undefined ? undefined : Math.round(atMs);
+    const steps = copied.map(({ step, afterMs }, i): Step => ({ ...step, id: newId(), ...(i ? {} : { waitMs: undefined }), atMs: at === undefined || (i && step.atMs === undefined) ? undefined : at + afterMs }));
+    const where = at === undefined ? index : indexAtTime(target.steps, simulate(inputOf(target)), at);
+    const ids = new Set(steps.map((s) => s.id));
+    attempt(target, [...target.steps.slice(0, where), ...steps, ...target.steps.slice(where)], ids, { select: ids, anyway: "Paste anyway", reorder: true });
   };
   const copy = () => {
-    clipboard.current = row.steps.filter((s) => sel.ids.has(s.id));
-    if (clipboard.current.length) say(`Copied ${clipboard.current.length} action${clipboard.current.length > 1 ? "s" : ""}. Click a spot in any row and press Ctrl+V`);
+    const chosen = row.steps.map((step, i) => ({ step, pressMs: sims[rowIndex]!.steps[i]!.pressMs })).filter((x) => sel.ids.has(x.step.id));
+    if (!chosen.length) return;
+    clipboard.current = chosen.map(({ step, pressMs }) => ({ step, afterMs: pressMs - chosen[0]!.pressMs }));
+    say(`Copied ${plural(chosen.length)}. Right-click where you want ${chosen.length > 1 ? "them" : "it"}, or press Ctrl+V to paste at the line`);
   };
   const openPlan = (p: Plan, saved: boolean) => {
     dispatch({ do: "load", plan: p, saved });
     setSel({ rowId: p.rows[0]!.id, ids: new Set(), caret: p.rows[0]!.steps.length });
+  };
+  /** Skills don't carry over to another job, so a plan with any in it is left alone and a new one starts. */
+  const switchJob = (job: string) => {
+    clipboard.current = [];
+    const next = newPlan(plan.fightId, defaultGear(job, plan.fightId), JOBS[job]!.patch, job);
+    if (!plan.rows.some((r) => r.steps.length)) { openPlan({ ...next, id: plan.id, name: plan.name, killTimes: plan.killTimes }, false); return; }
+    openPlan({ ...next, killTimes: plan.killTimes }, true);
+    say(`Started a new ${JOBS[job]!.name} plan`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) });
+  };
+  /** A built-in set follows the fight if the new fight has its own preset, or the old one's preset is in use. Your own sets stay. */
+  const switchFight = (id: string) => {
+    if (id === plan.fightId) return;
+    const g = gearOf(null), best = defaultGear(plan.job, id), forNew = gearSets.find((x) => x.id === best)!;
+    const swap = g.origin === "default" && g.fight !== forNew.fight;
+    edit((p) => ({ ...p, fightId: id, focus: null, killTimes: undefined, ...(swap ? { gearSetId: best } : {}) }));
+    if (swap) say(`Gear changed to ${forNew.name}`, "info", { label: "Keep the old gear", run: () => edit((p) => ({ ...p, gearSetId: g.id })) });
   };
   const savePlan = async (asNew: boolean) => {
     const p = { ...plan, id: asNew ? newId() : plan.id === "current" ? newId() : plan.id, name: asNew ? `${plan.name} (copy)`.slice(0, 120) : plan.name, updatedAt: new Date().toISOString() };
@@ -155,12 +272,26 @@ export function App() {
       say(`Saved "${p.name}"`);
     } catch (e) { say(`Couldn't save: ${errorText(e)}`, "bad"); }
   };
+  /** Renames the saved copy only. Unsaved changes to an open plan stay unsaved. */
+  const renamePlan = async (p: Plan, name: string) => {
+    const next = { ...p, name };
+    try { await save("plans", next); } catch (e) { return say(`Couldn't rename: ${errorText(e)}`, "bad"); }
+    setPlans((all) => all.map((x) => (x.id === p.id ? next : x)));
+    if (plan.id !== p.id) return;
+    if (h.saved === plan) dispatch({ do: "saved", plan: { ...plan, name } }); else edit((x) => ({ ...x, name }));
+  };
+  const deletePlan = async (p: Plan) => {
+    setDialog(null);
+    try { await remove("plans", p.id); } catch (e) { return say(`Couldn't delete: ${errorText(e)}`, "bad"); }
+    setPlans((all) => all.filter((x) => x.id !== p.id));
+    say(`Deleted "${p.name}"`, "info", { label: "Undo", run: () => { void save("plans", p).then(() => setPlans((all) => [p, ...all]), (e) => say(`Couldn't bring it back: ${errorText(e)}`, "bad")); } });
+  };
   const addFight = async (f: Fight) => {
     if (PRESET_FIGHTS.some((x) => x.id === f.id)) throw new Error("A built-in fight already uses that ID");
     await save("fights", f);
     setMyFights((all) => [...all.filter((x) => x.id !== f.id), f]);
     // Importing the same fight again keeps the section you were working on.
-    edit((p) => ({ ...p, fightId: f.id, focus: p.fightId === f.id && p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
+    edit((p) => ({ ...p, fightId: f.id, killTimes: undefined, focus: p.fightId === f.id && p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
   };
   const importFile = async (file: File) => {
     try {
@@ -173,6 +304,7 @@ export function App() {
         setMyGear((all) => [...all, g]);
       } else {
         const p = { ...(item as Plan), id: newId() };
+        if (!JOBS[p.job]) throw new Error(`That plan is for ${p.job}, which PPDP doesn't have yet`);
         await save("plans", p);
         setPlans((all) => [p, ...all]);
         openPlan(p, true);
@@ -211,7 +343,7 @@ export function App() {
     return () => window.removeEventListener("keydown", f);
   }, []);
 
-  const { tip, tooltip } = useTooltip(JOB, (rowId) => gearOf(plan.rows.find((r) => r.id === rowId)?.gearSetId ?? null), settings.partyBonusPct);
+  const { tip, tooltip } = useTooltip(JOB, (rowId) => inFight(gearOf(plan.rows.find((r) => r.id === rowId)?.gearSetId ?? null)), settings.partyBonusPct);
   const dirty = h.saved !== plan;
   const picked = sel.ids.size === 1 ? row.steps.findIndex((s) => sel.ids.has(s.id)) : -1;
   return (
@@ -222,11 +354,15 @@ export function App() {
           onChange={(e) => edit((p) => ({ ...p, name: e.target.value || " " }))} />
         <button className={dirty ? "primary" : ""} onClick={() => void savePlan(false)} title="Save (Ctrl+S)">{dirty ? "Save" : "Saved"}</button>
         <span className="grow" />
-        <button onClick={() => setDialog({ kind: "gear", rowId: null })} title="Gear used by every row that follows the plan"><small>Dark Knight</small>{gearOf(null).name}</button>
+        <select aria-label="Job" title="The job this plan is for" value={plan.job} onChange={(e) => switchJob(e.target.value)}>
+          {Object.values(JOBS).map((j) => <option key={j.job} value={j.job}>{j.name}</option>)}
+        </select>
+        <button className="gear-name" onClick={() => setDialog({ kind: "gear", rowId: null })} title="Gear used by every row that follows the plan"><small className="roomy">Gear</small>{gearOf(null).name}</button>
         <button className={plan.focus ? "on" : ""} onClick={() => setDialog({ kind: "focus" })} title="Plan only part of the fight">
           <small>Showing</small>{plan.focus ? `${formatTime(plan.focus.startMs)} to ${formatTime(plan.focus.endMs)}` : "Whole fight"}
         </button>
-        <label className="zoom">Zoom<input type="range" min={3} max={70} value={zoom} onChange={(e) => setZoom(+e.target.value)} /></label>
+        <KillTimes fight={fullFight} times={plan.killTimes ?? {}} onSet={(phase, ms) => edit((p) => setKillTime(p, fullFight, phase, ms))} />
+        <ZoomControl zoom={zoom} onZoom={setZoom} />
         <span className="group">
           <button className="icon" onClick={() => dispatch({ do: "undo" })} disabled={!h.past.length} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
           <button className="icon" onClick={() => dispatch({ do: "redo" })} disabled={!h.future.length} aria-label="Redo" title="Redo (Ctrl+Y)"><Icon name="redo" /></button>
@@ -239,54 +375,72 @@ export function App() {
             job={JOB} plan={plan} fight={fight} sims={sims} sums={sums} untilMs={untilMs} zoom={zoom} tip={tip} sel={{ ...sel, rowId: row.id, caret }}
             onZoom={setZoom} onSelect={setSel} gearName={(r) => gearOf(r.gearSetId).name}
             onDropSkill={(r, i, id) => { const a = JOB.actions.find((x) => x.id === id); if (a) place(r, i, a); }}
-            onMove={(r, ids, i) => { edit(moveSteps(r.id, ids, i)); setSel({ rowId: r.id, ids, caret: i }); }}
+            onDropSkillAt={(r, ms, id) => { const a = JOB.actions.find((x) => x.id === id); if (a) placeFree(r, a, ms); }}
+            onMove={moveInChain}
+            onMenu={(r, id, x, y) => { if (sel.rowId !== r.id || !sel.ids.has(id)) setSel({ rowId: r.id, ids: new Set([id]), caret: r.steps.findIndex((s) => s.id === id) + 1 }); setMenu({ x, y }); }}
+            onLaneMenu={(r, spot, x, y) => { setSel({ rowId: r.id, ids: new Set(), caret: spot.index }); setMenu({ x, y, spot: { rowId: r.id, ...spot } }); }}
+            onPutAt={putAt}
             onGear={(r) => setDialog({ kind: "gear", rowId: r.id })}
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={(r) => (plan.rows.length < MAX_ROWS ? edit(addRow(r)) : say(`A plan can have ${MAX_ROWS} rows`))}
-            onRemoveRow={(r) => edit((p) => (p.rows.length > 1 ? { ...p, rows: p.rows.filter((x) => x.id !== r.id) } : { ...p, rows: [{ ...r, steps: [] }] }))}
+            onRemoveRow={(r) => edit(removeRow(r.id))}
             onAddRow={() => edit(addRow())}
           />
           <Inspector
             job={JOB} step={picked >= 0 ? row.steps[picked]! : null} result={picked >= 0 ? sims[rowIndex]!.steps[picked]! : null}
             hits={sims[rowIndex]!.hits} pet={picked >= 0 ? sims[rowIndex]!.pets.find((x) => x.stepId === row.steps[picked]!.id) : undefined} last={sims[rowIndex]!.steps[caret - 1] ?? null} count={sel.ids.size}
             onChange={(patch) => picked >= 0 && edit(editStep(row.id, row.steps[picked]!.id, patch))} onDelete={deleteSelected}
+            unsnapped={lead?.atMs !== undefined} onTime={(ms) => putAt(row, sel.ids, ms)}
+            onUnsnap={toggleSnap} onSnap={toggleSnap}
           />
         </main>
         <SideMenu onLog={() => setDialog({ kind: "log" })} hasKey={logKey === true} onForgetKey={() => setDialog({ kind: "forget-key" })}
           open={menuOpen}
-          fights={fights} fight={fight} plans={plans} planId={plan.id} settings={settings} onSettings={setSettings}
-          onFight={(id) => edit((p) => ({ ...p, fightId: id, focus: null }))}
+          fights={fights} fight={fullFight} plans={plans} planId={plan.id} settings={settings} onSettings={setSettings}
+          onFight={switchFight} gear={gearOf(null)} syncTo={syncTo} onCredits={() => setDialog({ kind: "credits" })}
           onOpen={(p) => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }}
-          onNew={() => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch), true)}
+          onNew={() => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch, plan.job), true)}
           onSaveCopy={() => void savePlan(true)}
           onExport={(p) => download(p.name, p)}
           onImport={(f) => void importFile(f)}
-          onDelete={(p) => {
-            remove("plans", p.id).then(() => {
-              setPlans((all) => all.filter((x) => x.id !== p.id));
-              say(`Deleted "${p.name}"`, "info", { label: "Undo", run: () => { void save("plans", p).then(() => setPlans((all) => [p, ...all])); } });
-            }).catch((e) => say(`Couldn't delete: ${errorText(e)}`, "bad"));
-          }}
+          onRename={(p, name) => void renamePlan(p, name)}
+          onDelete={(p) => setDialog({ kind: "delete-plan", plan: p })}
         />
       </div>
       <SkillPanel job={JOB} tip={tip} rowId={row.id} availability={availability} rowLabel={row.label} onPlace={(a) => place(row, caret, a)} />
-      {tooltip}
+      {!menu && tooltip}
+      {menu?.spot && (
+        <ContextMenu x={menu.x} y={menu.y} onClose={closeMenu} items={[{
+          label: clipboard.current.length ? `Paste ${plural(clipboard.current.length)}${menu.spot.free ? ` at ${formatTime(menu.spot.ms, 1)}` : ""}` : "Nothing to paste", keys: menu.spot.free ? undefined : "Ctrl+V", disabled: !clipboard.current.length,
+          run: () => { const { rowId, index, ms, free } = menu.spot!; const r = plan.rows.find((x) => x.id === rowId); if (r) paste(r, index, free ? ms : undefined); },
+        }]} />
+      )}
+      {menu && !menu.spot && lead && (
+        <ContextMenu x={menu.x} y={menu.y} onClose={closeMenu} items={[
+          { label: <><LockIcon open={lead.atMs !== undefined} />{lead.atMs === undefined ? "Unsnap" : "Snap back"}</>, run: toggleSnap },
+          { label: "Copy", keys: "Ctrl+C", run: copy },
+          { label: clipboard.current.length ? `Paste ${plural(clipboard.current.length)} after ${sel.ids.size > 1 ? "them" : "it"}` : "Nothing to paste", disabled: !clipboard.current.length, run: () => paste(row, row.steps.findLastIndex((s) => sel.ids.has(s.id)) + 1) },
+          { label: "Remove", keys: "Delete", run: deleteSelected },
+        ]} />
+      )}
       {toast && (
         <div className={`toast ${toast.tone}`} role="status">
           {toast.text}
           {toast.action && <button onClick={() => { setToast(null); toast.action!.run(); }}>{toast.action.label}</button>}
         </div>
       )}
-      {dialog?.kind === "log" && <LogDialog job="DarkKnight" hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "log" && <LogDialog job={JOB.logName} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}
+      {dialog?.kind === "delete-plan" && <DeletePlanDialog plan={dialog.plan} open={dialog.plan.id === plan.id} onClose={() => setDialog(null)} onDelete={() => void deletePlan(dialog.plan)} />}
       {dialog?.kind === "focus" && (
         <FocusDialog job={JOB} fight={fight} focus={plan.focus} onClose={() => setDialog(null)}
           onApply={(focus) => { edit((p) => ({ ...p, focus })); setDialog(null); }} />
       )}
       {dialog?.kind === "gear" && (
         <GearDialog
-          job={JOB} sets={gearSets} planSetId={plan.gearSetId} row={plan.rows.find((r) => r.id === dialog.rowId) ?? null} onClose={() => setDialog(null)}
+          job={JOB} lib={GEAR_LIBRARY[JOB.job]!} fight={fight} syncTo={syncTo} rate={rateGear} sets={gearSets} planSetId={plan.gearSetId} row={plan.rows.find((r) => r.id === dialog.rowId) ?? null} onClose={() => setDialog(null)}
           onPick={(id) => {
             edit((p) => (dialog.rowId ? editRow(dialog.rowId, (r) => ({ ...r, gearSetId: id }))(p) : id ? { ...p, gearSetId: id } : p));
             setDialog(null);

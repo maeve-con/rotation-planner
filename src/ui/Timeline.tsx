@@ -1,16 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cleaveWindows, downtimes, formatTime, type SimResult, type Totals } from "../engine/simulate";
-import { MAX_ROWS, type Fight, type JobData, type Plan, type Row } from "../engine/types";
+import { type ActionDef, MAX_ROWS, type Fight, type JobData, type Plan, type Row } from "../engine/types";
 import type { Selection } from "./App";
 import { Icon } from "./Icon";
 import { BAR_H, BuffBars, packBars } from "./BuffBars";
 import { ResourceLegend, ResourceStrip } from "./ResourceStrip";
+import { MAX_ZOOM, MIN_ZOOM } from "./ZoomControl";
+import { cooldownCheck, type CooldownCheck } from "../engine/checks";
+import { LockIcon } from "./LockIcon";
 import { iconFor } from "./icons";
 import type { TipContent } from "./Tooltip";
 
 export const SKILL_MIME = "application/x-rp-skill";
+/** A drag's data can't be read until it's dropped, but its types can. So the skill is also in a type. */
+export const skillType = (id: string) => `${SKILL_MIME}-${id}`;
+/** How far behind the chain still counts as joining it. */
+const SNAP_PX = 48;
 const STEPS_MIME = "application/x-rp-steps";
 const PAD_PX = 24;
+/** Room for the block after the fight. */
+const END_PX = 180;
 /** Width of the row headings. Matches --head-w in styles.css. */
 const HEAD = 232;
 
@@ -21,6 +30,10 @@ interface Props {
   onZoom: (z: number) => void;
   onSelect: (s: Selection) => void;
   onDropSkill: (r: Row, index: number, actionId: string) => void;
+  onDropSkillAt: (r: Row, ms: number, actionId: string) => void;
+  onMenu: (r: Row, stepId: string, x: number, y: number) => void;
+  /** Right-click on an empty part of a row. `free`: far enough from other actions to stand alone. */
+  onLaneMenu: (r: Row, spot: { index: number; ms: number; free: boolean }, x: number, y: number) => void;
   onMove: (r: Row, ids: Set<string>, index: number) => void;
   onGear: (r: Row) => void;
   onRename: (r: Row, label: string) => void;
@@ -28,17 +41,54 @@ interface Props {
   onDuplicate: (r: Row) => void;
   onRemoveRow: (r: Row) => void;
   onAddRow: () => void;
+  /** An unsnapped action was dropped at a time. */
+  onPutAt: (row: Row, ids: Set<string>, ms: number) => void;
 }
 
 export function Timeline(p: Props) {
   const { fight, plan, zoom } = p;
   const scroller = useRef<HTMLDivElement>(null);
-  const [dropAt, setDropAt] = useState<{ rowId: string; index: number } | null>(null);
+  const [dropAt, setDropAt] = useState<{ rowId: string; index: number; free?: boolean; blocked?: CooldownCheck["blocked"] } | null>(null);
+  /** Set while an unsnapped action is dragged. */
+  const freeDrag = useRef<{ rowId: string; ids: Set<string>; action: ActionDef | undefined; grabMs: number; leadMs: number } | null>(null);
+  /** The line that follows the pointer is moved directly, because redrawing every row on each move is slow. */
+  const freeLine = useRef<HTMLElement>(null);
+  const check = useRef<CooldownCheck | null>(null);
+  const freeAt = useRef(0);
+  const msAt = (clientX: number, lane: Element) => from + ((clientX - lane.getBoundingClientRect().left - PAD_PX) / zoom) * 1000;
+  const freeMs = (clientX: number, lane: Element) => {
+    const d = freeDrag.current;
+    return Math.max(start, Math.min(end - 1000, d ? d.leadMs + msAt(clientX, lane) - d.grabMs : msAt(clientX, lane)));
+  };
+  /** A skill from the panel joins the chain when it's dropped on or close behind it. In empty time, or with Alt held, it goes where it's dropped. */
+  const isFree = (rowIndex: number, ms: number, alt: boolean) => {
+    if (alt) return true;
+    const busy = p.sims[rowIndex]!.steps.filter((s) => s.pressMs <= ms).reduce((t, s) => Math.max(t, s.freeMs, s.pressMs + s.recastMs), Math.max(start, 0));
+    return ((ms - busy) / 1000) * zoom > SNAP_PX;
+  };
+  const showFree = (rowIndex: number, r: Row, action: ActionDef | undefined, ignore: Set<string>, clientX: number, lane: Element) => {
+    if (!dropAt?.free || dropAt.rowId !== r.id) {
+      check.current = action ? cooldownCheck(p.job, p.sims[rowIndex]!, action, ignore, plan.focus?.initialState) : null;
+      setDropAt({ rowId: r.id, index: 0, free: true, blocked: check.current?.blocked });
+    }
+    freeAt.current = freeMs(clientX, lane);
+    drawFree();
+  };
+  const drawFree = () => {
+    const line = freeLine.current, ms = freeAt.current;
+    if (!line) return;
+    const clash = check.current?.at(ms) ?? null;
+    line.style.left = `${x(ms)}px`;
+    line.classList.toggle("clash", !!clash);
+    line.dataset.time = formatTime(ms, 1) + (!clash ? "" : clash.why === "before" ? `, on cooldown until ${formatTime(clash.readyMs, 1)}` : `, too soon before ${formatTime(clash.useMs, 1)}`);
+  };
   const start = p.sims[0]!.windowStartMs;
   const end = p.sims[0]!.windowEndMs;
   const from = start - (plan.focus ? 0 : Math.max(5000, ...plan.rows.map((r) => r.prepullMs)));
   const x = (ms: number) => PAD_PX + ((ms - from) / 1000) * zoom;
-  const width = x(end) + PAD_PX * 4;
+  // The end of the fight, not of a focused section. Times are typed in whole seconds, so allow one.
+  const over = end > fight.durationMs - 1000;
+  const width = x(end) + (over ? END_PX : PAD_PX * 4);
   const down = downtimes(fight, start, end);
   const cleave = cleaveWindows(fight, start, end);
 
@@ -51,13 +101,21 @@ export function Timeline(p: Props) {
       e.preventDefault();
       const px = e.clientX - el.getBoundingClientRect().left - HEAD;
       anchor.current = { px, ms: from + ((el.scrollLeft + px - PAD_PX) / zoom) * 1000 };
-      p.onZoom(Math.round(Math.max(3, Math.min(70, zoom * (e.deltaY < 0 ? 1.15 : 0.87)))));
+      p.onZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * (e.deltaY < 0 ? 1.15 : 0.87))));
     };
     el.addEventListener("wheel", wheel, { passive: false });
     return () => el.removeEventListener("wheel", wheel);
   });
+  const view = useRef({ zoom, left: 0 });
   useLayoutEffect(() => {
-    if (anchor.current) scroller.current!.scrollLeft = x(anchor.current.ms) - anchor.current.px;
+    const el = scroller.current!, old = view.current;
+    if (anchor.current) el.scrollLeft = x(anchor.current.ms) - anchor.current.px;
+    // Zooming with the buttons keeps the middle of the screen in place, or the start if you're there.
+    else if (old.zoom !== zoom && old.left > 0) {
+      const middle = (el.clientWidth - HEAD) / 2;
+      el.scrollLeft = x(from + ((old.left + middle - PAD_PX) / old.zoom) * 1000) - middle;
+    }
+    view.current = { zoom, left: el.scrollLeft };
     anchor.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom]);
@@ -81,7 +139,7 @@ export function Timeline(p: Props) {
   }
 
   const indexAt = (rowIndex: number, clientX: number, lane: Element) => {
-    const ms = from + ((clientX - lane.getBoundingClientRect().left - PAD_PX) / zoom) * 1000;
+    const ms = msAt(clientX, lane);
     const steps = p.sims[rowIndex]!.steps;
     let i = 0;
     steps.forEach((s, n) => {
@@ -91,8 +149,62 @@ export function Timeline(p: Props) {
     return i;
   };
 
+  // ── Drag over empty space to select. The box is drawn directly, for the same reason as the line above. ──
+  const boxed = useRef(false);
+  const startBox = (e: React.PointerEvent<HTMLElement>, rowIndex: number, r: Row) => {
+    const lane = e.currentTarget, el = scroller.current!, add = e.ctrlKey || e.shiftKey;
+    const blocks = [...lane.querySelectorAll<HTMLElement>(".block")];
+    const spot = (clientX: number, clientY: number) => { const b = lane.getBoundingClientRect(); return { x: clientX - b.left, y: Math.max(0, Math.min(b.height, clientY - b.top)) }; };
+    const from0 = spot(e.clientX, e.clientY);
+    let last = { x: e.clientX, y: e.clientY }, box: HTMLElement | null = null, frame = 0, inside = new Set<string>();
+    const draw = () => {
+      const to = spot(last.x, last.y);
+      if (!box) {
+        if (Math.hypot(to.x - from0.x, to.y - from0.y) < 5) return;
+        boxed.current = true;
+        if (!add) lane.classList.add("boxing");
+        box = lane.appendChild(Object.assign(document.createElement("i"), { className: "select-box" }));
+      }
+      const l = Math.min(from0.x, to.x), t = Math.min(from0.y, to.y), w = Math.abs(to.x - from0.x), h = Math.abs(to.y - from0.y);
+      Object.assign(box.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
+      const b = box.getBoundingClientRect();
+      inside = new Set();
+      for (const k of blocks) {
+        const c = k.getBoundingClientRect(), hit = c.left < b.right && c.right > b.left && c.top < b.bottom && c.bottom > b.top;
+        k.classList.toggle("in-box", hit);
+        if (hit) inside.add(k.dataset.step!);
+      }
+    };
+    // Near the edge, the timeline scrolls along.
+    const tick = () => {
+      const b = el.getBoundingClientRect(), over = last.x > b.right - 40 ? last.x - (b.right - 40) : last.x < b.left + HEAD + 40 ? last.x - (b.left + HEAD + 40) : 0;
+      if (box && over) { el.scrollLeft += Math.max(-25, Math.min(25, over * 0.5)); draw(); }
+      frame = requestAnimationFrame(tick);
+    };
+    const move = (m: PointerEvent) => { last = { x: m.clientX, y: m.clientY }; draw(); };
+    const stop = (done: boolean) => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); window.removeEventListener("keydown", key, true);
+      blocks.forEach((k) => k.classList.remove("in-box"));
+      lane.classList.remove("boxing");
+      if (!box) return;
+      const at = indexAt(rowIndex, last.x, lane);
+      box.remove();
+      if (!done) return;
+      const ids = new Set([...(add && r.id === p.sel.rowId ? p.sel.ids : []), ...inside]);
+      p.onSelect({ rowId: r.id, ids, caret: ids.size ? r.steps.findLastIndex((s) => ids.has(s.id)) + 1 : at });
+    };
+    const up = () => stop(true), cancel = () => stop(false);
+    const key = (k: KeyboardEvent) => { if (k.key === "Escape") { k.stopPropagation(); stop(false); } };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel); window.addEventListener("keydown", key, true);
+    frame = requestAnimationFrame(tick);
+  };
+
+  // The line appears one step after the drag gets here, so place it as soon as it exists.
+  useLayoutEffect(() => { if (dropAt?.free) drawFree(); });
+
   return (
-    <div className="timeline" ref={scroller}>
+    <div className="timeline" ref={scroller} onScroll={(e) => { view.current.left = e.currentTarget.scrollLeft; }}>
       <div className={cleave.length ? "ruler has-cleave" : "ruler"} style={{ width: width + HEAD }}>
         <div className="corner">
           <strong>{fight.name}</strong>
@@ -101,7 +213,7 @@ export function Timeline(p: Props) {
         <div className="track">
           {fight.phases.map((f, i) => f.endMs > start && f.startMs < end && (
             <div key={f.id} className={`phase p${i % 2}`} style={{ left: x(Math.max(f.startMs, start)), width: ((Math.min(f.endMs, end) - Math.max(f.startMs, start)) / 1000) * zoom }}>
-              <span>{f.name}</span>
+              <span title={f.latestKillMs === undefined ? undefined : "Ends when the boss dies. Set the kill time at the top"}>{f.name}</span>
             </div>
           ))}
           {down.map((d) => <div key={d.startMs} className="gone" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }} title={`Nothing to hit: ${formatTime(d.startMs)} to ${formatTime(d.endMs)}`} />)}
@@ -111,6 +223,7 @@ export function Timeline(p: Props) {
           {fight.bossCasts.map((c, i) => c.startMs >= start && c.startMs < end && (
             <div key={i} className="boss-cast" style={{ left: x(c.startMs), width: Math.max(3, ((c.endMs - c.startMs) / 1000) * zoom) }} title={`${c.name}, ${formatTime(c.startMs, 1)}`}>{c.name}</div>
           ))}
+          {over && <div className="over" style={{ left: x(end) }}><span>End of fight<small>{formatTime(end)}</small></span></div>}
           {ticks.map((t) => (
             <div key={t.ms} className={t.label ? "tick major" : "tick"} style={{ left: x(t.ms) }}>{t.label && <span>{t.ms === 0 ? "Pull" : formatTime(t.ms)}</span>}</div>
           ))}
@@ -126,15 +239,16 @@ export function Timeline(p: Props) {
           setDropAt(null);
           const index = indexAt(i, e.clientX, e.currentTarget);
           const skill = e.dataTransfer.getData(SKILL_MIME);
-          if (skill) return p.onDropSkill(r, index, skill);
+          if (skill) return isFree(i, msAt(e.clientX, e.currentTarget), e.altKey) ? p.onDropSkillAt(r, freeMs(e.clientX, e.currentTarget), skill) : p.onDropSkill(r, index, skill);
           const moved = e.dataTransfer.getData(STEPS_MIME);
           if (!moved) return;
           const { rowId, ids } = JSON.parse(moved) as { rowId: string; ids: string[] };
-          if (rowId === r.id) p.onMove(r, new Set(ids), index);
+          if (rowId === r.id && freeDrag.current) p.onPutAt(r, new Set(ids), freeMs(e.clientX, e.currentTarget));
+          else if (rowId === r.id) p.onMove(r, new Set(ids), index);
         };
         const low = lowWeaves(sim, p.job);
         const { bars, lanes } = packBars(p.job, sim);
-        const caret = dropAt?.rowId === r.id ? dropAt.index : active ? p.sel.caret : null;
+        const caret = dropAt?.rowId === r.id ? (dropAt.free ? null : dropAt.index) : active ? p.sel.caret : null;
         return (
           <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: BARS_TOP + lanes * BAR_H + 5 }} aria-label={r.label}>
             <div className="row-head">
@@ -169,14 +283,28 @@ export function Timeline(p: Props) {
               <ResourceLegend job={p.job} />
             </div>
             <div className="lane"
-              onClick={(e) => { if (!(e.target as Element).closest(".block, .pet-act")) p.onSelect({ rowId: r.id, ids: new Set(), caret: indexAt(i, e.clientX, e.currentTarget) }); }}
+              onPointerDown={(e) => { boxed.current = false; if (e.button === 0 && !(e.target as Element).closest(".block, .pet-act")) startBox(e, i, r); }}
+              onContextMenu={(e) => {
+                if ((e.target as Element).closest(".block, .pet-act")) return;
+                e.preventDefault();
+                const ms = Math.max(start, Math.min(end - 1000, msAt(e.clientX, e.currentTarget)));
+                p.onLaneMenu(r, { index: indexAt(i, e.clientX, e.currentTarget), ms, free: isFree(i, ms, false) }, e.clientX, e.clientY);
+              }}
+              onClick={(e) => { if (!boxed.current && !(e.target as Element).closest(".block, .pet-act")) p.onSelect({ rowId: r.id, ids: new Set(), caret: indexAt(i, e.clientX, e.currentTarget) }); }}
               onDragOver={(e) => {
                 const isSkill = e.dataTransfer.types.includes(SKILL_MIME);
                 if (!isSkill && !e.dataTransfer.types.includes(STEPS_MIME)) return;
                 e.preventDefault();
                 e.dataTransfer.dropEffect = isSkill ? "copy" : "move";
+                if (!isSkill && freeDrag.current) {
+                  if (freeDrag.current.rowId !== r.id) return;
+                  return showFree(i, r, freeDrag.current.action, freeDrag.current.ids, e.clientX, e.currentTarget);
+                }
+                if (isSkill && isFree(i, msAt(e.clientX, e.currentTarget), e.altKey)) {
+                  return showFree(i, r, p.job.actions.find((y) => e.dataTransfer.types.includes(skillType(y.id))), new Set(), e.clientX, e.currentTarget);
+                }
                 const index = indexAt(i, e.clientX, e.currentTarget);
-                if (dropAt?.rowId !== r.id || dropAt.index !== index) setDropAt({ rowId: r.id, index });
+                if (dropAt?.rowId !== r.id || dropAt.index !== index || dropAt.free) setDropAt({ rowId: r.id, index });
               }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropAt(null); }}
               onDrop={drop}
@@ -184,6 +312,7 @@ export function Timeline(p: Props) {
               {ticks.map((t) => <div key={t.ms} className={t.label ? "line major" : "line"} style={{ left: x(t.ms) }} />)}
               {down.map((d) => <div key={d.startMs} className="gone" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }} />)}
               {cleave.map((c) => <div key={c.startMs} className="cleave" style={{ left: x(c.startMs), width: ((c.endMs - c.startMs) / 1000) * zoom }} />)}
+              {over && <div className="over" style={{ left: x(end) }} />}
               <ResourceStrip job={p.job} sim={sim} x={x} width={width} />
               <BuffBars job={p.job} bars={bars} endMs={sim.lastActionEndMs} x={x} top={BARS_TOP} onPick={(id) => p.onSelect({ rowId: r.id, ids: new Set([id]), caret: sim.steps.findIndex((s) => s.stepId === id) + 1 })} />
               {sim.steps.map((s, n) => {
@@ -196,9 +325,9 @@ export function Timeline(p: Props) {
                 const w = gcd && !s.problem ? (s.recastMs / 1000) * zoom - 1 : gcd ? 32 : weaveSize;
                 const isLow = low.has(s.stepId), drop = isLow ? WEAVE_STEP : 0;
                 const icon = a && iconFor(a);
-                const cls = ["block", icon && "has-icon", gcd ? "gcd" : "ogcd", !gcd && w < 26 && "small", `t-${a?.tone ?? "utility"}`, p.sel.ids.has(s.stepId) && active && "sel", s.problem && "broken", ghosted && "ghosted", s.warnings.length > 0 && "warned"];
+                const cls = ["block", icon && "has-icon", gcd ? "gcd" : "ogcd", !gcd && w < 26 && "small", `t-${a?.tone ?? "utility"}`, p.sel.ids.has(s.stepId) && active && "sel", s.problem && "broken", ghosted && "ghosted", s.warnings.length > 0 && "warned", r.steps[n]?.atMs !== undefined && "free"];
                 return (
-                  <button key={s.stepId} className={cls.filter(Boolean).join(" ")} style={gcd ? { left: x(s.pressMs), width: w } : { left: x(s.pressMs), width: w, height: w, top: WEAVE_TOP + drop, zIndex: isLow ? 4 : 5, "--stem": `${drop + 6}px` } as React.CSSProperties} draggable
+                  <button key={s.stepId} data-step={s.stepId} className={cls.filter(Boolean).join(" ")} style={gcd ? { left: x(s.pressMs), width: w } : { left: x(s.pressMs), width: w, height: w, top: WEAVE_TOP + drop, zIndex: isLow ? 4 : 5, "--stem": `${drop + 6}px` } as React.CSSProperties} draggable
                     aria-label={`${a?.name ?? s.actionId} at ${formatTime(s.pressMs, 1)}${s.problem ? `. ${s.problem.text}` : ""}`}
                     {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: sim.hits.filter((h) => h.stepId === s.stepId) }) : {})}
                     aria-pressed={p.sel.ids.has(s.stepId)}
@@ -215,15 +344,23 @@ export function Timeline(p: Props) {
                       const ids = active && p.sel.ids.has(s.stepId) ? [...p.sel.ids] : [s.stepId];
                       e.dataTransfer.setData(STEPS_MIME, JSON.stringify({ rowId: r.id, ids }));
                       e.dataTransfer.effectAllowed = "move";
+                      const lead = r.steps.find((y) => ids.includes(y.id));
+                      const lane = e.currentTarget.closest(".lane")!;
+                      freeDrag.current = lead?.atMs === undefined ? null : { rowId: r.id, ids: new Set(ids), action: p.job.actions.find((y) => y.id === lead.actionId), grabMs: msAt(e.clientX, lane), leadMs: sim.steps.find((y) => y.stepId === lead.id)!.pressMs };
                     }}
+                    onContextMenu={(e) => { e.preventDefault(); p.onMenu(r, s.stepId, e.clientX, e.clientY); }}
+                    onDragEnd={() => { freeDrag.current = null; setDropAt(null); }}
                   >
                     {icon && w >= 9 && <img src={icon} alt="" draggable={false} />}
                     {icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}
+                    {r.steps[n]?.atMs !== undefined && <i className="unlocked"><LockIcon open /></i>}
                     {s.clipMs > 0 && <i className="clip" style={{ width: (s.clipMs / 1000) * zoom }} />}
                   </button>
                 );
               })}
               {sim.hits.filter((h) => h.ghosted && h.kind !== "auto").map((h, n) => <i key={n} className="ghost-mark" style={{ left: x(h.impactMs) }} title={h.kind === "tick" ? `${h.name} lost: the boss is gone or the phase changed` : `${h.name} would land here, but nothing can be hit`} />)}
+              {dropAt?.free && dropAt.rowId === r.id && dropAt.blocked?.map((b) => <i key={b.startMs} className="no-go" style={{ left: x(b.startMs), width: ((b.endMs - b.startMs) / 1000) * zoom }} />)}
+              {dropAt?.free && dropAt.rowId === r.id && <i className="caret free-line" ref={freeLine} />}
               {caret !== null && <i className="caret" style={{ left: x(caretTime(sim, caret, from)) }} />}
               {active && !r.steps.length && <p className="hint">Click a skill below to add it here, or drag it onto the timeline.</p>}
             </div>

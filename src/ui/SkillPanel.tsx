@@ -1,7 +1,7 @@
-import { secondsLeft, type Insertion } from "../engine/simulate";
+import { follows, secondsLeft, type Insertion } from "../engine/simulate";
 import type { ActionDef, JobData } from "../engine/types";
 import { iconFor } from "./icons";
-import { SKILL_MIME } from "./Timeline";
+import { SKILL_MIME, skillType } from "./Timeline";
 import { alsoAdds, type TipContent } from "./Tooltip";
 
 const GROUPS = [
@@ -15,7 +15,7 @@ function chains(actions: ActionDef[]): ActionDef[][] {
   const out: ActionDef[][] = [];
   for (const a of actions) {
     const last = out.at(-1);
-    if (last && a.combo && a.combo === last.at(-1)!.id) last.push(a);
+    if (last && a.combo && follows(a).includes(last.at(-1)!.id)) last.push(a);
     else out.push([a]);
   }
   return out;
@@ -41,7 +41,7 @@ export function SkillPanel({ job, availability, rowId, rowLabel, tip, onPlace }:
                       aria-label={problem ? `${a.name}. ${problem.text}` : fill.length ? `${a.name}. ${alsoAdds(fill)}` : a.name}
                       {...tip({ action: a, rowId, problem, fill })}
                       onClick={() => onPlace(a)}
-                      onDragStart={(e) => { e.dataTransfer.setData(SKILL_MIME, a.id); e.dataTransfer.effectAllowed = "copy"; }}
+                      onDragStart={(e) => { e.dataTransfer.setData(SKILL_MIME, a.id); e.dataTransfer.setData(skillType(a.id), ""); e.dataTransfer.effectAllowed = "copy"; }}
                     >
                       {icon ? <img src={icon} alt="" draggable={false} /> : <b>{a.short}</b>}
                       {problem?.code === "cooldown" && <i>{secondsLeft(waitMs)}</i>}
