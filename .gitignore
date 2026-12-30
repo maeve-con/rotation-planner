@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.cache/
 src-tauri/target/
 src-tauri/gen/
 
@@ -9,4 +10,4 @@ src-tauri/gen/
 *.local
 
 # Square Enix's artwork. Each person downloads it with: npm run fetch-icons
-src/assets/icons/*.png
+src/assets/icons/**/*.png
