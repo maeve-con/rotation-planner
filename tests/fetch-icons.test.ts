@@ -1,10 +1,12 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, readdir } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { JOBS } from "../src/data";
+import fending from "../data/gear/library-fending.json";
+import maiming from "../data/gear/library-maiming.json";
 
 it("downloads every icon once, and refuses anything that isn't an image", async () => {
   const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from("x")]);
@@ -15,15 +17,25 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   const dir = await mkdtemp(join(tmpdir(), "rp-icons-"));
   const run = () => new Promise<{ code: number; text: string }>((done) => execFile("node", ["tools/fetch-icons.mjs"],
     { env: { ...process.env, XIVAPI_TEST_HOST: `http://127.0.0.1:${(server.address() as { port: number }).port}`, XIVAPI_TEST_OUT: dir } }, (e, o, s) => done({ code: e ? 1 : 0, text: o + s })));
-  const drk = JOBS.DRK!;
-  const n = new Set([...drk.actions, ...drk.statuses, ...drk.actions.flatMap((a) => a.summon?.actions ?? [])].map((x) => x.iconId).filter(Boolean)).size;
+  const items = [...fending.items, ...maiming.items], of = (j: keyof typeof JOBS) => { const x = JOBS[j]!; return new Set([...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])].map((y) => y.iconId).filter(Boolean)).size; };
+  const count = (weapons: boolean, list: { slot: string; iconId: number }[] = items) => new Set(list.filter((x) => (x.slot === "weapon" || x.slot === "offhand") === weapons).map((x) => x.iconId)).size;
+  const weapons = count(true), armour = count(false, fending.items), all = new Set([...items, ...Object.values(JOBS).flatMap((x) => [...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])])].map((x) => x.iconId).filter(Boolean)).size;
+  // Two from before there were folders, and one we don't know.
+  await writeFile(join(dir, "3054.png"), png);
+  await writeFile(join(dir, `${items[0]!.iconId}.png`), png);
+  await writeFile(join(dir, "999999.png"), png);
   const first = await run();
   expect(first).toMatchObject({ code: 1, text: expect.stringMatching(/Hard Slash: not a PNG/) });
-  expect(asked[0]).toBe("/api/asset?path=ui/icon/003000/003051_hr1.tex&format=png");
-  expect(await readdir(dir)).toHaveLength(n - 1);
+  expect(asked).toContain("/api/asset?path=ui/icon/003000/003051_hr1.tex&format=png");
+  expect((await readdir(dir)).sort()).toEqual(["999999.png", "gear", "job"]);
+  expect(await readdir(join(dir, "job", "drk"))).toHaveLength(of("DRK") - 1);
+  for (const j of ["WAR", "GNB", "PLD", "DRG"]) expect(await readdir(join(dir, "job", j.toLowerCase()))).toHaveLength(of(j));
+  expect(await readdir(join(dir, "gear", "fending"))).toHaveLength(armour);
+  expect(await readdir(join(dir, "gear", "maiming"))).toHaveLength(count(false, maiming.items));
+  expect(await readdir(join(dir, "gear", "weapons"))).toHaveLength(weapons);
   broken = false;
   expect((await run()).code).toBe(0);
-  expect(asked).toHaveLength(n + 1);
-  expect(await readFile(join(dir, "3051.png"))).toEqual(png);
+  expect(asked).toHaveLength(all - 2 + 1);
+  expect(await readFile(join(dir, "job", "drk", "3051.png"))).toEqual(png);
   server.close();
-}, 30_000);
+}, 90_000);

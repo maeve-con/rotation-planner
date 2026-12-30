@@ -1,9 +1,15 @@
 #!/usr/bin/env node
-// Downloads the skill and buff icons for every job in data/jobs from XIVAPI, which serves
-// them from the game's own files. Icons already downloaded are skipped.
+// Downloads the icons for the skills and buffs in data/jobs and the gear in data/gear from
+// XIVAPI, which serves them from the game's own files. Icons already downloaded are skipped.
+//
+//   src/assets/icons/job/drk/        skills and buffs, one folder per job
+//   src/assets/icons/gear/fending/   armour and accessories, one folder per gear class
+//   src/assets/icons/gear/weapons/   weapons of every job
+//
+// Icons from before these folders existed are moved into them.
 //
 //   npm run fetch-icons
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,28 +25,46 @@ export const iconPath = (id) => {
   return `ui/icon/${n.slice(0, 3)}000/${n}_hr1.tex`;
 };
 
-const jobs = join(root, "data", "jobs");
-const ids = new Map();
-for (const f of (await readdir(jobs)).filter((f) => f.endsWith(".json"))) {
-  const job = JSON.parse(await readFile(join(jobs, f), "utf8"));
-  for (const a of [...job.actions, ...job.statuses, ...job.actions.flatMap((a) => a.summon?.actions ?? [])]) if (Number.isInteger(a.iconId)) ids.set(a.iconId, a.name ?? `${a.id} buff`);
+/** Every place an icon belongs. Jobs can share one, and then each folder gets a copy. */
+const wanted = new Map();
+const want = (folder, id, name) => { if (Number.isInteger(id)) wanted.set(`${folder}/${id}.png`, { id, name }); };
+const readAll = async (folder, starts = "") => Promise.all((await readdir(folder)).filter((f) => f.startsWith(starts) && f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(join(folder, f), "utf8"))));
+for (const job of await readAll(join(root, "data", "jobs"))) {
+  for (const a of [...job.actions, ...job.statuses, ...job.actions.flatMap((a) => a.summon?.actions ?? [])]) want(`job/${job.job.toLowerCase()}`, a.iconId, a.name ?? `${a.id} buff`);
 }
+for (const lib of (await readAll(join(root, "data", "gear"), "library-")).filter((l) => l.gearClass)) {
+  for (const x of lib.items) want(x.slot === "weapon" || x.slot === "offhand" ? "gear/weapons" : `gear/${lib.gearClass}`, x.iconId, x.name);
+}
+
 await mkdir(out, { recursive: true });
-const have = new Set(await readdir(out));
-let saved = 0;
+/** Icon number -> a copy we already have. */
+const have = new Map(), here = new Set();
+for (const f of await readdir(out, { recursive: true })) {
+  const path = f.replaceAll("\\", "/"), id = /(?:^|\/)(\d+)\.png$/.exec(path)?.[1];
+  if (id) { have.set(+id, path); here.add(path); }
+}
+const before = here.size;
+let saved = 0, sorted = 0;
 const failed = [];
-for (const [id, name] of ids) {
-  if (have.has(`${id}.png`)) continue;
+for (const [path, { id, name }] of wanted) {
+  if (here.has(path)) continue;
+  const to = join(out, path);
+  await mkdir(dirname(to), { recursive: true });
+  if (have.has(id)) { await copyFile(join(out, have.get(id)), to); here.add(path); sorted++; continue; }
   try {
     const r = await fetch(`${HOST}/api/asset?path=${iconPath(id)}&format=png`);
     if (!r.ok) throw new Error(`error ${r.status}`);
     const body = Buffer.from(await r.arrayBuffer());
     if (body.length > 200_000 || !body.subarray(0, 8).equals(PNG)) throw new Error("not a PNG image");
-    await writeFile(join(out, `${id}.png`), body);
+    await writeFile(to, body);
+    have.set(id, path); here.add(path);
     saved++;
     process.stdout.write(`\rDownloaded ${saved}`);
   } catch (e) { failed.push(`${name}: ${e.message}`); }
-  await new Promise((r) => setTimeout(r, 100)); // be gentle, it's a free service
+  await new Promise((r) => setTimeout(r, HOST.startsWith("https") ? 100 : 0)); // be gentle, it's a free service
 }
-console.log(`\n${saved} new, ${ids.size - saved - failed.length} already here.`);
+// The unsorted original goes once its copy is in place. Anything we don't know is left alone.
+const ids = new Set([...wanted.entries()].filter(([path]) => here.has(path)).map(([, w]) => w.id));
+for (const path of here) if (/^\d+\.png$/.test(path) && ids.has(parseInt(path))) await rm(join(out, path));
+console.log(`\n${saved} new, ${sorted} sorted into folders, ${before} already here.`);
 if (failed.length) { console.error(`Couldn't get:\n  ${failed.join("\n  ")}\nRun it again to retry these.`); process.exitCode = 1; }

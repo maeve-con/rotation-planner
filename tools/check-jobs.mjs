@@ -1,0 +1,124 @@
+// Compares data/jobs with the game's own tables: IDs, icons, levels, recasts, charges, combos, range,
+// and what each skill's description says about potency, buffs, durations and gauges. Prints every
+// difference, and what the game doesn't say, so it's clear what still rests on another source.
+//   npm run check-jobs
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { root, table } from "./sources.mjs";
+
+/** Known and on purpose, so they don't hide new ones. Say why. */
+const EXPECTED = {
+  "36925": ["preservesCombo"],
+  // 1.5s in game. The table only has the normal GCD, and the text just says speed doesn't change it.
+  "24395": ["recast"], "24396": ["recast"], "24397": ["recast"],
+  // Counted with all 8 stacks of Immortal Sacrifice. The text has the potency for one.
+  "24385": ["potency"],
+  // Game text says 6s and 30s. Ours are when Plentiful Harvest is ready and until when it can be used. See docs/to-verify.md.
+  "24405": ["bloodsown circle duration", "immortal sacrifice duration"],
+};
+const plain = (s) => (s ?? "").replace(/\*\*/g, "").replace(/(\d),(\d{3})/g, "$1$2");
+const same = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
+
+/**
+ * How long a status lasts, from the first "Duration" at or after the line that names it.
+ * A skill's own buff, such as No Mercy, and damage over time aren't named, so those take the first one.
+ */
+function durationOf(name, own, text) {
+  const lines = text.split("\n"), at = own ? 0 : lines.findIndex((l) => same(l).includes(same(name)));
+  if (at < 0) return null;
+  for (const l of lines.slice(at)) { const d = /Duration: ?(\d+)s/.exec(l); if (d) return +d[1] * 1000; }
+  return null;
+}
+const PERCENT = { damageMultiplier: /damage (?:dealt|you deal)[^.%]*? by (\d+)%/i, critRate: /critical hit rate[^.%]*? by (\d+)%/i };
+
+/** traits: descriptions of the job's traits. unknown: filled with what the game's text doesn't give. */
+export function check(job, actions, texts, { traits = [], statuses, unknown = [] } = {}) {
+  const out = [], groups = new Map();
+  for (const a of job.actions) {
+    if (!a.gameId) continue;
+    const row = actions.get(String(a.gameId)), text = plain(texts.get(String(a.gameId)));
+    if (!row) { out.push(`${a.name}: the game has no action ${a.gameId}`); continue; }
+    const say = (what, ours, game) => { if (String(ours) !== String(game) && !EXPECTED[a.gameId]?.includes(what)) out.push(`${a.name}: ${what} is ${ours}, the game says ${game}`); };
+    say("name", a.name, row("Name"));
+    say("icon", a.iconId, row("Icon"));
+    const recast = +row("Recast100ms") * 100;
+    say("recast", a.cooldownMs ?? a.recastMs, recast);
+    say("cast", a.castMs, +row("Cast100ms") * 100);
+    // Charges added by a trait only show in the text.
+    say("charges", a.charges, /Maximum Charges: (\d)/.exec(text)?.[1] ?? Math.max(1, +row("MaxCharges")));
+    say("preservesCombo", a.preservesCombo, row("PreservesCombo") === "True");
+    // The description comes first: the table names one skill at most, and often the one it replaced.
+    const before = [a.combo, ...(a.comboAlso ?? [])].map((id) => job.actions.find((x) => x.id === id)).filter(Boolean);
+    const said = /Combo Action: ?(.+)/.exec(text)?.[1].trim();
+    if (said) say("combo", before.map((x) => x.name).sort().join(" or "), said.split(" or ").sort().join(" or "));
+    else if (a.combo && !before.some((x) => String(x.gameId) === row("ActionCombo"))) say("combo", before.map((x) => x.gameId).join(" or "), row("ActionCombo"));
+    if (a.positional || /from a target's (flank|rear)/.test(text)) say("positional", a.positional ?? "none", /from a target's (flank|rear)/.exec(text)?.[1] ?? "none");
+    const words = [...text.matchAll(/potency of (\d+)/g)].map((m) => +m[1]), combo = /(?:Flank|Rear) Combo Potency: ?(\d+)/.exec(text)?.[1] ?? /Combo Potency: ?(\d+)/.exec(text)?.[1];
+    if (a.potency) {
+      if (words.length) say("potency", a.potency.base, /(\d+) when executed from/.exec(text)?.[1] ?? words[0]);
+      if (a.potency.combo || combo) say("combo potency", a.potency.combo ?? "none", combo ?? "none");
+      const less = /(\d+)% less for all/.exec(text)?.[1];
+      if (less || a.falloff) say("less for other enemies", Math.round((a.falloff ?? 0) * 100), less ?? 0);
+    } else if (words.length && !a.ticks && !/every time you suffer/.test(text)) out.push(`${a.name}: the game gives it a potency of ${words[0]}, we have none`);
+    for (const v of a.variants ?? []) say(`potency with ${v.status}`, v.potency, v.potency === a.potency?.base ? v.potency : (a.positional && /(?:Flank|Rear) Enhanced Potency: ?(\d+)/.exec(text)?.[1]) || new RegExp(`${v.status.replaceAll("_", " ")} Potency: ?(\\d+)`, "i").exec(text)?.[1]);
+    say("level", a.learnedAt, row("ClassJobLevel"));
+    say("range", a.rangeYalms, row("Range") === "-1" ? 3 : row("Range"));
+    say("radius", a.radiusYalms, row("EffectRange"));
+    say("type", a.category ?? "ability", { 2: "spell", 3: "weaponskill", 4: "ability" }[row("ActionCategory")]);
+    say("only in combat", !!a.needsCombat, /only be executed while in combat/.test(text));
+    // Group 58 is the GCD. Skills with their own cooldown on top have it second.
+    const group = [row("CooldownGroup"), row("AdditionalCooldownGroup")].find((g) => g && g !== "58" && g !== "0");
+    if (group) groups.set(group, [...(groups.get(group) ?? []), a]);
+    for (const c of a.costs) {
+      const type = row("PrimaryCostType"), value = +row("PrimaryCostValue");
+      say(`${c.gauge} cost`, c.amount, c.gauge === "mp" ? (type === "3" ? value * 100 / (traits.some((t) => /^Halves MP cost for all spells/.test(t)) ? 2 : 1) : 0) : /(?:Cost|cost): ?(\d+)/.exec(text)?.[1] ?? value);
+    }
+    if (!a.costs.length && /(?:Gauge|Cartridge|Focus|Void Shroud) Cost: ?\d+/.test(text)) out.push(`${a.name}: the game gives it a cost, we have none`);
+    if (row("PrimaryCostType") === "10" && statuses) {
+      const need = statuses.get(row("PrimaryCostValue"));
+      if (need && !a.requires.some((r) => same(r.status) === same(need("Name")))) out.push(`${a.name}: the game needs ${need("Name")}, we need ${a.requires.map((r) => r.status).join(" and ") || "nothing"}`);
+    }
+    for (const e of a.effects) {
+      if (e.type === "grantStatus") {
+        const name = e.status === "enshrouded" ? "lemure shroud" : e.status.replaceAll("_", " "), def = job.statuses.find((x) => x.id === e.status), own = e.status === a.id || (def?.debuff && !!a.ticks);
+        const extends_ = /Extends [^.]*? by (\d+)s to a maximum of (\d+)s/.exec(text);
+        // Some buffs only show in the trait that adds them.
+        const lasts = e.onlyExtends ? extends_ && +extends_[1] * 1000 : durationOf(name, own, text) ?? traits.map((t) => (same(t).includes(same(name)) ? durationOf(name, false, t) : null)).find((x) => x !== null) ?? null;
+        if (e.durationMs === undefined) { /* until used */ } else if (lasts === null) unknown.push(`${a.name}: how long ${name} lasts (${e.durationMs / 1000}s here)`);
+        else say(`${name} duration`, e.durationMs, lasts);
+        if (extends_ && e.extendToMaxMs) say(`${name} limit`, e.extendToMaxMs, +extends_[2] * 1000);
+        for (const [k, find] of Object.entries(PERCENT)) if (def?.[k] && !e.onlyExtends) { const p = find.exec(text)?.[1]; if (p) say(`${name} strength`, Math.round((k === "critRate" ? def[k] : def[k] - 1) * 100), p); else unknown.push(`${a.name}: how strong ${name} is`); }
+        const stacks = /Grants (\d+) stacks of ([A-Z][\w' ]+)/.exec(text);
+        if (stacks && same(stacks[2]).startsWith(same(name))) say(`${name} stacks`, e.stacks ?? 1, stacks[1]);
+      }
+      if (e.type === "changeGauge") {
+        const label = { focus: "Firstminds' Focus" }[e.gauge] ?? `${e.gauge} Gauge`;
+        const said = new RegExp(`${label} by (\\d+)`, "i").exec(text)?.[1] ?? (e.gauge === "cartridges" ? /adding (\d+) Cartridges/.exec(text)?.[1] ?? (/Adds a Cartridge/.test(text) ? 1 : undefined) : e.gauge === "void_shroud" && /Grants Void Shroud/.test(text) ? 1 : undefined);
+        if (said) say(`${e.gauge} gained`, e.amount, said); else unknown.push(`${a.name}: how much ${e.gauge === "mp" ? "MP" : e.gauge.replaceAll("_", " ")} it gives (${e.amount.toLocaleString("en")} here)`);
+      }
+    }
+    for (const m of text.matchAll(/Increases (\w+) Gauge by (\d+)\b(?! if)/g)) if (!a.effects.some((e) => e.type === "changeGauge" && e.gauge === m[1].toLowerCase())) out.push(`${a.name}: the game gives ${m[2]} ${m[1]}, we have none`);
+    if (a.ticks && a.potency) say("damage over time", a.ticks.potency, /Damage over time\s+Potency: ?(\d+)/.exec(text)?.[1]);
+  }
+  for (const list of groups.values()) if (new Set(list.map((a) => a.recastGroup ?? a.id)).size > 1) out.push(`${list.map((a) => a.name).join(", ")}: the game gives them one shared cooldown`);
+  return out;
+}
+
+export async function checkAll() {
+  const actions = new Map((await table("Action")).map((r) => [r("#"), r])), texts = new Map((await table("ActionTransient")).map((r) => [r("#"), r("Description")]));
+  const statuses = new Map((await table("Status")).map((r) => [r("#"), r])), classes = new Map((await table("ClassJobCategory")).map((r) => [r("#"), r])), traitTexts = new Map((await table("TraitTransient")).map((r) => [r("#"), r("Description")]));
+  const traitRows = await table("Trait"), folder = join(root, "data", "jobs");
+  const out = [];
+  for (const f of (await readdir(folder)).filter((x) => x.endsWith(".json"))) {
+    const job = JSON.parse(await readFile(join(folder, f), "utf8"));
+    const traits = traitRows.filter((r) => +r("Level") > 0 && classes.get(r("ClassJobCategory"))?.(job.job) === "True").map((r) => plain(traitTexts.get(r("#")))), unknown = [];
+    out.push({ job: job.job, count: job.actions.length, problems: check(job, actions, texts, { traits, statuses, unknown }), unknown });
+  }
+  return out;
+}
+if (process.argv[1]?.endsWith("check-jobs.mjs")) {
+  for (const { job, count, problems, unknown } of await checkAll()) {
+    console.log(problems.length ? `${job}:\n  ${problems.join("\n  ")}` : `${job}: all ${count} skills match the game's data`);
+    if (unknown.length) console.log(`  The game doesn't say:\n    ${unknown.join("\n    ")}`);
+  }
+}
