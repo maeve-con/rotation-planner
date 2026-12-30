@@ -1,4 +1,5 @@
 // The open plan, its undo history, and the edits that can be made to it.
+import type { SimResult } from "./engine/simulate";
 import { MAX_ROWS, type Plan, type Row, type Step } from "./engine/types";
 
 export const newId = () => crypto.randomUUID().slice(0, 13);
@@ -6,8 +7,8 @@ export const newRow = (label: string, steps: Step[] = [], from?: Row): Row => ({
   id: newId(), label, gearSetId: from?.gearSetId ?? null, prepullMs: from?.prepullMs ?? 0,
   steps: steps.map((s) => ({ ...s, id: newId() })),
 });
-export const newPlan = (fightId: string, gearSetId: string, patch: string): Plan => ({
-  schemaVersion: 1, id: newId(), name: "Untitled plan", updatedAt: "", job: "DRK", mode: "reborn", patch,
+export const newPlan = (fightId: string, gearSetId: string, patch: string, job = "DRK"): Plan => ({
+  schemaVersion: 1, id: newId(), name: "Untitled plan", updatedAt: "", job, mode: "reborn", patch,
   fightId, gearSetId, focus: null, rows: [newRow("Rotation A")],
 });
 
@@ -32,9 +33,34 @@ export function reducer(h: History, a: Action): History {
 }
 
 export const editRow = (rowId: string, f: (r: Row) => Row) => (p: Plan): Plan => ({ ...p, rows: p.rows.map((r) => (r.id === rowId ? f(r) : r)) });
-export const insertSteps = (rowId: string, index: number, steps: Step[]) =>
-  editRow(rowId, (r) => ({ ...r, steps: [...r.steps.slice(0, index), ...steps, ...r.steps.slice(index)] }));
-export const removeSteps = (rowId: string, ids: Set<string>) => editRow(rowId, (r) => ({ ...r, steps: r.steps.filter((s) => !ids.has(s.id)) }));
+/**
+ * Takes steps out. If one of them was unsnapped and held empty time open, the step after
+ * it takes over that job, so the rest of the row stays where it was.
+ */
+function takeOut(steps: Step[], ids: Set<string>, sim: SimResult): Step[] {
+  const out: Step[] = [];
+  let held = false;
+  steps.forEach((s, i) => {
+    const r = sim.steps[i];
+    if (ids.has(s.id)) { held ||= (r?.heldMs ?? 0) > 0; return; }
+    out.push(held && s.atMs === undefined && r ? { ...s, atMs: r.pressMs, waitMs: undefined } : s);
+    held = false;
+  });
+  return out;
+}
+export const removeSteps = (rowId: string, ids: Set<string>, sim: SimResult) => editRow(rowId, (r) => ({ ...r, steps: takeOut(r.steps, ids, sim) }));
+/** Unsnaps the first of the chosen steps and puts it at a time. The other chosen ones follow it. */
+export const placeAt = (rowId: string, ids: Set<string>, atMs: number, sim: SimResult) =>
+  editRow(rowId, (r) => {
+    const press = new Map(sim.steps.map((s) => [s.stepId, s.pressMs]));
+    const moving = r.steps.filter((s) => ids.has(s.id)).map((s, i): Step => ({ ...s, atMs: i ? undefined : Math.round(atMs), ...(i ? {} : { waitMs: undefined }) }));
+    const rest = takeOut(r.steps, ids, sim);
+    const later = rest.findIndex((s) => (press.get(s.id) ?? 0) >= atMs);
+    const at = later < 0 ? rest.length : later;
+    return { ...r, steps: [...rest.slice(0, at), ...moving, ...rest.slice(at)] };
+  });
+/** Back into the chain, right after whatever comes before it. */
+export const snapBack = (rowId: string, ids: Set<string>) => editRow(rowId, (r) => ({ ...r, steps: r.steps.map((s) => (ids.has(s.id) ? { ...s, atMs: undefined } : s)) }));
 export const moveSteps = (rowId: string, ids: Set<string>, index: number) =>
   editRow(rowId, (r) => {
     const moving = r.steps.filter((s) => ids.has(s.id));
@@ -47,4 +73,11 @@ export const addRow = (from?: Row) => (p: Plan): Plan => {
   if (p.rows.length >= MAX_ROWS) return p;
   const letter = "ABCD".split("").find((l) => !p.rows.some((r) => r.label === `Rotation ${l}`)) ?? "?";
   return { ...p, rows: [...p.rows, newRow(`Rotation ${letter}`, from?.steps, from)] };
+};
+
+/** The last row is cleared, not removed. When one is left it's called Rotation A again, unless you gave it your own name. */
+export const removeRow = (rowId: string) => (p: Plan): Plan => {
+  if (p.rows.length === 1) return { ...p, rows: [{ ...p.rows[0]!, label: "Rotation A", steps: [] }] };
+  const rows = p.rows.filter((r) => r.id !== rowId);
+  return { ...p, rows: rows.length === 1 && /^Rotation [A-Z?]$/.test(rows[0]!.label) ? [{ ...rows[0]!, label: "Rotation A" }] : rows };
 };

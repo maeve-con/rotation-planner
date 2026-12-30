@@ -13,12 +13,15 @@ export const FightSchema = z.object({
   id,
   name,
   source: z.enum(["preset", "log"]),
+  /** Its folder in the side menu. Fights from logs have their own. */
+  category: z.enum(["ultimate", "savage", "practice"]).optional(),
   provisional: z.boolean().optional(),
   note: z.string().max(500).optional(),
   levelSync: z.number().int(),
   itemLevelSync: z.number().int().optional(),
   durationMs: ms.positive(),
-  phases: z.array(z.object({ id, name, startMs: ms, endMs: ms })).max(20),
+  /** latestKillMs: this phase ends when the boss dies, at this moment at the latest. Without it, the phase always takes the same time. usualKillMs: used until the user picks a kill time. Missing = the latest. earliestKillMs: it can't die before this. sameBoss: still the boss from the phase before, so debuffs carry over. */
+  phases: z.array(z.object({ id, name, startMs: ms, endMs: ms, latestKillMs: ms.optional(), usualKillMs: ms.optional(), earliestKillMs: ms.optional(), sameBoss: z.boolean().optional() })).max(20),
   targets: z.array(z.object({ id, name, targetable: z.array(span).max(200) })).min(1).max(20),
   bossCasts: z.array(z.object({ name, startMs: ms, endMs: ms })).max(3000),
   /** Debuffs on the player that let them hurt only one enemy, such as Epic Hero in UMAD phase 3. */
@@ -27,6 +30,23 @@ export const FightSchema = z.object({
 export type Fight = z.infer<typeof FightSchema>;
 
 const stat = z.number().int().min(0).max(99_999);
+const gameId = z.number().int().min(0).max(9_999_999);
+const chosen = z.number().int().min(0).max(9_999).optional();
+/** materia: one item number per slot, 0 = empty. relic: stats the player picked, for relic weapons. */
+export const BuildItemSchema = z.object({
+  id: gameId,
+  materia: z.array(gameId).max(5),
+  relic: z.object({ crit: chosen, determination: chosen, directHit: chosen, skillSpeed: chosen, tenacity: chosen }).optional(),
+});
+export type BuildItem = z.infer<typeof BuildItemSchema>;
+const worn = BuildItemSchema.optional();
+/** What a gear set is made of. The set's stats are worked out from it by src/engine/gear.ts. */
+export const BuildSchema = z.object({
+  clan: z.string().max(40),
+  food: gameId.nullable(),
+  items: z.object({ weapon: worn, offhand: worn, head: worn, body: worn, hands: worn, legs: worn, feet: worn, ears: worn, neck: worn, wrists: worn, ringLeft: worn, ringRight: worn }),
+});
+export type Build = z.infer<typeof BuildSchema>;
 export const GearSetSchema = z.object({
   schemaVersion: z.literal(1),
   id,
@@ -34,12 +54,16 @@ export const GearSetSchema = z.object({
   job: z.string().max(4),
   origin: z.enum(["default", "custom", "link"]),
   sourceUrl: z.string().max(300).optional(),
+  /** A preset made for one fight. */
+  fight: id.optional(),
   weaponDamage: z.number().int().min(1).max(999),
   weaponDelayMs: z.number().int().min(1000).max(6000),
   racialBonus: z.number().int().min(-5).max(5),
   /** strength is BEFORE the party bonus; everything else is the in-game total. */
   stats: z.object({ strength: stat, crit: stat, determination: stat, directHit: stat, skillSpeed: stat, tenacity: stat }),
   note: z.string().max(500).optional(),
+  /** Missing when the stats were typed in by hand. */
+  build: BuildSchema.optional(),
 });
 export type GearSet = z.infer<typeof GearSetSchema>;
 
@@ -48,12 +72,18 @@ export const StepSchema = z.object({
   actionId: z.string().max(64),
   /** Deliberate delay on top of the earliest legal moment. */
   waitMs: z.number().int().min(0).max(600_000).optional(),
+  /** Unsnapped: starts at this moment of the fight, or as soon after as it can. Used instead of waitMs. The only time a plan stores for an action. */
+  atMs: ms.optional(),
   /** Enemies hit by an AoE. Capped by how many the player can really hurt at that moment. Default 1. */
   targets: z.number().int().min(1).max(20).optional(),
   /** Enemies hit by each of a pet's actions, in order. Capped like targets. Default 1 each. */
   petTargets: z.array(z.number().int().min(1).max(20)).max(20).optional(),
   /** The Blackest Night: does the shield fully break? Default true. */
   shieldBreaks: z.boolean().optional(),
+  /** May start a new combo in the middle of another. Default false, so combos aren't broken by accident. */
+  breaksCombo: z.boolean().optional(),
+  /** Used on the second enemy instead of the main one, to put a debuff such as Death's Design on it. Ignored while only one can be hurt. */
+  otherEnemy: z.boolean().optional(),
 });
 export type Step = z.infer<typeof StepSchema>;
 
@@ -87,6 +117,8 @@ export const PlanSchema = z.object({
   patch: z.string().max(10),
   fightId: id,
   gearSetId: z.string().max(64),
+  /** When you expect each phase's boss to die, from the start of that phase. Missing = the fight's usual time. */
+  killTimes: z.record(id, z.number().int().min(0).max(7_200_000)).optional(),
   /** null = the whole fight, from the pull. */
   focus: z.object({ startMs: ms, endMs: ms, initialState: InitialStateSchema }).nullable(),
   rows: z.array(RowSchema).min(1).max(MAX_ROWS),
@@ -97,9 +129,24 @@ export type Plan = z.infer<typeof PlanSchema>;
 
 export type Effect = (
   | { type: "changeGauge"; gauge: string; amount: number; onCombo?: boolean }
-  | { type: "grantStatus"; status: string; durationMs?: number; extendToMaxMs?: number; stacks?: number; ifShieldBreaks?: boolean }
+  | {
+      type: "grantStatus"; status: string; durationMs?: number; extendToMaxMs?: number; stacks?: number; ifShieldBreaks?: boolean;
+      /** Only makes a buff you already have longer. */
+      onlyExtends?: boolean;
+      /** Adds stacks to the ones you have. A full stack turns into another status. */
+      addsStacks?: { max: number; becomes: string; durationMs: number };
+      /** Only while this one is up. Checked when pressed. */
+      during?: string;
+      /** Can't outlast this one, such as Starcross Ready and Life of the Dragon. */
+      endsWith?: string;
+    }
   | { type: "consumeStatus"; status: string; stacks: number }
+  /** Takes time off another cooldown. `during`: only while this is up. */
+  | { type: "reduceCooldown"; action: string; ms: number; during?: string }
 ) & { at: "press" | "impact" };
+
+/** A stronger version of a skill while a buff is up. The first one that fits is used, and a stack of the buff is spent. */
+export interface Variant { status: string; potency: number; instant?: boolean }
 
 export interface ActionDef {
   id: string;
@@ -115,6 +162,10 @@ export interface ActionDef {
   castMs: number;
   recastMs: number;
   recastScalesWithSpeed: boolean;
+  /** GCDs with a cooldown of their own, such as Gnashing Fang. Gets shorter with speed if the recast does. */
+  cooldownMs?: number;
+  /** That cooldown doesn't get shorter with speed, such as Soul Slice. */
+  fixedCooldown?: boolean;
   recastGroup?: string;
   charges: number;
   animationLockMs: number | null;
@@ -126,13 +177,22 @@ export interface ActionDef {
   radiusYalms: number;
   falloff?: number;
   potency: { base: number; combo?: number } | null;
+  variants?: Variant[];
+  /** Always a critical direct hit: always, or only while a status is up. */
+  sureHit?: true | { during: string };
   /** The skill that must come right before this one. Out of order is refused. */
   combo?: string;
+  /** Other skills it can follow instead, such as Raiden Thrust in place of True Thrust. */
+  comboAlso?: string[];
+  /** Does more from here. Always counted as hit, so `potency` already includes it. */
+  positional?: "flank" | "rear";
   comboTrack?: string;
   preservesCombo: boolean;
   costs: { type: "gauge"; gauge: string; amount: number; freeWith?: string }[];
   requires: { type: "status"; status: string }[];
   blockedBy?: string[];
+  /** Can't be used before the pull, such as Infuriate. */
+  needsCombat?: boolean;
   effects: Effect[];
   replaces?: string;
   summon?: Summon;
@@ -177,13 +237,44 @@ export interface StatusDef {
   iconId?: number;
   /** Skills this makes ready to use, such as Dark Arts for Edge. Shown as a bright "Ready" label. */
   readyFor?: string[];
+  /** No bar, because it's nearly always up, such as Enhanced Gibbet. */
+  quiet?: boolean;
+  /** Up from the start of the fight, such as Soulsow. */
+  startsUp?: boolean;
+  /** Any GCD that doesn't need this one takes it away, such as Soul Reaver. */
+  endsOnOtherGcds?: boolean;
+  /** Can't be up at the same time. Gaining this one takes the other away. */
+  excludes?: string;
+  /** Goes when this one does, however that happens. */
+  endsWith?: string;
+  /**
+   * A debuff that is on one enemy at a time, such as Death's Design. "main" is on the enemy you're
+   * hitting, and `others` names the status for the rest. It only helps hits on enemies that have it.
+   */
+  on?: "main" | "others";
+  others?: string;
   maxStacks?: number;
+  /** Lost when any weaponskill is used, such as Ready to Rip. */
+  endsOnWeaponskill?: boolean | "melee";
+  /** Added to critical hit rate, such as 0.1 for Battle Litany. Only its effect on you is counted. */
+  critRate?: number;
+  /** The next weaponskill is a guaranteed critical hit, which uses this up. Doesn't affect damage over time. */
+  nextWeaponskillCrits?: boolean;
+  /** Raises a gauge's limit while it's up. Anything above the normal limit is lost when it ends. */
+  raisesMax?: Record<string, number>;
   onHit?: { categories: string[]; consumeStacks: number; gauges: Record<string, number> };
 }
 
 export interface GaugeDef {
   id: string;
   max: number;
+  /** The most it can ever be, if a buff raises its limit. For drawing. */
+  highest?: number;
+  color?: string;
+  /** false = left out of the graph. */
+  graph?: boolean;
+  /** For tight spaces. */
+  short?: string;
   start: number;
   passiveRegen?: { amount: number; everyMs: number } | null;
 }
@@ -191,6 +282,11 @@ export interface GaugeDef {
 export interface JobData {
   schemaVersion: number;
   job: string;
+  name: string;
+  /** Jobs with the same armour, such as fending. */
+  gearClass: string;
+  /** What FF Logs calls it. */
+  logName: string;
   patch: string;
   mode: "reborn" | "evolved";
   validForLevels: [number, number];

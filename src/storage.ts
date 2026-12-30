@@ -2,12 +2,13 @@
 // Rust (src-tauri/src/lib.rs). In a plain browser, localStorage stands in.
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { z } from "zod";
-import { FightSchema, GearSetSchema, PlanSchema, type Fight } from "./engine/types";
-import { repairFight } from "./repair";
+import { FightSchema, GearSetSchema, PlanSchema, type Fight, type Plan } from "./engine/types";
+import { repairFight, repairPlan } from "./repair";
 
 const SCHEMAS = { plans: PlanSchema, fights: FightSchema, gear: GearSetSchema, draft: PlanSchema };
 export type Kind = keyof typeof SCHEMAS;
 type Item<K extends Kind> = z.infer<(typeof SCHEMAS)[K]>;
+const repair = (kind: Kind, item: unknown) => (kind === "fights" ? repairFight(item as Fight) : kind === "plans" || kind === "draft" ? repairPlan(item as Plan) : item);
 
 const lsPrefix = (kind: Kind) => `rotation-planner:${kind}:`;
 
@@ -30,7 +31,7 @@ export async function loadAll<K extends Kind>(kind: K): Promise<{ items: Item<K>
   for (const text of await backend.list(kind)) {
     try {
       const item = SCHEMAS[kind].parse(JSON.parse(text)) as Item<K>;
-      items.push(kind === "fights" ? (repairFight(item as Fight) as Item<K>) : item);
+      items.push(repair(kind, item) as Item<K>);
     } catch { bad++; }
   }
   return { items, bad };
@@ -45,7 +46,7 @@ export async function readImport(file: File): Promise<{ kind: "plans" | "fights"
   try { data = JSON.parse(await file.text()); } catch { throw new Error("That file isn't valid JSON"); }
   for (const kind of ["plans", "fights", "gear"] as const) {
     const r = SCHEMAS[kind].safeParse(data);
-    if (r.success) return { kind, item: kind === "fights" ? repairFight(r.data as Fight) : r.data };
+    if (r.success) return { kind, item: repair(kind, r.data) as Item<typeof kind> };
   }
   throw new Error("That file isn't a PPDP plan, fight or gear set");
 }

@@ -1,5 +1,5 @@
 // Fixes known mistakes in fights imported by earlier versions, so they don't have to be imported again.
-import type { Fight } from "./engine/types";
+import type { Fight, Plan } from "./engine/types";
 
 /**
  * Until 29 Dec 2026, a boss with no "gone" event in the log (UMAD phase 2 Kefka) was
@@ -22,3 +22,6 @@ export function repairFight(fight: Fight): Fight {
   }));
   return changed ? { ...fight, targets } : fight;
 }
+
+/** The made-up UMAD timings were replaced by real ones on 29 Dec 2026. Old times mean nothing on the new timeline. */
+export const repairPlan = (plan: Plan): Plan => (plan.fightId === "umad-placeholder" ? { ...plan, fightId: "umad", focus: null } : plan);

@@ -293,7 +293,7 @@ describe("damage buffs and pets", () => {
     expect(cleaveWindows(pair, 0, 60_000)).toEqual([{ startMs: 0, endMs: 10_000, enemies: 2 }, { startMs: 20_000, endMs: 60_000, enemies: 2 }]);
     expect(cleaveWindows(pair, 12_000, 18_000)).toEqual([]);
     expect(cleaveWindows(dummy, 0, 60_000)).toEqual([]);
-    const umad = PRESET_FIGHTS.find((f) => f.id === "umad-placeholder")!, p3 = umad.phases[2]!;
+    const umad = PRESET_FIGHTS.find((f) => f.id === "umad")!, p3 = umad.phases[2]!;
     const w = cleaveWindows(umad, 0, umad.durationMs);
     expect(w.length).toBeGreaterThan(0);
     w.forEach((c) => expect(c.startMs >= p3.startMs && c.endMs <= p3.endMs && c.enemies === 2).toBe(true));
@@ -418,23 +418,29 @@ describe("whole rotation", () => {
 describe("job data", () => {
   it("every buff and debuff we draw has its own colour", () => {
     for (const j of Object.values(JOBS)) {
-      const colours = j.statuses.filter((s) => s.color || s.damageMultiplier || s.debuff || s.readyFor || j.actions.some((a) => a.requires.some((q) => q.status === s.id))).map((s) => s.color);
+      const colours = j.statuses.filter((s) => !s.quiet && (s.color || s.damageMultiplier || s.debuff || s.readyFor || j.actions.some((a) => a.requires.some((q) => q.status === s.id)))).map((s) => s.color);
       colours.forEach((c) => expect(c).toMatch(/^#[0-9a-f]{6}$/));
       j.statuses.filter((s) => s.color).forEach((s) => expect(s.iconId, s.id).toBeGreaterThan(0));
       j.actions.forEach((a) => a.summon && colours.push(a.summon.color));
       expect(new Set(colours).size).toBe(colours.length);
     }
   });
-  it("every reference points at something real", () => {
+  it.each(Object.values(JOBS).map((j) => [j.job, j] as const))("%s: every reference points at something real", (_, job) => {
     const ids = new Set(job.actions.map((a) => a.id)), st = new Set(job.statuses.map((s) => s.id)), g = new Set(job.gauges.map((x) => x.id));
     expect(ids.size).toBe(job.actions.length);
+    expect(new Set(job.actions.map((a) => a.short)).size, "short names").toBe(job.actions.length);
+    expect(DEFAULT_GEAR.some((x) => x.job === job.job)).toBe(true);
+    job.statuses.forEach((s) => { s.readyFor?.forEach((id) => expect(ids).toContain(id)); Object.keys(s.raisesMax ?? {}).forEach((x) => expect(g).toContain(x)); [s.excludes, s.endsWith, s.others].forEach((x) => x && expect(st).toContain(x)); });
     for (const a of job.actions) {
-      if (a.combo) expect(ids).toContain(a.combo);
+      [a.combo, ...(a.comboAlso ?? [])].forEach((x) => x && expect(ids).toContain(x));
       if (a.replaces) expect(ids).toContain(a.replaces);
-      a.costs.forEach((c) => expect(g).toContain(c.gauge));
-      [...a.requires.map((r) => r.status), ...(a.blockedBy ?? [])].forEach((s) => expect(st).toContain(s));
-      job.statuses.forEach((s) => s.readyFor?.forEach((id) => expect(ids).toContain(id)));
-      a.effects.forEach((e) => (e.type === "changeGauge" ? expect(g).toContain(e.gauge) : expect(st).toContain(e.status)));
+      a.costs.forEach((c) => { expect(g).toContain(c.gauge); if (c.freeWith) expect(st).toContain(c.freeWith); });
+      [...a.requires.map((r) => r.status), ...(a.blockedBy ?? []), ...(a.variants ?? []).map((v) => v.status), ...(typeof a.sureHit === "object" ? [a.sureHit.during] : [])].forEach((s) => expect(st).toContain(s));
+      a.effects.forEach((e) => {
+        if (e.type === "changeGauge") expect(g).toContain(e.gauge);
+        else if (e.type === "reduceCooldown") expect(ids).toContain(e.action);
+        else { expect(st).toContain(e.status); if (e.type === "grantStatus") [e.during, e.endsWith, e.addsStacks?.becomes].forEach((x) => x && expect(st).toContain(x)); }
+      });
     }
   });
 });

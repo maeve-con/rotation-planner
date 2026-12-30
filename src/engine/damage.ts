@@ -13,6 +13,8 @@ export const critMultiplier = (crit: number) => (1400 + fl((200 * (crit - LEVEL.
 export const directHitRate = (dh: number) => fl((550 * (dh - LEVEL.sub)) / LEVEL.div) / 1000;
 export const DIRECT_HIT_MULTIPLIER = 1.25;
 export const determination = (det: number) => (1000 + fl((140 * (det - LEVEL.main)) / LEVEL.div)) / 1000;
+/** Direct hit still helps a guaranteed one: it's added to determination. */
+export const sureHitBonus = (dh: number) => fl((140 * (dh - LEVEL.sub)) / LEVEL.div) / 1000;
 export const tenacity = (ten: number) => (1000 + fl((112 * (ten - LEVEL.sub)) / LEVEL.div)) / 1000;
 export const speedTickMultiplier = (speed: number) => (1000 + fl((130 * (speed - LEVEL.sub)) / LEVEL.div)) / 1000;
 export const attackPower = (str: number, mod: number) => (fl((mod * (str - LEVEL.main)) / LEVEL.main) + 100) / 100;
@@ -24,9 +26,21 @@ export const recastWithSpeed = (baseMs: number, speed: number) =>
 
 export type HitKind = "direct" | "tick" | "pet" | "auto";
 
+/** sureCrit, sureDirect: guaranteed. critRate: added by buffs. */
+export interface HitRules { sureCrit?: boolean; sureDirect?: boolean; critRate?: number }
+
+/**
+ * How much critical hits add on average. A guaranteed one still gains from crit rate buffs:
+ * the part of the buff it can't use for its chance is turned into damage.
+ */
+export function critFactor(crit: number, { sureCrit, critRate: extra = 0 }: HitRules = {}): number {
+  const m = critMultiplier(crit);
+  return sureCrit ? m * (fl((1 + (m - 1) * extra) * 1000) / 1000) : 1 + Math.min(1, critRate(crit) + extra) * (m - 1);
+}
+
 export interface DamageModel {
   /** Average damage of one hit, before buffs such as Darkside. */
-  hit(potency: number, kind: HitKind): number;
+  hit(potency: number, kind: HitKind, how?: HitRules): number;
   strength: number;
 }
 
@@ -46,21 +60,20 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number):
   const autoWd =
     fl(fl((LEVEL.main * m.mainStatModifier) / 1000 + gear.weaponDamage) * (gear.weaponDelayMs / 3000)) / 100;
   const det = determination(s.determination);
+  const sureDet = fl((det + sureHitBonus(s.directHit)) * 1000) / 1000;
   const ten = tenacity(s.tenacity);
   const speed = speedTickMultiplier(s.skillSpeed);
-  const average =
-    (1 + critRate(s.crit) * (critMultiplier(s.crit) - 1)) *
-    (1 + directHitRate(s.directHit) * (DIRECT_HIT_MULTIPLIER - 1));
+  const directAverage = 1 + directHitRate(s.directHit) * (DIRECT_HIT_MULTIPLIER - 1);
 
   return {
     strength,
-    hit(potency, kind) {
+    hit(potency, kind, how = {}) {
       const power = kind === "pet" ? petAp : ap;
       const weapon = kind === "pet" ? petWd : kind === "auto" ? autoWd : wd;
-      let d = fl(fl(fl(fl(potency * power) * det) * ten) * weapon);
+      let d = fl(fl(fl(fl(potency * power) * (how.sureDirect ? sureDet : det)) * ten) * weapon);
       if (kind === "tick" || kind === "auto") d = fl(d * speed);
       if (potency < 100) d += 1;
-      return d * average;
+      return d * critFactor(s.crit, how) * (how.sureDirect ? DIRECT_HIT_MULTIPLIER : directAverage);
     },
   };
 }
