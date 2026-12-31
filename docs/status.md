@@ -4,15 +4,15 @@ Last updated: 30 December 2026. Version 0.1.0, first prototype.
 
 ## Works
 
-- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon and Reaper at level 100. Every skill matches the game's own data (`npm run check-jobs`). That data matches XIVAPI too, checked 30 December 2026 on patch 7.58: 155 skills, 97 traits, 599 items and the item level limits
+- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper and Samurai at level 100. Every skill matches the game's own data (`npm run check-jobs`). That data matches XIVAPI too, checked 30 December 2026 on patch 7.58: 189 skills, 112 traits, 790 items, food, potions and the item level limits
 - Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB
 - Engine: GCDs, weaving, clipping, cooldowns, charges, combos, MP and Blood, buffs, Living Shadow, Salted Earth, casts, downtime, ghosting
 - Timeline with up to 4 rows, drag and drop, copy and paste, undo, zoom
 - Potency, PPS and DPS per row, compared with the first row
 - Gear per row, with custom sets
-- Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game
+- Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game. Items and food are listed by item level, then best damage, then most materia slots
 - Focus on a time range or phase, starting with any resources
-- Skill icons, and tooltips with potency, damage and timing
+- Job, skill, gear and food icons, and tooltips with potency, damage and timing
 - MP and Blood graph, buff windows, and Living Shadow's actions on every row
 - Combos fill themselves in, and can only be broken on purpose
 - Cleave windows from the log, with "Enemies hit" capped to match
@@ -23,17 +23,13 @@ Last updated: 30 December 2026. Version 0.1.0, first prototype.
 - Save, autosave, export and import
 - Import from FF Logs inside the app, with the key saved once. Works with a real UMAD log
 
-## Next
-
-See [TODO.md](../TODO.md).
-
 ## To check in game or in a log
 
 See [to-verify.md](to-verify.md).
 
 ## Known limits
 
-- No potions, or buffs from other players
+- No buffs from other players
 - Positionals always count as hit
 - AoE hits one enemy unless you raise "Enemies hit" on that action
 - "Enemies hit" doesn't know how far apart bosses are, only whether they can be hurt
@@ -42,7 +38,7 @@ See [to-verify.md](to-verify.md).
 - Rows in a plan share one job
 - Paladin's Requiescat, Divine Might and MP matter, but Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
-- The gear library only has level 100 tank, Dragoon and Reaper gear from item level 730 up
+- The gear library only has level 100 tank, Dragoon, Reaper, Monk and Samurai gear from item level 730 up
 - Item level sync works in FRU only. Older Ultimates need lower-level skills first. Sets with typed stats can't be lowered
 - Gear links were tested with stand-in replies, not from the desktop app itself
 
@@ -110,3 +106,6 @@ See [to-verify.md](to-verify.md).
 | 30 Dec 2026 | FRU gear presets from The Balance's lists on Xivgear, rebuilt with `npm run build-bis`. Changing fight swaps a built-in set for that fight's preset, never one of your own |
 | 30 Dec 2026 | Credits are in `data/credits.json`, shown in the app and in `CREDITS.md` |
 | 30 Dec 2026 | `check-jobs` also covers levels, range, buff durations and strength, gauge costs and gains, and shared cooldowns. It lists what the game doesn't say |
+| 30 Dec 2026 | Every job gets one potion, the newest for its main stat, made from the game's tables. `npm run sync -- --apply` picks up a new grade |
+| 30 Dec 2026 | All jobs come before older, synced fights |
+| 30 Dec 2026 | Checks that hold for every job live in `tests/jobs.test.ts`, so a new job is covered by itself |

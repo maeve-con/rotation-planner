@@ -1,6 +1,6 @@
 # PPDP (PuPu Damage Planner)
 
-A desktop app for planning FFXIV damage rotations against a fight timeline, and comparing up to four side by side. Jobs so far: the four tanks, Dragoon and Reaper. Fights: all seven Ultimates, though only UMAD and FRU have the right skills and gear level yet.
+A desktop app for planning FFXIV damage rotations against a fight timeline, and comparing up to four side by side. Jobs so far: the four tanks, Dragoon, Reaper and Samurai. Fights: all seven Ultimates, though only UMAD and FRU have the right skills and gear level yet.
 
 ## Run it
 
@@ -11,10 +11,11 @@ Needs Node 20.19+ and Rust 1.97+ (`rustup update stable`).
 | `npm install` | First time only |
 | `npm run dev` | Quickest: open `http://localhost:1420` in a browser. No Rust needed |
 | `npm run app` | Opens the desktop app, and reloads as you edit |
-| `npm run fetch-icons` | Downloads the skill, buff and gear icons. Run it again after adding a job or updating the gear. It skips ones you have |
+| `npm run fetch-icons` | Downloads the job, skill, buff, gear, food and potion icons. Run it again after adding a job or updating the gear. It skips ones you have |
 | `npm test` | Checks the engine, data and log script |
 | `npm run tauri build` | Makes a Windows installer |
 | `npm run build-fight -- <recipe> <log fight>` | Builds a built-in fight. See [docs/adding-a-fight.md](docs/adding-a-fight.md) |
+| `npm run build-potions` | Rebuilds the potions from the game's data. `npm run sync -- --apply` does this too |
 | `npm run build-bis` | Rebuilds the gear presets for fights that sync gear, such as FRU |
 | `npm run build-gear` | Rebuilds the gear library from the saved game data. `npm run sync -- --apply` does this too |
 | `npm run fetch-fight -- "<FF Logs link>"` | The same as Import from FF Logs in the app, but saves to `data/logs/` |
@@ -68,9 +69,9 @@ Click a skill to add it at the blue line, or drag it. Click the timeline to move
 
 ## Icons
 
-`npm run fetch-icons` sorts icons into `src/assets/icons/job/<job>/`, `src/assets/icons/gear/<gear class>/` and `src/assets/icons/gear/weapons/`.
+`npm run fetch-icons` sorts icons into `src/assets/icons/job/<job>/`, `src/assets/icons/gear/<gear class>/`, `src/assets/icons/gear/weapons/`, `src/assets/icons/food/` and `src/assets/icons/items/` (potions).
 
-The skill, buff and gear icons belong to Square Enix, so they aren't stored in git. Its licence allows non-commercial use with the copyright notice, which is at the bottom of the side menu. Keep it there, and don't charge for the app.
+The icons belong to Square Enix, so they aren't stored in git. Its licence allows non-commercial use with the copyright notice, which is at the bottom of the side menu. Keep it there, and don't charge for the app.
 
 ## Docs
 

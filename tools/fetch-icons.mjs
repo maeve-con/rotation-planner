@@ -2,7 +2,9 @@
 // Downloads the icons for the skills and buffs in data/jobs and the gear in data/gear from
 // XIVAPI, which serves them from the game's own files. Icons already downloaded are skipped.
 //
-//   src/assets/icons/job/drk/        skills and buffs, one folder per job
+//   src/assets/icons/job/drk/        job icon, skills and buffs, one folder per job
+//   src/assets/icons/items/          potions
+//   src/assets/icons/food/           food
 //   src/assets/icons/gear/fending/   armour and accessories, one folder per gear class
 //   src/assets/icons/gear/weapons/   weapons of every job
 //
@@ -30,9 +32,14 @@ const wanted = new Map();
 const want = (folder, id, name) => { if (Number.isInteger(id)) wanted.set(`${folder}/${id}.png`, { id, name }); };
 const readAll = async (folder, starts = "") => Promise.all((await readdir(folder)).filter((f) => f.startsWith(starts) && f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(join(folder, f), "utf8"))));
 for (const job of await readAll(join(root, "data", "jobs"))) {
+  want(`job/${job.job.toLowerCase()}`, job.iconId, job.name);
   for (const a of [...job.actions, ...job.statuses, ...job.actions.flatMap((a) => a.summon?.actions ?? [])]) want(`job/${job.job.toLowerCase()}`, a.iconId, a.name ?? `${a.id} buff`);
 }
+const potions = JSON.parse(await readFile(join(root, "data", "potions.json"), "utf8"));
+for (const p of Object.values(potions.potions)) want("items", p.iconId, p.name);
+want("items", potions.buffIconId, "Medicated buff");
 for (const lib of (await readAll(join(root, "data", "gear"), "library-")).filter((l) => l.gearClass)) {
+  for (const f of lib.food) want("food", f.iconId, f.name);
   for (const x of lib.items) want(x.slot === "weapon" || x.slot === "offhand" ? "gear/weapons" : `gear/${lib.gearClass}`, x.iconId, x.name);
 }
 

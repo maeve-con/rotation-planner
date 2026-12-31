@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "job": "GNB",
+ "job": "GNB", "iconId": 62137,
  "name": "Gunbreaker",
  "gearClass": "fending",
  "logName": "Gunbreaker",

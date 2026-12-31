@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "job": "RPR",
+ "job": "RPR", "iconId": 62139,
  "name": "Reaper",
  "gearClass": "maiming",
  "logName": "Reaper",
@@ -65,6 +65,7 @@
   },
   {
    "id": "enshrouded",
+   "gameName": "Lemure Shroud",
    "readyFor": [
     "void_reaping",
     "cross_reaping",

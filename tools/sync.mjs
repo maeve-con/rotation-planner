@@ -43,6 +43,7 @@ if (apply && changed.some((s) => s.id.startsWith("table/"))) {
   const built = (await readdir(join(root, "data", "gear"))).flatMap((f) => /^library-(\w+)\.json$/.exec(f)?.[1] ?? []).filter((k) => GEAR_CLASS[k]);
   for (const k of built) { console.log(`\nGear for ${k}:`); run("tools/build-gear.mjs", k); }
 }
+if (apply && changed.some((s) => s.id.startsWith("table/"))) { console.log("\nPotions:"); run("tools/build-potions.mjs"); }
 if (apply && changed.some((s) => s.id.startsWith("bis/") || s.id.startsWith("table/"))) { console.log("\nGear presets:"); run("tools/build-bis.mjs"); }
 if (apply || !changed.some((s) => /Action/.test(s.id))) {
   console.log("\nSkills compared with the game's data:");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { damageModel, recastWithSpeed } from "../engine/damage";
+import { damageModel, usualGcdMs } from "../engine/damage";
 import { CLANS, syncedSet, usesTenacity, withTotals, type GearLibrary } from "../engine/gear";
 import { GearSetSchema, type Build, type Fight, type GearSet, type JobData, type Row } from "../engine/types";
 import { canUseLinks, fetchGear, parseGearLink, type FoundSet, type GearLink } from "../gearLinks";
@@ -28,7 +28,7 @@ export function GearDialog({ job, lib, fight, syncTo, sets, planSetId, row, rate
   const clan = inUse.build?.clan ?? CLANS.find(([, s]) => s === inUse.racialBonus)?.[0] ?? "Midlander";
   const line = (set: GearSet) => {
     const g = syncedSet(lib, job, set, syncTo);
-    return `${(recastWithSpeed(2500, g.stats.skillSpeed) / 1000).toFixed(2)} GCD, ${Math.round(damageModel(g, job, 5).hit(100, "direct")).toLocaleString()} damage per 100 potency${syncTo && !g.build ? ", not synced" : ""}`;
+    return `${(usualGcdMs(job, g.stats.skillSpeed) / 1000).toFixed(2)} GCD, ${Math.round(damageModel(g, job, 5).hit(100, "direct")).toLocaleString()} damage per 100 potency${syncTo && !g.build ? ", not synced" : ""}`;
   };
   /** Presets for another fight stay out of the way, unless one is in use. */
   const isFor = (g: GearSet) => g.fight === fight.id;

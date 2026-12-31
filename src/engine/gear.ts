@@ -32,8 +32,12 @@ export interface GearItem {
   weaponDamage?: number; delayMs?: number;
 }
 export interface Materia { id: number; name: string; stat: Substat; value: number; /** Doesn't fit in the later overmeld slots. */ big: boolean }
+/** Best first inside each item level. With the same damage, more materia slots win. */
+export const bestFirst = <T extends { ilvl: number; name: string }>(list: T[], damage: (x: T) => number, sockets: (x: T) => number = () => 0): T[] =>
+  list.map((x) => ({ x, d: damage(x), n: sockets(x) })).sort((a, b) => b.x.ilvl - a.x.ilvl || b.d - a.d || b.n - a.n || a.x.name.localeCompare(b.x.name)).map((r) => r.x);
+
 /** effect is the game's number for what the food does. Etro uses it instead of the item number. */
-export interface Food { id: number; effect: number; name: string; ilvl: number; bonus: { stat: Substat; percent: number; max: number }[] }
+export interface Food { id: number; iconId: number; effect: number; name: string; ilvl: number; bonus: { stat: Substat; percent: number; max: number }[] }
 /** The most an item can give when it's synced down. caps: per slot, [strength, any substat]. */
 export interface SyncCaps { weaponDamage: number; caps: Record<string, number[]> }
 /** One job's part of a gear class. */

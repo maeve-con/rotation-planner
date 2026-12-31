@@ -2,7 +2,7 @@
 
 PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still called `rotation-planner`. Read `docs/status.md` first, then only the doc you need:
 
-- `TODO.md` for what to work on next
+- `TODO.md` for what to work on next. It's private and not in git, so it may be missing on another computer. Don't link to it from files that are
 - `docs/design-spec.md` before changing behaviour or data shapes
 - `docs/game-formulas.md` for game stats and formulas by level, with sources
 - `docs/game-interactions.md` before changing how skills, buffs or DoTs behave. Add every new rule the user explains
@@ -30,7 +30,7 @@ PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still 
 ## Working rules
 
 - Challenge the user's choices on app and data structure, especially for efficiency and security.
-- Never guess a game value. Use `null`, or list the field in the action's `unverified`. If you or the user are unsure how something works, pick the most likely answer, say so, and add it to `docs/to-verify.md` with how to check it. Tick things off there when a log or test confirms them.
+- Never guess a game value. Use `null`, or list the field in the action's `unverified`. If you or the user are unsure how something works, pick the most likely answer, say so, and add it to `docs/to-verify.md` with how to check it. Tick things off there when a log or test confirms them. That file is written in the first person, as the repo's owner: "I", not "you" or "the user".
 - Never automate the FF Logs website in a browser. Use the API only.
 - Never put anyone's real name in code, docs, data or commit messages. Write "the user" or "PPDP".
 - Keep the app identifier `com.ppdp.rotation-planner`. It decides where saved plans and the FF Logs key live. If it ever changes, `move_from_older` in `lib.rs` moves them, as long as the new one also starts with `com.` and ends with `.rotation-planner`.

@@ -3,6 +3,8 @@ import type { Settings } from "../engine/simulate";
 import type { Fight, GearSet, Plan } from "../engine/types";
 import { Folder } from "./Folder";
 import { ContextMenu } from "./ContextMenu";
+import { JobIcon } from "./JobPicker";
+import { JOBS } from "../data";
 
 const FOLDERS = [{ id: "ultimate", name: "Ultimates" }, { id: "savage", name: "Savage" }, { id: "practice", name: "Practice" }, { id: "log", name: "From logs" }] as const;
 const folderOf = (f: Fight) => (f.source === "log" ? "log" : f.category ?? "practice");
@@ -72,9 +74,9 @@ export function SideMenu(p: {
                     {renaming === x.id
                       ? <input className="rename" autoFocus defaultValue={x.name} maxLength={120} aria-label={`New name for ${x.name}`} onFocus={(e) => e.target.select()} onBlur={(e) => finishRename(x, e.target.value)}
                           onKeyDown={(e) => { if (e.key === "Enter") finishRename(x, e.currentTarget.value); if (e.key === "Escape") finishRename(x, null); }} />
-                      : <button className={x.id === p.planId ? "item on" : "item"} onClick={() => p.onOpen(x)} aria-haspopup="menu"
+                      : <button className={x.id === p.planId ? "item plan on" : "item plan"} onClick={() => p.onOpen(x)} aria-haspopup="menu"
                           onContextMenu={(e) => { e.preventDefault(); const box = e.currentTarget.getBoundingClientRect(); setMenu({ plan: x, x: e.clientX || box.left + 20, y: e.clientY || box.bottom }); }}>
-                          {x.name}<small>{x.job}, {x.rows.length} row{x.rows.length > 1 ? "s" : ""}{x.focus ? ", focused" : ""}</small></button>}
+                          <JobIcon job={JOBS[x.job]} /><span>{x.name}<small>{x.job}, {x.rows.length} row{x.rows.length > 1 ? "s" : ""}{x.focus ? ", focused" : ""}</small></span></button>}
                   </li>
                 ))}
               </ul>

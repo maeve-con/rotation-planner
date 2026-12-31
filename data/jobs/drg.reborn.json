@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "job": "DRG",
+ "job": "DRG", "iconId": 62122,
  "name": "Dragoon",
  "gearClass": "maiming",
  "logName": "Dragoon",

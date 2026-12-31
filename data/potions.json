@@ -1,0 +1,49 @@
+{
+ "buffIconId": 216203,
+ "potions": {
+  "strength": {
+   "gameId": 49234,
+   "name": "Grade 4 Gemdraught of Strength",
+   "ilvl": 770,
+   "iconId": 20710,
+   "effect": 709,
+   "percent": 10,
+   "max": 541,
+   "durationMs": 30000,
+   "recastMs": 270000
+  },
+  "dexterity": {
+   "gameId": 49235,
+   "name": "Grade 4 Gemdraught of Dexterity",
+   "ilvl": 770,
+   "iconId": 20709,
+   "effect": 710,
+   "percent": 10,
+   "max": 541,
+   "durationMs": 30000,
+   "recastMs": 270000
+  },
+  "intelligence": {
+   "gameId": 49237,
+   "name": "Grade 4 Gemdraught of Intelligence",
+   "ilvl": 770,
+   "iconId": 20706,
+   "effect": 712,
+   "percent": 10,
+   "max": 541,
+   "durationMs": 30000,
+   "recastMs": 270000
+  },
+  "mind": {
+   "gameId": 49238,
+   "name": "Grade 4 Gemdraught of Mind",
+   "ilvl": 770,
+   "iconId": 20708,
+   "effect": 713,
+   "percent": 10,
+   "max": 541,
+   "durationMs": 30000,
+   "recastMs": 270000
+  }
+ }
+}

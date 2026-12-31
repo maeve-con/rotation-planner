@@ -22,7 +22,7 @@ export interface Bar {
 
 /** Packs bars into as few lanes as possible. Damage buffs keep a lane of their own at the top. */
 export function packBars(job: JobData, sim: SimResult): { bars: Bar[]; lanes: number } {
-  const own = job.statuses.filter((s) => s.damageMultiplier && sim.buffs.some((b) => b.id === s.id)).map((s) => s.id);
+  const own = job.statuses.filter((s) => (s.damageMultiplier || s.mainStat) && sim.buffs.some((b) => b.id === s.id)).map((s) => s.id);
   const buffs = sim.buffs.flatMap((b): Omit<Bar, "lane">[] => {
     const def = job.statuses.find((s) => s.id === b.id);
     if (!def) return [];

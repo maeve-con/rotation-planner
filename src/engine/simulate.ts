@@ -1,6 +1,6 @@
 // Turns an ordered list of steps into times, resources, hits and totals.
 // Pure: same input, same output. No UI, storage or network code belongs here.
-import { damageModel, recastWithSpeed, type HitKind, type HitRules } from "./damage";
+import { damageModel, fl, recastWithSpeed, type HitKind, type HitRules } from "./damage";
 import type { ActionDef, Fight, GearSet, InitialState, JobData, Step } from "./types";
 
 export interface Settings {
@@ -71,7 +71,7 @@ export interface Hit {
   kind: HitKind;
   snapshotMs: number;
   impactMs: number;
-  /** After combo, extra targets, buffs, and anything that makes critical hits more likely or certain. */
+  /** After combo, extra targets, buffs, potions, and anything that makes critical hits more likely or certain. */
   potency: number;
   damage: number;
   ghosted: boolean;
@@ -236,7 +236,8 @@ export function simulate(input: SimInput): SimResult {
   const gaugeDefs = new Map(job.gauges.map((g) => [g.id, g]));
   const statusDefs = new Map(job.statuses.map((s) => [s.id, s]));
   const model = damageModel(gear, job, settings.partyBonusPct);
-  const canRepeatWeave = recastWithSpeed(2500, gear.stats.skillSpeed) >= REPEAT_WEAVE.minGcdMs;
+  /** The same, with a potion up. */
+  const boost = job.statuses.find((s) => s.mainStat), potted = boost && damageModel(gear, job, settings.partyBonusPct, boost.mainStat);
   const start = windowStartMs - (focus ? 0 : input.prepullMs);
 
   // ── State ──
@@ -250,7 +251,7 @@ export function simulate(input: SimInput): SimResult {
   const combos = new Map<string, { id: string; at: number }>();
   const gauges: Record<string, number> = {};
   for (const g of job.gauges) gauges[g.id] = Math.min(g.highest ?? g.max, focus?.initialState.gauges[g.id] ?? g.start);
-  let pending: { at: number; gauge: string; amount: number; warnings: string[] }[] = [];
+  let pending: { at: number; gauge: string; amount: number; warnings: string[]; channel?: boolean }[] = [];
   const regenAt = new Map(
     job.gauges.filter((g) => g.passiveRegen).map((g) => [g.id, windowStartMs + g.passiveRegen!.everyMs]),
   );
@@ -273,6 +274,9 @@ export function simulate(input: SimInput): SimResult {
     s.removedMs = Math.min(s.removedMs, t);
     for (const [id, x] of statuses) for (const def of job.statuses) if (x === s && def.endsWith === id) { const child = statuses.get(def.id); if (child) child.removedMs = Math.min(child.removedMs, t); }
   };
+  /** From buffs that were up before this moment. */
+  const hasteAt = (t: number) => Math.max(0, ...buffLog.filter((b) => t > b.span.startMs && t < upUntil(b.span)).map((b) => statusDefs.get(b.id)?.haste ?? 0));
+  const quicker = (ms: number, t: number) => recastWithSpeed(ms, gear.stats.skillSpeed, hasteAt(t));
   const active = (id: string, t: number) => {
     const s = statuses.get(id);
     return s && s.stacks > 0 && t < upUntil(s) ? s : null;
@@ -352,6 +356,7 @@ export function simulate(input: SimInput): SimResult {
       .reduce((m, b) => m * (statusDefs.get(b.id)?.damageMultiplier ?? 1), 1);
   const critRateAt = (t: number, ignore: string[] = []) =>
     buffLog.filter((b) => !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span)).reduce((n, b) => n + (statusDefs.get(b.id)?.critRate ?? 0), 0);
+  const boostedAt = (t: number) => potted && buffLog.some((b) => b.id === boost!.id && t > b.span.startMs && t < upUntil(b.span));
   /** Buff lookups wait until every step is known, because buffs can be extended later. */
   const late: (() => void)[] = [];
   const maxTargets = new Map<string, number>();
@@ -368,7 +373,8 @@ export function simulate(input: SimInput): SimResult {
       if (h.dot && h.impactMs >= h.dot.replacedMs) return;
       // Every enemy hit, each with its own debuffs.
       const spread = buffsAt(h.snapshotMs, h.ignore, h.onOther ? "others" : "main") + (rest ? rest * buffsAt(h.snapshotMs, h.ignore, "others") : 0), critRate = critRateAt(h.snapshotMs, h.ignore);
-      const plain = model.hit(potency, h.kind), damage = critRate || h.rules ? model.hit(potency, h.kind, { ...h.rules, critRate }) : plain;
+      const plain = model.hit(potency, h.kind), now = boostedAt(h.snapshotMs) ? potted! : model;
+      const damage = critRate || h.rules || now !== model ? now.hit(potency, h.kind, { ...h.rules, critRate }) : plain;
       hits.push({
         stepId: h.stepId, name: h.name, kind: h.kind, snapshotMs: h.snapshotMs, impactMs: h.impactMs,
         potency: potency * spread * (damage / plain), damage: damage * spread, ghosted,
@@ -441,7 +447,7 @@ export function simulate(input: SimInput): SimResult {
       if (base.heldMs > EMPTY_MS) emptyTime.push({ startMs: ready, endMs: t });
       if (t > step.atMs && step.atMs >= windowStartMs) base.warnings.push(`Starts ${((t - step.atMs) / 1000).toFixed(2)}s later than you set, because the actions before it run into it`);
     }
-    if (!isGcd && canRepeatWeave && a.recastMs <= REPEAT_WEAVE.maxRecastMs) {
+    if (!isGcd && a.recastMs <= REPEAT_WEAVE.maxRecastMs && quicker(2500, t) >= REPEAT_WEAVE.minGcdMs) {
       const short = charge(a, t);
       if (short.charges < 1) t = short.rechargeAt;
     }
@@ -454,7 +460,7 @@ export function simulate(input: SimInput): SimResult {
         continue;
       }
       // A cast can start before the pull, as long as it finishes after it.
-      const first = isGcd && a.castMs && t < windowStartMs && back === windowStartMs ? Math.max(t, back - (a.recastScalesWithSpeed ? recastWithSpeed(a.castMs, gear.stats.skillSpeed) : a.castMs)) : back;
+      const first = isGcd && a.castMs && t < windowStartMs && back === windowStartMs ? Math.max(t, back - (a.recastScalesWithSpeed ? quicker(a.castMs, t) : a.castMs)) : back;
       targetWaitMs = first - t;
       t = first;
     }
@@ -471,7 +477,7 @@ export function simulate(input: SimInput): SimResult {
     if (missing) { fail(t, { code: "requirement", text: `${a.name} needs ${statusLabel(missing.status)}` }); continue; }
     if (a.needsCombat && t < 0) { fail(t, { code: "requirement", text: `${a.name} can only be used in combat, so not before the pull` }); continue; }
     const blocker = a.blockedBy?.find((s) => active(s, t));
-    if (blocker) { fail(t, { code: "requirement", text: job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` }); continue; }
+    if (blocker) { fail(t, { code: "requirement", text: a.neverWorth ? `${a.name} during ${statusLabel(blocker)} ${a.neverWorth}, so PPDP doesn't allow it` : job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` }); continue; }
 
     const track = a.comboTrack ?? COMBO_MAIN;
     const last = combos.get(track);
@@ -480,9 +486,12 @@ export function simulate(input: SimInput): SimResult {
     // Combos can't be broken by accident: finish one before starting another, unless the step
     // is set to break it. Skills that don't touch the combo, such as Bloodspiller, fit anywhere.
     const next = lastId && !inCombo && (a.comboTrack || !a.preservesCombo) ? comboNext(job, lastId) : [];
-    const breaks = next.length > 0 && !a.combo && !!step.breaksCombo;
-    if (next.length && !breaks) { fail(t, { code: "combo", canBreak: !a.combo, text: `${a.name} would break the combo. ${next.map((x) => x.name).join(" or ")} ${next.length > 1 ? "come" : "comes"} next` }); continue; }
-    if (a.combo && !inCombo) { fail(t, { code: "combo", text: `${a.name} must follow ${follows(a).map((id) => actions.get(id)?.name).join(" or ")}` }); continue; }
+    // Meikyo Shisui and the like: combo skills need nothing before them.
+    const freed = a.category === "weaponskill" && !a.preservesCombo ? job.statuses.flatMap((d) => (d.freeCombos && active(d.id, t)) || []).at(0) : undefined;
+    const alone = !a.combo || !!freed;
+    const breaks = next.length > 0 && alone && !!step.breaksCombo;
+    if (next.length && !breaks) { fail(t, { code: "combo", canBreak: alone, text: `${a.name} would break the combo. ${next.map((x) => x.name).join(" or ")} ${next.length > 1 ? "come" : "comes"} next` }); continue; }
+    if (a.combo && !inCombo && !freed) { fail(t, { code: "combo", text: `${a.name} must follow ${follows(a).map((id) => actions.get(id)?.name).join(" or ")}` }); continue; }
     const warnings = base.warnings;
     if (breaks) warnings.push(`Breaks the combo after ${actions.get(lastId!)!.name}`);
     let short: string | null = null;
@@ -498,9 +507,18 @@ export function simulate(input: SimInput): SimResult {
       }
       paid.push(() => { setGauge(c.gauge, Math.max(0, have - c.amount), t); });
     }
+    if (a.uses) {
+      const { name, gauges: from, count, gives } = a.uses, full = from.filter((g) => gauges[g]);
+      if (count === undefined ? !full.length : full.length !== count) short = `${a.name} needs ${count === undefined ? "at least 1" : `exactly ${count}`} ${name}, you have ${full.length}`;
+      paid.push(() => { for (const g of full) setGauge(g, 0, t); if (gives) gain(gives.gauge, gives.each * full.length, warnings, t); });
+    }
     if (short) { fail(t, { code: "resource", text: short }); continue; }
 
     // Press it.
+    // Whatever you were channelling stops.
+    const cutShort = pending.filter((p) => p.channel);
+    if (cutShort.length) { cutShort[0]!.warnings.push(`Cut short: ${new Set(cutShort.map((p) => p.at)).size} ticks were left when you used ${a.name}`); pending = pending.filter((p) => !p.channel); }
+    if (freed) spend(freed, 1, t);
     const surge = a.category === "weaponskill" ? job.statuses.find((d) => d.nextWeaponskillCrits && active(d.id, t)) : undefined;
     if (surge) spend(active(surge.id, t)!, 1, t);
     const sure = a.sureHit === true || (!!a.sureHit && !!active(a.sureHit.during, t));
@@ -517,34 +535,36 @@ export function simulate(input: SimInput): SimResult {
       if (cd.charges === cd.max) cd.rechargeAt = t + cd.recastMs;
       cd.charges--;
     }
-    const recastMs = isGcd ? (a.recastScalesWithSpeed ? recastWithSpeed(a.recastMs, gear.stats.skillSpeed) : a.recastMs) : 0;
-    const castMs = variant?.instant ? 0 : a.castMs && a.recastScalesWithSpeed ? recastWithSpeed(a.castMs, gear.stats.skillSpeed) : a.castMs;
+    const recastMs = isGcd ? (a.recastScalesWithSpeed ? quicker(a.recastMs, t) : a.recastMs) : 0;
+    const castMs = variant?.instant ? 0 : a.castMs && a.recastScalesWithSpeed ? quicker(a.castMs, t) : a.castMs;
     const lock = (castMs ? castMs + 100 : a.animationLockMs ?? job.defaults.animationLockMs) + settings.extraLockMs;
     const clipMs = isGcd && seenGcd ? Math.max(0, now - gcdReady) : 0;
     const snapshotMs = t + castMs;
+    /** When a DoT goes on: the end of the cast. */
+    const done = snapshotMs;
     const impactMs = snapshotMs + (a.applicationDelayMs ?? job.defaults.applicationDelayMs);
     const lands = !a.needsTarget && !a.potency ? true : targetsAt(fight, impactMs) > 0;
     const onOther = !!step.otherEnemy && a.shape === "single" && enemiesAt(fight, impactMs) > 1;
     const enemiesHit = a.shape === "aoe" ? Math.min(step.targets ?? 1, enemiesAt(fight, impactMs)) : 1;
 
     if (a.potency) {
-      addHit({ stepId: step.id, name: a.name, kind: "direct", snapshotMs, impactMs, onOther, rules: sure ? { sureCrit: true, sureDirect: true } : surge ? { sureCrit: true } : undefined }, variant?.potency ?? fullPotency(a), step.targets, a.falloff);
+      addHit({ stepId: step.id, name: a.name, kind: "direct", snapshotMs, impactMs, onOther, rules: sure ? { sureCrit: true, sureDirect: true } : surge || a.sureCrit ? { sureCrit: true } : undefined }, variant?.potency ?? fullPotency(a), step.targets, a.falloff);
     }
     if (a.ticks) {
       // A DoT on the boss: ticks with no boss, or after a phase change, are lost.
       const k = a.ticks;
       // If the hit that puts it on finds nothing, there's no DoT either.
-      const removed = a.needsTarget && !lands ? t : nextPhaseChange(fight, t);
-      const at = k.immediate ? [t + (a.applicationDelayMs ?? job.defaults.applicationDelayMs)] : [];
-      for (let i = 0; i < k.count; i++) at.push(t + k.intervalMs / 2 + i * k.intervalMs);
+      const removed = a.needsTarget && !lands ? done : nextPhaseChange(fight, done);
+      const at = k.immediate ? [done + (a.applicationDelayMs ?? job.defaults.applicationDelayMs)] : [];
+      for (let i = 0; i < k.count; i++) at.push(done + k.intervalMs / 2 + i * k.intervalMs);
       const dot = { replacedMs: Infinity }, old = dots.get(a.id);
       if (lands || !a.needsTarget) {
-        const left = old?.ticks.filter((x) => x >= t && x < old.lostFrom).length ?? 0;
+        const left = old?.ticks.filter((x) => x >= done && x < old.lostFrom).length ?? 0;
         if (left) base.warnings.push(`Replaces the last one early, so ${left} tick${left > 1 ? "s" : ""} of it ${left > 1 ? "are" : "is"} lost`);
-        if (old) old.dot.replacedMs = t;
+        if (old) old.dot.replacedMs = done;
         dots.set(a.id, { dot, ticks: at, lostFrom: removed });
       }
-      for (const x of at) addHit({ dot, stepId: step.id, name: `${a.name} (tick)`, kind: "tick", snapshotMs: t, impactMs: x, lostFrom: removed }, k.potency, step.targets);
+      for (const x of at) addHit({ dot, stepId: step.id, name: `${a.name} (tick)`, kind: "tick", snapshotMs: done, impactMs: x, lostFrom: removed }, k.potency, step.targets);
     }
     if (a.summon) summons.push(() => summonPet(step, a, t));
 
@@ -557,7 +577,8 @@ export function simulate(input: SimInput): SimResult {
     }
     for (const e of a.effects) {
       if (e.type === "changeGauge") {
-        if (e.onCombo && !inCombo) continue;
+        if (e.onCombo && !inCombo && !freed) continue;
+        if (e.ifHit && step.shieldBreaks === false) continue;
         if (e.at === "press") gain(e.gauge, e.amount, warnings, t);
         else if (lands) pending.push({ at: impactMs, gauge: e.gauge, amount: e.amount, warnings });
       } else if (e.type === "consumeStatus") {
@@ -581,13 +602,16 @@ export function simulate(input: SimInput): SimResult {
         const cap = e.endsWith ? (active(e.endsWith, t)?.endMs ?? t) - t : Infinity;
         const def = statusDefs.get(e.status), lasts = Math.min(cap, e.durationMs ?? 3_600_000);
         if (lasts <= 0) continue;
-        const clash = def?.excludes && active(def.excludes, t);
-        if (clash) { spend(clash, clash.stacks, t); warnings.push(`Loses ${statusLabel(def.excludes!)}`); }
+        for (const other of [def?.excludes ?? []].flat()) {
+          const clash = active(other, t);
+          if (clash) { spend(clash, clash.stacks, t); warnings.push(`Loses ${statusLabel(other)}`); }
+        }
         if (def?.endsOnOtherGcds && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
-        if (!def?.others || !onOther) grant(e.status, t, lasts, e.stacks ?? 1, e.extendToMaxMs);
+        if (!def?.others || !onOther) grant(e.status, def?.debuff ? done : t, lasts, e.stacks ?? 1, e.extendToMaxMs);
         if (def?.others && (onOther || enemiesHit > 1)) grant(def.others, t, lasts, 1, e.extendToMaxMs);
       }
     }
+    if (a.channel) for (let i = 1; i <= a.channel.count; i++) for (const [gauge, amount] of Object.entries(a.channel.gauges)) pending.push({ at: t + i * a.channel.everyMs, gauge, amount, warnings, channel: true });
     if (!lands) warnings.push("Ghosted: the target is gone when this lands, so it does 0 damage");
 
     if (a.comboTrack || !a.preservesCombo) {
@@ -601,7 +625,7 @@ export function simulate(input: SimInput): SimResult {
     else if (base.heldMs > 0 && t > gcdReady) seenGcd = false;
     now = t + lock;
     lastActionEndMs = Math.max(lastActionEndMs, Math.min(windowEndMs, Math.max(now, isGcd ? gcdReady : 0)));
-    results.push({ ...base, pressMs: t, freeMs: now, recastMs, clipMs, targetWaitMs, problem: null, inCombo, maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t) });
+    results.push({ ...base, pressMs: t, freeMs: now, recastMs, clipMs, targetWaitMs, problem: null, inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t) });
   }
   // Pets last, because they wait for your hits.
   summons.forEach((f) => f());
@@ -613,7 +637,7 @@ export function simulate(input: SimInput): SimResult {
   for (let t: number | null = fighting ? nextTargetable(fight, windowStartMs) : null; t !== null && t < windowEndMs; ) {
     const at: number = t;
     addHit({ stepId: null, name: "Auto-attack", kind: "auto", snapshotMs: at, impactMs: at + 600 }, job.autoAttack.potency);
-    t = nextTargetable(fight, at + gear.weaponDelayMs);
+    t = nextTargetable(fight, at + fl((gear.weaponDelayMs * (100 - hasteAt(at))) / 100));
   }
   late.forEach((f) => f());
   hits.sort((x, y) => x.impactMs - y.impactMs);
@@ -708,6 +732,6 @@ export function tryPlace(input: SimInput, index: number, step: Step, before = si
 }
 
 const LABELS: Record<string, string> = { mp: "MP", blood: "Blood", beast: "Beast", cartridges: "Cartridges", focus: "Focus", soul: "Soul", shroud: "Shroud", void_shroud: "Void Shroud" };
-export const gaugeLabel = (id: string) => LABELS[id] ?? id;
+export const gaugeLabel = (id: string) => LABELS[id] ?? statusLabel(id);
 export const statusLabel = (id: string) => id === "deaths_design_others" ? "Death's Design (others)" : id.split("_").map((w, i) => (i && /^(of|or|the|to)$/.test(w) ? w : w[0]!.toUpperCase() + w.slice(1))).join(" ").replace("Dragons ", "Dragon's ").replace("Deaths ", "Death's ");
 export { seconds };

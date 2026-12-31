@@ -53,6 +53,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             )}
             {pet?.actions.some((x) => x.lost) && <span className="warn-text">Lost: {pet.actions.filter((x) => x.lost).map((x) => x.name).join(", ")}</span>}
             {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />Shield breaks</label>}
+            {a.effects.some((e) => e.type === "changeGauge" && e.ifHit) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />You get hit</label>}
             {a.shape === "single" && most > 1 && !result.problem && a.effects.some((e) => e.type === "grantStatus" && job.statuses.find((d) => d.id === e.status)?.others) && (
               <label><input type="checkbox" checked={!!step.otherEnemy} onChange={(e) => onChange({ otherEnemy: e.target.checked || undefined })} />On the other enemy</label>
             )}

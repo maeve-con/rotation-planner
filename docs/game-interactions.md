@@ -56,6 +56,25 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Starting Enshroud** removes Perfectio Parata, so a saved Perfectio is lost. *Game text (Enhanced Enshroud trait)*
 - **During Enshroud** only its own GCDs, Shadow of Death, Whorl of Death and Harvest Moon can be used. *User, to be checked*
 
+## Samurai
+
+- **Fuka** makes casts, GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities. *Game text*
+- **Iaijutsu** need an exact number of Sen: 1 for Higanbana, 2 for Tenka Goken, 3 for Midare Setsugekka. All of it is used. *Game text*
+- **Meikyo Shisui** makes three combo skills work on their own, and then Gekko also grants Fugetsu and Kasha grants Fuka. Iaijutsu, Ogi Namikiri and Enpi don't spend a stack. *Game text*
+- **Gyofu and Fuko** spend a stack too, though they don't need one. That's never worth it for Gyofu, so PPDP doesn't allow it during Meikyo Shisui. *From the user, not checked in game yet*
+- **A Kaeshi waits** until you use it or another Midare or Tenka Goken replaces it. *From the user, not checked in game yet*
+- **Tendo** turns the next Midare or Tenka Goken into its Tendo version. Higanbana doesn't use it. *Game text*
+- **Midare, Ogi Namikiri and their Kaeshi** always crit, but aren't sure direct hits. *Game text*
+- **Kaeshi: Namikiri** can be used for 30s after Ogi Namikiri. *Confirmed by the user*
+- **Kaeshi: Namikiri** gives no Meditation. Xivgear's simulator counts one, but the game's text doesn't. *Game text*
+- **Meditate** ends at your next action. *Game text*
+
+## Potions
+
+- They raise your main stat by 10%, up to a limit, for 30s. High quality ones come back after 4:30. *Game data, Xivgear*
+- They count at the moment a hit snapshots, like any other buff on you. A DoT put on during one keeps it. Pets get it as it runs. *[Snapshots](#snapshots)*
+- Item level sync doesn't lower them. *Confirmed by the user*
+
 ## Debuffs that limit targets
 
 - **UMAD P3 (Epic Hero, Fated Hero)** and **TOP P2 (Packet Filter)** let you hurt only one of the two bosses, so extra targets don't count. *Confirmed*

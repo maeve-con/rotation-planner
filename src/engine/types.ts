@@ -128,7 +128,8 @@ export type Plan = z.infer<typeof PlanSchema>;
 // ── Job data. Ships with the app; checked by the tests. ─────────────────────
 
 export type Effect = (
-  | { type: "changeGauge"; gauge: string; amount: number; onCombo?: boolean }
+  /** ifHit: only if you take a hit, such as Tengentsu. The step can say you don't. */
+  | { type: "changeGauge"; gauge: string; amount: number; onCombo?: boolean; ifHit?: boolean }
   | {
       type: "grantStatus"; status: string; durationMs?: number; extendToMaxMs?: number; stacks?: number; ifShieldBreaks?: boolean;
       /** Only makes a buff you already have longer. */
@@ -180,6 +181,15 @@ export interface ActionDef {
   variants?: Variant[];
   /** Always a critical direct hit: always, or only while a status is up. */
   sureHit?: true | { during: string };
+  /** Always a critical hit, but not a direct one. */
+  sureCrit?: boolean;
+  /**
+   * Uses up everything in these gauges, such as Sen. `count`: exactly this many of them must be full. Missing = at least one.
+   * `gives`: what each full one turns into.
+   */
+  uses?: { name: string; gauges: string[]; count?: number; gives?: { gauge: string; each: number } };
+  /** Pays out again and again until your next action, such as Meditate. */
+  channel?: { everyMs: number; count: number; gauges: Record<string, number> };
   /** The skill that must come right before this one. Out of order is refused. */
   combo?: string;
   /** Other skills it can follow instead, such as Raiden Thrust in place of True Thrust. */
@@ -191,6 +201,8 @@ export interface ActionDef {
   costs: { type: "gauge"; gauge: string; amount: number; freeWith?: string }[];
   requires: { type: "status"; status: string }[];
   blockedBy?: string[];
+  /** Set when the game allows it during `blockedBy` but it is never worth doing. Says what it costs. */
+  neverWorth?: string;
   /** Can't be used before the pull, such as Infuriate. */
   needsCombat?: boolean;
   effects: Effect[];
@@ -229,10 +241,18 @@ export interface Summon {
 export interface StatusDef {
   id: string;
   damageMultiplier?: number;
+  /** Raises your main stat by a share of itself, up to a limit. Potions. */
+  mainStat?: { name: string; percent: number; max: number };
   /** On the boss, not you. Keeps counting down while the boss is away, and is removed when the phase changes. */
   debuff?: boolean;
-  /** Gives it a bar on the timeline. Required with damageMultiplier, debuff or readyFor, or if a skill needs it. Must differ from the job's other colours. */
+  /** Gives it a bar on the timeline. Required with damageMultiplier, mainStat, debuff or readyFor, or if a skill needs it. Must differ from the job's other colours. */
   color?: string;
+  /** What the game calls it, if several share a name. */
+  gameName?: string;
+  /** Makes casts, recasts and auto-attacks this many percent shorter. */
+  haste?: number;
+  /** Combo skills work without the ones before them. Each combo weaponskill spends a stack. */
+  freeCombos?: boolean;
   /** From the game's Status table. For buffs with stacks, the full-stack one: the table's number + stacks - 1. */
   iconId?: number;
   /** Skills this makes ready to use, such as Dark Arts for Edge. Shown as a bright "Ready" label. */
@@ -244,7 +264,7 @@ export interface StatusDef {
   /** Any GCD that doesn't need this one takes it away, such as Soul Reaver. */
   endsOnOtherGcds?: boolean;
   /** Can't be up at the same time. Gaining this one takes the other away. */
-  excludes?: string;
+  excludes?: string | string[];
   /** Goes when this one does, however that happens. */
   endsWith?: string;
   /**
@@ -280,6 +300,8 @@ export interface GaugeDef {
 }
 
 export interface JobData {
+  /** The game's job icon: 62100 plus the job's number. */
+  iconId: number;
   schemaVersion: number;
   job: string;
   name: string;

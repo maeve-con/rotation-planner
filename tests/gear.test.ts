@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, GEAR_LIBRARY, JOBS } from "../src/data";
-import { allowed, CLANS, raiseRelic, gearTotals, itemTotals, wear } from "../src/engine/gear";
+import { damageModel } from "../src/engine/damage";
+import { allowed, bestFirst, CLANS, raiseRelic, gearTotals, itemTotals, socketsOf, wear, withTotals } from "../src/engine/gear";
 import type { Build } from "../src/engine/types";
 import { addRow, newPlan, removeRow } from "../src/state";
 import { parseGearLink, readEtro, readXivgear } from "../src/gearLinks";
@@ -153,4 +154,14 @@ describe("removing rows", () => {
     const three = addRow()(two);
     expect(names(removeRow(three.rows[0]!.id)(three))).toEqual(["Rotation B", "Rotation C"]);
   });
+});
+
+it("the item list: best damage first at the same item level, then more materia slots", () => {
+  const lib = GEAR_LIBRARY.SAM!, job = JOBS.SAM!, set = DEFAULT_GEAR.find((g) => g.id === "sam-bis-214")!, build = set.build!;
+  const at = (b: typeof build) => damageModel(withTotals(lib, job, set, b), job, 5).hit(100, "direct");
+  const weapons = lib.items.filter((x) => x.jobs?.includes("SAM") && x.ilvl >= 790 && x.slot === "weapon");
+  const sorted = bestFirst(weapons, (x) => at(x.id === build.items.weapon!.id ? build : wear(lib, build, "weapon", x)), socketsOf);
+  // Relic, Ultimate (3 slots), Savage (2 slots), then the next item level.
+  expect(sorted.slice(0, 3).map((x) => x.name)).toEqual(["Phantom Blade Occultum", "Palazzo Diamond Katana", "Grand Champion's Blade"]);
+  expect(sorted.map((x) => x.ilvl)).toEqual([...sorted.map((x) => x.ilvl)].sort((a, b) => b - a));
 });

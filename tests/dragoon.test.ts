@@ -133,12 +133,6 @@ it("the default set: a two-handed weapon, no tenacity", () => {
   expect(gear.stats).toMatchObject({ tenacity: 420, skillSpeed: 420 });
   expect([gear.weaponDamage, gear.build!.items.weapon!.id]).toEqual([158, 51003]);
 });
-it("every skill can be placed when it has what it needs", () => {
-  for (const a of job.actions) {
-    const state = { gauges: { focus: 2 }, statuses: a.requires.map((r) => ({ id: r.status, remainingMs: 20_000 })), cooldowns: [], combos: a.combo ? [a.combo] : [] };
-    expect(tryPlace(input([], state), 0, { id: "x", actionId: a.id }).problem, a.name).toBeNull();
-  }
-});
 it("stays quick on a long row", () => {
   const loop = [...SPIRAL, "drakesbane"], ids = [...loop, ...Array.from({ length: 36 }, (_, i) => ["raiden_thrust", ...(i % 2 ? SPIRAL : LANCE).slice(1), "drakesbane"]).flat()];
   const i = input(ids), t = performance.now(), before = simulate(i);

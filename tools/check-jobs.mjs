@@ -13,6 +13,8 @@ const EXPECTED = {
   "24395": ["recast"], "24396": ["recast"], "24397": ["recast"],
   // Counted with all 8 stacks of Immortal Sacrifice. The text has the potency for one.
   "24385": ["potency"],
+  // Ogi Namikiri: the game's table says 1.8s and no trait mentions it. Xivgear and Ama's sim both use 1.3s.
+  "25781": ["cast"],
   // Game text says 6s and 30s. Ours are when Plentiful Harvest is ready and until when it can be used. See docs/to-verify.md.
   "24405": ["bloodsown circle duration", "immortal sacrifice duration"],
 };
@@ -43,7 +45,9 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     say("icon", a.iconId, row("Icon"));
     const recast = +row("Recast100ms") * 100;
     say("recast", a.cooldownMs ?? a.recastMs, recast);
-    say("cast", a.castMs, +row("Cast100ms") * 100);
+    // The table has the cast time before the trait that shortens it.
+    const quicker = a.uses?.count && traits.map((t) => /Reduces Iaijutsu cast time to ([\d.]+) seconds/.exec(t)?.[1]).find(Boolean);
+    say("cast", a.castMs, quicker ? quicker * 1000 : +row("Cast100ms") * 100);
     // Charges added by a trait only show in the text.
     say("charges", a.charges, /Maximum Charges: (\d)/.exec(text)?.[1] ?? Math.max(1, +row("MaxCharges")));
     say("preservesCombo", a.preservesCombo, row("PreservesCombo") === "True");
@@ -69,6 +73,8 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     // Group 58 is the GCD. Skills with their own cooldown on top have it second.
     const group = [row("CooldownGroup"), row("AdditionalCooldownGroup")].find((g) => g && g !== "58" && g !== "0");
     if (group) groups.set(group, [...(groups.get(group) ?? []), a]);
+    if (a.uses?.count) say("Sen", a.uses.count, /accumulating (\d+) Sen/.exec(text)?.[1]);
+    if (a.sureCrit) say("critical hit", true, /Delivers a critical hit/.test(text)); else if (/Delivers a critical hit/.test(text) && !a.sureHit) out.push(`${a.name}: the game makes it a sure critical hit`);
     for (const c of a.costs) {
       const type = row("PrimaryCostType"), value = +row("PrimaryCostValue");
       say(`${c.gauge} cost`, c.amount, c.gauge === "mp" ? (type === "3" ? value * 100 / (traits.some((t) => /^Halves MP cost for all spells/.test(t)) ? 2 : 1) : 0) : /(?:Cost|cost): ?(\d+)/.exec(text)?.[1] ?? value);
@@ -76,11 +82,11 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     if (!a.costs.length && /(?:Gauge|Cartridge|Focus|Void Shroud) Cost: ?\d+/.test(text)) out.push(`${a.name}: the game gives it a cost, we have none`);
     if (row("PrimaryCostType") === "10" && statuses) {
       const need = statuses.get(row("PrimaryCostValue"));
-      if (need && !a.requires.some((r) => same(r.status) === same(need("Name")))) out.push(`${a.name}: the game needs ${need("Name")}, we need ${a.requires.map((r) => r.status).join(" and ") || "nothing"}`);
+      if (need && !a.requires.some((r) => same(job.statuses.find((x) => x.id === r.status)?.gameName ?? r.status).startsWith(same(need("Name"))))) out.push(`${a.name}: the game needs ${need("Name")}, we need ${a.requires.map((r) => r.status).join(" and ") || "nothing"}`);
     }
     for (const e of a.effects) {
       if (e.type === "grantStatus") {
-        const name = e.status === "enshrouded" ? "lemure shroud" : e.status.replaceAll("_", " "), def = job.statuses.find((x) => x.id === e.status), own = e.status === a.id || (def?.debuff && !!a.ticks);
+        const def = job.statuses.find((x) => x.id === e.status), name = def?.gameName ?? e.status.replaceAll("_", " "), own = e.status === a.id || (def?.debuff && !!a.ticks);
         const extends_ = /Extends [^.]*? by (\d+)s to a maximum of (\d+)s/.exec(text);
         // Some buffs only show in the trait that adds them.
         const lasts = e.onlyExtends ? extends_ && +extends_[1] * 1000 : durationOf(name, own, text) ?? traits.map((t) => (same(t).includes(same(name)) ? durationOf(name, false, t) : null)).find((x) => x !== null) ?? null;
@@ -94,6 +100,7 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
       if (e.type === "changeGauge") {
         const label = { focus: "Firstminds' Focus" }[e.gauge] ?? `${e.gauge} Gauge`;
         const said = new RegExp(`${label} by (\\d+)`, "i").exec(text)?.[1] ?? (e.gauge === "cartridges" ? /adding (\d+) Cartridges/.exec(text)?.[1] ?? (/Adds a Cartridge/.test(text) ? 1 : undefined) : e.gauge === "void_shroud" && /Grants Void Shroud/.test(text) ? 1 : undefined);
+        if (!said && e.amount === 1 && new RegExp(`Grants (?:a stack of )?${e.gauge}\\b`, "i").test(text)) continue;
         if (said) say(`${e.gauge} gained`, e.amount, said); else unknown.push(`${a.name}: how much ${e.gauge === "mp" ? "MP" : e.gauge.replaceAll("_", " ")} it gives (${e.amount.toLocaleString("en")} here)`);
       }
     }

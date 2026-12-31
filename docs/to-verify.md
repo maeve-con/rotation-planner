@@ -1,34 +1,34 @@
 # To verify
 
-Everything the planner assumes but nobody has confirmed. If something is unsure, it goes here first (rule set 29 December 2026).
+Everything PPDP assumes that I haven't confirmed yet. If I'm unsure about something, it goes here first.
 
 **Mark:** `[ ]` not checked, `[~]` sources disagree or only partly checked, `[x]` confirmed (add how and when).
-**Where to check:** *Log* means your FF Logs report can answer it, *Game* means test in game, *Docs* means find a better source.
-**HIGH** marks every rule about how a job works: what a skill needs, gives, locks out or loses. These change what you'd plan, so check them first. Exact hit delays and animation locks stay normal, because a small error there rarely changes a plan.
+**Where to check:** *Log* means an FF Logs report can answer it, *Game* means test in game, *Docs* means find a better source.
+**HIGH** marks every rule about how a job works: what a skill needs, gives, locks out or loses. These change what a plan looks like, so I check them first. Exact hit delays and animation locks stay normal, because a small error there rarely changes a plan.
 
 ## Waiting for game access
 
-The user can't get into the game for now, so everything marked *Game* waits. When it's possible again, start here:
+I don't have access to the game right now, so everything marked *Game* waits. When I'm back, I'll start here:
 
-- [ ] **Reaper tooltips while synced to 70 and 80.** Any duty at those levels works, and screenshots are fine. No other source has these potencies, and TEA, UWU and UCoB need them.
+- [ ] **Reaper tooltips while synced to 70 and 80.** Any duty at those levels works. No other source has these potencies, and TEA, UWU and UCoB need them.
   - At both 70 and 80: Slice, Waxing Slice, Shadow of Death, Harpe, Spinning Scythe, Infernal Slice, Whorl of Death, Nightmare Scythe, Blood Stalk, Grim Swathe, Soul Slice, Soul Scythe, Gibbet, Gallows, Unveiled Gibbet, Unveiled Gallows, Guillotine
   - Only at 80: Gluttony, Void Reaping, Cross Reaping, Grim Reaping
   - Also note any skill whose name is different at that level.
-- [ ] **Your stats in FRU,** see [Gear](#gear)
+- [ ] **My stats in FRU,** see [Gear](#gear)
 - [ ] The rest marked **HIGH**
 
 ## Pets (Living Shadow)
 
-- [~] **Real potency compared with listed.** *Game.* We use The Balance's and Xivgear's formula: about 16% **stronger** than your own hit at the same potency, or about 6% stronger once you have Darkside. The Console Games Wiki says about 90% of the listed value, which may be from an older patch. Compare with the dummy numbers below.
+- [~] **Real potency compared with listed.** *Game.* PPDP uses The Balance's and Xivgear's formula: about 16% **stronger** than my own hit at the same potency, or about 6% stronger once Darkside is up. The Console Games Wiki says about 90% of the listed value, which may be from an older patch. I'll compare it with the dummy numbers below.
 - [~] **HIGH:** **Order: Shadowbringer before Edge of Shadow.** *Log.* The Balance, Xivgear and xivanalysis agree. Icy Veins has them the other way round.
-- [ ] **HIGH:** **It waits when there's nothing to hit, then carries on where it stopped.** *Log.* The user's belief. The patch 7.4 change from 20s to 22s points the same way. We assume it waits, rather than using up the action.
-- [ ] **HIGH:** **It starts, and carries on after downtime or a phase change, when your first hit lands.** *Log.* The Balance says it needs you to attack an enemy. Unsure whether it reacts to the press or the hit, how fast, and whether an auto-attack is enough. We use the hit, with no extra delay, and don't count autos.
+- [ ] **HIGH:** **It waits when there's nothing to hit, then carries on where it stopped.** *Log.* I think so, and the patch 7.4 change from 20s to 22s points the same way. PPDP assumes it waits, rather than using up the action.
+- [ ] **HIGH:** **It starts, and carries on after downtime or a phase change, when your first hit lands.** *Log.* The Balance says it needs you to attack an enemy. I'm not sure whether it reacts to the press or the hit, how fast, and whether an auto-attack is enough. PPDP uses the hit, with no extra delay, and doesn't count autos.
 - [ ] **HIGH:** **Your hit has to land at least 0.75s after you summon it.** *Log.* From The Balance.
-- [ ] **HIGH:** **It carries through a phase change.** *Log.* The user's belief, used now.
+- [ ] **HIGH:** **It carries through a phase change.** *Log.* I think so, and PPDP does it this way.
 - [ ] **HIGH:** **It leaves exactly 22s after you press it.** *Log.* An action started before then still lands.
 - [ ] **HIGH:** **First action at 6.8s, then one every 2.18s.** *Log.* From The Balance, marked "about".
 - [ ] **Delay from action to damage: 600ms.** *Log.* A placeholder for all five hits.
-- [ ] **HIGH:** **Epic Hero and Fated Hero limit the pet too.** *Log or game.* We cap its targets the same way as yours.
+- [ ] **HIGH:** **Epic Hero and Fated Hero limit the pet too.** *Log or game.* PPDP caps its targets the same way as yours.
 - [ ] **Out of range.** *Not modelled.* The Balance says it swaps the next action for Abyssal Drain or Shadowstride, which loses potency.
 - [ ] **Level 80 actions and potencies.** *Game.* Only Xivgear has them. Needed for TEA.
 
@@ -46,7 +46,7 @@ For when their jobs are added.
 - [ ] **Animation locks.** *Log.* All use 600ms, except Onslaught (800ms, from Xivgear). Primal Rend's is known to be longer, but isn't measured.
 - [ ] **Hit delays.** *Log.* Unknown for nearly every Warrior, Gunbreaker and Paladin skill, so they use 600ms. This affects ghosting. A log with that job fills them in.
 - [ ] **HIGH:** **Gnashing Fang and Double Down's cooldowns get shorter with skill speed.** *Game.* Xivgear only says so for Double Down.
-- [ ] **HIGH:** **Cartridges when Bloodfest ends.** *Game.* We drop to 3 if you have more. Xivgear uses up the bonus ones first, which could leave fewer.
+- [ ] **HIGH:** **Cartridges when Bloodfest ends.** *Game.* PPDP drops to 3 if you have more. Xivgear uses up the bonus ones first, which could leave fewer.
 - [x] **Paladin's MP gains.** Riot Blade 1,000, Atonement, Supplication and Sepulchre 400 each, Expiacion and Prominence 500. From The Balance's [current skill page](https://www.thebalanceffxiv.com/jobs/tanks/paladin/skills-overview/), 30 December 2026. The official job guide and XIVAPI only say "Restores MP".
 - [x] **Dark Knight's MP gains.** Syphon Strike, Stalwart Soul, Carve and Spit, Abyssal Drain and each Blood Weapon hit 600, Scarlet Delirium, Comeuppance and Torcleaver 200, Impalement 500. From The Balance's [skill page](https://thebalanceffxiv.com/jobs/tanks/dark-knight/skills-overview) for patch 7.5.
 - [ ] **HIGH:** **Paladin's spells ignore skill speed.** *Game.*
@@ -57,15 +57,15 @@ For when their jobs are added.
 
 - [ ] **Animation locks:** 800ms for High Jump, Dragonfire Dive and Elusive Jump, 1500ms for Stardiver. *Log.* From Xivgear.
 - [ ] **Spiral Blow's hit delay.** *Log.* Not known, so it uses 600ms. The others are from Xivgear.
-- [x] **Piercing Talon keeps Draconian Fire and the combo.** Confirmed by the user, 30 December 2026. Drakesbane gives it for 30s, and Raiden Thrust, Draconian Fury or a wrong melee GCD uses it up.
-- [ ] **HIGH:** **A DoT used again early loses all its remaining ticks at once.** *Log.* The user's rule.
+- [x] **Piercing Talon keeps Draconian Fire and the combo.** I confirmed this, 30 December 2026. Drakesbane gives it for 30s, and Raiden Thrust, Draconian Fury or a wrong melee GCD uses it up.
+- [ ] **HIGH:** **A DoT used again early loses all its remaining ticks at once.** *Log.* From my own experience.
 - [ ] **A DoT starts when you press the skill, not when it lands.** *Log.* The first tick is random in game, so the difference is small.
 
 ## Reaper
 
-- [ ] **HIGH:** **Does a boss dying or changing phase with Death's Design on it give 10 Soul?** *Game.* The user thinks it doesn't, so PPDP gives none. Try it in any Ultimate or Savage with a phase change, and watch the Soul gauge.
-- [x] **Any other weaponskill or spell takes away Soul Reaver and Executioner.** From the user, and the game's own trait text says the same.
-- [ ] **HIGH:** **What Enshroud locks out.** *Game.* From the user: only Enshroud's GCDs, Shadow of Death, Whorl of Death and Harvest Moon work. The game's text doesn't list it.
+- [ ] **HIGH:** **Does a boss dying or changing phase with Death's Design on it give 10 Soul?** *Game.* I don't think it does, so PPDP gives none. To test, try it in any Ultimate or Savage with a phase change, and watch the Soul gauge.
+- [x] **Any other weaponskill or spell takes away Soul Reaver and Executioner.** I knew this from playing, and the game's own trait text says the same.
+- [ ] **HIGH:** **What Enshroud locks out.** *Game.* From my own experience, only Enshroud's GCDs, Shadow of Death, Whorl of Death and Harvest Moon work. The game's text doesn't list it.
 - [x] **Using Enshroud loses a Perfectio you haven't used.** The game's trait text says Perfectio Parata ends when Lemure Shroud starts. PPDP now removes it and warns you.
 - [ ] **HIGH:** **Blood Stalk during Executioner replaces it,** and Gluttony during Soul Reaver does the same. *Game.* The game only says they can't be up together.
 - [ ] **HIGH:** **Enhanced Void and Cross Reaping end with Enshroud.** *Game.* Assumed.
@@ -74,6 +74,22 @@ For when their jobs are added.
 - [ ] **HIGH:** **Grim Reaping's GCD is 1.5s.** *Game.* Ama's sim says 1.5s and The Balance's skill page 2.5s. Void and Cross Reaping are 1.5s everywhere, and the game describes all three's cooldown in the same words, so 1.5s is likely.
 - [ ] **HIGH:** **Shadow of Death's damage lands after 1.16s, but the debuff starts when you press it.** *Log.* From Ama's sim, as are all Reaper's other hit delays. Whorl of Death too.
 - [ ] **Two debuff timers.** With three enemies, Shadow of Death on "the other enemy" counts for both others.
+
+## Samurai
+
+- [~] **Gyofu and Fuko spend a Meikyo Shisui stack.** *Game.* I think they do. Gyofu there is never worth it, so PPDP doesn't allow it, and only Fuko still depends on this. The simulators don't settle it: Ama's counts Fuko and Hakaze but not Gyofu, and Xivgear's counts neither. To test, use Meikyo Shisui, then Fuko, and see if the buff goes from 3 to 2.
+- [ ] **HIGH:** **Meikyo Shisui in the middle of a combo.** *Game.* PPDP says a skill from another combo would break the one you're in, and lets you allow it.
+- [x] **Kaeshi: Namikiri can be used for 30s after Ogi Namikiri.** I confirmed this, 30 December 2026.
+- [~] **HIGH:** **A new iaijutsu replaces a Kaeshi you haven't used.** *Game.* Midare then Tenka Goken loses Kaeshi: Setsugekka. I think so, but still need to check. That Higanbana leaves it alone is assumed.
+- [ ] **HIGH:** **Meditate's first tick comes after 3s.** *Game.* 10 Kenki and 1 Meditation each tick, up to 5 ticks. In the game the first one may come sooner, because ticks run on the server's own clock.
+- [ ] **HIGH:** **Meditate gives nothing in downtime out of combat.** *Game.* PPDP always counts it, because you stay in combat during an Ultimate.
+- [ ] **HIGH:** **Shifu's own GCD isn't shortened by the Fuka it grants.** *Game.* The next one is. Assumed, because a GCD's length is set when you press it.
+- [~] **Ogi Namikiri's cast is 1.3s.** *Game.* Both simulators say so. The game's table says 1.8s, and the trait that shortens casts only names iaijutsu.
+
+## Potions
+
+- [ ] **The 10% includes the party bonus.** *Game.* Only matters in a synced fight, where Strength is low enough for the 10% to be under the limit. From Xivgear. In FRU a potion then gives about 519 instead of 494.
+- [ ] **Animation lock 0.65s.** *Log.* From Ama's sim. Xivgear uses 0.6s.
 
 ## Damage formulas
 
@@ -84,12 +100,12 @@ For when their jobs are added.
 - [ ] **Salted Earth ticks use skill speed.** *Docs.* Xivgear would treat it as spell speed. No difference at 420 skill speed.
 - [ ] **HIGH:** **The Edge that starts Darkside doesn't get its own 10%.** *Log or game.*
 - [ ] **Auto-attack potency of 90**, and that Darkside affects autos. *Game.*
-- [ ] **Party bonus of 5%** in your group. *Game.* Check Strength in and out of the party.
-- [~] **UMAD item level cap.** *Game.* Two wikis say 795. Our copy of the game's data lists none. The default set is no higher than 795, so its stats shouldn't change. To check, compare your character sheet inside the fight with `docs/formulas.md`.
+- [ ] **Party bonus of 5%.** *Game.* Compare Strength in and out of the party.
+- [~] **UMAD item level cap.** *Game.* Two wikis say 795. The copy of the game's data in this repo lists none. The default set is no higher than 795, so its stats shouldn't change. To check, compare my character sheet inside the fight with `docs/formulas.md`.
 
 ### Dummy numbers
 
-Solo, no food change, no buffs, with the default 2.50 relic set. Normal hits vary by about 5% either way. If your stats differ, make a custom gear set first and ask for new numbers.
+Solo, no food change, no buffs, with the default 2.50 relic set. Normal hits vary by about 5% either way. If my stats differ, the numbers have to be worked out again from a custom gear set.
 
 | Hit | Average | Expected range | Critical hit, about |
 |---|---|---|---|
@@ -107,16 +123,16 @@ Ignore direct hits, which are 25% higher again.
 
 ## Gear
 
-- [~] **Phantom Occultum stats: Critical hit, Determination, Tenacity and Skill speed for tanks.** *Game.* Two at 447 and one at 108: confirmed by the Console Games Wiki and Xivgear. The user remembered about 107, and Direct hit instead of Tenacity. Xivgear's code doesn't offer Direct hit to tanks. Check the four rows at Brigid in Phantom Village.
-- [ ] **What happens to the small stat when a full one goes to 0.** *Game.* We leave it at 108 until you raise it.
-- [ ] **An imported set matches your character sheet.** *Game.* Compare all six stats with food up, out of a party. The calculator matches one Xivgear set and two Etro sets exactly.
-- [ ] **HIGH:** **Your stats in FRU match PPDP's.** *Game.* How PPDP lowers gear to item level 735 comes from Xivgear, and every damage number in FRU depends on it. The rules are in [game-formulas.md](game-formulas.md#item-level-sync).
-  1. In PPDP, build the set you're really wearing, with your clan and food.
+- [~] **Phantom Occultum stats: Critical hit, Determination, Tenacity and Skill speed for tanks.** *Game.* Two at 447 and one at 108: confirmed by the Console Games Wiki and Xivgear. I remembered about 107, and Direct hit instead of Tenacity. Xivgear's code doesn't offer Direct hit to tanks. I'll check the four rows at Brigid in Phantom Village.
+- [ ] **What happens to the small stat when a full one goes to 0.** *Game.* PPDP leaves it at 108 until it's raised.
+- [ ] **An imported set matches my character sheet.** *Game.* Compare all six stats with food up, out of a party. The calculator matches one Xivgear set and two Etro sets exactly.
+- [ ] **HIGH:** **My stats in FRU match PPDP's.** *Game.* How PPDP lowers gear to item level 735 comes from Xivgear, and every damage number in FRU depends on it. The rules are in [game-formulas.md](game-formulas.md#item-level-sync).
+  1. In PPDP, build the set I'm really wearing, with my clan and food.
   2. Open Futures Rewritten in PPDP, then open the set. The totals at the bottom are the lowered ones.
   3. In game, go into FRU with item level sync on, eat the food, and compare every stat before anyone else joins. The party bonus raises Strength, so with others in the party compare the substats and weapon damage only.
   4. If something is off, note the item level of each piece. One piece at a time is easiest to compare.
-- [x] **Food and potions aren't lowered in a synced fight.** Confirmed by the user, 30 December 2026.
-- [x] **A synced relic keeps your chosen stats, each cut to the limit like on any other item.** Confirmed by the user, 30 December 2026.
+- [x] **Food and potions aren't lowered in a synced fight.** I confirmed this, 30 December 2026.
+- [x] **A synced relic keeps your chosen stats, each cut to the limit like on any other item.** I confirmed this, 30 December 2026.
 
 These are the totals for the main FRU preset of each job, with food and without the party bonus:
 
@@ -132,23 +148,23 @@ These are the totals for the main FRU preset of each job, with food and without 
 ## Timing
 
 - [ ] **Animation lock of 600ms** for every Dark Knight action. *Log.*
-- [ ] **Your real ping.** The default is 100ms and can be changed in the side menu. *Game.*
+- [ ] **My real ping.** The default is 100ms and can be changed in the side menu. *Game.*
 - [ ] **Hit delays never measured, using 600ms:** Unleash, Stalwart Soul, Quietus, Impalement, Flood of Shadow, Abyssal Drain. *Log.*
 - [ ] **Unmend's delay** of about 1000ms. *Log.*
 - [ ] **HIGH:** **Combo timeout of 30s.** *Game.*
-- [ ] **HIGH:** **Same oGCD twice in a row** when its recast is 1.50s or less and the GCD is 2.40s or slower. *Game.* A rule we agreed on, not a game value.
+- [ ] **HIGH:** **Same oGCD twice in a row** when its recast is 1.50s or less and the GCD is 2.40s or slower. *Game.* A rule I set, not a game value.
 - [ ] **MP comes every 3s from the start.** In game it depends on the server tick, so it can be up to 3s out. *Can't be planned exactly.*
 - [ ] **Salted Earth's first timed tick at 1.5s.** Random in game, so this is the middle. *Can't be planned exactly.*
 - [ ] **Black Mage has no passive MP regen.** *Docs, when added.*
 
 ## Ghosting
 
-- [ ] **HIGH:** **A ghosted GCD still continues the combo.** *Game.* We assume yes.
+- [ ] **HIGH:** **A ghosted GCD still continues the combo.** *Game.* Assumed.
 - [ ] **HIGH:** **A ghosted GCD gives no MP, Blood or Blood Weapon bonus, but uses the stack.** *Game.*
 
 ## Buffs and debuffs
 
-- [ ] **HIGH:** **Salted Earth stops at a phase change.** *Log.* The user's rule. In game it is an area on the ground.
+- [ ] **HIGH:** **Salted Earth stops at a phase change.** *Log.* My rule for now. In game it is an area on the ground.
 - [ ] **HIGH:** **Salted Earth placed with no boss up** still hurts the boss when it appears. *Log or game.*
 - [ ] **Every phase counts as a new boss** in UMAD. *Log.*
 - [ ] **The Blackest Night's shield breaks.** Assumed, with a tick box on each use. Dark Arts starts straight away, though it really starts when the shield breaks.
@@ -156,8 +172,8 @@ These are the totals for the main FRU preset of each job, with food and without 
 ## Fights
 
 - [~] **UMAD timings.** *Log.* Cactbot, Thaliak and one kill log agree within a second or two. A second log would settle it.
-- [~] **Phase 2 Kefka leaves at 2:52.5.** *Log.* The old import kept him until 3:32, probably because of one late scripted hit. Import the log again to see if the fix works. If he's at 1 HP he may stay a few seconds longer, which we leave out.
-- [x] **A kill still counts after the final enrage goes off,** as long as the boss can be targeted and someone is alive. Confirmed by the user, 29 December 2026.
+- [~] **Phase 2 Kefka leaves at 2:52.5.** *Log.* The old import kept him until 3:32, probably because of one late scripted hit. I need to import the log again to see if the fix works. If he's at 1 HP he may stay a few seconds longer, which PPDP leaves out.
+- [x] **A kill still counts after the final enrage goes off,** as long as the boss can be targeted and someone is alive. I confirmed this, 29 December 2026.
 - [ ] **Phase 3 bosses die together** if the kill time is 5:01.5 or earlier. In the log Chaos died 3.7s before Exdeath. Past that, Chaos dies at 5:01.5 and only Exdeath is left.
 - [ ] **The gap after an early phase 3 kill stays 4.5s.** *Log.* From one log.
 - [ ] **UMAD phase 3 cleave windows,** the first 3s, then 0:34.7 to 1:57.4 into the phase. *Game.* Can both bosses really be reached for all of it?
@@ -176,15 +192,15 @@ Every kill time is from one log. A second log for each would settle most of this
 
 - [~] **FRU P4 can end from the second Morn Afah (2:42) until the enrage (2:55).** *Game.* Two guides ([NAUR](https://naurffxiv.com/ultimate/fru/guide/p4), [dynamis.gg](https://dynamis.gg/fru/p4/)) say the bosses stop at 1 HP before that. Cactbot and Thaliak agree on the enrage. Thaliak has Pandora 1:17 after it, the same gap as the log.
 - [~] **FRU's intermission: the Ice Veil can be broken until its enrage** (1:07 after P2 ends). *Log.* The log's group needed nearly all of it. The four crystals count as one enemy.
-- [~] **TOP P2: Packet Filter ends when Limitless Synergy finishes, and one boss turns invincible 5s later** (Optimized Passage of Arms). *Log.* The user says about two GCDs of cleave, and those two casts in cactbot are 5.0s apart. After that it counts as one target until both are dead. DoTs and debuffs on the first boss aren't taken off when it dies.
+- [~] **TOP P2: Packet Filter ends when Limitless Synergy finishes, and one boss turns invincible 5s later** (Optimized Passage of Arms). *Log.* From experience it's about two GCDs of cleave, and those two casts in cactbot are 5.0s apart. After that it counts as one target until both are dead. DoTs and debuffs on the first boss aren't taken off when it dies.
 - [ ] **TOP P6: the comets aren't included.** *Log.* Too few hits in the log to be picked up.
 - [~] **DSR P4: the eyes leave 1:14 in.** *Log.* From cactbot, which has the enrage landing 12s later.
 - [~] **DSR P5: the meteors last 8.7s.** *Log.* From the log. Cactbot has them landing after 14.7s, so a slower group gets the boss back up to 6s later.
 - [~] **DSR P7: a kill counts until the third hit of Morn Afah's Edge.** *Docs.* A guide has it killing three players per hit.
-- [~] **TEA P3: the last adds stay as long as they can** (Cruise Chaser 25s, Brute Justice 49s). *Log.* Yours probably die sooner, so there's less cleave than shown.
+- [~] **TEA P3: the last adds stay as long as they can** (Cruise Chaser 25s, Brute Justice 49s). *Log.* They probably die sooner in a real pull, so there's less cleave than shown.
 - [~] **TEA P4: a kill counts until the last player is locked away.** *Log.* From cactbot.
 - [~] **UWU: Ifrit leaves 2:45 in.** *Log.* Cactbot doesn't have it. Icy Veins says 2:45, and another guide's times fit within a few seconds.
-- [ ] **UWU: Ultima's enrage.** *Log.* It depends on the Ultima Aether gauge, not a timer. We assume it starts when she comes back after the third primal, plus 51s. The primals' order is random, and we use the log's.
+- [ ] **UWU: Ultima's enrage.** *Log.* It depends on the Ultima Aether gauge, not a timer. PPDP assumes it starts when she comes back after the third primal, plus 51s. The primals' order is random, and PPDP uses the log's.
 - [ ] **UWU P4: the Magitek Bits can be hit for 12s.** *Log.* From cactbot. A caster limit break usually kills them sooner.
 
 ## Icons
@@ -194,4 +210,4 @@ Every kill time is from one log. A second log for each would settle most of this
 
 ## Not included at all
 
-Potions and buffs from other players. Positionals always count as hit, and random things such as crits are averaged.
+Buffs from other players. Positionals always count as hit, and random things such as crits are averaged.

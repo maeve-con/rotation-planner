@@ -62,6 +62,11 @@ Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datam
 - **Relic weapon (item level 795):** two stats at 447, the item's normal limit, and one at 108. From the [Console Games Wiki](https://ffxiv.consolegameswiki.com/wiki/Phantom_Weapons_Occultum/Quest) and Xivgear's code. Tanks pick from Critical hit, Determination, Tenacity and Skill speed; other roles need their own list in `tools/build-gear.mjs`.
 - **Checked against:** the default Xivgear set, and two crafted sets on Etro ([2.50](https://etro.gg/gearset/85b68c0c-1447-463e-a353-4733f3133b76), [2.46](https://etro.gg/gearset/f2f1ca8b-c427-47d7-b9ef-4ca52d418590)). Every stat matches. Etro shows strength with the 5% party bonus.
 
+## Haste and potions
+
+- **Haste:** work out the GCD with skill speed as usual, take off the haste, then round down to 0.01s. Samurai with Fuka and no extra skill speed: 2.50s becomes 2.17s. Matches Xivgear's 2.14 and 2.08 sets.
+- **Potion:** `strength + min(limit, floor(strength × 10%))`, after the party bonus. Pets use their own strength, without the party bonus.
+
 ## Timing
 
 | Value | Used | Source |

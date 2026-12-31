@@ -11,6 +11,7 @@ import { canUseLogs, hasKey } from "../fflogs";
 import { download, loadAll, readImport, remove, save } from "../storage";
 import { FocusDialog } from "./FocusDialog";
 import { CreditsDialog } from "./CreditsDialog";
+import { JobPicker } from "./JobPicker";
 import { GearDialog } from "./GearDialog";
 import { DeletePlanDialog } from "./DeletePlanDialog";
 import { ForgetKeyDialog, LogDialog } from "./LogDialog";
@@ -354,9 +355,7 @@ export function App() {
           onChange={(e) => edit((p) => ({ ...p, name: e.target.value || " " }))} />
         <button className={dirty ? "primary" : ""} onClick={() => void savePlan(false)} title="Save (Ctrl+S)">{dirty ? "Save" : "Saved"}</button>
         <span className="grow" />
-        <select aria-label="Job" title="The job this plan is for" value={plan.job} onChange={(e) => switchJob(e.target.value)}>
-          {Object.values(JOBS).map((j) => <option key={j.job} value={j.job}>{j.name}</option>)}
-        </select>
+        <JobPicker job={JOB} onPick={switchJob} />
         <button className="gear-name" onClick={() => setDialog({ kind: "gear", rowId: null })} title="Gear used by every row that follows the plan"><small className="roomy">Gear</small>{gearOf(null).name}</button>
         <button className={plan.focus ? "on" : ""} onClick={() => setDialog({ kind: "focus" })} title="Plan only part of the fight">
           <small>Showing</small>{plan.focus ? `${formatTime(plan.focus.startMs)} to ${formatTime(plan.focus.endMs)}` : "Whole fight"}

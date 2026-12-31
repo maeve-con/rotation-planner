@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { JOBS } from "../src/data";
 import fending from "../data/gear/library-fending.json";
+import potions from "../data/potions.json";
+import striking from "../data/gear/library-striking.json";
 import maiming from "../data/gear/library-maiming.json";
 
 it("downloads every icon once, and refuses anything that isn't an image", async () => {
@@ -17,9 +19,9 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   const dir = await mkdtemp(join(tmpdir(), "rp-icons-"));
   const run = () => new Promise<{ code: number; text: string }>((done) => execFile("node", ["tools/fetch-icons.mjs"],
     { env: { ...process.env, XIVAPI_TEST_HOST: `http://127.0.0.1:${(server.address() as { port: number }).port}`, XIVAPI_TEST_OUT: dir } }, (e, o, s) => done({ code: e ? 1 : 0, text: o + s })));
-  const items = [...fending.items, ...maiming.items], of = (j: keyof typeof JOBS) => { const x = JOBS[j]!; return new Set([...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])].map((y) => y.iconId).filter(Boolean)).size; };
+  const items = [...fending.items, ...maiming.items, ...striking.items], of = (j: keyof typeof JOBS) => { const x = JOBS[j]!; return new Set([x, ...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])].filter((y) => !("kind" in y && y.kind === "item") && !("mainStat" in y)).map((y) => y.iconId).filter(Boolean)).size; };
   const count = (weapons: boolean, list: { slot: string; iconId: number }[] = items) => new Set(list.filter((x) => (x.slot === "weapon" || x.slot === "offhand") === weapons).map((x) => x.iconId)).size;
-  const weapons = count(true), armour = count(false, fending.items), all = new Set([...items, ...Object.values(JOBS).flatMap((x) => [...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])])].map((x) => x.iconId).filter(Boolean)).size;
+  const weapons = count(true), armour = count(false, fending.items), food = [fending, maiming, striking].flatMap((l) => l.food), all = new Set([...items, ...food, ...Object.values(potions.potions), ...Object.values(JOBS).flatMap((x) => [x, ...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])])].map((x) => x.iconId).filter(Boolean)).size;
   // Two from before there were folders, and one we don't know.
   await writeFile(join(dir, "3054.png"), png);
   await writeFile(join(dir, `${items[0]!.iconId}.png`), png);
@@ -27,7 +29,9 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   const first = await run();
   expect(first).toMatchObject({ code: 1, text: expect.stringMatching(/Hard Slash: not a PNG/) });
   expect(asked).toContain("/api/asset?path=ui/icon/003000/003051_hr1.tex&format=png");
-  expect((await readdir(dir)).sort()).toEqual(["999999.png", "gear", "job"]);
+  expect((await readdir(dir)).sort()).toEqual(["999999.png", "food", "gear", "items", "job"]);
+  expect(await readdir(join(dir, "food"))).toHaveLength(new Set(food.map((f) => f.iconId)).size);
+  expect(await readdir(join(dir, "items"))).toHaveLength(5);
   expect(await readdir(join(dir, "job", "drk"))).toHaveLength(of("DRK") - 1);
   for (const j of ["WAR", "GNB", "PLD", "DRG"]) expect(await readdir(join(dir, "job", j.toLowerCase()))).toHaveLength(of(j));
   expect(await readdir(join(dir, "gear", "fending"))).toHaveLength(armour);

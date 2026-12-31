@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "job": "PLD",
+ "job": "PLD", "iconId": 62119,
  "name": "Paladin",
  "gearClass": "fending",
  "logName": "Paladin",

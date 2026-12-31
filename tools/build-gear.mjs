@@ -18,7 +18,7 @@ const CAP_COLUMN = { 1: "OneHandWeaponPercent", 13: "TwoHandWeaponPercent", 2: "
  *  The small value isn't in the game's tables. Sources are in docs/formulas.md. */
 const RELIC_SMALL = { 795: { 13: 108, 1: 76, 2: 32 } };
 /** Critical Hit and Determination are always offered. The other two depend on the role. */
-const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"] };
+const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], striking: ["crit", "determination", "directHit", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"] };
 
 const [items, categories, levels, params, materia, actions, foods] = await Promise.all(["Item", "ClassJobCategory", "ItemLevel", "BaseParam", "Materia", "ItemAction", "ItemFood"].map(table));
 /** Which of these jobs can use each category of item. */
@@ -98,7 +98,7 @@ for (const x of items) {
   const bonus = [];
   for (let i = 0; i < 3; i++) if (STATS[f(`BaseParam[${i}]`)] && f(`IsRelative[${i}]`) === "True") bonus.push({ stat: STATS[f(`BaseParam[${i}]`)], percent: +f(`ValueHQ[${i}]`), max: +f(`MaxHQ[${i}]`) });
   if (kind !== "fending" && !bonus.some((b) => b.stat !== "tenacity")) continue;
-  if (bonus.length && !bonus.some((b) => b.stat === "strength")) meals.push({ id: +x("#"), effect: +effect, name: x("Name"), ilvl: +x("LevelItem"), bonus });
+  if (bonus.length && !bonus.some((b) => b.stat === "strength")) meals.push({ id: +x("#"), iconId: +x("Icon"), effect: +effect, name: x("Name"), ilvl: +x("LevelItem"), bonus });
 }
 meals.sort((a, b) => b.ilvl - a.ilvl || a.name.localeCompare(b.name));
 

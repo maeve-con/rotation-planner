@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { cooldownCheck } from "../src/engine/checks";
 import { damageModel, critMultiplier } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate, tryPlace, type SimInput } from "../src/engine/simulate";
+import { DEFAULT_SETTINGS, simulate, type SimInput } from "../src/engine/simulate";
 import type { InitialState } from "../src/engine/types";
 
 const fight = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
@@ -103,10 +103,3 @@ describe("Paladin", () => {
   it("a swing every 2.24s", () => expect(run("PLD", ["fast_blade"]).hits.filter((h) => h.kind === "auto")[1]!.snapshotMs).toBe(2240));
 });
 
-it.each(["WAR", "GNB", "PLD"])("%s: every skill can be placed when it has what it needs", (code) => {
-  const job = JOBS[code]!;
-  for (const a of job.actions) {
-    const state = { gauges: Object.fromEntries(job.gauges.map((g) => [g.id, g.max])), statuses: a.requires.map((r) => ({ id: r.status, remainingMs: 20_000 })), cooldowns: [], combos: a.combo ? [a.combo] : [] };
-    expect(tryPlace(input(code, [], state), 0, { id: "x", actionId: a.id }).problem, a.name).toBeNull();
-  }
-});

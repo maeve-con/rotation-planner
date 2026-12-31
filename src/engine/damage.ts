@@ -20,9 +20,11 @@ export const speedTickMultiplier = (speed: number) => (1000 + fl((130 * (speed -
 export const attackPower = (str: number, mod: number) => (fl((mod * (str - LEVEL.main)) / LEVEL.main) + 100) / 100;
 export const weaponMultiplier = (wd: number, jobMod: number) => fl((LEVEL.main * jobMod) / 1000 + wd) / 100;
 
-/** Recast in ms after skill speed. The game works in hundredths of a second. */
-export const recastWithSpeed = (baseMs: number, speed: number) =>
-  fl(((1000 - fl((130 * (speed - LEVEL.sub)) / LEVEL.div)) * baseMs) / 10_000) * 10;
+/** Recast in ms after skill speed, then haste. The game works in hundredths of a second. */
+export const recastWithSpeed = (baseMs: number, speed: number, hastePct = 0) =>
+  fl((fl(((1000 - fl((130 * (speed - LEVEL.sub)) / LEVEL.div)) * baseMs) / 1000) * (100 - hastePct)) / 1000) * 10;
+/** The usual GCD, with the job's own haste buff up if it has one. */
+export const usualGcdMs = (job: JobData, speed: number) => recastWithSpeed(2500, speed, Math.max(0, ...job.statuses.map((s) => s.haste ?? 0)));
 
 export type HitKind = "direct" | "tick" | "pet" | "auto";
 
@@ -44,14 +46,18 @@ export interface DamageModel {
   strength: number;
 }
 
-export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number): DamageModel {
+/** A potion: this much of your main stat on top, up to a limit. */
+export interface MainStatBoost { percent: number; max: number }
+const boosted = (stat: number, b?: MainStatBoost) => (b ? stat + Math.min(b.max, fl((stat * b.percent) / 100)) : stat);
+
+export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, boost?: MainStatBoost): DamageModel {
   const s = gear.stats;
   const m = job.stats;
-  const strength = fl(s.strength * (1 + partyBonusPct / 100));
+  const strength = boosted(fl(s.strength * (1 + partyBonusPct / 100)), boost);
   const playerBase = fl((LEVEL.main * m.mainStatModifier) / 100) + gear.racialBonus;
   // No party bonus for pets. Without a pet these aren't used.
   const pet = m.pet ?? { jobModifier: m.mainStatModifier, attackPowerModifier: m.attackPowerModifier, raceBonus: gear.racialBonus };
-  const petStrength = s.strength - playerBase + fl((LEVEL.main * pet.jobModifier) / 100) + pet.raceBonus;
+  const petStrength = boosted(s.strength - playerBase + fl((LEVEL.main * pet.jobModifier) / 100) + pet.raceBonus, boost);
 
   const ap = attackPower(strength, m.attackPowerModifier);
   const petAp = attackPower(petStrength, pet.attackPowerModifier);

@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "job": "WAR",
+ "job": "WAR", "iconId": 62121,
  "name": "Warrior",
  "gearClass": "fending",
  "logName": "Warrior",

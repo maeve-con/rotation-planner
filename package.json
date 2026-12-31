@@ -13,6 +13,7 @@
     "fetch-fight": "node tools/fetch-fight.mjs",
     "build-fight": "node tools/build-fight.mjs",
     "build-gear": "node tools/build-gear.mjs",
+    "build-potions": "node tools/build-potions.mjs",
     "build-bis": "node tools/build-bis.mjs",
     "check-jobs": "node tools/check-jobs.mjs",
     "check-xivapi": "node tools/check-xivapi.mjs",

@@ -9,5 +9,8 @@ src-tauri/gen/
 .env.*
 *.local
 
+# Personal notes
+TODO.md
+
 # Square Enix's artwork. Each person downloads it with: npm run fetch-icons
 src/assets/icons/**/*.png

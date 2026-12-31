@@ -180,5 +180,187 @@
     }
    }
   }
+ },
+ {
+  "id": "sam-bis-214",
+  "name": "BiS 2.14 relic",
+  "job": "SAM",
+  "sourceUrl": "https://xivgear.app/?page=bis|sam|current",
+  "build": {
+   "clan": "Xaela",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51013,
+     "materia": [],
+     "relic": {
+      "directHit": 108,
+      "crit": 447,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49690,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "body": {
+     "id": 49614,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49692,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49693,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49694,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49639,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49644,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49726,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49731,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49654,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "sam-bis-208",
+  "name": "BiS 2.08 relic",
+  "job": "SAM",
+  "sourceUrl": "https://xivgear.app/?page=bis|sam|current",
+  "build": {
+   "clan": "Xaela",
+   "food": 49239,
+   "items": {
+    "weapon": {
+     "id": 51013,
+     "materia": [],
+     "relic": {
+      "directHit": 108,
+      "crit": 447,
+      "skillSpeed": 447
+     }
+    },
+    "head": {
+     "id": 49613,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49614,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "hands": {
+     "id": 49692,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49693,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49617,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49639,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49644,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "wrists": {
+     "id": 49726,
+     "materia": [
+      41773,
+      41781
+     ]
+    },
+    "ringLeft": {
+     "id": 49654,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringRight": {
+     "id": 49731,
+     "materia": [
+      41772,
+      41781
+     ]
+    }
+   }
+  }
  }
 ]

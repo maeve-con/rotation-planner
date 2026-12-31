@@ -418,7 +418,7 @@ describe("whole rotation", () => {
 describe("job data", () => {
   it("every buff and debuff we draw has its own colour", () => {
     for (const j of Object.values(JOBS)) {
-      const colours = j.statuses.filter((s) => !s.quiet && (s.color || s.damageMultiplier || s.debuff || s.readyFor || j.actions.some((a) => a.requires.some((q) => q.status === s.id)))).map((s) => s.color);
+      const colours = j.statuses.filter((s) => !s.quiet && (s.color || s.damageMultiplier || s.mainStat || s.debuff || s.readyFor || j.actions.some((a) => a.requires.some((q) => q.status === s.id)))).map((s) => s.color);
       colours.forEach((c) => expect(c).toMatch(/^#[0-9a-f]{6}$/));
       j.statuses.filter((s) => s.color).forEach((s) => expect(s.iconId, s.id).toBeGreaterThan(0));
       j.actions.forEach((a) => a.summon && colours.push(a.summon.color));
@@ -430,7 +430,7 @@ describe("job data", () => {
     expect(ids.size).toBe(job.actions.length);
     expect(new Set(job.actions.map((a) => a.short)).size, "short names").toBe(job.actions.length);
     expect(DEFAULT_GEAR.some((x) => x.job === job.job)).toBe(true);
-    job.statuses.forEach((s) => { s.readyFor?.forEach((id) => expect(ids).toContain(id)); Object.keys(s.raisesMax ?? {}).forEach((x) => expect(g).toContain(x)); [s.excludes, s.endsWith, s.others].forEach((x) => x && expect(st).toContain(x)); });
+    job.statuses.forEach((s) => { s.readyFor?.forEach((id) => expect(ids).toContain(id)); Object.keys(s.raisesMax ?? {}).forEach((x) => expect(g).toContain(x)); [...[s.excludes].flat(), s.endsWith, s.others].forEach((x) => x && expect(st).toContain(x)); });
     for (const a of job.actions) {
       [a.combo, ...(a.comboAlso ?? [])].forEach((x) => x && expect(ids).toContain(x));
       if (a.replaces) expect(ids).toContain(a.replaces);
