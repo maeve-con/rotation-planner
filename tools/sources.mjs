@@ -43,7 +43,10 @@ export async function keep(source, text) {
   await writeFile(source.file, text);
   // One at a time: several downloads can finish together.
   await (noting = noting.then(async () => {
-    const all = { ...(await versions()), [source.id]: hash(text) };
+    const old = await versions();
+    // Left alone when nothing changed. Rewriting it would show up in git on Windows, because of the line endings.
+    if (old[source.id] === hash(text)) return;
+    const all = { ...old, [source.id]: hash(text) };
     await mkdir(dirname(VERSIONS), { recursive: true });
     await writeFile(VERSIONS, JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b))), null, 1) + "\n");
   }));
