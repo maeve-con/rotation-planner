@@ -6,7 +6,7 @@ import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
-import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, reducer, removeRow, removeSteps } from "../state";
+import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, reducer, removeRow, removeSteps, rollProcs } from "../state";
 import { canUseLogs, hasKey } from "../fflogs";
 import { download, loadAll, readImport, remove, save } from "../storage";
 import { FocusDialog } from "./FocusDialog";
@@ -19,6 +19,8 @@ import { Inspector } from "./Inspector";
 import { Icon } from "./Icon";
 import { ContextMenu } from "./ContextMenu";
 import { KillTimes } from "./KillTimes";
+import { Luck } from "./Luck";
+import { SpreadDialog } from "./SpreadDialog";
 import { LockIcon } from "./LockIcon";
 import { SideMenu } from "./SideMenu";
 import { ZoomControl } from "./ZoomControl";
@@ -29,7 +31,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -114,8 +116,8 @@ export function App() {
   const syncTo = syncLevel(GEAR_LIBRARY[JOB.job]!, fight);
   const inFight = useCallback((g: GearSet) => syncedSet(GEAR_LIBRARY[JOB.job]!, JOB, g, syncTo), [JOB, syncTo]);
   const inputOf = useCallback((r: Row): SimInput => ({
-    job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings,
-  }), [JOB, fight, gearOf, inFight, plan.focus, settings]);
+    job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings, procs: plan.procRates,
+  }), [JOB, fight, gearOf, inFight, plan.focus, plan.procRates, settings]);
   const sims = useMemo(() => plan.rows.map((r) => simulate(inputOf(r))), [plan.rows, inputOf]);
   // Every row is measured up to the same moment: the end of the longest one.
   const untilMs = Math.max(...sims.map((s) => s.lastActionEndMs));
@@ -361,6 +363,9 @@ export function App() {
           <small>Showing</small>{plan.focus ? `${formatTime(plan.focus.startMs)} to ${formatTime(plan.focus.endMs)}` : "Whole fight"}
         </button>
         <KillTimes fight={fullFight} times={plan.killTimes ?? {}} onSet={(phase, ms) => edit((p) => setKillTime(p, fullFight, phase, ms))} />
+        <Luck job={JOB} rates={plan.procRates ?? {}} sim={sims[rowIndex]!} row={row} crit={inFight(gearOf(row.gearSetId)).stats.crit}
+          onRate={(id, v) => edit((p) => { const rates = { ...p.procRates }; if (v === undefined) delete rates[id]; else rates[id] = v; return { ...p, procRates: Object.keys(rates).length ? rates : undefined }; })}
+          onRoll={(roll) => edit(rollProcs(row.id, sims[rowIndex]!, roll))} />
         <ZoomControl zoom={zoom} onZoom={setZoom} />
         <span className="group">
           <button className="icon" onClick={() => dispatch({ do: "undo" })} disabled={!h.past.length} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
@@ -380,6 +385,7 @@ export function App() {
             onLaneMenu={(r, spot, x, y) => { setSel({ rowId: r.id, ids: new Set(), caret: spot.index }); setMenu({ x, y, spot: { rowId: r.id, ...spot } }); }}
             onPutAt={putAt}
             onGear={(r) => setDialog({ kind: "gear", rowId: r.id })}
+            onSpread={(r) => setDialog({ kind: "spread", rowId: r.id })}
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={(r) => (plan.rows.length < MAX_ROWS ? edit(addRow(r)) : say(`A plan can have ${MAX_ROWS} rows`))}
@@ -430,6 +436,7 @@ export function App() {
         </div>
       )}
       {dialog?.kind === "log" && <LogDialog job={JOB.logName} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}
       {dialog?.kind === "delete-plan" && <DeletePlanDialog plan={dialog.plan} open={dialog.plan.id === plan.id} onClose={() => setDialog(null)} onDelete={() => void deletePlan(dialog.plan)} />}

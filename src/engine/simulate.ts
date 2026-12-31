@@ -1,6 +1,6 @@
 // Turns an ordered list of steps into times, resources, hits and totals.
 // Pure: same input, same output. No UI, storage or network code belongs here.
-import { bothHastes, critRate as baseCritRate, damageModel, fl, recastWithSpeed, type HitKind, type HitRules } from "./damage";
+import { bothHastes, critRate as baseCritRate, damageModel, fl, recastWithSpeed, type HitKind, type HitRules, type Roll } from "./damage";
 import type { ActionDef, Fight, GearSet, InitialState, JobData, Step } from "./types";
 
 export interface Settings {
@@ -19,6 +19,8 @@ export interface SimInput {
   /** null = the whole fight. */
   focus: { startMs: number; endMs: number; initialState: InitialState } | null;
   settings: Settings;
+  /** How often each kind of proc happens, in percent, instead of the usual. */
+  procs?: Record<string, number>;
 }
 
 /**
@@ -63,6 +65,8 @@ export interface StepResult {
   /** Most enemies this could hurt when it lands. For a DoT, the best of its ticks. */
   maxTargets: number;
   after: StateSnapshot;
+  /** The skill has a chance to do something, and how likely that really is (0 to 1). */
+  chance?: { id: string; p: number };
 }
 
 export interface Hit {
@@ -75,7 +79,12 @@ export interface Hit {
   potency: number;
   damage: number;
   ghosted: boolean;
+  /** What luck can change. `each`: every enemy hit, as a share of the plain damage. They crit separately. */
+  roll: Roll & { each: number[] };
 }
+
+/** A chance the plan relies on. `p`: how likely it really is. `got`: how many the plan counts on. */
+export interface Chance { id: string; p: number; tries: number; got: number }
 
 export interface SimResult {
   steps: StepResult[];
@@ -89,6 +98,7 @@ export interface SimResult {
   /** Each use of a pet, with what it does when. */
   pets: PetWindow[];
   skillSpeed: number;
+  chances: Chance[];
   /** Times when a skill took time off another cooldown. */
   cuts: { key: string; atMs: number; ms: number }[];
   /**
@@ -233,6 +243,7 @@ interface Cooldown { charges: number; max: number; recastMs: number; rechargeAt:
 
 export function simulate(input: SimInput): SimResult {
   const { job, fight, gear, settings, focus } = input;
+  const chances: Chance[] = [];
   const windowStartMs = focus?.startMs ?? 0;
   const windowEndMs = Math.min(focus?.endMs ?? fight.durationMs, fight.durationMs);
   const actions = new Map(job.actions.map((a) => [a.id, a]));
@@ -378,17 +389,18 @@ export function simulate(input: SimInput): SimResult {
     const most = Math.max(1, enemiesAt(fight, h.impactMs));
     if (h.kind === "direct" && !ghosted) attacks.push(h.impactMs);
     if (h.stepId) maxTargets.set(h.stepId, Math.max(most, maxTargets.get(h.stepId) ?? 1));
-    const rest = (Math.min(targets, most) - 1) * (1 - falloff);
+    const others = Math.min(targets, most) - 1;
     late.push(() => {
       // Ticks a newer use of the same DoT took the place of never happen.
       if (h.dot && h.impactMs >= h.dot.replacedMs) return;
       // Every enemy hit, each with its own debuffs.
-      const spread = buffsAt(h.snapshotMs, h.ignore, h.onOther ? "others" : "main") + (rest ? rest * buffsAt(h.snapshotMs, h.ignore, "others") : 0), critRate = critRateAt(h.snapshotMs, h.ignore);
+      const each = [buffsAt(h.snapshotMs, h.ignore, h.onOther ? "others" : "main"), ...(others ? Array<number>(others).fill((1 - falloff) * buffsAt(h.snapshotMs, h.ignore, "others")) : [])];
+      const spread = each.reduce((n, x) => n + x, 0), critRate = critRateAt(h.snapshotMs, h.ignore);
       const plain = model.hit(potency, h.kind), now = boostedAt(h.snapshotMs) ? potted! : model;
       const damage = critRate || h.rules || now !== model ? now.hit(potency, h.kind, { ...h.rules, critRate }) : plain;
       hits.push({
         stepId: h.stepId, name: h.name, kind: h.kind, snapshotMs: h.snapshotMs, impactMs: h.impactMs,
-        potency: potency * spread * (damage / plain), damage: damage * spread, ghosted,
+        potency: potency * spread * (damage / plain), damage: damage * spread, ghosted, roll: { ...now.roll(potency, h.kind, { ...h.rules, critRate }), each },
       });
     });
   };
@@ -597,7 +609,14 @@ export function simulate(input: SimInput): SimResult {
 
     const sureCrit = !!surge || !!a.sureCrit || (!!form?.sureCrit && inForm);
     // On average: the chance of a critical hit is how much of one you get.
-    if (job.critGauge && !a.noCritGauge && a.category === "weaponskill" && a.potency && lands) pending.push({ at: impactMs, gauge: job.critGauge, amount: sure || sureCrit ? 1 : Math.min(1, baseCritRate(gear.stats.crit) + critRateAt(snapshotMs)), warnings });
+    let chance: StepResult["chance"];
+    if (job.critGauge && !a.noCritGauge && a.category === "weaponskill" && a.potency && lands) {
+      const { gauge, chance: id } = job.critGauge, extra = critRateAt(snapshotMs);
+      const p = sure || sureCrit ? 1 : Math.min(1, baseCritRate(gear.stats.crit) + extra), rate = input.procs?.[id];
+      const amount = p === 1 ? 1 : step.proc !== undefined ? Number(step.proc) : rate !== undefined ? Math.min(1, rate / 100 + extra) : p;
+      if (p < 1) { chance = { id, p }; chances.push({ id, p, tries: 1, got: amount }); }
+      pending.push({ at: impactMs, gauge, amount, warnings });
+    }
     if (a.potency) {
       addHit({ stepId: step.id, name: a.name, kind: "direct", snapshotMs, impactMs, onOther, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, (variant?.potency ?? fullPotency(a)) + extraPotency, step.targets, a.falloff);
     }
@@ -662,7 +681,11 @@ export function simulate(input: SimInput): SimResult {
           if (active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
           for (const f of job.forms.all) { const s = active(f, t); if (s) spend(s, s.stacks, t); }
         }
-        if (def?.partyGauge && settings.partyBonusPct > 0) for (let i = 1; i * 1000 <= lasts; i++) if (targetsAt(fight, t + i * 1000)) pending.push({ at: t + i * 1000, gauge: def.partyGauge.gauge, amount: def.partyGauge.perSecond, warnings: [] });
+        if (def?.partyGauge && settings.partyBonusPct > 0) for (let i = 1; i * 1000 <= lasts; i++) if (targetsAt(fight, t + i * 1000) && t + i * 1000 < windowEndMs) {
+          const { gauge, chance: id, triesPerSecond: tries } = def.partyGauge, p = job.chances!.find((c) => c.id === id)!.percent! / 100, amount = (tries * (input.procs?.[id] ?? p * 100)) / 100;
+          pending.push({ at: t + i * 1000, gauge, amount, warnings: [] });
+          chances.push({ id, p, tries, got: amount });
+        }
         if (def?.endsOnOtherGcds && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
         if (!def?.others || !onOther) grant(e.status, def?.debuff ? done : t, lasts, e.stacks ?? 1, e.extendToMaxMs);
         if (def?.others && (onOther || enemiesHit > 1)) grant(def.others, t, lasts, 1, e.extendToMaxMs);
@@ -682,7 +705,7 @@ export function simulate(input: SimInput): SimResult {
     else if (base.heldMs > 0 && t > gcdReady) seenGcd = false;
     now = t + lock;
     lastActionEndMs = Math.max(lastActionEndMs, Math.min(windowEndMs, Math.max(now, isGcd ? gcdReady : 0)));
-    results.push({ ...base, pressMs: t, freeMs: now, recastMs, clipMs, targetWaitMs, problem: null, inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t) });
+    results.push({ ...base, pressMs: t, freeMs: now, recastMs, clipMs, targetWaitMs, problem: null, inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t), ...(chance ? { chance } : {}) });
   }
   // Pets last, because they wait for your hits.
   summons.forEach((f) => f());
@@ -704,8 +727,12 @@ export function simulate(input: SimInput): SimResult {
     const b = { id, startMs: span.startMs, endMs, ...(used && !statusDefs.get(id)?.damageMultiplier && !statusDefs.get(id)?.maxStacks ? { usedMs: used.pressMs } : {}) };
     return statusDefs.get(id)?.debuff ? { ...b, away: downtimes(fight, b.startMs, b.endMs) } : b;
   });
-  return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, pets, cuts, skillSpeed: gear.stats.skillSpeed };
+  return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
 }
+
+const countedHits = (sim: SimResult, end: number) => sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
+/** Everything that counts for DPS up to a moment. */
+export const landedHits = (sim: SimResult, untilMs: number) => countedHits(sim, Math.min(untilMs, sim.windowEndMs)).filter((h) => !h.ghosted);
 
 /**
  * Totals up to a moment. Give every row the same moment, or the comparison is unfair.
@@ -717,8 +744,7 @@ export function simulate(input: SimInput): SimResult {
 export function totals(sim: SimResult, fight: Fight, untilMs: number): Totals {
   const end = Math.min(untilMs, sim.windowEndMs);
   const spanMs = Math.max(1, end - sim.windowStartMs);
-  const counted = sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
-  const landed = counted.filter((h) => !h.ghosted);
+  const counted = countedHits(sim, end), landed = landedHits(sim, end);
   // Auto-attacks count for DPS but not potency, because the player doesn't plan them.
   const planned = landed.filter((h) => h.kind !== "auto");
   const ghosts = counted.filter((h) => h.ghosted && h.kind === "direct");

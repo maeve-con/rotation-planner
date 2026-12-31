@@ -58,6 +58,11 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
               <label><input type="checkbox" checked={!!step.otherEnemy} onChange={(e) => onChange({ otherEnemy: e.target.checked || undefined })} />On the other enemy</label>
             )}
             {(step.breaksCombo || (result.problem?.code === "combo" && result.problem.canBreak)) && <label><input type="checkbox" checked={!!step.breaksCombo} onChange={(e) => onChange({ breaksCombo: e.target.checked || undefined })} />Allow it to break the combo</label>}
+            {result.chance && (
+              <label title={`Happens ${(result.chance.p * 100).toFixed(1)}% of the time`}>{job.chances!.find((c) => c.id === result.chance!.id)!.on}
+                <select value={step.proc === undefined ? "" : String(step.proc)} onChange={(e) => onChange({ proc: e.target.value ? e.target.value === "true" : undefined })}><option value="">On average</option><option value="true">Yes</option><option value="false">No</option></select>
+              </label>
+            )}
             <button onClick={onDelete}>Remove</button>
           </>
         ) : count > 1 ? (

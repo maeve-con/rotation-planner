@@ -40,7 +40,7 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 | Who | What for | Licence |
 |---|---|---|
 | [AkhMorning](https://www.akhmorning.com/allagan-studies/) | Stat and damage formulas |  |
-| [Ama's Combat Sim](https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source) | Checking formulas, skills and damage delays | Apache License 2.0 |
+| [Ama's Combat Sim](https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source) | Checking formulas, skills and damage delays, and the idea of showing a spread of DPS | Apache License 2.0 |
 | [Character Panel Refined](https://github.com/Kouzukii/ffxiv-characterstatus-refined) | Checking stat formulas |  |
 | [Final Fantasy Wiki](https://finalfantasy.fandom.com/wiki/Final_Fantasy_XIV_attributes) | Checking stat formulas |  |
 

@@ -21,7 +21,7 @@
   ] },
   { "title": "Damage formulas", "items": [
     { "name": "AkhMorning", "url": "https://www.akhmorning.com/allagan-studies/", "for": "Stat and damage formulas" },
-    { "name": "Ama's Combat Sim", "url": "https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source", "for": "Checking formulas, skills and damage delays", "licence": "Apache License 2.0" },
+    { "name": "Ama's Combat Sim", "url": "https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source", "for": "Checking formulas, skills and damage delays, and the idea of showing a spread of DPS", "licence": "Apache License 2.0" },
     { "name": "Character Panel Refined", "url": "https://github.com/Kouzukii/ffxiv-characterstatus-refined", "for": "Checking stat formulas" },
     { "name": "Final Fantasy Wiki", "url": "https://finalfantasy.fandom.com/wiki/Final_Fantasy_XIV_attributes", "for": "Checking stat formulas" }
   ] },

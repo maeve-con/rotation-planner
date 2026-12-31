@@ -42,9 +42,12 @@ export function critFactor(crit: number, { sureCrit, critRate: extra = 0 }: HitR
   return sureCrit ? m * (fl((1 + (m - 1) * extra) * 1000) / 1000) : 1 + Math.min(1, critRate(crit) + extra) * (m - 1);
 }
 
+export interface Roll { base: number; crit: [chance: number, times: number]; direct: [chance: number, times: number] }
 export interface DamageModel {
   /** Average damage of one hit, before buffs such as Darkside. */
   hit(potency: number, kind: HitKind, how?: HitRules): number;
+  /** The same hit before luck: its plain damage, then the chance and strength of a critical and a direct hit. */
+  roll(potency: number, kind: HitKind, how?: HitRules): Roll;
   strength: number;
 }
 
@@ -73,15 +76,25 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
   const speed = speedTickMultiplier(s.skillSpeed);
   const directAverage = 1 + directHitRate(s.directHit) * (DIRECT_HIT_MULTIPLIER - 1);
 
+  const direct = directHitRate(s.directHit);
   return {
     strength,
-    hit(potency, kind, how = {}) {
-      const power = kind === "pet" ? petAp : ap;
-      const weapon = kind === "pet" ? petWd : kind === "auto" ? autoWd : wd;
-      let d = fl(fl(fl(fl(potency * power) * (how.sureDirect ? sureDet : det)) * ten) * weapon);
-      if (kind === "tick" || kind === "auto") d = fl(d * speed);
-      if (potency < 100) d += 1;
-      return d * critFactor(s.crit, how) * (how.sureDirect ? DIRECT_HIT_MULTIPLIER : directAverage);
+    roll(potency, kind, how = {}) {
+      return {
+        base: plain(potency, kind, how),
+        crit: how.sureCrit ? [1, critFactor(s.crit, how)] : [Math.min(1, critRate(s.crit) + (how.critRate ?? 0)), critMultiplier(s.crit)],
+        direct: [how.sureDirect ? 1 : direct, DIRECT_HIT_MULTIPLIER],
+      };
     },
+    hit: (potency, kind, how = {}) => plain(potency, kind, how) * critFactor(s.crit, how) * (how.sureDirect ? DIRECT_HIT_MULTIPLIER : directAverage),
   };
+  /** Average damage without critical or direct hits. */
+  function plain(potency: number, kind: HitKind, how: HitRules) {
+    const power = kind === "pet" ? petAp : ap;
+    const weapon = kind === "pet" ? petWd : kind === "auto" ? autoWd : wd;
+    let d = fl(fl(fl(fl(potency * power) * (how.sureDirect ? sureDet : det)) * ten) * weapon);
+    if (kind === "tick" || kind === "auto") d = fl(d * speed);
+    if (potency < 100) d += 1;
+    return d;
+  }
 }

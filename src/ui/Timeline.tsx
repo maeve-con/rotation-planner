@@ -35,7 +35,7 @@ interface Props {
   /** Right-click on an empty part of a row. `free`: far enough from other actions to stand alone. */
   onLaneMenu: (r: Row, spot: { index: number; ms: number; free: boolean }, x: number, y: number) => void;
   onMove: (r: Row, ids: Set<string>, index: number) => void;
-  onGear: (r: Row) => void;
+  onGear: (r: Row) => void; onSpread: (r: Row) => void;
   onRename: (r: Row, label: string) => void;
   onPrepull: (r: Row, ms: number) => void;
   onDuplicate: (r: Row) => void;
@@ -258,7 +258,7 @@ export function Timeline(p: Props) {
                 <button className="icon small" title={plan.rows.length > 1 ? "Remove this row" : "Clear this row"} aria-label={`Remove ${r.label}`} onClick={() => p.onRemoveRow(r)}><Icon name="close" /></button>
               </div>
               <div className="stats">
-                <b title="Estimated damage per second">{Math.round(sum.dps).toLocaleString()}<small>DPS</small></b>
+                <button disabled={!r.steps.length} onClick={() => p.onSpread(r)} aria-label={`${Math.round(sum.dps).toLocaleString()} DPS. Show how much luck changes it`} title="Estimated damage per second. Click to see how much luck changes it"><b>{Math.round(sum.dps).toLocaleString()}<small>DPS</small></b></button>
                 {delta !== null && <em className={delta >= 0 ? "up" : "down"} title={`Compared with ${plan.rows[0]!.label}`}>{delta >= 0 ? "+" : ""}{delta.toFixed(2)}%</em>}
               </div>
               <div className="sub-stats"><span><b>{sum.pps.toFixed(1)}</b> PPS</span><span><b>{Math.round(sum.potency).toLocaleString()}</b> potency</span></div>

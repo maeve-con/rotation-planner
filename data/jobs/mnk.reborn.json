@@ -113,7 +113,8 @@
    },
    "partyGauge": {
     "gauge": "chakra",
-    "perSecond": 0.56
+    "chance": "party_chakra",
+    "triesPerSecond": 2.8
    }
   },
   {
@@ -181,7 +182,22 @@
   "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
  },
  "haste": 20,
- "critGauge": "chakra",
+ "critGauge": {
+  "gauge": "chakra",
+  "chance": "crit_chakra"
+ },
+ "chances": [
+  {
+   "id": "crit_chakra",
+   "name": "Chakra from your own critical hits",
+   "on": "Opens a chakra"
+  },
+  {
+   "id": "party_chakra",
+   "name": "Chakra from your party in Brotherhood",
+   "percent": 20
+  }
+ ],
  "forms": {
   "all": [
    "opo_opo_form",

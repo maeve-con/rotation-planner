@@ -84,6 +84,8 @@ export const StepSchema = z.object({
   breaksCombo: z.boolean().optional(),
   /** Used on the second enemy instead of the main one, to put a debuff such as Death's Design on it. Ignored while only one can be hurt. */
   otherEnemy: z.boolean().optional(),
+  /** Decides a chance on this skill: it happens or it doesn't. Missing = the average. */
+  proc: z.boolean().optional(),
 });
 export type Step = z.infer<typeof StepSchema>;
 
@@ -119,6 +121,8 @@ export const PlanSchema = z.object({
   gearSetId: z.string().max(64),
   /** When you expect each phase's boss to die, from the start of that phase. Missing = the fight's usual time. */
   killTimes: z.record(id, z.number().int().min(0).max(7_200_000)).optional(),
+  /** How often each kind of proc happens, in percent. Missing = the usual chance. */
+  procRates: z.record(z.string().max(40), z.number().min(0).max(100)).optional(),
   /** null = the whole fight, from the pull. */
   focus: z.object({ startMs: ms, endMs: ms, initialState: InitialStateSchema }).nullable(),
   rows: z.array(RowSchema).min(1).max(MAX_ROWS),
@@ -277,7 +281,7 @@ export interface StatusDef {
   /** The same, for auto-attacks only. */
   autoHaste?: number;
   /** What the rest of a full party gives you while it's up, on average. Only counted with the party stat bonus on. */
-  partyGauge?: { gauge: string; perSecond: number };
+  partyGauge?: { gauge: string; chance: string; triesPerSecond: number };
   /** Combo skills work without the ones before them. Each combo weaponskill spends a stack. */
   freeCombos?: boolean;
   /** From the game's Status table. For buffs with stacks, the full-stack one: the table's number + stacks - 1. */
@@ -343,7 +347,9 @@ export interface JobData {
   /** Always on, from traits: GCDs, casts and auto-attacks are this many percent shorter. */
   haste?: number;
   /** A critical hit from a weaponskill gives one of this. Counted as an average, so it isn't a whole number. */
-  critGauge?: string;
+  critGauge?: { gauge: string; chance: string };
+  /** What happens by chance, for the Luck menu. `percent`: how often, from the game's text. Missing = your critical hit rate. `on`: how a skill's own choice reads. */
+  chances?: { id: string; name: string; percent?: number; on?: string }[];
   /** Monk. `any` counts as every form, `balance` too, and opens `chakra`, which close when `timer` ends. */
   forms?: { all: string[]; any: string; balance: string; durationMs: number; chakra: string[]; timer: string; timerMs: number; nadi: string[] };
   defaults: { animationLockMs: number; applicationDelayMs: number };

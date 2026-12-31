@@ -81,3 +81,9 @@ export const removeRow = (rowId: string) => (p: Plan): Plan => {
   const rows = p.rows.filter((r) => r.id !== rowId);
   return { ...p, rows: rows.length === 1 && /^Rotation [A-Z?]$/.test(rows[0]!.label) ? [{ ...rows[0]!, label: "Rotation A" }] : rows };
 };
+
+/** Decides every chance in a row at random, like one real pull. Without `roll`, they go back to the average. */
+export const rollProcs = (rowId: string, sim: SimResult, roll: (() => number) | null) => {
+  const chance = new Map(sim.steps.map((s) => [s.stepId, s.chance?.p]));
+  return editRow(rowId, (r) => ({ ...r, steps: r.steps.map((s) => { const p = chance.get(s.id); return p === undefined && s.proc === undefined ? s : { ...s, proc: roll && p !== undefined ? roll() < p : undefined }; }) }));
+};
