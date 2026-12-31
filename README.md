@@ -1,6 +1,6 @@
 # PPDP (PuPu Damage Planner)
 
-A desktop app for planning FFXIV damage rotations against a fight timeline, and comparing up to four side by side. Jobs so far: the four tanks, Dragoon, Reaper and Samurai. Fights: all seven Ultimates, though only UMAD and FRU have the right skills and gear level yet.
+A desktop app for planning FFXIV damage rotations against a fight timeline, and comparing up to four side by side. Jobs so far: the four tanks, Dragoon, Reaper, Samurai and Monk. Fights: all seven Ultimates, though only UMAD and FRU have the right skills and gear level yet.
 
 ## Run it
 

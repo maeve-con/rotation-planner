@@ -4,7 +4,7 @@ Last updated: 30 December 2026. Version 0.1.0, first prototype.
 
 ## Works
 
-- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper and Samurai at level 100. Every skill matches the game's own data (`npm run check-jobs`). That data matches XIVAPI too, checked 30 December 2026 on patch 7.58: 189 skills, 112 traits, 790 items, food, potions and the item level limits
+- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai and Monk at level 100. Every skill matches the game's own data (`npm run check-jobs`). That data matches XIVAPI too, checked 30 December 2026 on patch 7.58: 189 skills, 112 traits, 790 items, food, potions and the item level limits
 - Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB
 - Engine: GCDs, weaving, clipping, cooldowns, charges, combos, MP and Blood, buffs, Living Shadow, Salted Earth, casts, downtime, ghosting
 - Timeline with up to 4 rows, drag and drop, copy and paste, undo, zoom
@@ -109,3 +109,5 @@ See [to-verify.md](to-verify.md).
 | 30 Dec 2026 | Every job gets one potion, the newest for its main stat, made from the game's tables. `npm run sync -- --apply` picks up a new grade |
 | 30 Dec 2026 | All jobs come before older, synced fights |
 | 30 Dec 2026 | Checks that hold for every job live in `tests/jobs.test.ts`, so a new job is covered by itself |
+| 31 Dec 2026 | Things that happen by chance, such as Monk's chakra, are planned as averages |
+| 31 Dec 2026 | All jobs come first, then one pass in game to check every job's unsure rules |

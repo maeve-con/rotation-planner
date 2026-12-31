@@ -86,6 +86,21 @@ For when their jobs are added.
 - [ ] **HIGH:** **Shifu's own GCD isn't shortened by the Fuka it grants.** *Game.* The next one is. Assumed, because a GCD's length is set when you press it.
 - [~] **Ogi Namikiri's cast is 1.3s.** *Game.* Both simulators say so. The game's table says 1.8s, and the trait that shortens casts only names iaijutsu.
 
+## Monk
+
+- [ ] **HIGH:** **Chakra from critical hits is an average.** *Can't be planned exactly.* Each weaponskill adds my critical hit rate, about 0.3, and a sure critical hit adds 1. In a real pull The Forbidden Chakra comes a bit sooner or later than planned.
+- [ ] **HIGH:** **The party gives about 11 chakra during Brotherhood.** *Log.* Worked out as 7 players with a 20% chance every 2.5s. Only counted with the 5% party bonus on. Xivgear uses the same idea.
+- [ ] **HIGH:** **Chakra above 5 when Brotherhood ends are lost.** *Game.* Assumed.
+- [~] **HIGH:** **The form after Perfect Balance.** *Game.* PPDP goes by the skill text: Leaping Opo as the third skill leaves me in raptor form. Xivgear leaves no form at all. Test: use three skills with Perfect Balance, no blitz, and look at the form.
+- [~] **HIGH:** **Perfect Balance uses up a Formless Fist that's already up.** *Game.* It goes with the first skill. Xivgear does the same, but the game's text doesn't say.
+- [~] **HIGH:** **Beast Chakra last 20s after the last one opened.** *Game.* The Balance gives 20s to use the blitz. That each new chakra restarts the timer is assumed.
+- [ ] **HIGH:** **Wind's Reply and Six-sided Star don't change the form or use Formless Fist.** *Game.* The game's text doesn't mention forms for either.
+- [~] **HIGH:** **Riddle of Fire lasts about 20.7s.** *Log.* Xivgear uses 20.7s and Ama's sim 20.72s. The game says 20s.
+- [ ] **Riddle of Wind lasts 15s.** *Log.* Ama's sim measured 15.78s. It only affects auto-attacks.
+- [ ] **HIGH:** **Demolish with a Coeurl's Fury left wastes one.** *Game.* The limits of 1, 1 and 2 stacks come from Xivgear.
+- [ ] **HIGH:** **Hitting several enemies still gives at most 1 chakra per skill.** *Game.* Assumed.
+- [ ] **Hit delays** are all from Ama's sim. *Log.*
+
 ## Potions
 
 - [ ] **The 10% includes the party bonus.** *Game.* Only matters in a synced fight, where Strength is low enough for the 10% to be under the limit. From Xivgear. In FRU a potion then gives about 519 instead of 494.

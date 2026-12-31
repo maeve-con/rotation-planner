@@ -56,6 +56,18 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Starting Enshroud** removes Perfectio Parata, so a saved Perfectio is lost. *Game text (Enhanced Enshroud trait)*
 - **During Enshroud** only its own GCDs, Shadow of Death, Whorl of Death and Harvest Moon can be used. *User, to be checked*
 
+## Monk
+
+- **Greased Lightning** always makes GCDs, casts and auto-attacks 20% shorter. Riddle of Wind halves the time between auto-attacks on top of that. *Game text. That they multiply is from Xivgear*
+- **Each form skill moves you to the next form:** opo-opo, raptor, coeurl. Raptor and coeurl skills need their form. Opo-opo skills work anywhere, but only get their bonus in their own form. *Game text*
+- **Using an opo-opo skill in another form** counts as breaking a combo, so PPDP only allows it if you say so. *PPDP's rule*
+- **Formless Fist** counts as any form for one skill. Form Shift, Fire's Reply and every blitz give it. *Game text*
+- **Fury** makes the next Leaping Opo, Rising Raptor or Pouncing Coeurl stronger. It has no timer. *Game text*
+- **Perfect Balance** needs combat and no Beast Chakra. Each of its three skills opens a chakra of its own kind. *Game text*
+- **The blitz** depends on the three chakra: all the same is Elixir Burst, all different is Rising Phoenix, two kinds is Celestial Revolution. With both Nadi open it's always Phantom Rush. *Game text*
+- **Chakra** open on every critical hit with a weaponskill, except Six-sided Star. Forbidden Meditation gives 5 before the pull and 1 in combat. *Game text*
+- **Brotherhood** also gives a chakra for each of your weaponskills, and raises the limit to 10. *Game text*
+
 ## Samurai
 
 - **Fuka** makes casts, GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities. *Game text*

@@ -65,6 +65,8 @@ Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datam
 ## Haste and potions
 
 - **Haste:** work out the GCD with skill speed as usual, take off the haste, then round down to 0.01s. Samurai with Fuka and no extra skill speed: 2.50s becomes 2.17s. Matches Xivgear's 2.14 and 2.08 sets.
+- **Two kinds of haste** multiply: Monk's 20% and Riddle of Wind's 50% make auto-attacks 60% shorter. From Xivgear. Monk's GCD matches its 1.94 and 1.93 sets.
+- **Chance-based gauges** count as an average. Monk's chakra go up by the critical hit rate with each weaponskill, and a cost of 5 needs an average of 5.
 - **Potion:** `strength + min(limit, floor(strength × 10%))`, after the party bonus. Pets use their own strength, without the party bonus.
 
 ## Timing
