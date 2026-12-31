@@ -69,6 +69,17 @@ Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datam
 - **Chance-based gauges** count as an average. Monk's chakra go up by the critical hit rate with each weaponskill, and a cost of 5 needs an average of 5.
 - **Potion:** `strength + min(limit, floor(strength × 10%))`, after the party bonus. Pets use their own strength, without the party bonus.
 
+## DPS spread
+
+Click a row's DPS to see it. `src/engine/luck.ts` works it out.
+
+- **What varies:** critical hits, direct hits, and the ±5% on every hit. The skills never change. Each enemy hit rolls on its own.
+- **Method:** each hit has its own small curve. Multiplying their characteristic functions and turning the result back gives the curve of the total. That's exact, so it never changes between looks.
+- **Not Monte Carlo:** rolling the plan thousands of times gives the same curve with some noise, and takes far longer for a full fight. The tests do it once to check the exact one. It would only be needed if the skills changed depending on luck.
+- **Not a normal curve:** that's close for a full fight, but too low at the lucky end for short ones.
+- **Critical hit rate at a DPS:** the average rate among pulls that do that DPS. Guaranteed critical hits aren't counted.
+- **Procs:** the chance of a plan's number of procs is exact too, from the chance of each try.
+
 ## Timing
 
 | Value | Used | Source |

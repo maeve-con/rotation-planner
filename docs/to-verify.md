@@ -108,6 +108,7 @@ For when their jobs are added.
 
 ## Damage formulas
 
+- [ ] **Each enemy hit by an AoE rolls its own critical and direct hit.** *Log.* Only matters for the DPS spread.
 - [ ] **Level 100 dummy test.** *Game.* Use the numbers below.
 - [x] **Weapon part uses 105 for Dark Knight, not 115.** Confirmed 29 December 2026. The game's data says 105, and The Balance's own damage example (Disesteem about 5.1% above Scarlet Delirium) only works out with 105. 115 would give about 3%.
 - [~] **Tank attack value at level 70: 105 or 125?** *Game.* Xivgear and Character Panel Refined say 105. Ama's sim says 125. Test with a synced tank in a level 70 duty. Only matters for UCoB and UWU.

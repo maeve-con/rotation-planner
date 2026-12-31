@@ -13,6 +13,8 @@ Last updated: 30 December 2026. Version 0.1.0, first prototype.
 - Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game. Items and food are listed by item level, then best damage, then most materia slots
 - Focus on a time range or phase, starting with any resources
 - Job, skill, gear and food icons, and tooltips with potency, damage and timing
+- DPS spread: click a row's DPS for a graph of lucky and unlucky pulls, with σ marks, a line to drag, and how often one row beats another
+- Luck menu for jobs with procs (Monk so far): change how often they happen, or roll them once like a real pull
 - MP and Blood graph, buff windows, and Living Shadow's actions on every row
 - Combos fill themselves in, and can only be broken on purpose
 - Cleave windows from the log, with "Enemies hit" capped to match
@@ -111,3 +113,4 @@ See [to-verify.md](to-verify.md).
 | 30 Dec 2026 | Checks that hold for every job live in `tests/jobs.test.ts`, so a new job is covered by itself |
 | 31 Dec 2026 | Things that happen by chance, such as Monk's chakra, are planned as averages |
 | 31 Dec 2026 | All jobs come first, then one pass in game to check every job's unsure rules |
+| 31 Dec 2026 | The DPS spread is calculated exactly, not rolled (Monte Carlo). Luck with critical and direct hits is read off its graph, so the Luck menu is only about procs |
