@@ -27,10 +27,10 @@ describe("potions", () => {
   });
   it("adds 10% of strength, up to the limit", () => {
     const g = gearOf("DRK"), job = JOBS.DRK!, { max } = data.potions.strength;
-    const strength = damageModel(g, job, 5).strength;
-    expect(damageModel(g, job, 5, { percent: 10, max }).strength).toBe(strength + max);
-    const low = { ...g, stats: { ...g.stats, strength: 4946 } }; // synced, as in FRU: 5% party bonus, then 10%
-    expect(damageModel(low, job, 5, { percent: 10, max }).strength).toBe(5193 + 519);
+    const strength = damageModel(g, job, 5).main;
+    expect(damageModel(g, job, 5, { percent: 10, max }).main).toBe(strength + max);
+    const low = { ...g, stats: { ...g.stats, main: 4946 } }; // synced, as in FRU: 5% party bonus, then 10%
+    expect(damageModel(low, job, 5, { percent: 10, max }).main).toBe(5193 + 519);
   });
   it("lasts 30s and comes back after 4:30", () => {
     const r = run("DRK", ["hard_slash", "potion", "syphon_strike", "potion@270", "potion@271.5"]);

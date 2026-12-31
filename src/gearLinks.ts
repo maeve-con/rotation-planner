@@ -3,7 +3,7 @@
 // The reply is checked here before use, like any other outside file.
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { z } from "zod";
-import { CLANS, cleanRelic, fits, SLOTS, socketsOf, type GearLibrary, type Slot, type Substat } from "./engine/gear";
+import { clanName, cleanRelic, fits, SLOTS, socketsOf, type GearLibrary, type Slot, type Substat } from "./engine/gear";
 import type { Build, BuildItem } from "./engine/types";
 
 export const canUseLinks = isTauri();
@@ -81,7 +81,7 @@ function build(lib: GearLibrary, raw: Partial<Record<Slot, BuildItem>>, food: nu
   if (missing.length) notes.push(`Not in PPDP's gear library, so left empty: ${missing.join(", ")}.`);
   if (strange) notes.push(`${strange} materia ${strange > 1 ? "aren't" : "isn't"} in PPDP's library and ${strange > 1 ? "were" : "was"} left out.`);
   if (hasFood && food === null) notes.push("The food isn't in PPDP's library, so none is set.");
-  return { build: { clan: CLANS.some(([n]) => n === clan) ? clan! : fallbackClan, food, items }, notes };
+  return { build: { clan: clanName(clan ?? undefined) ?? fallbackClan, food, items }, notes };
 }
 
 /** A Xivgear link holds either one set or a sheet with many. */

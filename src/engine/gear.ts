@@ -38,16 +38,38 @@ export const bestFirst = <T extends { ilvl: number; name: string }>(list: T[], d
 
 /** effect is the game's number for what the food does. Etro uses it instead of the item number. */
 export interface Food { id: number; iconId: number; effect: number; name: string; ilvl: number; bonus: { stat: Substat; percent: number; max: number }[] }
-/** The most an item can give when it's synced down. caps: per slot, [strength, any substat]. */
+/** The most an item can give when it's synced down. caps: per slot, [main stat, any substat]. */
 export interface SyncCaps { weaponDamage: number; caps: Record<string, number[]> }
 /** One job's part of a gear class. */
 export interface GearLibrary { job: string; gearClass: string; level: number; /** For each item level a fight can sync to. */ sync: Record<string, SyncCaps>; items: GearItem[]; materia: Materia[]; food: Food[] }
 
-/** Strength each clan adds. The same at every level. */
-export const CLANS: [name: string, strength: number][] = [
-  ["Midlander", 2], ["Highlander", 3], ["Wildwood", 0], ["Duskwight", 0], ["Plainsfolk", -1], ["Dunesfolk", -1], ["Seeker of the Sun", 2], ["Keeper of the Moon", -1],
-  ["Sea Wolf", 2], ["Hellsguard", 0], ["Raen", -1], ["Xaela", 3], ["Helions", 3], ["The Lost", 3], ["Rava", 0], ["Veena", -1],
+export type MainStat = "strength" | "dexterity" | "intelligence" | "mind";
+/** By armour, because every job that shares it shares a main stat. */
+export const MAIN_STAT: Record<string, MainStat> = {
+  fending: "strength", maiming: "strength", striking: "strength", scouting: "dexterity", aiming: "dexterity", casting: "intelligence", healing: "mind",
+};
+/** What each clan adds to each main stat. The same at every level. */
+export const CLANS: [name: string, bonus: Record<MainStat, number>][] = [
+  ["Midlander", { strength: 2, dexterity: -1, intelligence: 3, mind: -1 }],
+  ["Highlander", { strength: 3, dexterity: 0, intelligence: -2, mind: 0 }],
+  ["Wildwood", { strength: 0, dexterity: 3, intelligence: 2, mind: -1 }],
+  ["Duskwight", { strength: 0, dexterity: 0, intelligence: 3, mind: 1 }],
+  ["Plainsfolk", { strength: -1, dexterity: 3, intelligence: 2, mind: 0 }],
+  ["Dunesfolk", { strength: -1, dexterity: 1, intelligence: 2, mind: 3 }],
+  ["Seeker of the Sun", { strength: 2, dexterity: 3, intelligence: -1, mind: -1 }],
+  ["Keeper of the Moon", { strength: -1, dexterity: 2, intelligence: 1, mind: 3 }],
+  ["Sea Wolf", { strength: 2, dexterity: -1, intelligence: -2, mind: 1 }],
+  ["Hellsguard", { strength: 0, dexterity: -2, intelligence: 0, mind: 2 }],
+  ["Raen", { strength: -1, dexterity: 2, intelligence: 0, mind: 3 }],
+  ["Xaela", { strength: 3, dexterity: 0, intelligence: 0, mind: -2 }],
+  ["Helions", { strength: 3, dexterity: -3, intelligence: -3, mind: 3 }],
+  ["The Lost", { strength: 3, dexterity: -3, intelligence: -3, mind: 3 }],
+  ["Rava", { strength: 0, dexterity: 3, intelligence: 1, mind: 1 }],
+  ["Veena", { strength: -1, dexterity: 0, intelligence: 3, mind: 2 }],
 ];
+/** Other sites write a few of them differently. */
+export const clanName = (n: string | undefined) => CLANS.find(([c]) => n && c.replace(/s$|s(?= of)/, "").toLowerCase() === n.replace(/s$|s(?= of)/, "").toLowerCase())?.[0];
+export const clanBonus = (clan: string, job: { gearClass: string }) => CLANS.find(([n]) => n === clan)?.[1][MAIN_STAT[job.gearClass]!] ?? 0;
 
 export const usesTenacity = (lib: GearLibrary) => lib.materia.some((m) => m.stat === "tenacity");
 /** Only Paladin has an off-hand. */
@@ -68,7 +90,7 @@ export function itemTotals(lib: GearLibrary, b: BuildItem, syncTo?: number): Ite
   const synced = syncTo !== undefined && item.ilvl > syncTo ? lib.sync[syncTo] : undefined;
   if (synced) {
     const [main, sub] = synced.caps[item.oneHanded ? "oneHanded" : item.slot]!;
-    for (const [k, v] of Object.entries(stats) as [keyof Stats, number][]) stats[k] = Math.min(v, k === "strength" ? main! : sub!);
+    for (const [k, v] of Object.entries(stats) as [keyof Stats, number][]) stats[k] = Math.min(v, k === "main" ? main! : sub!);
     return { item, stats, wasted: 0, synced };
   }
   b.materia.slice(0, socketsOf(item)).forEach((id) => {
@@ -104,8 +126,8 @@ export interface GearTotals {
   ilvl: number; wasted: number; empty: Slot[];
 }
 export function gearTotals(lib: GearLibrary, job: JobData, build: Build, syncTo?: number): GearTotals {
-  const racialBonus = CLANS.find(([n]) => n === build.clan)?.[1] ?? 0;
-  const stats: Stats = { strength: fl((LEVEL.main * job.stats.mainStatModifier) / 100) + racialBonus, crit: LEVEL.sub, determination: LEVEL.main, directHit: LEVEL.sub, skillSpeed: LEVEL.sub, tenacity: LEVEL.sub };
+  const racialBonus = clanBonus(build.clan, job);
+  const stats: Stats = { main: fl((LEVEL.main * job.stats.mainStatModifier) / 100) + racialBonus, crit: LEVEL.sub, determination: LEVEL.main, directHit: LEVEL.sub, skillSpeed: LEVEL.sub, tenacity: LEVEL.sub };
   let weaponDamage = 0, weaponDelayMs = 3000, levels = 0, wasted = 0;
   const empty: Slot[] = [];
   const slots = slotsOf(lib), twoHanded = !slots.includes("offhand");

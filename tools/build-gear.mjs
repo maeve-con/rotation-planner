@@ -9,7 +9,9 @@ const [kind = "fending", lowest = "730"] = process.argv.slice(2);
 const jobs = GEAR_CLASS[kind];
 if (!jobs) throw new Error(`Gear classes: ${Object.keys(GEAR_CLASS).join(", ")}`);
 
-const STATS = { 1: "strength", 27: "crit", 44: "determination", 22: "directHit", 45: "skillSpeed", 19: "tenacity" };
+/** The main stat of the class, as the game numbers it. */
+const MAIN = { fending: ["1", "Strength"], maiming: ["1", "Strength"], striking: ["1", "Strength"], scouting: ["2", "Dexterity"], aiming: ["2", "Dexterity"], casting: ["4", "Intelligence"], healing: ["5", "Mind"] }[kind];
+const STATS = { [MAIN[0]]: "main", 27: "crit", 44: "determination", 22: "directHit", 45: "skillSpeed", 19: "tenacity" };
 const SLOTS = { 1: "weapon", 13: "weapon", 2: "offhand", 3: "head", 4: "body", 5: "hands", 7: "legs", 8: "feet", 9: "ears", 10: "neck", 11: "wrists", 12: "ring" };
 /** Which column of BaseParam says how big a stat can be in a slot. */
 const CAP_COLUMN = { 1: "OneHandWeaponPercent", 13: "TwoHandWeaponPercent", 2: "OffHandPercent", 3: "HeadPercent", 4: "ChestPercent", 5: "HandsPercent", 7: "LegsPercent", 8: "FeetPercent", 9: "EarringPercent", 10: "NecklacePercent", 11: "BraceletPercent", 12: "RingPercent" };
@@ -18,7 +20,7 @@ const CAP_COLUMN = { 1: "OneHandWeaponPercent", 13: "TwoHandWeaponPercent", 2: "
  *  The small value isn't in the game's tables. Sources are in docs/formulas.md. */
 const RELIC_SMALL = { 795: { 13: 108, 1: 76, 2: 32 } };
 /** Critical Hit and Determination are always offered. The other two depend on the role. */
-const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], striking: ["crit", "determination", "directHit", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"] };
+const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], striking: ["crit", "determination", "directHit", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"], scouting: ["crit", "determination", "directHit", "skillSpeed"] };
 
 const [items, categories, levels, params, materia, actions, foods] = await Promise.all(["Item", "ClassJobCategory", "ItemLevel", "BaseParam", "Materia", "ItemAction", "ItemFood"].map(table));
 /** Which of these jobs can use each category of item. */
@@ -28,13 +30,13 @@ const critParam = params.find((p) => p("#") === "27");
 const byId = new Map(items.map((x) => [x("#"), x]));
 
 /**
- * The most each stat can be on an item synced down to these levels, as [strength, any substat].
+ * The most each stat can be on an item synced down to these levels, as [main stat, any substat].
  * One per slot, because every item of a class counts as made for that class. See docs/game-formulas.md.
  */
 const fights = await Promise.all((await readdir(new URL("../data/fights/", import.meta.url))).filter((f) => f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(new URL(`../data/fights/${f}`, import.meta.url), "utf8"))));
 const SYNC_LEVELS = [...new Set(fights.map((f) => f.itemLevelSync).filter((l) => l >= +lowest))];
 const byParam = new Map(params.map((p) => [p("#"), p]));
-const PARAM_LEVEL = { strength: ["1", "Strength"], crit: ["27", "CriticalHit"], determination: ["44", "Determination"], directHit: ["22", "DirectHitRate"], skillSpeed: ["45", "SkillSpeed"], tenacity: ["19", "Tenacity"] };
+const PARAM_LEVEL = { main: MAIN, crit: ["27", "CriticalHit"], determination: ["44", "Determination"], directHit: ["22", "DirectHitRate"], skillSpeed: ["45", "SkillSpeed"], tenacity: ["19", "Tenacity"] };
 const capAt = (level, stat, category) => { const [id, column] = PARAM_LEVEL[stat]; return Math.round(Math.floor((+levelRow.get(`${level}`)(column) * +byParam.get(id)(CAP_COLUMN[category])) / 100) / 10); };
 const sync = {};
 for (const level of SYNC_LEVELS) {
@@ -44,7 +46,7 @@ for (const level of SYNC_LEVELS) {
     const cap = (stat) => (category === "2" ? capAt(level, stat, 13) - capAt(level, stat, 1) : capAt(level, stat, category));
     const subs = new Set(["crit", "determination", "directHit", "skillSpeed", "tenacity"].map(cap));
     if (subs.size !== 1) throw new Error(`Item level ${level}: substats have different limits, which PPDP doesn't expect`);
-    caps[category === "1" ? "oneHanded" : SLOTS[category]] = [cap("strength"), [...subs][0]];
+    caps[category === "1" ? "oneHanded" : SLOTS[category]] = [cap("main"), [...subs][0]];
   }
   sync[level] = { weaponDamage: Math.round(+levelRow.get(`${level}`)("PhysicalDamage")), caps };
 }
@@ -62,9 +64,9 @@ for (const x of items) {
     const param = x(`BaseParamSpecial[${i}]`), add = +x(`BaseParamValueSpecial[${i}]`);
     if (param === "12") wd += add; else if (STATS[param]) stats[STATS[param]] = (stats[STATS[param]] ?? 0) + add;
   }
-  if (!stats.strength) continue;
+  if (!stats.main) continue;
   const made = x("BaseParamModifier");
-  if (["1", "27", "44", "22", "45", "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100")) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
+  if ([MAIN[0], "27", "44", "22", "45", "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100")) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
   // Substats all share one limit per item.
   const cap = Math.round((+levelRow.get(x("LevelItem"))("CriticalHit") * +critParam(CAP_COLUMN[category])) / 1000);
   const chosen = (slot === "weapon" || slot === "offhand") && Object.keys(stats).length === 1;
@@ -81,7 +83,7 @@ gear.sort((a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot) || b.ilvl - a.
 const melds = [];
 for (const m of materia) {
   const stat = STATS[m("BaseParam")];
-  if (!stat || stat === "strength" || (stat === "tenacity" && kind !== "fending") || m("Item[0]") === "0") continue;
+  if (!stat || stat === "main" || (stat === "tenacity" && kind !== "fending") || m("Item[0]") === "0") continue;
   const last = Array.from({ length: 16 }, (_, i) => i).filter((i) => m(`Item[${i}]`) !== "0");
   // The two newest grades. The bigger one doesn't fit in the later overmeld slots.
   for (const i of last.slice(-2)) melds.push({ id: +m(`Item[${i}]`), name: byId.get(m(`Item[${i}]`))("Name"), stat, value: +m(`Value[${i}]`), big: i === last.at(-1) });
@@ -98,7 +100,7 @@ for (const x of items) {
   const bonus = [];
   for (let i = 0; i < 3; i++) if (STATS[f(`BaseParam[${i}]`)] && f(`IsRelative[${i}]`) === "True") bonus.push({ stat: STATS[f(`BaseParam[${i}]`)], percent: +f(`ValueHQ[${i}]`), max: +f(`MaxHQ[${i}]`) });
   if (kind !== "fending" && !bonus.some((b) => b.stat !== "tenacity")) continue;
-  if (bonus.length && !bonus.some((b) => b.stat === "strength")) meals.push({ id: +x("#"), iconId: +x("Icon"), effect: +effect, name: x("Name"), ilvl: +x("LevelItem"), bonus });
+  if (bonus.length && !bonus.some((b) => b.stat === "main")) meals.push({ id: +x("#"), iconId: +x("Icon"), effect: +effect, name: x("Name"), ilvl: +x("LevelItem"), bonus });
 }
 meals.sort((a, b) => b.ilvl - a.ilvl || a.name.localeCompare(b.name));
 

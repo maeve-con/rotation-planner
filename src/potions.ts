@@ -1,12 +1,8 @@
 // Gives each job the one potion that raises its own main stat.
 import data from "../data/potions.json";
+import { MAIN_STAT } from "./engine/gear";
+export { MAIN_STAT };
 import type { ActionDef, JobData, StatusDef } from "./engine/types";
-
-type MainStat = keyof typeof data.potions;
-/** By armour, because every job that shares it shares a main stat. */
-export const MAIN_STAT: Record<string, MainStat> = {
-  fending: "strength", maiming: "strength", striking: "strength", scouting: "dexterity", aiming: "dexterity", casting: "intelligence", healing: "mind",
-};
 
 export function withPotion(job: JobData): JobData {
   const stat = MAIN_STAT[job.gearClass];

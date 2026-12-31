@@ -24,8 +24,8 @@ describe("formulas match Xivgear for the 2.50 relic set", () => {
   const s = gear.stats;
   it("stats", () => {
     const m = D.damageModel(gear, job, 5);
-    expect(m.strength).toBe(6795);
-    expect(D.attackPower(m.strength, 190)).toBe(28.44);
+    expect(m.main).toBe(6795);
+    expect(D.attackPower(m.main, 190)).toBe(28.44);
     expect(D.critRate(s.crit)).toBe(0.278);
     expect(D.critMultiplier(s.crit)).toBe(1.628);
     expect(D.directHitRate(s.directHit)).toBe(0.16);

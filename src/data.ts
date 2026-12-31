@@ -14,6 +14,7 @@ import fruGear from "../data/gear/bis-fru.json";
 import fending from "../data/gear/library-fending.json";
 import maiming from "../data/gear/library-maiming.json";
 import striking from "../data/gear/library-striking.json";
+import scouting from "../data/gear/library-scouting.json";
 import umad from "../data/fights/umad.json";
 import fru from "../data/fights/fru.json";
 import top from "../data/fights/top.json";
@@ -30,7 +31,7 @@ import { withPotion } from "./potions";
 export const JOBS: Record<string, JobData> = Object.fromEntries([pld, war, drk, gnb, drg, rpr, sam, mnk].map((j) => [j.job, withPotion(j as unknown as JobData)]));
 export const PRESET_FIGHTS = [umad, fru, top, dsr, tea, uwu, ucob, dummy, ghost].map((f) => FightSchema.parse(f));
 
-const LIBRARIES = [fending, maiming, striking] as unknown as GearLibrary[];
+const LIBRARIES = [fending, maiming, striking, scouting] as unknown as GearLibrary[];
 /** Items, materia and food per job, for building gear sets. Jobs with the same armour share a file. */
 export const GEAR_LIBRARY: Record<string, GearLibrary> = Object.fromEntries(Object.keys(JOBS).map((job) => {
   const lib = LIBRARIES.find((l) => l.gearClass === JOBS[job]!.gearClass)!;

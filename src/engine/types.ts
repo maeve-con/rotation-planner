@@ -59,8 +59,9 @@ export const GearSetSchema = z.object({
   weaponDamage: z.number().int().min(1).max(999),
   weaponDelayMs: z.number().int().min(1000).max(6000),
   racialBonus: z.number().int().min(-5).max(5),
-  /** strength is BEFORE the party bonus; everything else is the in-game total. */
-  stats: z.object({ strength: stat, crit: stat, determination: stat, directHit: stat, skillSpeed: stat, tenacity: stat }),
+  /** main: Strength, Dexterity and so on, BEFORE the party bonus. Everything else is the in-game total. Sets saved before 31 Dec 2026 call it strength. */
+  stats: z.preprocess((s) => { const old = s as { strength?: unknown; main?: unknown } | null; if (!old || typeof old !== "object" || old.main !== undefined || old.strength === undefined) return s; const { strength, ...rest } = old; return { main: strength, ...rest }; },
+    z.object({ main: stat, crit: stat, determination: stat, directHit: stat, skillSpeed: stat, tenacity: stat })),
   note: z.string().max(500).optional(),
   /** Missing when the stats were typed in by hand. */
   build: BuildSchema.optional(),
@@ -248,7 +249,7 @@ export interface PetStats {
   jobModifier: number;
   attackPowerModifier: number;
   /** Its own, instead of your race's. */
-  raceBonus: number;
+  raceBonus: number | "yours";
 }
 
 /**

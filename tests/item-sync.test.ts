@@ -13,8 +13,8 @@ describe("item level sync", () => {
     let checked = 0;
     for (const lib of LIBS) for (const [level, sync] of Object.entries(lib.sync)) for (const x of lib.items) {
       if (x.ilvl !== +level || x.relic) continue;
-      const [main, sub] = sync.caps[x.oneHanded ? "oneHanded" : x.slot]!, { strength, ...subs } = x.stats;
-      expect([x.name, strength, Math.max(...Object.values(subs))]).toEqual([x.name, main, sub]);
+      const [main, sub] = sync.caps[x.oneHanded ? "oneHanded" : x.slot]!, { main: own, ...subs } = x.stats;
+      expect([x.name, own, Math.max(...Object.values(subs))]).toEqual([x.name, main, sub]);
       if (x.weaponDamage) expect([x.name, x.weaponDamage]).toEqual([x.name, sync.weaponDamage]);
       checked++;
     }
@@ -32,7 +32,7 @@ describe("item level sync", () => {
       else expect(t).toEqual(itemTotals(lib, b));
     }
     const s = syncedSet(lib, JOBS.DRK!, set, 735);
-    expect([s.stats.strength, s.weaponDamage, s.stats.crit, s.stats.determination]).toEqual([4946, 146, 3097, 2960]);
+    expect([s.stats.main, s.weaponDamage, s.stats.crit, s.stats.determination]).toEqual([4946, 146, 3097, 2960]);
     expect(syncedSet(lib, JOBS.DRK!, set, 795)).toEqual(set);
     expect(gearTotals(lib, JOBS.DRK!, set.build!, 735).ilvl).toBeLessThanOrEqual(735);
   });

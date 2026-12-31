@@ -27,8 +27,8 @@ describe("gear stats", () => {
       49306: five(DH, DH, dh, dh, dh), 49311: five(CRT, DH, dh, dh, dh), 49316: five(DH, DH, dh, dh, dh), 49492: five(DH, DH), "49321L": five(DH, DH, dh, dh, dh), "49321R": five(DH, DH, dh, ten, ten),
     } }, LIB, "The Lost");
     const t = gearTotals(LIB, JOB, r.build);
-    expect(t.stats).toEqual({ strength: 5893, crit: 3463, determination: 2327, directHit: 1896, skillSpeed: 420, tenacity: 1319 });
-    expect(Math.floor(t.stats.strength * 1.05)).toBe(6187);
+    expect(t.stats).toEqual({ main: 5893, crit: 3463, determination: 2327, directHit: 1896, skillSpeed: 420, tenacity: 1319 });
+    expect(Math.floor(t.stats.main * 1.05)).toBe(6187);
     expect([t.weaponDamage, t.ilvl, r.build.clan]).toEqual([154, 770, "Xaela"]);
   });
   it("matches Etro for a 2.46 crafted set", () => {
@@ -36,7 +36,7 @@ describe("gear stats", () => {
       49271: five(DH, DH, DH, dh, dh), 49272: five(DH, DH, DET, dh, det), 49273: five(CRT, CRT, CRT, crt, crt), 49274: five(CRT, DH, DH, dh, dh), 49275: five(SKS, SKS, SKS, sks, dh),
       49306: five(DH, DH, dh, dh, dh), 49311: five(CRT, DH, dh, dh, dh), 49316: five(DH, DH, dh, dh, dh), 49492: five(DET, DET), "49321L": five(DH, DH, dh, dh, dh), "49321R": five(SKS, SKS, dh, ten, ten),
     } }, LIB, "The Lost");
-    expect(gearTotals(LIB, JOB, r.build).stats).toEqual({ strength: 5893, crit: 3409, determination: 2471, directHit: 1518, skillSpeed: 708, tenacity: 1319 });
+    expect(gearTotals(LIB, JOB, r.build).stats).toEqual({ main: 5893, crit: 3409, determination: 2471, directHit: 1518, skillSpeed: 708, tenacity: 1319 });
   });
   it("wastes materia past an item's limit", () => {
     const head = itemTotals(LIB, { id: 49680, materia: [CRT, DH] })!;
@@ -75,17 +75,17 @@ describe("gear stats", () => {
     const g = DEFAULT_GEAR.find((x) => x.job === "PLD")!, lib = GEAR_LIBRARY.PLD!, t = gearTotals(lib, JOBS.PLD!, g.build!);
     expect([t.empty, t.ilvl, g.weaponDelayMs]).toEqual([[], 790, 2240]);
     // 440 base, 3 for the clan, 847 from sword and shield, the rest from armour that the other tanks wear too
-    expect(t.stats.strength).toBe(440 + 3 + 847 + 5160);
+    expect(t.stats.main).toBe(440 + 3 + 847 + 5160);
     expect(gearTotals(LIB, JOB, { clan: "Raen", food: null, items: {} }).empty).not.toContain("offhand");
   });
   it("handles an empty build", () => {
     const t = gearTotals(LIB, JOB, { clan: "Raen", food: null, items: {} });
-    expect(t.stats).toEqual({ strength: 461, crit: 420, determination: 440, directHit: 420, skillSpeed: 420, tenacity: 420 });
+    expect(t.stats).toEqual({ main: 461, crit: 420, determination: 440, directHit: 420, skillSpeed: 420, tenacity: 420 });
     expect(t.empty).toHaveLength(11);
   });
   it("has sane library data", () => {
     expect(new Set(LIB.items.map((x) => x.id)).size).toBe(LIB.items.length);
-    for (const x of LIB.items) { expect(x.cap, x.name).toBeGreaterThan(0); expect(Math.max(...Object.entries(x.stats).filter(([k]) => k !== "strength").map(([, v]) => v), 0), x.name).toBeLessThanOrEqual(x.cap); }
+    for (const x of LIB.items) { expect(x.cap, x.name).toBeGreaterThan(0); expect(Math.max(...Object.entries(x.stats).filter(([k]) => k !== "main").map(([, v]) => v), 0), x.name).toBeLessThanOrEqual(x.cap); }
     expect(LIB.materia).toHaveLength(10);
     expect(CLANS).toHaveLength(16);
   });

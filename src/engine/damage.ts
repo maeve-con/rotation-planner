@@ -17,7 +17,7 @@ export const determination = (det: number) => (1000 + fl((140 * (det - LEVEL.mai
 export const sureHitBonus = (dh: number) => fl((140 * (dh - LEVEL.sub)) / LEVEL.div) / 1000;
 export const tenacity = (ten: number) => (1000 + fl((112 * (ten - LEVEL.sub)) / LEVEL.div)) / 1000;
 export const speedTickMultiplier = (speed: number) => (1000 + fl((130 * (speed - LEVEL.sub)) / LEVEL.div)) / 1000;
-export const attackPower = (str: number, mod: number) => (fl((mod * (str - LEVEL.main)) / LEVEL.main) + 100) / 100;
+export const attackPower = (stat: number, mod: number) => (fl((mod * (stat - LEVEL.main)) / LEVEL.main) + 100) / 100;
 export const weaponMultiplier = (wd: number, jobMod: number) => fl((LEVEL.main * jobMod) / 1000 + wd) / 100;
 
 /** Recast in ms after skill speed, then haste. The game works in hundredths of a second. */
@@ -48,7 +48,8 @@ export interface DamageModel {
   hit(potency: number, kind: HitKind, how?: HitRules): number;
   /** The same hit before luck: its plain damage, then the chance and strength of a critical and a direct hit. */
   roll(potency: number, kind: HitKind, how?: HitRules): Roll;
-  strength: number;
+  /** With the party bonus. */
+  main: number;
 }
 
 /** A potion: this much of your main stat on top, up to a limit. */
@@ -58,14 +59,14 @@ const boosted = (stat: number, b?: MainStatBoost) => (b ? stat + Math.min(b.max,
 export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, boost?: MainStatBoost): DamageModel {
   const s = gear.stats;
   const m = job.stats;
-  const strength = boosted(fl(s.strength * (1 + partyBonusPct / 100)), boost);
+  const main = boosted(fl(s.main * (1 + partyBonusPct / 100)), boost);
   const playerBase = fl((LEVEL.main * m.mainStatModifier) / 100) + gear.racialBonus;
   // No party bonus for pets. Without a pet these aren't used.
   const pet = m.pet ?? { jobModifier: m.mainStatModifier, attackPowerModifier: m.attackPowerModifier, raceBonus: gear.racialBonus };
-  const petStrength = boosted(s.strength - playerBase + fl((LEVEL.main * pet.jobModifier) / 100) + pet.raceBonus, boost);
+  const petMain = boosted(s.main - playerBase + fl((LEVEL.main * pet.jobModifier) / 100) + (pet.raceBonus === "yours" ? gear.racialBonus : pet.raceBonus), boost);
 
-  const ap = attackPower(strength, m.attackPowerModifier);
-  const petAp = attackPower(petStrength, pet.attackPowerModifier);
+  const ap = attackPower(main, m.attackPowerModifier);
+  const petAp = attackPower(petMain, pet.attackPowerModifier);
   const wd = weaponMultiplier(gear.weaponDamage, m.mainStatModifier);
   const petWd = weaponMultiplier(gear.weaponDamage, pet.jobModifier);
   const autoWd =
@@ -78,7 +79,7 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
 
   const direct = directHitRate(s.directHit);
   return {
-    strength,
+    main,
     roll(potency, kind, how = {}) {
       return {
         base: plain(potency, kind, how),
@@ -97,4 +98,16 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
     if (potency < 100) d += 1;
     return d;
   }
+}
+
+/** What each stat does, for showing next to it. */
+export function statEffects(job: JobData, stats: GearSet["stats"]): Partial<Record<keyof GearSet["stats"], string>> {
+  const share = (n: number) => `${(n * 100).toFixed(1)}%`;
+  return {
+    crit: `${share(critRate(stats.crit))} chance, +${share(critMultiplier(stats.crit) - 1)} damage`,
+    determination: `+${share(determination(stats.determination) - 1)} damage`,
+    directHit: `${share(directHitRate(stats.directHit))} chance, +${share(DIRECT_HIT_MULTIPLIER - 1).replace(".0", "")} damage`,
+    skillSpeed: `${(usualGcdMs(job, stats.skillSpeed) / 1000).toFixed(2)}s GCD, +${share(speedTickMultiplier(stats.skillSpeed) - 1)} auto-attack and DoT damage`,
+    tenacity: `+${share(tenacity(stats.tenacity) - 1)} damage`,
+  };
 }

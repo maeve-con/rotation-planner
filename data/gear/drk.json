@@ -10,7 +10,7 @@
     "weaponDelayMs": 2960,
     "racialBonus": 3,
     "stats": {
-      "strength": 6472,
+      "main": 6472,
       "crit": 3595,
       "determination": 3146,
       "directHit": 1230,

@@ -34,8 +34,8 @@ export async function plan(part) {
     out.push({ sheet: "Item", rows: uniq(libs.flatMap((l) => l.items.map((x) => x.id))), fields: { ...fields(["Name", "DamagePhys", "Delayms", "MateriaSlotCount", "BaseParamModifier"]), LevelItem: raw("LevelItem"), ...Object.fromEntries(stats) } });
     const potions = Object.values((await json("potions.json")).potions), three = [raw("BaseParam"), "ValueHQ", "MaxHQ", "IsRelative"].flatMap((f) => [0, 1, 2].map((i) => [`${f.replace(/@.*/, "")}[${i}]`, [f, i]]));
     out.push({ sheet: "ItemFood", rows: uniq([...potions.map((p) => p.effect), ...libs.flatMap((l) => l.food.map((f) => f.effect))]), fields: Object.fromEntries(three) });
-    out.push({ sheet: "ItemLevel", rows: uniq(libs.flatMap((l) => Object.keys(l.sync))), fields: fields(["Strength", "CriticalHit", "Determination", "DirectHitRate", "SkillSpeed", "Tenacity", "PhysicalDamage"]) });
-    out.push({ sheet: "BaseParam", rows: [1, 19, 22, 27, 44, 45], fields: fields(["Name", "OneHandWeaponPercent", "TwoHandWeaponPercent", "OffHandPercent", "HeadPercent", "ChestPercent", "HandsPercent", "LegsPercent", "FeetPercent", "EarringPercent", "NecklacePercent", "BraceletPercent", "RingPercent"]) });
+    out.push({ sheet: "ItemLevel", rows: uniq(libs.flatMap((l) => Object.keys(l.sync))), fields: fields(["Strength", "Dexterity", "CriticalHit", "Determination", "DirectHitRate", "SkillSpeed", "Tenacity", "PhysicalDamage"]) });
+    out.push({ sheet: "BaseParam", rows: [1, 2, 19, 22, 27, 44, 45], fields: fields(["Name", "OneHandWeaponPercent", "TwoHandWeaponPercent", "OffHandPercent", "HeadPercent", "ChestPercent", "HandsPercent", "LegsPercent", "FeetPercent", "EarringPercent", "NecklacePercent", "BraceletPercent", "RingPercent"]) });
   }
   return out;
 }
