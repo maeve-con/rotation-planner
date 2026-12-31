@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import * as D from "../src/engine/damage";
-import { DEFAULT_SETTINGS, cleaveWindows, downtimes, secondsLeft, simulate, totals, tryInsert, tryPlace, type SimInput } from "../src/engine/simulate";
+import { cleaveWindows, downtimes, secondsLeft, simulate, totals, tryInsert, tryPlace, type SimInput } from "../src/engine/simulate";
 import { packBars, unlockedBy } from "../src/ui/BuffBars";
 import { repairFight } from "../src/repair";
 import type { ActionDef, Fight, JobData, Step } from "../src/engine/types";
+import { FROM_ZERO } from "./settings";
 
 const job = JOBS.DRK!;
 const gear = DEFAULT_GEAR[0]!;
@@ -13,7 +14,7 @@ const ghost = PRESET_FIGHTS.find((f) => f.id === "ghosting-test")!;
 let n = 0;
 const S = (actionId: string, extra: Partial<Step> = {}): Step => ({ id: `s${n++}`, actionId, ...extra });
 const input = (ids: (string | Step)[], over: Partial<SimInput> = {}): SimInput => ({
-  job, gear, fight: dummy, steps: ids.map((x) => (typeof x === "string" ? S(x) : x)), prepullMs: 0, focus: null, settings: DEFAULT_SETTINGS, ...over,
+  job, gear, fight: dummy, steps: ids.map((x) => (typeof x === "string" ? S(x) : x)), prepullMs: 0, focus: null, settings: FROM_ZERO, ...over,
 });
 const run = (ids: (string | Step)[], over: Partial<SimInput> = {}) => simulate(input(ids, over));
 const fightWith = (...up: [number, number][]): Fight => ({ ...dummy, targets: [{ id: "x", name: "x", targetable: up.map(([startMs, endMs]) => ({ startMs, endMs })) }] });

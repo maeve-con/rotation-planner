@@ -7,8 +7,11 @@ export interface Settings {
   /** Added to every animation lock, for ping and server delay. */
   extraLockMs: number;
   partyBonusPct: number;
+  /** When the first hit of the fight lands. The first GCD goes off early enough for that. null: it's pressed at 0:00. Left out: the usual. */
+  pullHitMs?: number | null;
 }
-export const DEFAULT_SETTINGS: Settings = { extraLockMs: 100, partyBonusPct: 5 };
+export const MAX_PULL_HIT_MS = 200;
+export const DEFAULT_SETTINGS: Settings = { extraLockMs: 100, partyBonusPct: 5, pullHitMs: 100 };
 
 export interface SimInput {
   job: JobData;
@@ -255,6 +258,10 @@ export function simulate(input: SimInput): SimResult {
   /** The same, with a potion up. */
   const boost = job.statuses.find((s) => s.mainStat), potted = boost && damageModel(gear, job, settings.partyBonusPct, boost.mainStat);
   const start = windowStartMs - (focus ? 0 : input.prepullMs);
+  /** When the first hit lands, if what's planned starts with the pull. */
+  const pullHit = windowStartMs === 0 && targetsAt(fight, 0) ? settings.pullHitMs === undefined ? DEFAULT_SETTINGS.pullHitMs! : settings.pullHitMs : null;
+  /** When your first hit lands, which is when combat starts. */
+  let combatMs: number | null = null;
 
   // ── State ──
   let now = start;
@@ -302,7 +309,9 @@ export function simulate(input: SimInput): SimResult {
   };
   for (const s of focus?.initialState.statuses ?? []) {
     // Starts one tick early so a buff held at the start counts for the first press.
-    if (s.remainingMs > 0) grant(s.id, windowStartMs - 1, s.remainingMs + 1, s.stacks ?? 1);
+    // At the pull that press comes before 0:00.
+    const early = pullHit === null ? 1 : 10_000;
+    if (s.remainingMs > 0) grant(s.id, windowStartMs - early, s.remainingMs + early, s.stacks ?? 1);
   }
   if (!focus) for (const def of job.statuses) if (def.startsUp) grant(def.id, start - 1, 7_200_000, 1);
   for (const c of focus?.initialState.cooldowns ?? []) {
@@ -467,21 +476,31 @@ export function simulate(input: SimInput): SimResult {
       continue;
     }
     const isGcd = a.kind === "gcd";
+    /** The earliest an attack can start at the pull: early enough to land when the first hit should. */
+    const attacks = a.needsTarget || (isGcd && !!a.potency);
+    const pullPress = (from: number) => pullHit! - (a.applicationDelayMs ?? job.defaults.applicationDelayMs) - (a.ninjutsu && !(job.ninjutsu && active(job.ninjutsu.chain, from)) ? a.ninjutsu.steps * MUDRA_MS : 0)
+      - (a.variants?.some((v) => v.instant && active(v.status, from)) ? 0 : a.castMs && a.recastScalesWithSpeed ? quicker(a.castMs, from) : a.castMs);
+    // With nothing before it, the first GCD can start before the row does.
+    /** The GCD that starts the fight. Put at 0:00 or before, it means "at the pull", so it's timed the same way. */
+    const opens = pullHit !== null && isGcd && attacks && combatMs === null, atPull = opens && step.atMs !== undefined && step.atMs <= 0;
+    if (opens && now === start && gcdReady === start && (step.atMs === undefined || atPull)) now = gcdReady = Math.min(start, Math.round(pullPress(start)));
     const ready = isGcd ? Math.max(now, gcdReady) : now;
-    let t = step.atMs === undefined ? ready + (step.waitMs ?? 0) : Math.max(ready, step.atMs);
+    let t = step.atMs === undefined ? ready + (step.waitMs ?? 0) : Math.max(ready, atPull ? Math.round(pullPress(ready)) : step.atMs);
     if (step.atMs !== undefined) {
       base.heldMs = t - ready;
       if (base.heldMs > EMPTY_MS) emptyTime.push({ startMs: ready, endMs: t });
-      if (t > step.atMs && step.atMs >= windowStartMs) base.warnings.push(`Starts ${((t - step.atMs) / 1000).toFixed(2)}s later than you set, because the actions before it run into it`);
+      if (!atPull && t > step.atMs && step.atMs >= windowStartMs) base.warnings.push(`Starts ${((t - step.atMs) / 1000).toFixed(2)}s later than you set, because the actions before it run into it`);
     }
     if (!isGcd && a.recastMs <= REPEAT_WEAVE.maxRecastMs && quicker(2500, t) >= REPEAT_WEAVE.minGcdMs) {
       const short = charge(a, t);
       if (short.charges < 1) t = short.rechargeAt;
     }
+    if (pullHit !== null && attacks && t < pullHit) t = Math.max(t, Math.round(pullPress(t)));
+    if (a.needsCombat && combatMs !== null && t < 0) t = Math.max(t, combatMs);
     let targetWaitMs = 0;
     // Mudra need no target, only the ninjutsu at the end.
     const chain = job.ninjutsu && active(job.ninjutsu.chain, t), prepMs = a.ninjutsu && !chain ? a.ninjutsu.steps * MUDRA_MS : 0;
-    if (a.needsTarget && !targetsAt(fight, t + prepMs)) {
+    if (a.needsTarget && !targetsAt(fight, t + prepMs) && !(pullHit !== null && t < 0)) {
       const back = nextTargetable(fight, t + prepMs);
       if (back === null) { fail(t, { code: "no-target", text: "No target for the rest of the fight" }); continue; }
       if (!isGcd && t >= windowStartMs) {
@@ -511,7 +530,7 @@ export function simulate(input: SimInput): SimResult {
     if (missing) { fail(t, { code: "requirement", text: `${a.name} needs ${statusLabel(missing.status)}` }); continue; }
     const oneOf = a.requiresAny?.map((s) => active(s, t)).find(Boolean);
     if (a.requiresAny && !oneOf) { fail(t, { code: "requirement", text: `${a.name} must come ${a.requiresAny.map((s) => statusLabel(s).replace(/^After/, "after")).join(" or ")}` }); continue; }
-    if (a.needsCombat && t < 0) { fail(t, { code: "requirement", text: `${a.name} can only be used in combat, so not before the pull` }); continue; }
+    if (a.needsCombat && t < 0 && combatMs === null) { fail(t, { code: "requirement", text: `${a.name} can only be used in combat, so not before the pull` }); continue; }
     const blocker = a.blockedBy?.find((s) => active(s, t));
     if (blocker) { fail(t, { code: "requirement", text: a.neverWorth ? blocker === a.id ? `${a.name} is already up, and using it again ${a.neverWorth}` : `${a.name} during ${statusLabel(blocker)} ${a.neverWorth}, so PPDP doesn't allow it` : job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` }); continue; }
 
@@ -618,6 +637,12 @@ export function simulate(input: SimInput): SimResult {
     /** When a DoT goes on: the end of the cast. */
     const done = snapshotMs;
     const impactMs = snapshotMs + (a.applicationDelayMs ?? job.defaults.applicationDelayMs);
+    const fought = combatMs !== null;
+    if (attacks && combatMs === null) {
+      combatMs = Math.max(0, impactMs);
+      const late = pullHit !== null && isGcd && !focus && step.atMs === undefined && !step.waitMs && impactMs > pullHit + 1 && !results.some((r) => !r.problem && actions.get(r.actionId)!.needsCombat);
+      if (late) warnings.push(`Lands at ${formatTime(impactMs, 2)}, not ${formatTime(pullHit, 2)}, because of what's before it. Give the row more prepull time`);
+    }
     const lands = !a.needsTarget && !a.potency ? true : targetsAt(fight, impactMs) > 0;
     const onOther = !!step.otherEnemy && a.shape === "single" && enemiesAt(fight, impactMs) > 1;
     const enemiesHit = a.shape === "aoe" ? Math.min(step.targets ?? 1, enemiesAt(fight, impactMs)) : 1;
@@ -668,7 +693,7 @@ export function simulate(input: SimInput): SimResult {
         if (e.onCombo && !inCombo && !freed && !inForm) continue;
         if (e.ifHit && step.shieldBreaks === false) continue;
         const into = e.orElse && gauges[e.gauge]! >= limit(e.gauge, t) ? e.orElse : e.gauge;
-        if (e.at === "press") gain(into, t < 0 && e.prepull ? Math.min(e.prepull, limit(into, t) - gauges[into]!) : e.amount, warnings, t);
+        if (e.at === "press") gain(into, t < 0 && !fought && e.prepull ? Math.min(e.prepull, limit(into, t) - gauges[into]!) : e.amount, warnings, t);
         else if (lands) pending.push({ at: impactMs, gauge: e.gauge, amount: e.amount, warnings });
       } else if (e.type === "consumeStatus") {
         const s = active(e.status, t);

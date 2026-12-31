@@ -202,6 +202,11 @@ These are the totals for the main FRU preset of each job, with food and without 
 - [ ] **Salted Earth's first timed tick at 1.5s.** Random in game, so this is the middle. *Can't be planned exactly.*
 - [ ] **Black Mage has no passive MP regen.** *Docs, when added.*
 
+### The pull
+
+- [ ] **HIGH:** **Combat starts when my first hit lands,** not when I press it. *Game.* It decides how soon Perfect Balance, Infuriate and other combat-only skills work. If it starts at the press, they can go a little earlier. Test: Dragon Kick on a dummy, and see when Perfect Balance lights up.
+- [ ] **Hit delays of first GCDs.** *Log.* If one is wrong, the early press is wrong by the same amount.
+
 ## Ghosting
 
 - [ ] **HIGH:** **A ghosted GCD still continues the combo.** *Game.* Assumed.

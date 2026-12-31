@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { bothHastes, critRate, usualGcdMs } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate, tryPlace, type SimInput } from "../src/engine/simulate";
+import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
 import type { InitialState } from "../src/engine/types";
+import { FROM_ZERO } from "./settings";
 
 const job = JOBS.MNK!, gear = DEFAULT_GEAR.find((g) => g.job === "MNK")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (ids: string[], state?: Partial<InitialState>, more: Partial<SimInput> = {}): SimInput => ({
-  job, fight: dummy, gear, prepullMs: 0, settings: { ...DEFAULT_SETTINGS, partyBonusPct: 0 },
+  job, fight: dummy, gear, prepullMs: 0, settings: { ...FROM_ZERO, partyBonusPct: 0 },
   steps: ids.map((x, i) => { const [actionId, at] = x.split("@"); return { id: `${i}`, actionId: actionId!, ...(at ? { atMs: +at * 1000 } : {}) }; }),
   focus: state ? { startMs: 0, endMs: dummy.durationMs, initialState: { gauges: {}, statuses: [], cooldowns: [], ...state } } : null, ...more,
 });
@@ -136,7 +137,7 @@ describe("chakra", () => {
     const alone = run(ids, s);
     expect(alone.gaugeLog.chakra!.map((x) => x.value)).toEqual([5, 6, 7]);
     const at = (r: ReturnType<typeof run>, ms: number) => r.gaugeLog.chakra!.filter((x) => x.ms <= ms).at(-1)!.value;
-    expect(at(run(ids, s, { settings: DEFAULT_SETTINGS }), 4_500) - at(alone, 4_500)).toBeCloseTo(4 * 0.56, 6);
+    expect(at(run(ids, s, { settings: FROM_ZERO }), 4_500) - at(alone, 4_500)).toBeCloseTo(4 * 0.56, 6);
   });
   it("above 5 is lost when Brotherhood ends", () => {
     const r = run(["dragon_kick@6"], { gauges: { chakra: 9 }, statuses: [{ id: "brotherhood", remainingMs: 5000 }] });
@@ -159,7 +160,7 @@ describe("chakra", () => {
 });
 it("both standard openers work from start to end", () => {
   const go = (pb: string[], first: string, second: string) => simulate(input(["forbidden_meditation", "form_shift", "dragon_kick@0", "perfect_balance", "potion", ...pb.slice(0, 2), "brotherhood", "riddle_of_fire", pb[2]!, "forbidden_chakra", "riddle_of_wind", first,
-    "dragon_kick", "winds_reply", "fires_reply", "leaping_opo", "perfect_balance", "dragon_kick", "leaping_opo", "dragon_kick", second, "leaping_opo"], undefined, { prepullMs: 5000, settings: DEFAULT_SETTINGS }));
+    "dragon_kick", "winds_reply", "fires_reply", "leaping_opo", "perfect_balance", "dragon_kick", "leaping_opo", "dragon_kick", second, "leaping_opo"], undefined, { prepullMs: 5000, settings: FROM_ZERO }));
   const lunar = go(["leaping_opo", "dragon_kick", "leaping_opo"], "elixir_burst", "elixir_burst"), solar = go(["twin_snakes", "demolish", "leaping_opo"], "rising_phoenix", "elixir_burst");
   expect([problems(lunar), problems(solar)]).toEqual([[], []]);
   expect(warnings(solar).filter((w) => !/Chakra/.test(w))).toEqual([]);

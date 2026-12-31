@@ -31,7 +31,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
         {step && result && a ? (
           <>
             <strong>{a.name}</strong>
-            {unsnapped ? <TimeBox key={step.id} ms={step.atMs ?? result.pressMs} onTime={onTime} /> : <span>at {formatTime(result.pressMs, 2)}</span>}
+            {unsnapped ? <TimeBox key={step.id} ms={step.atMs && step.atMs > 0 ? step.atMs : result.pressMs} onTime={onTime} /> : <span>at {formatTime(result.pressMs, 2)}</span>}
             {mine.length > 0 && <span>{Math.round(potency)} potency{mine[0] && !mine[0].ghosted && mine.length === 1 ? `, lands ${formatTime(mine[0].impactMs, 2)}` : ""}</span>}
             {snap}
             {!unsnapped && <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}

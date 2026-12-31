@@ -77,7 +77,7 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 | Obstacle | Result |
 |---|---|
 | GCD rolling or animation lock | Starts when it ends. GCD delay from weaving is shown as clipping |
-| No target, and it's a GCD that needs one | Waits for the target |
+| No target, and it's a GCD that needs one | Waits for the target. At the pull it starts early instead, so it lands at the time set under Timing |
 | No target, and it's an oGCD that needs one | Refused (waits if before the pull) |
 | On cooldown, but a short oGCD that can be double weaved | Waits until it's ready |
 | On cooldown, missing a buff | Refused |

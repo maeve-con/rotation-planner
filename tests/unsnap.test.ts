@@ -6,7 +6,7 @@ import { PlanSchema, type Step } from "../src/engine/types";
 import { newPlan, placeAt, removeSteps, snapBack } from "../src/state";
 
 const job = JOBS.DRK!, fight = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!, umad = PRESET_FIGHTS.find((f) => f.id === "umad")!;
-const input = (steps: Step[], extra: Partial<SimInput> = {}): SimInput => ({ job, fight, gear: DEFAULT_GEAR[0]!, steps, prepullMs: 0, focus: null, settings: { extraLockMs: 100, partyBonusPct: 5 }, ...extra });
+const input = (steps: Step[], extra: Partial<SimInput> = {}): SimInput => ({ job, fight, gear: DEFAULT_GEAR[0]!, steps, prepullMs: 0, focus: null, settings: { extraLockMs: 100, partyBonusPct: 5, pullHitMs: null }, ...extra });
 const S = (actionId: string, extra: Partial<Step> = {}): Step => ({ id: actionId, actionId, ...extra });
 const times = (steps: Step[]) => simulate(input(steps)).steps.map((s) => [s.actionId, s.pressMs, s.problem?.code ?? null]);
 const planOf = (steps: Step[]) => { const p = newPlan("umad", "x", "7.5"); return { ...p, rows: [{ ...p.rows[0]!, steps }] }; };

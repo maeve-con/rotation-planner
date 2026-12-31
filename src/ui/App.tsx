@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "../data";
 import { syncedSet, syncLevel } from "../engine/gear";
-import { DEFAULT_SETTINGS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
+import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
 import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, Plan, Row, Step } from "../engine/types";
@@ -38,7 +38,7 @@ function loadSettings(): Settings {
   try {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Partial<Settings>;
     const num = (v: unknown, max: number, d: number) => (typeof v === "number" && v >= 0 && v <= max ? v : d);
-    return { extraLockMs: num(s.extraLockMs, 500, DEFAULT_SETTINGS.extraLockMs), partyBonusPct: num(s.partyBonusPct, 5, DEFAULT_SETTINGS.partyBonusPct) };
+    return { extraLockMs: num(s.extraLockMs, 500, DEFAULT_SETTINGS.extraLockMs), partyBonusPct: num(s.partyBonusPct, 5, DEFAULT_SETTINGS.partyBonusPct), pullHitMs: num(s.pullHitMs, MAX_PULL_HIT_MS, DEFAULT_SETTINGS.pullHitMs!) };
   } catch { return DEFAULT_SETTINGS; }
 }
 
@@ -193,10 +193,12 @@ export function App() {
     const near = a && cooldownCheck(JOB, simulate(inputOf(r)), a, ignore, plan.focus?.initialState).nearest(ms);
     return near === undefined || near === null || near === ms ? undefined : { label: `Put it at ${formatTime(near, 1)}`, run: () => go(near) };
   };
+  /** The earliest time an unsnapped action can have: where the row starts. */
+  const floorOf = (r: Row) => plan.focus?.startMs ?? -r.prepullMs;
   /** Drops a skill from the panel at a time, unsnapped. A later combo skill brings the ones before it. */
   const placeFree = (target: Row, a: ActionDef, ms: number, breakCombo = false) => {
     const input = inputOf(target), sim = simulate(input);
-    const at = Math.max(sim.windowStartMs, Math.round(ms)), index = indexAtTime(target.steps, sim, at);
+    const at = Math.max(floorOf(target), Math.round(ms)), index = indexAtTime(target.steps, sim, at);
     const alone: Step = { id: newId(), actionId: a.id, atMs: at };
     const combo = tryInsert(input, index, alone, sim).problem?.code === "combo";
     const fill = combo ? tryPlace(input, index, { id: alone.id, actionId: a.id }, sim, breakCombo).fill : [];
@@ -217,7 +219,7 @@ export function App() {
     const sim = sims[plan.rows.findIndex((y) => y.id === r.id)]!;
     const lead = r.steps.find((s) => ids.has(s.id));
     if (!lead) return;
-    const at = Math.max(sim.windowStartMs, Math.min(sim.windowEndMs - 1000, Math.round(ms)));
+    const at = Math.max(floorOf(r), Math.min(sim.windowEndMs - 1000, Math.round(ms)));
     const tried = placeAt(r.id, ids, at, sim)(plan).rows.find((y) => y.id === r.id)!;
     const real = simulate(inputOf(tried)).steps.find((s) => s.stepId === lead.id)!.pressMs;
     const steps = tried.steps.map((s) => (s.id === lead.id ? { ...s, atMs: Math.max(at, real) } : s));

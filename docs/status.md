@@ -17,6 +17,7 @@ Last updated: 31 December 2026. Version 0.1.0, first prototype.
 - Luck menu for jobs with procs (Monk so far): change how often they happen, or roll them once like a real pull
 - MP and Blood graph, buff windows, and Living Shadow's actions on every row
 - Combos fill themselves in, and can only be broken on purpose
+- The first GCD starts before the pull, so its damage lands at 0:00.10, or anywhere from 0 to 0.2s
 - Cleave windows from the log, with "Enemies hit" capped to match
 - Real UMAD timings at full length, with kill times for the phases that end on a kill
 - Unsnapping actions, to test a moment without filling the time before it
@@ -116,3 +117,4 @@ See [to-verify.md](to-verify.md).
 | 31 Dec 2026 | The DPS spread is calculated exactly, not rolled (Monte Carlo). Luck with critical and direct hits is read off its graph, so the Luck menu is only about procs |
 | 31 Dec 2026 | A ninjutsu is one step with its mudra included, so a plan can't have a wrong mudra in it |
 | 31 Dec 2026 | Gear stores the main stat as `main` instead of `strength`. Older saved sets are converted when they load |
+| 31 Dec 2026 | The first GCD of a fight is timed so its damage lands at 0.1s. One setting for every plan, from 0 to 0.2s |

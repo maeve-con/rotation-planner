@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { damageModel, usualGcdMs } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate, type SimInput } from "../src/engine/simulate";
+import { simulate, type SimInput } from "../src/engine/simulate";
 import type { InitialState } from "../src/engine/types";
+import { FROM_ZERO } from "./settings";
 
 const job = JOBS.NIN!, gear = DEFAULT_GEAR.find((g) => g.job === "NIN")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (ids: string[], state?: Partial<InitialState>, more: Partial<SimInput> = {}): SimInput => ({
-  job, fight: dummy, gear, prepullMs: 0, settings: { ...DEFAULT_SETTINGS, partyBonusPct: 0 },
+  job, fight: dummy, gear, prepullMs: 0, settings: { ...FROM_ZERO, partyBonusPct: 0 },
   steps: ids.map((x, i) => { const [actionId, at] = x.split("@"); return { id: `${i}`, actionId: actionId!, ...(at ? { atMs: +at * 1000 } : {}) }; }),
   focus: state ? { startMs: 0, endMs: dummy.durationMs, initialState: { gauges: {}, statuses: [], cooldowns: [], ...state } } : null, ...more,
 });

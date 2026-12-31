@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { cooldownCheck } from "../src/engine/checks";
 import { damageModel, critMultiplier } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate, type SimInput } from "../src/engine/simulate";
+import { simulate, type SimInput } from "../src/engine/simulate";
 import type { InitialState } from "../src/engine/types";
+import { FROM_ZERO } from "./settings";
 
 const fight = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (code: string, ids: string[], state?: Partial<InitialState>): SimInput => ({
   job: JOBS[code]!, fight, gear: DEFAULT_GEAR.find((g) => g.job === code)!, steps: ids.map((x, i) => { const [actionId, at] = x.split("@"); return { id: `${i}`, actionId: actionId!, ...(at ? { atMs: +at * 1000 } : {}) }; }),
-  prepullMs: 0, focus: state ? { startMs: 0, endMs: fight.durationMs, initialState: { gauges: {}, statuses: [], cooldowns: [], ...state } } : null, settings: DEFAULT_SETTINGS,
+  prepullMs: 0, focus: state ? { startMs: 0, endMs: fight.durationMs, initialState: { gauges: {}, statuses: [], cooldowns: [], ...state } } : null, settings: FROM_ZERO,
 });
 const run = (code: string, ids: string[], state?: Partial<InitialState>) => simulate(input(code, ids, state));
 const problems = (r: ReturnType<typeof run>) => r.steps.flatMap((s) => (s.problem ? [`${s.actionId}: ${s.problem.text}`] : []));

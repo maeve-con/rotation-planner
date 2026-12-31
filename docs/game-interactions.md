@@ -11,6 +11,14 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Skills with a cast** snapshot when the cast finishes. *Assumed*
 - **Pets are the exception.** Their buffs are checked at each of their own hits, not when you summon them. See [Pets](game-formulas.md#pets). *Confirmed*
 
+## The pull
+
+- **The first GCD starts a little early,** so its damage lands at 0:00.10. You can set that from 0 to 0.2s under Timing. How early depends on the skill: its hit delay, plus its cast or mudra. *PPDP's rule, from the user*
+- **Nothing lands before that.** Anything that hits the boss waits until it would land at that time or later. *PPDP's rule*
+- **Skills that need combat** can be used from that first hit on, so Perfect Balance waits for Dragon Kick to land. *Assumed, not checked in game yet*
+- **By hand too.** An unsnapped first GCD put at 0:00 or earlier means "at the pull", so it's timed the same way. Put it after 0:00 and it stays exactly there. *PPDP's rule*
+- **Only at the pull.** When a boss comes back later, you can't target it any sooner, so the first GCD is pressed when it can be hit.
+
 ## Damage over time
 
 - **Damage:** same as a normal hit, then multiplied by a small bonus from Skill Speed or Spell Speed. Auto-attacks get it too. Other hits don't. See [Stats](game-formulas.md#stats). *Confirmed*

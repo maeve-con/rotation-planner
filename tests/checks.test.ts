@@ -6,7 +6,7 @@ import type { Step } from "../src/engine/types";
 
 // No buffs or MP needed, so only cooldowns can get in the way.
 const job = { ...JOBS.DRK!, actions: JOBS.DRK!.actions.map((a) => ({ ...a, requires: [], costs: [] })) }, fight = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
-const input = (steps: Step[]): SimInput => ({ job, fight, gear: DEFAULT_GEAR[0]!, steps, prepullMs: 0, focus: null, settings: { extraLockMs: 100, partyBonusPct: 5 } });
+const input = (steps: Step[]): SimInput => ({ job, fight, gear: DEFAULT_GEAR[0]!, steps, prepullMs: 0, focus: null, settings: { extraLockMs: 100, partyBonusPct: 5, pullHitMs: null } });
 const S = (id: string, actionId: string, atMs: number): Step => ({ id, actionId, atMs });
 const act = (id: string) => job.actions.find((a) => a.id === id)!;
 const check = (steps: Step[], id: string, ignore: string[] = []) => cooldownCheck(job, simulate(input(steps)), act(id), new Set(ignore));

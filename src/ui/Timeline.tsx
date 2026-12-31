@@ -56,9 +56,11 @@ export function Timeline(p: Props) {
   const check = useRef<CooldownCheck | null>(null);
   const freeAt = useRef(0);
   const msAt = (clientX: number, lane: Element) => from + ((clientX - lane.getBoundingClientRect().left - PAD_PX) / zoom) * 1000;
-  const freeMs = (clientX: number, lane: Element) => {
+  const freeMs = (r: Row, clientX: number, lane: Element) => {
     const d = freeDrag.current;
-    return Math.max(start, Math.min(end - 1000, d ? d.leadMs + msAt(clientX, lane) - d.grabMs : msAt(clientX, lane)));
+    const ms = Math.max(plan.focus ? start : -r.prepullMs, Math.min(end - 1000, d ? d.leadMs + msAt(clientX, lane) - d.grabMs : msAt(clientX, lane)));
+    // Close to the pull means at the pull.
+    return (Math.abs(ms) / 1000) * zoom < SNAP_PX ? 0 : ms;
   };
   /** A skill from the panel joins the chain when it's dropped on or close behind it. In empty time, or with Alt held, it goes where it's dropped. */
   const isFree = (rowIndex: number, ms: number, alt: boolean) => {
@@ -71,7 +73,7 @@ export function Timeline(p: Props) {
       check.current = action ? cooldownCheck(p.job, p.sims[rowIndex]!, action, ignore, plan.focus?.initialState) : null;
       setDropAt({ rowId: r.id, index: 0, free: true, blocked: check.current?.blocked });
     }
-    freeAt.current = freeMs(clientX, lane);
+    freeAt.current = freeMs(r, clientX, lane);
     drawFree();
   };
   const drawFree = () => {
@@ -84,7 +86,8 @@ export function Timeline(p: Props) {
   };
   const start = p.sims[0]!.windowStartMs;
   const end = p.sims[0]!.windowEndMs;
-  const from = start - (plan.focus ? 0 : Math.max(5000, ...plan.rows.map((r) => r.prepullMs)));
+  // A focused section can start before 0:00 too: the first GCD goes off a little before the pull.
+  const from = Math.min(start - (plan.focus ? 0 : Math.max(5000, ...plan.rows.map((r) => r.prepullMs))), ...p.sims.map((s) => Math.floor((s.steps[0]?.pressMs ?? start) / 1000) * 1000));
   const x = (ms: number) => PAD_PX + ((ms - from) / 1000) * zoom;
   // The end of the fight, not of a focused section. Times are typed in whole seconds, so allow one.
   const over = end > fight.durationMs - 1000;
@@ -239,11 +242,11 @@ export function Timeline(p: Props) {
           setDropAt(null);
           const index = indexAt(i, e.clientX, e.currentTarget);
           const skill = e.dataTransfer.getData(SKILL_MIME);
-          if (skill) return isFree(i, msAt(e.clientX, e.currentTarget), e.altKey) ? p.onDropSkillAt(r, freeMs(e.clientX, e.currentTarget), skill) : p.onDropSkill(r, index, skill);
+          if (skill) return isFree(i, msAt(e.clientX, e.currentTarget), e.altKey) ? p.onDropSkillAt(r, freeMs(r, e.clientX, e.currentTarget), skill) : p.onDropSkill(r, index, skill);
           const moved = e.dataTransfer.getData(STEPS_MIME);
           if (!moved) return;
           const { rowId, ids } = JSON.parse(moved) as { rowId: string; ids: string[] };
-          if (rowId === r.id && freeDrag.current) p.onPutAt(r, new Set(ids), freeMs(e.clientX, e.currentTarget));
+          if (rowId === r.id && freeDrag.current) p.onPutAt(r, new Set(ids), freeMs(r, e.clientX, e.currentTarget));
           else if (rowId === r.id) p.onMove(r, new Set(ids), index);
         };
         const low = lowWeaves(sim, p.job);
@@ -287,7 +290,7 @@ export function Timeline(p: Props) {
               onContextMenu={(e) => {
                 if ((e.target as Element).closest(".block, .pet-act")) return;
                 e.preventDefault();
-                const ms = Math.max(start, Math.min(end - 1000, msAt(e.clientX, e.currentTarget)));
+                const ms = Math.max(plan.focus ? start : -r.prepullMs, Math.min(end - 1000, msAt(e.clientX, e.currentTarget)));
                 p.onLaneMenu(r, { index: indexAt(i, e.clientX, e.currentTarget), ms, free: isFree(i, ms, false) }, e.clientX, e.clientY);
               }}
               onClick={(e) => { if (!boxed.current && !(e.target as Element).closest(".block, .pet-act")) p.onSelect({ rowId: r.id, ids: new Set(), caret: indexAt(i, e.clientX, e.currentTarget) }); }}

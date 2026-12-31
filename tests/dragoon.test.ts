@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { critFactor, critMultiplier, critRate, damageModel } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate, totals, tryPlace, type SimInput } from "../src/engine/simulate";
+import { simulate, totals, tryPlace, type SimInput } from "../src/engine/simulate";
 import type { Fight, InitialState } from "../src/engine/types";
+import { FROM_ZERO } from "./settings";
 
 const job = JOBS.DRG!, gear = DEFAULT_GEAR.find((g) => g.job === "DRG")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (ids: string[], state?: Partial<InitialState>, fight: Fight = dummy): SimInput => ({
   job, fight, gear, steps: ids.map((x, i) => { const [actionId, at] = x.split("@"); return { id: `${i}`, actionId: actionId!, ...(at ? { atMs: +at * 1000 } : {}) }; }),
-  prepullMs: 0, focus: state ? { startMs: 0, endMs: fight.durationMs, initialState: { gauges: {}, statuses: [], cooldowns: [], ...state } } : null, settings: DEFAULT_SETTINGS,
+  prepullMs: 0, focus: state ? { startMs: 0, endMs: fight.durationMs, initialState: { gauges: {}, statuses: [], cooldowns: [], ...state } } : null, settings: FROM_ZERO,
 });
 const run = (ids: string[], state?: Partial<InitialState>, fight?: Fight) => simulate(input(ids, state, fight));
 const problems = (r: ReturnType<typeof run>) => r.steps.flatMap((s) => (s.problem ? [`${s.actionId}: ${s.problem.text}`] : []));
