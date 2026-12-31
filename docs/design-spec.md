@@ -99,7 +99,7 @@ Four kinds, kept apart. All JSON, never containing code.
 |---|---|---|
 | Job | `data/jobs/<job>.<mode>.json` | One per job, patch and mode, because 8.0 splits jobs into Reborn and Evolved |
 | Fight | `data/fights/`, or imported | Presets and logs use the same shape. Downtime isn't stored: it is any time with nothing targetable |
-| Gear set | `data/gear/`, or saved by the user | Totals, plus the items they come from unless typed in by hand. Strength is before the party bonus |
+| Gear set | `data/gear/`, or saved by the user | Totals, plus the items they come from unless typed in by hand. `main` is the job's main stat, before the party bonus |
 | Gear library | `data/gear/library-*.json` | Items, materia and food from the game's data. Made by `npm run build-gear` |
 | Plan | Saved by the user | Order of actions, gear, focus. Totals are recalculated on load |
 

@@ -1,16 +1,16 @@
 # Status
 
-Last updated: 30 December 2026. Version 0.1.0, first prototype.
+Last updated: 31 December 2026. Version 0.1.0, first prototype.
 
 ## Works
 
-- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai and Monk at level 100. Every skill matches the game's own data (`npm run check-jobs`). That data matches XIVAPI too, checked 30 December 2026 on patch 7.58: 189 skills, 112 traits, 790 items, food, potions and the item level limits
+- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai, Monk, Ninja and Viper at level 100. Every skill matches the game's own data (`npm run check-jobs`). Everything except Ninja and Viper was also checked against XIVAPI, on 30 December 2026, patch 7.58 (`npm run check-xivapi`): 189 skills, 112 traits, 790 items, food, potions and the item level limits
 - Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB
 - Engine: GCDs, weaving, clipping, cooldowns, charges, combos, MP and Blood, buffs, Living Shadow, Salted Earth, casts, downtime, ghosting
 - Timeline with up to 4 rows, drag and drop, copy and paste, undo, zoom
 - Potency, PPS and DPS per row, compared with the first row
 - Gear per row, with custom sets
-- Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game. Items and food are listed by item level, then best damage, then most materia slots
+- Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with what each stat does (critical hit rate and damage, GCD and so on), and the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game. Items and food are listed by item level, then best damage, then most materia slots
 - Focus on a time range or phase, starting with any resources
 - Job, skill, gear and food icons, and tooltips with potency, damage and timing
 - DPS spread: click a row's DPS for a graph of lucky and unlucky pulls, with σ marks, a line to drag, and how often one row beats another
@@ -40,7 +40,7 @@ See [to-verify.md](to-verify.md).
 - Rows in a plan share one job
 - Paladin's Requiescat, Divine Might and MP matter, but Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
-- The gear library only has level 100 tank, Dragoon, Reaper, Monk and Samurai gear from item level 730 up
+- The gear library only has level 100 tank, Dragoon, Reaper, Monk, Samurai, Ninja and Viper gear from item level 730 up
 - Item level sync works in FRU only. Older Ultimates need lower-level skills first. Sets with typed stats can't be lowered
 - Gear links were tested with stand-in replies, not from the desktop app itself
 
@@ -114,3 +114,5 @@ See [to-verify.md](to-verify.md).
 | 31 Dec 2026 | Things that happen by chance, such as Monk's chakra, are planned as averages |
 | 31 Dec 2026 | All jobs come first, then one pass in game to check every job's unsure rules |
 | 31 Dec 2026 | The DPS spread is calculated exactly, not rolled (Monte Carlo). Luck with critical and direct hits is read off its graph, so the Luck menu is only about procs |
+| 31 Dec 2026 | A ninjutsu is one step with its mudra included, so a plan can't have a wrong mudra in it |
+| 31 Dec 2026 | Gear stores the main stat as `main` instead of `strength`. Older saved sets are converted when they load |

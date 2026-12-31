@@ -55,7 +55,7 @@ Weapon damage and delay match the game's Item table (Phantom Guillotine Occultum
 Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datamining](https://github.com/xivapi/ffxiv-datamining)).
 
 - **Total** = base value for the level (420, or 440 for Determination) + every item + materia, then food.
-- **Strength** = 462 (440 × 105%, rounded down) + clan bonus + items.
+- **Main stat** = level 100's 440 × the job's modifier, rounded down (462 for tanks, 484 for Ninja and Viper), + clan bonus + items. Ninja and Viper use Dexterity, everyone else so far Strength.
 - **Limit per item:** a substat can't go past `ItemLevel × BaseParam ÷ 1000`, rounded, for the item's level and slot. Extra materia is wasted.
 - **Crafted gear** counts as high quality. It takes 5 materia, and the big size only fits up to the first overmeld slot.
 - **Food** adds a percentage of the total, rounded down, up to its limit.

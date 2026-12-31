@@ -68,6 +68,25 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Chakra** open on every critical hit with a weaponskill, except Six-sided Star. Forbidden Meditation gives 5 before the pull and 1 in combat. *Game text*
 - **Brotherhood** also gives a chakra for each of your weaponskills, and raises the limit to 10. *Game text*
 
+## Viper
+
+- **Swiftscaled** makes GCDs and auto-attacks 15% shorter, and Hunter's Instinct adds 10% damage. *Game text*
+- **Honed Steel and Honed Reavers:** each basic starter makes the other one stronger, so they alternate. *Game text*
+- **Venoms** make one finisher stronger, and each finisher gives the venom for the next. *Game text.* A different finisher loses it. *Not checked in game yet*
+- **Vicewinder** opens both coils, which can go in either order. Each coil opens Twinfang and Twinblood. *Game text*
+- **Reawaken** costs 50 Offerings, or nothing after Serpent's Ire. It gives 5 Tribute, one for each Generation and one for Ouroboros. *Game text*
+
+## Ninja
+
+- **15% haste** is always on, so its GCD without extra skill speed is 2.12s. *Game text*
+- **Ninjutsu are one step in PPDP.** The mudra are part of it, so you place Suiton, not Ten, Chi and Jin. They need no target, so they can start before the pull or during downtime. *PPDP's rule*
+- **All ninjutsu share 2 charges** of 20s. *Game text*
+- **Kassatsu** makes the next one free and 30% stronger, and turns Hyoton into Hyosho Ranryu and Katon into Goka Mekkyaku. *Game text*
+- **Ten Chi Jin** gives three free ninjutsu: one mudra, then two, then three. Each has to end on a different mudra. *Game text*
+- **Kazematoi:** Armor Crush gives 2, and each Aeolian Edge uses one for more potency. Up to 5. *Game text*
+- **Bunshin** makes your shadow attack with your next 5 weaponskills, for 5 Ninki each. *Game text*
+- **Higi** turns Bhavacakra into Zesho Meppo and Hellfrog Medium into Deathfrog Medium. Meisui makes the next one stronger. *Game text*
+
 ## Samurai
 
 - **Fuka** makes casts, GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities. *Game text*

@@ -101,6 +101,35 @@ For when their jobs are added.
 - [ ] **HIGH:** **Hitting several enemies still gives at most 1 chakra per skill.** *Game.* Assumed.
 - [ ] **Hit delays** are all from Ama's sim. *Log.*
 
+## Viper
+
+- [~] **HIGH:** **Each Twinfang and Twinblood follow-up can be used once per coil, in either order.** *Game.* The order only changes the venom bonus.
+- [~] **HIGH:** **Follow-ups are lost on the next GCD.** *Game.* Death Rattle, Last Lash, the Legacy skills and the Twinfang and Twinblood skills. Test: use a finisher, then Steel Fangs, and see if Death Rattle still lights up.
+- [~] **HIGH:** **Using a different finisher loses the venom I had.** *Game.*
+- [ ] **HIGH:** **I have 30s to use the coils after Vicewinder.** *Game.* The game doesn't give a time.
+- [ ] **HIGH:** **Vicewinder can't be used again while a coil is left.** *Game.* Assumed.
+- [~] **HIGH:** **Vicewinder's 40s cooldown doesn't get shorter with speed or Swiftscaled,** but the 3s GCD after it does. *Game.*
+- [ ] **HIGH:** **Coils, Uncoiled Fury and Reawaken don't break the basic combo.** *Game.* Test: Steel Fangs, Vicewinder, then see if Hunter's Sting still lights up.
+- [ ] **HIGH:** **Vicewinder, Uncoiled Fury and Writhing Snap work during Reawakened.** *Game.* The four Generation skills replace the basic skills and the coils, so PPDP locks those.
+- [~] **HIGH:** **A Generation used out of order gets 480 potency instead of 680.** *Game.* PPDP doesn't allow it unless I choose to break the combo.
+- [ ] **Hit delays** are all from Ama's sim. *Log.*
+
+## Ninja
+
+- [~] **HIGH:** **Each mudra takes 0.5s, and the ninjutsu starts a 1.5s GCD.** *Game.* So Fuma Shuriken takes 2s, Raiton 2.5s and Suiton 3s, and skill speed changes none of them.
+- [ ] **HIGH:** **Kunai's Bane and Dokumori start when they land,** 1.3s and 1.1s after I press them, and last their full time from there. *Log.* They don't help their own hit.
+- [~] **HIGH:** **Dokumori gives its Ninki straight away,** so Bunshin fits right behind it. *Log or game.* For every other skill PPDP gives Ninki when the hit lands.
+- [~] **HIGH:** **Kunai's Bane and Meisui both use up Shadow Walker.** *Game.*
+- [ ] **HIGH:** **Phantom Kamaitachi and ninjutsu don't use a Bunshin stack.** *Game.* Neither do they end Raiju Ready.
+- [~] **HIGH:** **Raiju Ready is lost on any other melee weaponskill,** but not on Throwing Dagger or Phantom Kamaitachi. *Game.*
+- [~] **HIGH:** **My shadow uses its own stats,** for Bunshin's hits and Phantom Kamaitachi: job modifier 100 instead of 110, no party bonus, and my own clan bonus. *Game.* That's about 7% less than my own hit. Test: Phantom Kamaitachi and Fuma Shuriken on a dummy, compared by potency.
+- [ ] **HIGH:** **Ten Chi Jin stops auto-attacks,** and only ninjutsu work until it's done. *Log.* In game, moving or pressing anything else ends it, so PPDP doesn't allow anything in between.
+- [ ] **HIGH:** **Ten Chi Jin's ninjutsu are 1s apart, then 1.5s after the last.** *Log.*
+- [ ] **HIGH:** **Doton ticks 6 times, the first 3s after it goes down.** *Log.* The game only says 18s.
+- [ ] **HIGH:** **Hollow Nozuchi** hits once for each Death Blossom, Hakke Mujinsatsu in combo, Katon, Goka Mekkyaku or Phantom Kamaitachi used while Doton is down. *Log.*
+- [ ] **Animation locks of ninjutsu,** 600ms like most skills. *Log.*
+- [ ] **Huton's hit delay** is a guess. The others are all from Ama's sim. *Log.*
+
 ## Potions
 
 - [ ] **The 10% includes the party bonus.** *Game.* Only matters in a synced fight, where Strength is low enough for the 10% to be under the limit. From Xivgear. In FRU a potion then gives about 519 instead of 494.
