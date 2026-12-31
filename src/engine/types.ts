@@ -129,7 +129,13 @@ export type Plan = z.infer<typeof PlanSchema>;
 
 export type Effect = (
   /** ifHit: only if you take a hit, such as Tengentsu. The step can say you don't. */
-  | { type: "changeGauge"; gauge: string; amount: number; onCombo?: boolean; ifHit?: boolean }
+  | {
+      type: "changeGauge"; gauge: string; amount: number; onCombo?: boolean; ifHit?: boolean;
+      /** How much it gives before the pull instead, such as Forbidden Meditation. */
+      prepull?: number;
+      /** Goes into this gauge instead if the first is full, such as Celestial Revolution's Nadi. */
+      orElse?: string;
+    }
   | {
       type: "grantStatus"; status: string; durationMs?: number; extendToMaxMs?: number; stacks?: number; ifShieldBreaks?: boolean;
       /** Only makes a buff you already have longer. */
@@ -190,6 +196,23 @@ export interface ActionDef {
   uses?: { name: string; gauges: string[]; count?: number; gives?: { gauge: string; each: number } };
   /** Pays out again and again until your next action, such as Meditate. */
   channel?: { everyMs: number; count: number; gauges: Record<string, number> };
+  /**
+   * A Monk skill that belongs to a form. `must`: can't be used outside it. Missing = it only loses its bonus.
+   * `next`: the form it leaves you in. `chakra`: what it opens during Perfect Balance. `sureCrit`: always a critical hit in the form.
+   */
+  form?: { in: string; must?: boolean; next: string; chakra: string; sureCrit?: boolean };
+  /** One of this gauge makes it stronger, and is used up. */
+  fury?: { gauge: string; potency: number };
+  /** Uses all of this gauge, and gets this much potency for each. */
+  perGauge?: { gauge: string; potency: number };
+  /** Needs three Beast Chakra: of this many kinds, or any kinds if both Nadi are open. */
+  blitz?: 1 | 2 | 3 | "nadi";
+  /** Only works while these are all empty. */
+  needsEmpty?: { name: string; gauges: string[] };
+  /** Only works with less than this. */
+  onlyBelow?: { gauge: string; amount: number };
+  /** Its critical hits don't fill the gauge that critical hits fill, such as Six-sided Star. */
+  noCritGauge?: boolean;
   /** The skill that must come right before this one. Out of order is refused. */
   combo?: string;
   /** Other skills it can follow instead, such as Raiden Thrust in place of True Thrust. */
@@ -251,6 +274,10 @@ export interface StatusDef {
   gameName?: string;
   /** Makes casts, recasts and auto-attacks this many percent shorter. */
   haste?: number;
+  /** The same, for auto-attacks only. */
+  autoHaste?: number;
+  /** What the rest of a full party gives you while it's up, on average. Only counted with the party stat bonus on. */
+  partyGauge?: { gauge: string; perSecond: number };
   /** Combo skills work without the ones before them. Each combo weaponskill spends a stack. */
   freeCombos?: boolean;
   /** From the game's Status table. For buffs with stacks, the full-stack one: the table's number + stacks - 1. */
@@ -313,6 +340,12 @@ export interface JobData {
   mode: "reborn" | "evolved";
   validForLevels: [number, number];
   comboTimeoutMs: number;
+  /** Always on, from traits: GCDs, casts and auto-attacks are this many percent shorter. */
+  haste?: number;
+  /** A critical hit from a weaponskill gives one of this. Counted as an average, so it isn't a whole number. */
+  critGauge?: string;
+  /** Monk. `any` counts as every form, `balance` too, and opens `chakra`, which close when `timer` ends. */
+  forms?: { all: string[]; any: string; balance: string; durationMs: number; chakra: string[]; timer: string; timerMs: number; nadi: string[] };
   defaults: { animationLockMs: number; applicationDelayMs: number };
   autoAttack: { potency: number };
   stats: { mainStatModifier: number; attackPowerModifier: number; pet?: PetStats };

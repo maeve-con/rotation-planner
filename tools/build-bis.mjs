@@ -14,6 +14,7 @@ export const PRESETS = {
     DRK: [["FRU 2.50 BiS (Relic)", "2.50 relic"], ["FRU 2.50 BiS (Dark Horse Greatsword)", "2.50 Savage weapon"], ["FRU  2.46 BiS (Relic)", "2.46 relic"], ["FRU 2.46 BiS (Dark Horse Greatsword)", "2.46 Savage weapon"]],
     GNB: [["2.50", "2.50 relic", 0], ["2.45", "2.45 relic", 0], ["2.40", "2.40 relic", 0], ["2.50", "2.50 Savage weapon", 1], ["2.45", "2.45 Savage weapon", 1], ["2.40", "2.40 Savage weapon", 1]],
     DRG: [["7.3 FRU BiS", "2.50 FRU weapon"]],
+    MNK: [["1.94 - Relic / Mistic", "1.94 relic"], ["1.93 - Relic / Mistic", "1.93 relic"], ["1.94 - Savage", "1.94 Savage weapon"], ["1.93 - Savage", "1.93 Savage weapon"]],
     SAM: [["FRU 7.5 | 2.14 relic", "2.14 relic"], ["FRU 7.5 | 2.17 relic", "2.17 relic"], ["FRU 7.4 | 2.14 fru weapon", "2.14 FRU weapon"], ["FRU 7.4 | 2.17 fru weapon", "2.17 FRU weapon"]],
     RPR: [["2.49 FRU BiS - i795 Relic", "2.49 relic"], ["2.49 FRU Weapon", "2.49 FRU weapon"], ["2.49 FRU BiS - Savage Weapon", "2.49 Savage weapon"]],
   },

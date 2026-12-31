@@ -27,12 +27,24 @@ export function lines(a: ActionDef, job: JobData): string[] {
   if (a.positional) out.push(`Use it from the ${a.positional}. PPDP assumes you do`);
   for (const r of a.requires) out.push(`Needs ${statusLabel(r.status)}`);
   if (a.sureCrit) out.push("Always a critical hit");
+  if (a.form) {
+    const own = statusLabel(a.form.in);
+    if (a.form.must) out.push(`Needs ${own}`);
+    if (a.form.sureCrit) out.push(`Always a critical hit in ${own}`);
+    out.push(`Changes you to ${statusLabel(a.form.next)}`, `Opens ${/^A/.test(gaugeLabel(a.form.chakra)) || /^O/.test(gaugeLabel(a.form.chakra)) ? "an" : "a"} ${gaugeLabel(a.form.chakra)} during ${statusLabel(job.forms!.balance)}`);
+  }
+  if (a.fury) out.push(`+${a.fury.potency} potency with ${gaugeLabel(a.fury.gauge)}, and uses one`);
+  if (a.perGauge) out.push(`+${a.perGauge.potency} potency for each ${gaugeLabel(a.perGauge.gauge)}, and uses all of it`);
+  if (a.blitz) out.push(`Needs 3 Beast Chakra${a.blitz === "nadi" ? " and both Nadi" : a.blitz === 1 ? " of the same kind" : `, ${a.blitz === 3 ? "all different" : "of 2 kinds"}`}`);
+  if (a.needsEmpty) out.push(`Can't be used while you have ${a.needsEmpty.name}`);
+  if (a.onlyBelow) out.push(`Needs less than ${a.onlyBelow.amount} ${gaugeLabel(a.onlyBelow.gauge)}`);
+  if (job.critGauge && a.potency && a.category === "weaponskill") out.push(a.noCritGauge ? `Critical hits don't give ${gaugeLabel(job.critGauge)}` : `Critical hits give 1 ${gaugeLabel(job.critGauge)}. PPDP counts the average`);
   if (a.uses) out.push(a.uses.gives ? `Turns each ${a.uses.name} into ${a.uses.gives.each} ${gaugeLabel(a.uses.gives.gauge)}` : `Needs exactly ${a.uses.count} ${a.uses.name}, and uses all of it`);
   if (a.channel) out.push(`Gives ${Object.entries(a.channel.gauges).map(([g, n]) => `${n} ${gaugeLabel(g)}`).join(" and ")} every ${s(a.channel.everyMs)}, up to ${a.channel.count} times. Your next action ends it`);
   if (a.sureHit) out.push(`Always a critical direct hit${a.sureHit === true ? "" : ` during ${statusLabel(a.sureHit.during)}`}`);
   if (a.falloff) out.push(`${a.falloff * 100}% less damage to other enemies`);
   const effect = (e: Effect) => {
-    if (e.type === "changeGauge") out.push(`Gives ${e.amount} ${gaugeLabel(e.gauge)}${e.onCombo ? " in combo" : ""}${e.ifHit ? " if you're hit" : ""}`);
+    if (e.type === "changeGauge") out.push(`Gives ${e.amount} ${gaugeLabel(e.gauge)}${e.orElse ? `, or ${gaugeLabel(e.orElse)} if you already have it` : ""}${e.prepull ? `, or ${e.prepull} before the pull` : ""}${e.onCombo ? (a.form ? ` in ${statusLabel(a.form.in)}` : " in combo") : ""}${e.ifHit ? " if you're hit" : ""}`);
     if (e.type === "reduceCooldown") out.push(`Takes ${s(e.ms)} off ${name(e.action)}'s cooldown${e.during ? ` with ${statusLabel(e.during)}` : ""}`);
     if (e.type === "grantStatus" && e.addsStacks) out.push(`Adds a stack of ${statusLabel(e.status)}${e.during ? ` during ${statusLabel(e.during)}` : ""}. ${e.addsStacks.max} stacks become ${statusLabel(e.addsStacks.becomes)}`);
     else if (e.type === "grantStatus" && e.onlyExtends) out.push(`Makes ${statusLabel(e.status)} last ${s(e.durationMs!)} longer, up to ${s(e.extendToMaxMs!)}`);
@@ -41,8 +53,11 @@ export function lines(a: ActionDef, job: JobData): string[] {
       const crit = def?.critRate ? ` (+${Math.round(def.critRate * 100)}% critical hit rate)` : def?.nextWeaponskillCrits ? " (your next weaponskill is a critical hit)" : "";
       if (def?.mainStat) { out.push(`+${def.mainStat.percent}% ${statusLabel(def.mainStat.name)} for ${s(e.durationMs!)}, up to ${def.mainStat.max}. High quality`); if (job.actions.some((x) => x.summon)) out.push("Helps your pet too"); return; }
       if (def?.haste) { out.push(`Grants ${statusLabel(e.status)} (casts, recasts and auto-attacks are ${def.haste}% shorter) for ${s(e.durationMs!)}`); return; }
+      if (def?.autoHaste) { out.push(`Grants ${statusLabel(e.status)} (the time between auto-attacks is ${def.autoHaste}% shorter) for ${s(e.durationMs!)}`); return; }
       if (def?.freeCombos) { out.push(`Your next ${e.stacks} combo weaponskills work without the ones before them, for ${s(e.durationMs!)}`); return; }
       const buff = crit || !def?.damageMultiplier ? crit : ` (+${Math.round((def.damageMultiplier - 1) * 100)}% damage)`;
+      if (def?.raisesMax) { const more = Object.entries(def.raisesMax)[0]!; if (def.onHit?.gauges[more[0]]) out.push(`During it you can have ${more[1]} ${gaugeLabel(more[0])}, and each weaponskill gives ${def.onHit.gauges[more[0]]} more`); }
+      if (def?.partyGauge) out.push(`Your party gives you about ${Math.round((def.partyGauge.perSecond * e.durationMs!) / 1000)} ${gaugeLabel(def.partyGauge.gauge)} over that time, if the party stat bonus is on`);
       out.push(`Grants ${e.stacks ? `${e.stacks} stacks of ` : ""}${statusLabel(e.status)}${buff}${e.durationMs ? ` for ${s(e.durationMs)}` : ""}${e.extendToMaxMs ? `, up to ${s(e.extendToMaxMs)}` : ""}${e.endsWith ? `, or until ${statusLabel(e.endsWith)} ends` : ""}${e.during ? ` during ${statusLabel(e.during)}` : ""}${e.ifShieldBreaks ? " if the shield breaks" : ""}`);
     }
   };

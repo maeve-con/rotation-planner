@@ -23,8 +23,10 @@ export const weaponMultiplier = (wd: number, jobMod: number) => fl((LEVEL.main *
 /** Recast in ms after skill speed, then haste. The game works in hundredths of a second. */
 export const recastWithSpeed = (baseMs: number, speed: number, hastePct = 0) =>
   fl((fl(((1000 - fl((130 * (speed - LEVEL.sub)) / LEVEL.div)) * baseMs) / 1000) * (100 - hastePct)) / 1000) * 10;
+/** Two kinds of haste at once, in percent. They multiply, in hundredths. */
+export const bothHastes = (a: number, b: number) => 100 - fl(((100 - a) * (100 - b)) / 100);
 /** The usual GCD, with the job's own haste buff up if it has one. */
-export const usualGcdMs = (job: JobData, speed: number) => recastWithSpeed(2500, speed, Math.max(0, ...job.statuses.map((s) => s.haste ?? 0)));
+export const usualGcdMs = (job: JobData, speed: number) => recastWithSpeed(2500, speed, bothHastes(Math.max(0, ...job.statuses.map((s) => s.haste ?? 0)), job.haste ?? 0));
 
 export type HitKind = "direct" | "tick" | "pet" | "auto";
 

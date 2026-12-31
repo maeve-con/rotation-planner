@@ -64,13 +64,13 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
           <><strong>{count} actions selected</strong>{snap}<button onClick={onDelete}>Remove</button><span>Ctrl+C copies them</span></>
         ) : <span className="muted">Hover over an action to see its details</span>}
         {result?.problem && <span className="bad">{result.problem.text}</span>}
-        {result?.warnings.map((w) => <span key={w} className="warn-text">{w}</span>)}
+        {result?.warnings.map((w, i) => <span key={i} className="warn-text">{w}</span>)}
         {result && result.clipMs > 0 && <span className="warn-text">Clips the GCD by {(result.clipMs / 1000).toFixed(2)}s</span>}
       </div>
       {at && (
         <div className="ins-state">
-          {job.gauges.map((g) => (
-            <span key={g.id} className="gauge" style={{ "--gauge": g.color } as React.CSSProperties}>{gaugeLabel(g.id)} <b>{Math.round(at.after.gauges[g.id] ?? 0).toLocaleString()}</b>
+          {job.gauges.filter((g) => g.max || at.after.gauges[g.id]).map((g) => (
+            <span key={g.id} className="gauge" style={{ "--gauge": g.color } as React.CSSProperties}>{gaugeLabel(g.id)} <b>{(+(at.after.gauges[g.id] ?? 0).toFixed(1)).toLocaleString()}</b>
               <meter min={0} max={g.highest ?? g.max} value={at.after.gauges[g.id] ?? 0} />
             </span>
           ))}

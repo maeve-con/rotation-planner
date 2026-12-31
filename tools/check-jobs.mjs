@@ -16,6 +16,8 @@ const EXPECTED = {
   // Ogi Namikiri: the game's table says 1.8s and no trait mentions it. Xivgear and Ama's sim both use 1.3s.
   "25781": ["cast"],
   // Game text says 6s and 30s. Ours are when Plentiful Harvest is ready and until when it can be used. See docs/to-verify.md.
+  // Riddle of Fire: the game says 20s. Both simulators measured about 20.7s.
+  "7395": ["riddle of fire duration"],
   "24405": ["bloodsown circle duration", "immortal sacrifice duration"],
 };
 const plain = (s) => (s ?? "").replace(/\*\*/g, "").replace(/(\d),(\d{3})/g, "$1$2");
@@ -41,7 +43,7 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     const row = actions.get(String(a.gameId)), text = plain(texts.get(String(a.gameId)));
     if (!row) { out.push(`${a.name}: the game has no action ${a.gameId}`); continue; }
     const say = (what, ours, game) => { if (String(ours) !== String(game) && !EXPECTED[a.gameId]?.includes(what)) out.push(`${a.name}: ${what} is ${ours}, the game says ${game}`); };
-    say("name", a.name, row("Name"));
+    say("name", a.name, row("Name").replace(/^the /, "The "));
     say("icon", a.iconId, row("Icon"));
     const recast = +row("Recast100ms") * 100;
     say("recast", a.cooldownMs ?? a.recastMs, recast);
@@ -74,6 +76,15 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     const group = [row("CooldownGroup"), row("AdditionalCooldownGroup")].find((g) => g && g !== "58" && g !== "0");
     if (group) groups.set(group, [...(groups.get(group) ?? []), a]);
     if (a.uses?.count) say("Sen", a.uses.count, /accumulating (\d+) Sen/.exec(text)?.[1]);
+    if (job.forms) {
+      const title = (id) => job.gauges.concat(job.statuses).find((x) => x.id === id).id.replaceAll("_", " ").replace("opo opo", "opo-opo");
+      say("form needed", a.form?.must ? title(a.form.in) : "none", /Can only be executed when in ([\w-]+ form)/.exec(text)?.[1] ?? "none");
+      say("form after", a.form ? title(a.form.next).replace(" form", "") : "none", /Changes form to ([\w-]+)/.exec(text)?.[1] ?? "none");
+      say("critical hit in form", !!a.form?.sureCrit, /Form Bonus: Guarantees a critical hit/.test(text));
+      const fury = /(?:Flank|Rear) \S+ Fury Potency: ?(\d+)/.exec(text)?.[1] ?? /Fury Potency: ?(\d+)/.exec(text)?.[1];
+      say("potency with Fury", a.fury ? a.potency.base + a.fury.potency : "none", fury ?? "none");
+      say("Formless Fist", a.effects.some((e) => e.status === job.forms.any), /Grants Formless Fist/.test(text));
+    }
     if (a.sureCrit) say("critical hit", true, /Delivers a critical hit/.test(text)); else if (/Delivers a critical hit/.test(text) && !a.sureHit) out.push(`${a.name}: the game makes it a sure critical hit`);
     for (const c of a.costs) {
       const type = row("PrimaryCostType"), value = +row("PrimaryCostValue");

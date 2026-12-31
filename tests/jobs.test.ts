@@ -10,10 +10,12 @@ import { lines, stats } from "../src/ui/describe";
 const dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 /** Everything the skill asks for: full gauges, its buffs, and the combo before it. */
 const ready = (job: JobData, a: ActionDef): SimInput => {
+  const open = a.blitz ? job.forms!.chakra.map((g, i) => [g, a.blitz === "nadi" || a.blitz === 1 ? (i ? 0 : 3) : a.blitz === 3 ? 1 : [2, 1, 0][i]!] as const) : [];
+  const set = Object.fromEntries([...open, ...(a.blitz && a.blitz !== "nadi" ? job.forms!.nadi.map((g) => [g, 0] as const) : []), ...(a.needsEmpty?.gauges ?? []).map((g) => [g, 0] as const), ...(a.onlyBelow ? [[a.onlyBelow.gauge, 0] as const] : [])]);
   const spare = a.uses?.count === undefined ? [] : a.uses.gauges.slice(a.uses.count);
   return {
     job, fight: dummy, gear: DEFAULT_GEAR.find((g) => g.job === job.job)!, steps: [], prepullMs: 0, settings: DEFAULT_SETTINGS,
-    focus: { startMs: 0, endMs: dummy.durationMs, initialState: { gauges: Object.fromEntries(job.gauges.map((g) => [g.id, spare.includes(g.id) ? 0 : g.highest ?? g.max])), statuses: a.requires.map((r) => ({ id: r.status, remainingMs: 20_000 })), cooldowns: [], combos: a.combo ? [a.combo] : [] } },
+    focus: { startMs: 0, endMs: dummy.durationMs, initialState: { gauges: Object.fromEntries(job.gauges.map((g) => [g.id, spare.includes(g.id) ? 0 : set[g.id] ?? g.highest ?? g.max])), statuses: [...a.requires.map((r) => r.status), ...(a.form ? [a.form.in] : [])].map((id) => ({ id, remainingMs: 20_000 })), cooldowns: [], combos: a.combo ? [a.combo] : [] } },
   };
 };
 describe.each(Object.values(JOBS).map((j) => [j.job, j] as const))("%s", (code, job) => {
