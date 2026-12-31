@@ -9,7 +9,7 @@ const OPEN_ENDED_MS = 5000;
 
 /** Skills that can only be used, or are free, while this is up. Combo follow-ups are left out: the first skill stands for them. */
 export const unlockedBy = (job: JobData, status: string) =>
-  job.actions.filter((a) => !a.combo && (a.requires.some((r) => r.status === status) || a.costs.some((c) => c.freeWith === status)));
+  job.actions.filter((a) => !a.combo && (a.requires.some((r) => r.status === status) || a.requiresAny?.includes(status) || a.costs.some((c) => c.freeWith === status)));
 
 /** A buff, a debuff on the boss, or a pet. */
 export interface Bar {

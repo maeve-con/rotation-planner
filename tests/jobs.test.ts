@@ -15,7 +15,7 @@ const ready = (job: JobData, a: ActionDef): SimInput => {
   const spare = a.uses?.count === undefined ? [] : a.uses.gauges.slice(a.uses.count);
   return {
     job, fight: dummy, gear: DEFAULT_GEAR.find((g) => g.job === job.job)!, steps: [], prepullMs: 0, settings: DEFAULT_SETTINGS,
-    focus: { startMs: 0, endMs: dummy.durationMs, initialState: { gauges: Object.fromEntries(job.gauges.map((g) => [g.id, spare.includes(g.id) ? 0 : set[g.id] ?? g.highest ?? g.max])), statuses: [...a.requires.map((r) => r.status), ...(a.form ? [a.form.in] : [])].map((id) => ({ id, remainingMs: 20_000 })), cooldowns: [], combos: a.combo ? [a.combo] : [] } },
+    focus: { startMs: 0, endMs: dummy.durationMs, initialState: { gauges: Object.fromEntries(job.gauges.map((g) => [g.id, spare.includes(g.id) ? 0 : set[g.id] ?? g.highest ?? g.max])), statuses: [...a.requires.map((r) => r.status), ...(a.requiresAny ?? []).slice(0, 1), ...(a.form ? [a.form.in] : [])].map((id) => ({ id, remainingMs: 20_000 })), cooldowns: [], combos: a.combo ? [a.combo] : [] } },
   };
 };
 describe.each(Object.values(JOBS).map((j) => [j.job, j] as const))("%s", (code, job) => {

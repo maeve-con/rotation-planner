@@ -544,5 +544,458 @@
     }
    }
   }
+ },
+ {
+  "id": "nin-bis-212",
+  "name": "BiS 2.12 relic",
+  "job": "NIN",
+  "sourceUrl": "https://xivgear.app/?page=bis|nin|current",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51009,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "directHit": 108,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49700,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49624,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49625,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49703,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49627,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "nin-bis-212-savage-weapon",
+  "name": "BiS 2.12 Savage weapon",
+  "job": "NIN",
+  "sourceUrl": "https://xivgear.app/?page=bis|nin|current",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49667,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "head": {
+     "id": 49700,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49624,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49625,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49703,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49627,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "vpr-bis-212",
+  "name": "BiS 2.12 relic",
+  "job": "VPR",
+  "sourceUrl": "https://xivgear.app/?page=bis|vpr|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51019,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "directHit": 108,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49700,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49624,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49625,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49703,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49627,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "vpr-bis-211",
+  "name": "BiS 2.11 relic",
+  "job": "VPR",
+  "sourceUrl": "https://xivgear.app/?page=bis|vpr|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51019,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "directHit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49700,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49624,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49625,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49703,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49627,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41781
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41781
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "vpr-bis-210",
+  "name": "BiS 2.10 relic",
+  "job": "VPR",
+  "sourceUrl": "https://xivgear.app/?page=bis|vpr|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51019,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "directHit": 108,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49700,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49624,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "hands": {
+     "id": 49625,
+     "materia": [
+      41772,
+      41781
+     ]
+    },
+    "legs": {
+     "id": 49703,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49627,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41781,
+      41781
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
  }
 ]

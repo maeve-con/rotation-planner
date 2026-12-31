@@ -147,6 +147,8 @@ export type Effect = (
       onlyExtends?: boolean;
       /** Adds stacks to the ones you have. A full stack turns into another status. */
       addsStacks?: { max: number; becomes: string; durationMs: number };
+      /** Adds one stack to the ones you have, up to this many, and starts the time again. */
+      stacksTo?: number;
       /** Only while this one is up. Checked when pressed. */
       during?: string;
       /** Can't outlast this one, such as Starcross Ready and Life of the Dragon. */
@@ -158,7 +160,7 @@ export type Effect = (
 ) & { at: "press" | "impact" };
 
 /** A stronger version of a skill while a buff is up. The first one that fits is used, and a stack of the buff is spent. */
-export interface Variant { status: string; potency: number; instant?: boolean }
+export interface Variant { status: string; potency: number; instant?: boolean; /** For damage over time. */ tick?: number }
 
 export interface ActionDef {
   id: string;
@@ -190,6 +192,17 @@ export interface ActionDef {
   falloff?: number;
   potency: { base: number; combo?: number } | null;
   variants?: Variant[];
+  /** Hits this many times, each with the full potency. */
+  hits?: number;
+  /** Your shadow or pet does the damage, not you. */
+  petHit?: boolean;
+  /**
+   * A ninjutsu, with its mudra included: half a second each before it goes off. `steps`: how many mudra. `last`: the one it ends on.
+   * Uses a mudra charge, except with Kassatsu or during Ten Chi Jin.
+   */
+  ninjutsu?: { steps: 1 | 2 | 3; last?: "ten" | "chi" | "jin" };
+  /** One more hit on everyone around while a status is up, such as Hollow Nozuchi in Doton. A combo skill has to be in combo. */
+  alsoHits?: { during: string; name: string; potency: number };
   /** Always a critical direct hit: always, or only while a status is up. */
   sureHit?: true | { during: string };
   /** Always a critical hit, but not a direct one. */
@@ -228,6 +241,8 @@ export interface ActionDef {
   preservesCombo: boolean;
   costs: { type: "gauge"; gauge: string; amount: number; freeWith?: string }[];
   requires: { type: "status"; status: string }[];
+  /** Needs one of these, and uses a stack of it. */
+  requiresAny?: string[];
   blockedBy?: string[];
   /** Set when the game allows it during `blockedBy` but it is never worth doing. Says what it costs. */
   neverWorth?: string;
@@ -314,7 +329,10 @@ export interface StatusDef {
   nextWeaponskillCrits?: boolean;
   /** Raises a gauge's limit while it's up. Anything above the normal limit is lost when it ends. */
   raisesMax?: Record<string, number>;
-  onHit?: { categories: string[]; consumeStacks: number; gauges: Record<string, number> };
+  /** Pays out when a GCD lands. `pet`: your shadow also attacks. `except`: skills that don't count. */
+  onHit?: { categories: string[]; consumeStacks: number; gauges: Record<string, number>; pet?: { name: string; potency: number; aoe: number }; except?: string[] };
+  /** No auto-attacks while it's up, such as Ten Chi Jin. */
+  stopsAutos?: boolean;
 }
 
 export interface GaugeDef {
@@ -345,6 +363,8 @@ export interface JobData {
   mode: "reborn" | "evolved";
   validForLevels: [number, number];
   comboTimeoutMs: number;
+  /** Ninja. `free`: the next ninjutsu costs no charge. `chain`: three ninjutsu in a row, with one, two, then three mudra, and nothing else in between. */
+  ninjutsu?: { free: string; chain: string };
   /** Always on, from traits: GCDs, casts and auto-attacks are this many percent shorter. */
   haste?: number;
   /** A critical hit from a weaponskill gives one of this. Counted as an average, so it isn't a whole number. */

@@ -1,0 +1,198 @@
+{
+ "schemaVersion": 1,
+ "job": "NIN",
+ "iconId": 62130,
+ "name": "Ninja",
+ "gearClass": "scouting",
+ "logName": "Ninja",
+ "patch": "7.5",
+ "mode": "reborn",
+ "validForLevels": [
+  100,
+  100
+ ],
+ "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. Checked against the game's own tables with `npm run check-jobs`.",
+ "sources": [
+  "https://na.finalfantasyxiv.com/jobguide/ninja/",
+  "https://github.com/xivapi/ffxiv-datamining (Action.csv, ActionTransient.csv, Status.csv)",
+  "https://github.com/xiv-gear-planner/gear-planner (Ninja simulator)"
+ ],
+ "comboTimeoutMs": 30000,
+ "gauges": [
+  {
+   "id": "ninki",
+   "max": 100,
+   "start": 0,
+   "color": "#e2606b"
+  },
+  {
+   "id": "kazematoi",
+   "max": 5,
+   "start": 0,
+   "color": "#8c9cff",
+   "graph": false
+  }
+ ],
+ "statuses": [
+  {
+   "id": "kunais_bane",
+   "damageMultiplier": 1.1,
+   "debuff": true,
+   "color": "#e08a3c",
+   "iconId": 212923
+  },
+  {
+   "id": "dokumori",
+   "damageMultiplier": 1.05,
+   "debuff": true,
+   "color": "#9b5a8c",
+   "iconId": 212920
+  },
+  {
+   "id": "shadow_walker",
+   "readyFor": [
+    "kunais_bane",
+    "meisui"
+   ],
+   "color": "#7a5bd6",
+   "iconId": 212919
+  },
+  {
+   "id": "kassatsu",
+   "color": "#d9435f",
+   "iconId": 212902
+  },
+  {
+   "id": "ten_chi_jin",
+   "maxStacks": 3,
+   "stopsAutos": true,
+   "color": "#c98be0",
+   "iconId": 212911
+  },
+  {
+   "id": "bunshin",
+   "maxStacks": 5,
+   "color": "#4f8fd0",
+   "iconId": 219685,
+   "onHit": {
+    "categories": [
+     "weaponskill"
+    ],
+    "consumeStacks": 1,
+    "gauges": {
+     "ninki": 5
+    },
+    "pet": {
+     "name": "Bunshin",
+     "potency": 160,
+     "aoe": 80
+    },
+    "except": [
+     "phantom_kamaitachi"
+    ]
+   }
+  },
+  {
+   "id": "phantom_kamaitachi_ready",
+   "readyFor": [
+    "phantom_kamaitachi"
+   ],
+   "color": "#4cc2ad",
+   "iconId": 212917
+  },
+  {
+   "id": "raiju_ready",
+   "readyFor": [
+    "fleeting_raiju",
+    "forked_raiju"
+   ],
+   "color": "#8fb7ea",
+   "iconId": 217599,
+   "maxStacks": 3,
+   "endsOnWeaponskill": "melee"
+  },
+  {
+   "id": "meisui",
+   "color": "#6fd6c4",
+   "iconId": 212914
+  },
+  {
+   "id": "higi",
+   "readyFor": [
+    "zesho_meppo",
+    "deathfrog_medium"
+   ],
+   "color": "#b8325f",
+   "iconId": 212921
+  },
+  {
+   "id": "tenri_jindo_ready",
+   "readyFor": [
+    "tenri_jindo"
+   ],
+   "color": "#d9b13a",
+   "iconId": 212922
+  },
+  {
+   "id": "doton",
+   "debuff": true,
+   "color": "#8f8a72",
+   "iconId": 212904
+  }
+ ],
+ "defaults": {
+  "animationLockMs": 600,
+  "applicationDelayMs": 600,
+  "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+ },
+ "haste": 15,
+ "ninjutsu": {
+  "free": "kassatsu",
+  "chain": "ten_chi_jin"
+ },
+ "autoAttack": {
+  "potency": 90
+ },
+ "stats": {
+  "mainStatModifier": 110,
+  "attackPowerModifier": 237,
+  "pet": {
+   "jobModifier": 100,
+   "attackPowerModifier": 237,
+   "raceBonus": "yours"
+  }
+ },
+ "actions": [
+  {"id": "spinning_edge", "gameId": 2240, "iconId": 601, "name": "Spinning Edge", "kind": "gcd", "category": "weaponskill", "learnedAt": 1, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 400, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 300}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact"}], "preservesCombo": false, "panel": "main", "short": "SpE", "tone": "combo", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "gust_slash", "gameId": 2242, "iconId": 602, "name": "Gust Slash", "kind": "gcd", "category": "weaponskill", "learnedAt": 4, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 400, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 240, "combo": 400}, "combo": "spinning_edge", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "GuS", "tone": "combo", "unverified": ["animationLockMs"], "panelOrder": 2},
+  {"id": "aeolian_edge", "gameId": 2255, "iconId": 605, "name": "Aeolian Edge", "kind": "gcd", "category": "weaponskill", "learnedAt": 26, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 540, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 280, "combo": 460}, "combo": "gust_slash", "positional": "rear", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "ninki", "amount": 15, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "AeE", "tone": "combo", "unverified": ["animationLockMs"], "fury": {"gauge": "kazematoi", "potency": 100}, "panelOrder": 3},
+  {"id": "armor_crush", "gameId": 3563, "iconId": 2915, "name": "Armor Crush", "kind": "gcd", "category": "weaponskill", "learnedAt": 54, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 620, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 300, "combo": 500}, "combo": "gust_slash", "positional": "flank", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "kazematoi", "amount": 2, "at": "press", "onCombo": true}, {"type": "changeGauge", "gauge": "ninki", "amount": 15, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "ArC", "tone": "utility", "unverified": ["animationLockMs"], "panelOrder": 4},
+  {"id": "fleeting_raiju", "gameId": 25778, "iconId": 2932, "name": "Fleeting Raiju", "kind": "gcd", "category": "weaponskill", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 760, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "raiju_ready"}], "effects": [{"type": "consumeStatus", "status": "raiju_ready", "stacks": 1, "at": "press"}, {"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact"}], "preservesCombo": true, "panel": "main", "short": "FlR", "tone": "mp", "unverified": ["animationLockMs"], "panelOrder": 5},
+  {"id": "phantom_kamaitachi", "gameId": 25774, "iconId": 2929, "name": "Phantom Kamaitachi", "kind": "gcd", "category": "weaponskill", "learnedAt": 82, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 1560, "needsTarget": true, "shape": "aoe", "rangeYalms": 20, "radiusYalms": 5, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "phantom_kamaitachi_ready"}], "effects": [{"type": "consumeStatus", "status": "phantom_kamaitachi_ready", "stacks": 1, "at": "press"}, {"type": "changeGauge", "gauge": "ninki", "amount": 10, "at": "impact"}], "preservesCombo": true, "panel": "main", "short": "PhK", "tone": "ability", "unverified": ["animationLockMs"], "petHit": true, "alsoHits": {"during": "doton", "name": "Hollow Nozuchi", "potency": 70}, "falloff": 0, "panelOrder": 6},
+  {"id": "suiton", "gameId": 2271, "iconId": 2913, "name": "Suiton", "kind": "gcd", "category": null, "learnedAt": 45, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 980, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 580}, "variants": [{"status": "kassatsu", "potency": 754}], "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "shadow_walker", "at": "press", "durationMs": 20000}], "preservesCombo": true, "panel": "main", "short": "Sui", "tone": "mp", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 3, "last": "jin"}, "panelOrder": 7},
+  {"id": "raiton", "gameId": 2267, "iconId": 2912, "name": "Raiton", "kind": "gcd", "category": null, "learnedAt": 35, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 710, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 740}, "variants": [{"status": "kassatsu", "potency": 962}], "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "raiju_ready", "at": "press", "durationMs": 30000, "stacksTo": 3}], "preservesCombo": true, "panel": "main", "short": "Rai", "tone": "mp", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 2, "last": "chi"}, "panelOrder": 8},
+  {"id": "hyosho_ranryu", "gameId": 16492, "iconId": 2926, "name": "Hyosho Ranryu", "kind": "gcd", "category": null, "learnedAt": 76, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 620, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 1300}, "variants": [{"status": "kassatsu", "potency": 1690}], "replaces": "hyoton", "costs": [], "requires": [{"type": "status", "status": "kassatsu"}], "effects": [], "preservesCombo": true, "panel": "main", "short": "Hyo", "tone": "burst", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 2, "last": "jin"}, "panelOrder": 9},
+  {"id": "fuma_shuriken", "gameId": 2265, "iconId": 2907, "name": "Fuma Shuriken", "kind": "gcd", "category": null, "learnedAt": 30, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 890, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 500}, "variants": [{"status": "kassatsu", "potency": 650}], "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "Fum", "tone": "utility", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 1}, "panelOrder": 10},
+  {"id": "dokumori", "gameId": 36957, "iconId": 619, "name": "Dokumori", "kind": "ogcd", "learnedAt": 66, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": 1070, "needsTarget": true, "shape": "aoe", "rangeYalms": 8, "radiusYalms": 8, "falloff": 0, "potency": {"base": 400}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "dokumori", "at": "impact", "durationMs": 20000}, {"type": "changeGauge", "gauge": "ninki", "amount": 40, "at": "press"}, {"type": "grantStatus", "status": "higi", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "Dok", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "kunais_bane", "gameId": 36958, "iconId": 620, "name": "Kunai's Bane", "kind": "ogcd", "learnedAt": 92, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": 1290, "needsTarget": true, "shape": "aoe", "rangeYalms": 3, "radiusYalms": 5, "falloff": 0, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "shadow_walker"}], "effects": [{"type": "consumeStatus", "status": "shadow_walker", "stacks": 1, "at": "press"}, {"type": "grantStatus", "status": "kunais_bane", "at": "impact", "durationMs": 15000}], "preservesCombo": true, "panel": "ogcd", "short": "KB", "tone": "burst", "unverified": ["animationLockMs"], "panelOrder": 2},
+  {"id": "kassatsu", "gameId": 2264, "iconId": 2906, "name": "Kassatsu", "kind": "ogcd", "learnedAt": 50, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "kassatsu", "at": "press", "durationMs": 15000}], "preservesCombo": true, "panel": "ogcd", "short": "Kas", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 3},
+  {"id": "bunshin", "gameId": 16493, "iconId": 2927, "name": "Bunshin", "kind": "ogcd", "learnedAt": 80, "castMs": 0, "recastMs": 90000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [{"type": "gauge", "gauge": "ninki", "amount": 50}], "requires": [], "effects": [{"type": "grantStatus", "status": "bunshin", "at": "press", "durationMs": 30000, "stacks": 5}, {"type": "grantStatus", "status": "phantom_kamaitachi_ready", "at": "press", "durationMs": 45000}], "preservesCombo": true, "panel": "ogcd", "short": "Bun", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 4},
+  {"id": "dream_within_a_dream", "gameId": 3566, "iconId": 2918, "name": "Dream Within a Dream", "kind": "ogcd", "learnedAt": 56, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": 850, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 180}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "DwD", "tone": "blood", "unverified": ["animationLockMs"], "hits": 3, "panelOrder": 5},
+  {"id": "ten_chi_jin", "gameId": 7403, "iconId": 2922, "name": "Ten Chi Jin", "kind": "ogcd", "learnedAt": 70, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "blockedBy": ["kassatsu"], "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "ten_chi_jin", "at": "press", "durationMs": 6000, "stacks": 3}, {"type": "grantStatus", "status": "tenri_jindo_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "TCJ", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 6},
+  {"id": "meisui", "gameId": 16489, "iconId": 2924, "name": "Meisui", "kind": "ogcd", "learnedAt": 72, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "needsCombat": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [{"type": "status", "status": "shadow_walker"}], "effects": [{"type": "consumeStatus", "status": "shadow_walker", "stacks": 1, "at": "press"}, {"type": "changeGauge", "gauge": "ninki", "amount": 50, "at": "press"}, {"type": "grantStatus", "status": "meisui", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "Mei", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 7},
+  {"id": "tenri_jindo", "gameId": 36961, "iconId": 2935, "name": "Tenri Jindo", "kind": "ogcd", "learnedAt": 100, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": 355, "needsTarget": true, "shape": "aoe", "rangeYalms": 20, "radiusYalms": 5, "falloff": 0, "potency": {"base": 1100}, "costs": [], "requires": [{"type": "status", "status": "tenri_jindo_ready"}], "effects": [{"type": "consumeStatus", "status": "tenri_jindo_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "TeJ", "tone": "burst", "unverified": ["animationLockMs"], "panelOrder": 8},
+  {"id": "bhavacakra", "gameId": 7402, "iconId": 2921, "name": "Bhavacakra", "kind": "ogcd", "learnedAt": 68, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "ninki", "charges": 1, "animationLockMs": null, "applicationDelayMs": 620, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 400}, "variants": [{"status": "meisui", "potency": 550}], "blockedBy": ["higi"], "costs": [{"type": "gauge", "gauge": "ninki", "amount": 50}], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "Bha", "tone": "blood", "unverified": ["animationLockMs"], "panelOrder": 9},
+  {"id": "zesho_meppo", "gameId": 36960, "iconId": 2933, "name": "Zesho Meppo", "kind": "ogcd", "learnedAt": 96, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "ninki", "charges": 1, "animationLockMs": null, "applicationDelayMs": 1030, "needsTarget": true, "shape": "single", "rangeYalms": 3, "radiusYalms": 0, "potency": {"base": 700}, "variants": [{"status": "meisui", "potency": 850}], "replaces": "bhavacakra", "costs": [{"type": "gauge", "gauge": "ninki", "amount": 50}], "requires": [{"type": "status", "status": "higi"}], "effects": [{"type": "consumeStatus", "status": "higi", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "ZeM", "tone": "blood", "unverified": ["animationLockMs"], "panelOrder": 10},
+  {"id": "throwing_dagger", "gameId": 2247, "iconId": 614, "name": "Throwing Dagger", "kind": "gcd", "category": "weaponskill", "learnedAt": 15, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 620, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 200}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact"}], "preservesCombo": true, "panel": "situational", "short": "ThD", "tone": "utility", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "forked_raiju", "gameId": 25777, "iconId": 2931, "name": "Forked Raiju", "kind": "gcd", "category": "weaponskill", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 620, "needsTarget": true, "shape": "single", "rangeYalms": 20, "radiusYalms": 0, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "raiju_ready"}], "effects": [{"type": "consumeStatus", "status": "raiju_ready", "stacks": 1, "at": "press"}, {"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact"}], "preservesCombo": true, "panel": "situational", "short": "FoR", "tone": "mp", "unverified": ["animationLockMs"], "panelOrder": 2},
+  {"id": "death_blossom", "gameId": 2254, "iconId": 615, "name": "Death Blossom", "kind": "gcd", "category": "weaponskill", "learnedAt": 38, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 710, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact"}], "preservesCombo": false, "panel": "situational", "short": "DeB", "tone": "combo", "unverified": ["animationLockMs"], "panelOrder": 3},
+  {"id": "hakke_mujinsatsu", "gameId": 16488, "iconId": 2923, "name": "Hakke Mujinsatsu", "kind": "gcd", "category": "weaponskill", "learnedAt": 52, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": 620, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": {"base": 100, "combo": 120}, "combo": "death_blossom", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "ninki", "amount": 5, "at": "impact", "onCombo": true}], "preservesCombo": false, "panel": "situational", "short": "HaM", "tone": "combo", "unverified": ["animationLockMs"], "alsoHits": {"during": "doton", "name": "Hollow Nozuchi", "potency": 70}, "panelOrder": 4},
+  {"id": "katon", "gameId": 2266, "iconId": 2908, "name": "Katon", "kind": "gcd", "category": null, "learnedAt": 35, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 940, "needsTarget": true, "shape": "aoe", "rangeYalms": 20, "radiusYalms": 5, "falloff": 0, "potency": {"base": 350}, "blockedBy": ["kassatsu"], "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "Kat", "tone": "burst", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 2, "last": "ten"}, "alsoHits": {"during": "doton", "name": "Hollow Nozuchi", "potency": 70}, "panelOrder": 5},
+  {"id": "goka_mekkyaku", "gameId": 16491, "iconId": 2925, "name": "Goka Mekkyaku", "kind": "gcd", "category": null, "learnedAt": 76, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 760, "needsTarget": true, "shape": "aoe", "rangeYalms": 20, "radiusYalms": 5, "falloff": 0, "potency": {"base": 850}, "variants": [{"status": "kassatsu", "potency": 1105}], "replaces": "katon", "costs": [], "requires": [{"type": "status", "status": "kassatsu"}], "effects": [], "preservesCombo": true, "panel": "situational", "short": "Gok", "tone": "burst", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 2, "last": "ten"}, "alsoHits": {"during": "doton", "name": "Hollow Nozuchi", "potency": 70}, "panelOrder": 6},
+  {"id": "doton", "gameId": 2270, "iconId": 2911, "name": "Doton", "kind": "gcd", "category": null, "learnedAt": 45, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 1300, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 5, "falloff": 0, "potency": null, "variants": [{"status": "kassatsu", "potency": 0, "tick": 104}], "ticks": {"potency": 80, "immediate": false, "count": 6, "intervalMs": 3000}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "doton", "at": "press", "durationMs": 18000}], "preservesCombo": true, "panel": "situational", "short": "Dot", "tone": "utility", "unverified": ["animationLockMs", "ticks"], "cooldownMs": 20000, "ninjutsu": {"steps": 3, "last": "chi"}, "panelOrder": 7},
+  {"id": "huton", "gameId": 2269, "iconId": 2910, "name": "Huton", "kind": "gcd", "category": null, "learnedAt": 45, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 980, "needsTarget": true, "shape": "aoe", "rangeYalms": 20, "radiusYalms": 5, "falloff": 0, "potency": {"base": 240}, "variants": [{"status": "kassatsu", "potency": 312}], "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "shadow_walker", "at": "press", "durationMs": 20000}], "preservesCombo": true, "panel": "situational", "short": "Hut", "tone": "mp", "unverified": ["animationLockMs", "applicationDelayMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 3, "last": "ten"}, "panelOrder": 8},
+  {"id": "hyoton", "gameId": 2268, "iconId": 2909, "name": "Hyoton", "kind": "gcd", "category": null, "learnedAt": 45, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "recastGroup": "mudra", "charges": 2, "animationLockMs": null, "applicationDelayMs": 1160, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 350}, "blockedBy": ["kassatsu"], "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "Hyt", "tone": "mp", "unverified": ["animationLockMs"], "cooldownMs": 20000, "ninjutsu": {"steps": 2, "last": "jin"}, "panelOrder": 9},
+  {"id": "hellfrog_medium", "gameId": 7401, "iconId": 2920, "name": "Hellfrog Medium", "kind": "ogcd", "learnedAt": 62, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "ninki", "charges": 1, "animationLockMs": null, "applicationDelayMs": 800, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 6, "falloff": 0, "potency": {"base": 250}, "blockedBy": ["higi"], "costs": [{"type": "gauge", "gauge": "ninki", "amount": 50}], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "HeM", "tone": "blood", "unverified": ["animationLockMs"], "panelOrder": 10},
+  {"id": "deathfrog_medium", "gameId": 36959, "iconId": 2934, "name": "Deathfrog Medium", "kind": "ogcd", "learnedAt": 96, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "recastGroup": "ninki", "charges": 1, "animationLockMs": null, "applicationDelayMs": 800, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 6, "falloff": 0, "potency": {"base": 400}, "replaces": "hellfrog_medium", "costs": [{"type": "gauge", "gauge": "ninki", "amount": 50}], "requires": [{"type": "status", "status": "higi"}], "effects": [{"type": "consumeStatus", "status": "higi", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "situational", "short": "DeM", "tone": "blood", "unverified": ["animationLockMs"], "panelOrder": 11}
+ ]
+}

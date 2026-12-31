@@ -5,6 +5,8 @@ import gnb from "../data/jobs/gnb.reborn.json";
 import rpr from "../data/jobs/rpr.reborn.json";
 import pld from "../data/jobs/pld.reborn.json";
 import mnk from "../data/jobs/mnk.reborn.json";
+import nin from "../data/jobs/nin.reborn.json";
+import vpr from "../data/jobs/vpr.reborn.json";
 import sam from "../data/jobs/sam.reborn.json";
 import war from "../data/jobs/war.reborn.json";
 import drkGear from "../data/gear/drk.json";
@@ -28,7 +30,7 @@ import { withTotals, type GearLibrary } from "./engine/gear";
 import { BuildSchema, FightSchema, GearSetSchema, type GearSet, type JobData } from "./engine/types";
 import { withPotion } from "./potions";
 
-export const JOBS: Record<string, JobData> = Object.fromEntries([pld, war, drk, gnb, drg, rpr, sam, mnk].map((j) => [j.job, withPotion(j as unknown as JobData)]));
+export const JOBS: Record<string, JobData> = Object.fromEntries([pld, war, drk, gnb, drg, rpr, sam, mnk, nin, vpr].map((j) => [j.job, withPotion(j as unknown as JobData)]));
 export const PRESET_FIGHTS = [umad, fru, top, dsr, tea, uwu, ucob, dummy, ghost].map((f) => FightSchema.parse(f));
 
 const LIBRARIES = [fending, maiming, striking, scouting] as unknown as GearLibrary[];

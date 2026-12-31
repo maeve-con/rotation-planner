@@ -57,10 +57,10 @@ function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, g
   }, [box]);
   const model = useMemo(() => damageModel(gear, job, partyBonusPct), [gear, job, partyBonusPct]);
   const icon = iconFor(a);
-  const type = a.category === "weaponskill" ? "Weaponskill" : a.category === "spell" ? "Spell" : a.kind === "item" ? "Item" : "Ability";
+  const type = a.ninjutsu ? "Ninjutsu" : a.category === "weaponskill" ? "Weaponskill" : a.category === "spell" ? "Spell" : a.kind === "item" ? "Item" : "Ability";
   const landed = hits.filter((h) => !h.ghosted);
   const damage = landed.reduce((n, h) => n + h.damage, 0);
-  const plain = a.potency ? model.hit(fullPotency(a), "direct", a.sureHit === true ? { sureCrit: true, sureDirect: true } : {}) : 0;
+  const plain = a.potency ? (a.hits ?? 1) * model.hit(fullPotency(a), a.petHit ? "pet" : "direct", a.sureHit === true ? { sureCrit: true, sureDirect: true } : {}) : 0;
   const issue = result?.problem ?? problem;
   return (
     <div ref={ref} role="tooltip" className="tip" style={at ?? { left: 0, top: 0, visibility: "hidden" }}>

@@ -16,9 +16,13 @@ export const PRESETS = {
     DRG: [["7.3 FRU BiS", "2.50 FRU weapon"]],
     MNK: [["1.94 - Relic / Mistic", "1.94 relic"], ["1.93 - Relic / Mistic", "1.93 relic"], ["1.94 - Savage", "1.94 Savage weapon"], ["1.93 - Savage", "1.93 Savage weapon"]],
     SAM: [["FRU 7.5 | 2.14 relic", "2.14 relic"], ["FRU 7.5 | 2.17 relic", "2.17 relic"], ["FRU 7.4 | 2.14 fru weapon", "2.14 FRU weapon"], ["FRU 7.4 | 2.17 fru weapon", "2.17 FRU weapon"]],
+    NIN: [["Relic", "2.12 relic"], ["FRU Weapon", "2.12 FRU weapon"]],
+    VPR: [["2.12 7.55 Relic", "2.12 relic"], ["2.10 7.55 Relic", "2.10 relic"], ["2.12 FRU Weapon", "2.12 FRU weapon"], ["2.10 FRU Weapon", "2.10 FRU weapon"], ["2.12 Savage Weapon", "2.12 Savage weapon"]],
     RPR: [["2.49 FRU BiS - i795 Relic", "2.49 relic"], ["2.49 FRU Weapon", "2.49 FRU weapon"], ["2.49 FRU BiS - Savage Weapon", "2.49 Savage weapon"]],
   },
 };
+/** Xivgear writes some clans differently. */
+const CLANS = { "Seekers of the Sun": "Seeker of the Sun", "Keepers of the Moon": "Keeper of the Moon", Helion: "Helions" };
 const SLOTS = { Weapon: "weapon", OffHand: "offhand", Head: "head", Body: "body", Hand: "hands", Legs: "legs", Feet: "feet", Ears: "ears", Neck: "neck", Wrist: "wrists", RingLeft: "ringLeft", RingRight: "ringRight" };
 const STATS = { crit: "crit", dhit: "directHit", determination: "determination", skillspeed: "skillSpeed", tenacity: "tenacity" };
 
@@ -33,7 +37,7 @@ export function convert(sheet, fight, job, wanted, lib, itemLevel) {
     return {
       id: `${job.toLowerCase()}-${fight}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: `${fight.toUpperCase()} ${name}`, job, fight, sourceUrl: `https://xivgear.app/?page=bis|${job.toLowerCase()}|ultimate|${fight}`,
       build: {
-        clan: sheet.race ?? "The Lost", food: s.food,
+        clan: CLANS[sheet.race] ?? sheet.race ?? (job === "NIN" || job === "VPR" ? "Rava" : "The Lost"), food: s.food,
         items: Object.fromEntries(Object.entries(s.items).map(([slot, v]) => {
           const relic = Object.fromEntries(Object.entries(v.relicStats ?? {}).filter(([k, n]) => STATS[k] && n > 0).map(([k, n]) => [STATS[k], n]));
           return [SLOTS[slot], { id: v.id, materia: v.materia.map((m) => Math.max(0, m.id)), ...(v.relicStats ? { relic } : {}) }];
