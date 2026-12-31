@@ -258,7 +258,7 @@ export function simulate(input: SimInput): SimResult {
 
   const grant = (id: string, at: number, durationMs: number, stacks: number, maxMs?: number) => {
     const old = statuses.get(id);
-    if (old && old.endMs > at && maxMs) {
+    if (old && upUntil(old) > at && maxMs) {
       old.endMs = Math.min(old.endMs + durationMs, at + maxMs);
       return;
     }

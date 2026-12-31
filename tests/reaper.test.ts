@@ -129,3 +129,10 @@ describe("Reaper's other rules", () => {
   });
   it("the default set has a 2.49s GCD", () => expect(recastWithSpeed(2500, gear.stats.skillSpeed)).toBe(2490));
 });
+
+it("Death's Design goes on fresh after a phase change took it off early", () => {
+  const f = structuredClone(dummy); f.id = "two-phases";
+  f.phases = [{ ...f.phases[0]!, id: "a", endMs: 10_000 }, { ...f.phases[0]!, id: "b", startMs: 10_000 }];
+  const r = run([{ actionId: "shadow_of_death", atMs: 0 }, { actionId: "shadow_of_death", atMs: 12_000 }], undefined, f);
+  expect(r.buffs.filter((b) => b.id === "deaths_design").map((b) => [b.startMs, b.endMs])).toEqual([[0, 10_000], [12_000, 42_000]]);
+});
