@@ -61,7 +61,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Fuka** makes casts, GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities. *Game text*
 - **Iaijutsu** need an exact number of Sen: 1 for Higanbana, 2 for Tenka Goken, 3 for Midare Setsugekka. All of it is used. *Game text*
 - **Meikyo Shisui** makes three combo skills work on their own, and then Gekko also grants Fugetsu and Kasha grants Fuka. Iaijutsu, Ogi Namikiri and Enpi don't spend a stack. *Game text*
-- **Gyofu and Fuko** spend a stack too, though they don't need one. That's never worth it for Gyofu, so PPDP doesn't allow it during Meikyo Shisui. *From the user, not checked in game yet*
+- **Gyofu and Fuko** spend a stack too, though they don't need one. That's never worth it, so PPDP doesn't allow either during Meikyo Shisui. *From the user, not checked in game yet*
 - **A Kaeshi waits** until you use it or another Midare or Tenka Goken replaces it. *From the user, not checked in game yet*
 - **Tendo** turns the next Midare or Tenka Goken into its Tendo version. Higanbana doesn't use it. *Game text*
 - **Midare, Ogi Namikiri and their Kaeshi** always crit, but aren't sure direct hits. *Game text*

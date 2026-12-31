@@ -77,7 +77,7 @@ For when their jobs are added.
 
 ## Samurai
 
-- [~] **Gyofu and Fuko spend a Meikyo Shisui stack.** *Game.* I think they do. Gyofu there is never worth it, so PPDP doesn't allow it, and only Fuko still depends on this. The simulators don't settle it: Ama's counts Fuko and Hakaze but not Gyofu, and Xivgear's counts neither. To test, use Meikyo Shisui, then Fuko, and see if the buff goes from 3 to 2.
+- [~] **Gyofu and Fuko spend a Meikyo Shisui stack.** *Game.* I think they do. Using either there is never worth it, so PPDP doesn't allow it and no plan depends on this. The simulators don't settle it: Ama's counts Fuko and Hakaze but not Gyofu, and Xivgear's counts neither. To test, use Meikyo Shisui, then Gyofu, and see if the buff goes from 3 to 2.
 - [ ] **HIGH:** **Meikyo Shisui in the middle of a combo.** *Game.* PPDP says a skill from another combo would break the one you're in, and lets you allow it.
 - [x] **Kaeshi: Namikiri can be used for 30s after Ogi Namikiri.** I confirmed this, 30 December 2026.
 - [~] **HIGH:** **A new iaijutsu replaces a Kaeshi you haven't used.** *Game.* Midare then Tenka Goken loses Kaeshi: Setsugekka. I think so, but still need to check. That Higanbana leaves it alone is assumed.

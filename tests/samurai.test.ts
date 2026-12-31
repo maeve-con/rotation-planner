@@ -70,11 +70,11 @@ describe("Meikyo Shisui", () => {
     const r = run(["meikyo_shisui", "enpi", "tendo_setsugekka", "gekko"], { gauges: all });
     expect([1, 2, 3].map((i) => has(r, i, "meikyo_shisui")!.stacks)).toEqual([3, 3, 2]);
   });
-  it("Gyofu isn't allowed until the stacks are gone, and Fuko uses one", () => {
+  it("Gyofu and Fuko aren't allowed until the stacks are gone", () => {
     const r = run(["meikyo_shisui", "gyofu", "gekko", "kasha", "yukikaze", "gyofu"]);
     expect(problems(r)).toEqual(["gyofu: Gyofu during Meikyo Shisui wastes a stack, so PPDP doesn't allow it"]);
     expect(has(r, 2, "meikyo_shisui")!.stacks).toBe(2);
-    expect(has(run(["meikyo_shisui", "fuko"]), 1, "meikyo_shisui")!.stacks).toBe(2);
+    expect(problems(run(["meikyo_shisui", "fuko", "mangetsu", "oka", "mangetsu", "fuko"]))).toEqual(["fuko: Fuko during Meikyo Shisui wastes a stack, so PPDP doesn't allow it"]);
   });
 });
 describe("Samurai's other rules", () => {
