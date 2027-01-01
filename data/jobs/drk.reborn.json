@@ -517,7 +517,7 @@
       "recastScalesWithSpeed": false,
       "charges": 2,
       "animationLockMs": null,
-      "applicationDelayMs": 620,
+      "applicationDelayMs": 669,
       "needsTarget": true,
       "shape": "aoe",
       "rangeYalms": 10,
@@ -658,7 +658,7 @@
       ],
       "summon": {
         "durationMs": 22000,
-        "firstActionMs": 6800,
+        "firstActionMs": 7000,
         "intervalMs": 2180,
         "color": "#4f8fd0",
         "ignoresStatuses": [
@@ -668,6 +668,7 @@
           {
             "name": "Abyssal Drain",
             "gameId": 17904,
+            "delayMs": 982,
             "iconId": 3064,
             "potency": 420,
             "aoe": true
@@ -681,6 +682,7 @@
           {
             "name": "Shadowbringer",
             "gameId": 25881,
+            "delayMs": 669,
             "iconId": 3091,
             "potency": 570,
             "aoe": true,
@@ -689,18 +691,21 @@
           {
             "name": "Edge of Shadow",
             "gameId": 17908,
+            "delayMs": 625,
             "iconId": 3086,
             "potency": 420
           },
           {
             "name": "Bloodspiller",
             "gameId": 17909,
+            "delayMs": 803,
             "iconId": 3080,
             "potency": 420
           },
           {
             "name": "Disesteem",
             "gameId": 36933,
+            "delayMs": 1651,
             "iconId": 3099,
             "potency": 620,
             "aoe": true,
@@ -894,7 +899,7 @@
       "recastScalesWithSpeed": false,
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": 1000,
+      "applicationDelayMs": 980,
       "needsTarget": true,
       "shape": "single",
       "rangeYalms": 20,
@@ -928,7 +933,7 @@
       "recastScalesWithSpeed": false,
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 712,
       "needsTarget": false,
       "shape": "aoe",
       "rangeYalms": 0,
@@ -943,8 +948,7 @@
       "panel": "situational",
       "panelOrder": 2,
       "unverified": [
-        "animationLockMs",
-        "applicationDelayMs"
+        "animationLockMs"
       ],
       "preservesCombo": false,
       "short": "Unl",
@@ -963,7 +967,7 @@
       "recastScalesWithSpeed": false,
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 625,
       "needsTarget": false,
       "shape": "aoe",
       "rangeYalms": 0,
@@ -995,8 +999,7 @@
       "panel": "situational",
       "panelOrder": 3,
       "unverified": [
-        "animationLockMs",
-        "applicationDelayMs"
+        "animationLockMs"
       ],
       "preservesCombo": false,
       "short": "StS",
@@ -1015,7 +1018,7 @@
       "recastScalesWithSpeed": true,
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 757,
       "needsTarget": false,
       "shape": "aoe",
       "rangeYalms": 0,
@@ -1036,8 +1039,7 @@
       "panel": "situational",
       "panelOrder": 4,
       "unverified": [
-        "animationLockMs",
-        "applicationDelayMs"
+        "animationLockMs"
       ],
       "preservesCombo": true,
       "blockedBy": [
@@ -1059,7 +1061,7 @@
       "recastScalesWithSpeed": true,
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 980,
       "needsTarget": false,
       "shape": "aoe",
       "rangeYalms": 0,
@@ -1093,8 +1095,7 @@
       "panel": "situational",
       "panelOrder": 5,
       "unverified": [
-        "animationLockMs",
-        "applicationDelayMs"
+        "animationLockMs"
       ],
       "preservesCombo": true,
       "short": "Imp",
@@ -1113,7 +1114,7 @@
       "recastGroup": "edge_flood",
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 624,
       "needsTarget": true,
       "shape": "aoe",
       "rangeYalms": 10,
@@ -1143,8 +1144,7 @@
       "panel": "situational",
       "panelOrder": 6,
       "unverified": [
-        "animationLockMs",
-        "applicationDelayMs"
+        "animationLockMs"
       ],
       "preservesCombo": true,
       "short": "FoS",
@@ -1163,7 +1163,7 @@
       "recastGroup": "carve_drain",
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 978,
       "needsTarget": true,
       "shape": "aoe",
       "rangeYalms": 20,
@@ -1185,8 +1185,7 @@
       "panel": "situational",
       "panelOrder": 7,
       "unverified": [
-        "animationLockMs",
-        "applicationDelayMs"
+        "animationLockMs"
       ],
       "preservesCombo": true,
       "short": "AbD",
