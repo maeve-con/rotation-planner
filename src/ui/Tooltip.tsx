@@ -12,6 +12,10 @@ export interface TipContent {
   problem?: Problem | null;
   /** In the skill panel: combo skills that will be added before it. */
   fill?: ActionDef[];
+  /** In the skill panel: why it's outlined. */
+  hint?: string;
+  /** On the timeline: how long it had been ready. */
+  lateMs?: number;
   /** On the timeline: this use of it. */
   result?: StepResult;
   hits?: Hit[];
@@ -47,7 +51,7 @@ export function useTooltip(job: JobData, gearFor: (rowId: string) => GearSet, pa
   return { tip, tooltip: open && <Tooltip {...open} job={job} gear={gearFor(open.rowId)} partyBonusPct={partyBonusPct} /> };
 }
 
-function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, gear, partyBonusPct }: Open & { job: JobData; gear: GearSet; partyBonusPct: number }) {
+function Tooltip({ action: a, problem, fill = [], hint, lateMs, result, hits = [], box, job, gear, partyBonusPct }: Open & { job: JobData; gear: GearSet; partyBonusPct: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   useLayoutEffect(() => {
@@ -70,6 +74,7 @@ function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, g
       </header>
       {issue && <p className="bad">{issue.text}</p>}
       {!result && problem?.code === "combo" && <p>Click it for the option to break the combo</p>}
+      {hint && <p className="lit-text">{hint}</p>}
       {fill.length > 0 && <p>{alsoAdds(fill)}</p>}
       {result && !result.problem && (
         <dl className="tip-here">
@@ -81,7 +86,7 @@ function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, g
           {damage > 0 && <><dt>Average damage</dt><dd>{Math.round(damage).toLocaleString()}</dd></>}
         </dl>
       )}
-      {result && [...result.warnings, ...(result.clipMs ? [`Clips the GCD by ${(result.clipMs / 1000).toFixed(2)}s`] : [])].map((w) => <p key={w} className="warn-text">{w}</p>)}
+      {result && [...(lateMs ? [`Was ready ${(lateMs / 1000).toFixed(1)}s sooner`] : []), ...result.warnings, ...(result.clipMs ? [`Clips the GCD by ${(result.clipMs / 1000).toFixed(2)}s`] : [])].map((w) => <p key={w} className="warn-text">{w}</p>)}
       <dl>
         {stats(a).map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
         {!result && plain > 0 && <div><dt>Average damage</dt><dd>{Math.round(plain).toLocaleString()} with your gear</dd></div>}

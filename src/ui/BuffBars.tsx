@@ -1,4 +1,5 @@
 import { formatTime, statusLabel, type PetAction, type PetWindow, type SimResult } from "../engine/simulate";
+import type { UnusedBuff } from "../engine/waste";
 import { iconFor } from "./icons";
 import type { JobData, StatusDef } from "../engine/types";
 
@@ -56,8 +57,8 @@ const petTitle = (x: PetAction) =>
   `${x.name} at ${formatTime(x.startMs!, 1)}, ${!x.potency ? "no damage" : x.lost ? "hits nothing" : `${x.potency} potency${x.aoe ? `, ${x.targets} ${x.targets > 1 ? "enemies" : "enemy"} hit` : ""}`}`;
 
 /** Buffs, debuffs on the boss, the windows they open for other skills, and what a pet does. */
-export function BuffBars({ job, bars, endMs, x, top, onPick }: {
-  job: JobData; bars: Bar[]; endMs: number; x: (ms: number) => number; top: number;
+export function BuffBars({ job, bars, unused, endMs, x, top, onPick }: {
+  job: JobData; bars: Bar[]; /** The ones that ran out. */ unused: UnusedBuff[]; endMs: number; x: (ms: number) => number; top: number;
   /** A pet's action was clicked: select the skill that called the pet. */
   onPick: (stepId: string) => void;
 }) {
@@ -66,16 +67,16 @@ export function BuffBars({ job, bars, endMs, x, top, onPick }: {
     const names = !b.def || b.def.damageMultiplier ? [] : unlockedBy(job, b.id).map((a) => a.name);
     const openTo = names.length ? b.usedMs ?? b.endMs : null;
     const what = names.join(" or ");
-    const icon = iconFor(b);
+    const icon = iconFor(b), lost = b.def && unused.find((u) => u.id === b.id && u.endMs === b.endMs), lostText = lost && (lost.left === null ? "Never used" : `${lost.left} left unused`);
     const acts = b.pet?.actions.filter((p) => p.startMs !== null && p.startMs >= b.startMs && p.startMs < b.endMs) ?? [];
     const size = acts.length > 1 ? Math.min(20, at(acts[1]!.startMs!) - at(acts[0]!.startMs!) - 1) : 20;
     return (
-      <div key={`${b.id}${b.startMs}`} className={b.pet ? "buff pet" : "buff"} style={{ left, width: x(b.endMs) - left, top: top + b.lane * BAR_H, "--c": b.color } as React.CSSProperties}
-        title={`${b.name}, ${formatTime(b.startMs, 1)} to ${formatTime(b.endMs, 1)}${what ? `. ${what} ${b.usedMs === undefined ? "can be used here" : `used at ${formatTime(b.usedMs, 1)}`}` : ""}`}>
+      <div key={`${b.id}${b.startMs}`} className={["buff", b.pet && "pet", lost && "unused"].filter(Boolean).join(" ")} style={{ left, width: x(b.endMs) - left, top: top + b.lane * BAR_H, "--c": b.color } as React.CSSProperties}
+        title={`${b.name}, ${formatTime(b.startMs, 1)} to ${formatTime(b.endMs, 1)}${lostText ? `. ${lostText}` : what ? `. ${what} ${b.usedMs === undefined ? "can be used here" : `used at ${formatTime(b.usedMs, 1)}`}` : ""}`}>
         {openTo !== null && <i className="open" style={{ left: 0, width: at(openTo) }} />}
         {b.away.map((d) => <i key={d.startMs} className="off" style={{ left: at(d.startMs), width: at(d.endMs) - at(d.startMs) }} />)}
         {b.endMs > endMs && <i className="later" style={{ left: at(endMs), right: 0 }} />}
-        <span>{icon && <img src={icon} alt="" draggable={false} />}{b.name}{what && b.usedMs === undefined && <em>{what} ready</em>}</span>
+        <span>{icon && <img src={icon} alt="" draggable={false} />}{b.name}{lostText ? <em>{lostText}</em> : what && b.usedMs === undefined && <em>{what} ready</em>}</span>
         {acts.map((p) => {
           const own = iconFor(p);
           return (

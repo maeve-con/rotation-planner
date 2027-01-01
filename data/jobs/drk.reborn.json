@@ -243,7 +243,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["delirium"], "preservesCombo": true,
       "blockedBy": [
         "delirium"
       ],
@@ -298,7 +298,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["delirium"], "preservesCombo": true,
       "comboTrack": "delirium",
       "short": "ScD",
       "tone": "burst"
@@ -454,7 +454,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["scorn"], "preservesCombo": true,
       "short": "Dis",
       "tone": "burst"
     },
@@ -502,7 +502,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["dark_arts"], "preservesCombo": true,
       "short": "EoS",
       "tone": "mp"
     },
@@ -1042,7 +1042,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["delirium"], "preservesCombo": true,
       "blockedBy": [
         "delirium"
       ],
@@ -1098,7 +1098,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["delirium"], "preservesCombo": true,
       "short": "Imp",
       "tone": "burst"
     },
@@ -1147,7 +1147,7 @@
       "unverified": [
         "animationLockMs"
       ],
-      "preservesCombo": true,
+      "litBy": ["dark_arts"], "preservesCombo": true,
       "short": "FoS",
       "tone": "mp"
     },

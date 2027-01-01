@@ -176,6 +176,9 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lane.boxing .block.sel { box-shadow: none; } .lane.boxing .block.has-icon.gcd.sel { box-shadow: inset 0 -4px var(--tone); }
 .block.in-box { outline: 2px solid var(--bone); outline-offset: 1px; }
 /* Where the dragged skill would be on cooldown, or put a later use on cooldown */
+.idle { position: absolute; top: 44px; height: 109px; background: color-mix(in srgb, var(--warn) 13%, transparent); box-shadow: inset 1.5px 0 var(--warn), inset -1.5px 0 var(--warn); pointer-events: none; overflow: hidden; }
+.idle span { position: absolute; left: 7px; bottom: 2px; color: var(--warn); font-size: 12px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.block .late { position: absolute; left: 0; bottom: 0; padding: 0 3px; border-radius: 0 3px 0 3px; background: rgba(20, 18, 22, .88); color: var(--warn); font-size: 11px; font-style: normal; font-weight: 700; line-height: 14px; letter-spacing: -.2px; }
 .no-go { position: absolute; inset-block: 0; background: color-mix(in srgb, #c93a33 24%, transparent); box-shadow: inset 1.5px 0 #c93a33, inset -1.5px 0 #c93a33; pointer-events: none; }
 .context-menu { outline: none; position: fixed; z-index: 40; min-width: 180px; padding: 5px; background: var(--bar); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
 .context-menu button { display: flex; justify-content: space-between; align-items: center; gap: 20px; width: 100%; background: none; text-align: left; } .context-menu button:hover, .context-menu button:focus-visible { background: var(--raised); outline: none; }
@@ -201,6 +204,7 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pet-act.ahead { opacity: .5; } .pet-act.lost { opacity: .3; filter: grayscale(1); }
 .pet-act b { position: absolute; right: 0; bottom: 0; padding: 0 3px; border-radius: 3px 0 0 0; background: rgba(20, 18, 22, .88); font-size: 10.5px; line-height: 12px; }
 .pet-targets { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.buff.unused { box-shadow: inset 2px 0 var(--c), inset -4px 0 var(--warn); } .buff.unused em { color: var(--warn); }
 .buff span { position: sticky; left: calc(var(--head-w) + 6px); padding: 0 7px; font-weight: 600; } .buff em { margin-left: 7px; font-style: normal; font-weight: 400; }
 .res .edge { stroke: currentColor; } .res .fill { fill: currentColor; }
 .add-row { position: sticky; left: 0; width: var(--head-w); height: 40px; margin-top: 3px; background: var(--track); border-radius: 0; color: var(--muted); }
@@ -225,6 +229,13 @@ meter::-webkit-meter-bar { background: var(--raised); border: 0; border-radius: 
 /* How many combo skills it brings along */
 .skill em { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 3px; background: rgba(20, 18, 22, .85); color: var(--bone); font-size: 12px; font-style: normal; font-weight: 700; line-height: 16px; }
 .skill b { font-size: 15px; }
+/* The game's outline for combos and procs: gold dashes that walk around the icon. */
+.skill s { --d: 7px; --g: #ffd75e; position: absolute; inset: -4px; border-radius: 7px; pointer-events: none; filter: drop-shadow(0 0 1px #000);
+  background: repeating-linear-gradient(90deg, var(--g) 0 var(--d), transparent var(--d) calc(2 * var(--d))) 0 0 / calc(2 * var(--d)) 3px repeat-x, repeating-linear-gradient(90deg, var(--g) 0 var(--d), transparent var(--d) calc(2 * var(--d))) 0 100% / calc(2 * var(--d)) 3px repeat-x, repeating-linear-gradient(0deg, var(--g) 0 var(--d), transparent var(--d) calc(2 * var(--d))) 0 0 / 3px calc(2 * var(--d)) repeat-y, repeating-linear-gradient(0deg, var(--g) 0 var(--d), transparent var(--d) calc(2 * var(--d))) 100% 0 / 3px calc(2 * var(--d)) repeat-y;
+  animation: ants .9s linear infinite; }
+@keyframes ants { to { background-position: 14px 0, -14px 100%, 0 -14px, 100% 14px; } }
+@media (prefers-reduced-motion: reduce) { .skill s { animation: none; } }
+.tip .lit-text { color: #ffd75e; }
 .chain .skill:not(:last-child)::after { content: ""; position: absolute; left: calc(100% + 2px); top: 50%; margin-top: -5px; border: 5px solid transparent; border-right: 0; border-left: 6px solid var(--muted); }
 .skill:hover:not(:disabled) { filter: brightness(1.12); }
 .skill.off img { filter: grayscale(.75) brightness(.42); }
@@ -310,3 +321,9 @@ dialog { background: var(--bar); color: var(--bone); border: 0; border-radius: 8
 .rolls button.decided { outline: 1px solid currentColor; outline-offset: -1px; }
 .load-as { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
 .load-as button { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Drift and unused buffs */
+.flags button { padding: 0; background: none; color: var(--warn); font-size: 13px; line-height: 1.3; text-decoration: underline dotted; text-underline-offset: 3px; } .flags button:hover:not(:disabled) { background: none; color: var(--bone); }
+.waste-table { width: 100%; border-collapse: collapse; } .waste-table th, .waste-table td { padding: 6px 14px 6px 0; text-align: left; vertical-align: top; font-weight: 400; } .waste-table thead th { color: var(--muted); font-size: 13px; }
+.waste-table tbody th { white-space: nowrap; font-weight: 600; } .waste-table img { width: 24px; height: 24px; margin-right: 8px; vertical-align: -7px; border-radius: 3px; } .waste-table td small { display: block; color: var(--warn); }
+.waste-table tbody tr { border-top: 1px solid var(--line); } .waste-table button, .waste-buffs button { margin: 0 5px 5px 0; padding: 2px 8px; font-size: 13px; } .waste-buffs small { color: var(--muted); }

@@ -56,8 +56,9 @@ function named(status, text, base) {
 }
 const PERCENT = { damageMultiplier: /damage (?:dealt|you deal)[^.%]*? by (\d+)%/i, critRate: /critical hit rate[^.%]*? by (\d+)%/i };
 
-/** traits: descriptions of the job's traits. unknown: filled with what the game's text doesn't give. */
-export function check(job, actions, texts, { traits = [], statuses, unknown = [] } = {}) {
+const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** procs: which buff makes the game outline a skill, by the number in its row. traits: descriptions of the job's traits. unknown: filled with what the game's text doesn't give. */
+export function check(job, actions, texts, { traits = [], statuses, unknown = [], procs } = {}) {
   const out = [], groups = new Map();
   for (const a of job.actions) {
     if (!a.gameId) continue;
@@ -81,6 +82,9 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     say("cast", a.castMs, noCast ? 0 : quicker ? quicker * 1000 : +row("Cast100ms") * 100);
     // Charges added by a trait only show in the text.
     if (!a.ninjutsu) say("charges", a.charges, /Maximum Charges: (\d)/.exec(text)?.[1] ?? Math.max(1, +row("MaxCharges")));
+    // The game's list has no room for two buffs, so it says nothing about those. Samurai's just says "Tsubame-gaeshi".
+    const lit = procs && statuses?.get(procs.get(row("ActionProcStatus")))?.("Name");
+    if (lit && !lit.startsWith("Tsubame-gaeshi")) say("outlined by", (a.litBy ?? []).map(squash).join(" or ") || "nothing", squash(lit));
     say("preservesCombo", a.preservesCombo, row("PreservesCombo") === "True");
     // The description comes first: the table names one skill at most, and often the one it replaced.
     const before = [a.combo, ...(a.comboAlso ?? [])].map((id) => job.actions.find((x) => x.id === id)).filter(Boolean);
@@ -226,12 +230,12 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
 export async function checkAll() {
   const actions = new Map((await table("Action")).map((r) => [r("#"), r])), texts = new Map((await table("ActionTransient")).map((r) => [r("#"), r("Description")]));
   const statuses = new Map((await table("Status")).map((r) => [r("#"), r])), classes = new Map((await table("ClassJobCategory")).map((r) => [r("#"), r])), traitTexts = new Map((await table("TraitTransient")).map((r) => [r("#"), r("Description")]));
-  const traitRows = await table("Trait"), folder = join(root, "data", "jobs");
+  const procs = new Map((await table("ActionProcStatus")).map((r) => [r("#"), r("Status")])), traitRows = await table("Trait"), folder = join(root, "data", "jobs");
   const out = [];
   for (const f of (await readdir(folder)).filter((x) => x.endsWith(".json"))) {
     const job = JSON.parse(await readFile(join(folder, f), "utf8"));
     const traits = traitRows.filter((r) => +r("Level") > 0 && classes.get(r("ClassJobCategory"))?.(job.job) === "True").map((r) => plain(traitTexts.get(r("#")))), unknown = [];
-    out.push({ job: job.job, count: job.actions.length, problems: check(job, actions, texts, { traits, statuses, unknown }), unknown });
+    out.push({ job: job.job, count: job.actions.length, problems: check(job, actions, texts, { traits, statuses, unknown, procs }), unknown });
   }
   return out;
 }

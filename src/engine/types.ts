@@ -335,6 +335,10 @@ export interface ActionDef {
   positional?: "flank" | "rear";
   comboTrack?: string;
   preservesCombo: boolean;
+  /** Buffs that make the game outline this skill. Combos, forms and Sen aren't listed, because PPDP works those out. */
+  litBy?: string[];
+  /** Outlined when exactly this much of a gauge or this many stacks are left, such as Communio on the last Lemure Shroud. */
+  litAt?: { gauge?: string; status?: string; amount: number };
   costs: { type: "gauge"; gauge: string; amount: number; freeWith?: string; /** Uses up everything you have. The amount is the least it needs. */ all?: boolean }[];
   requires: { type: "status"; status: string }[];
   /** Needs one of these, and uses a stack of it. */

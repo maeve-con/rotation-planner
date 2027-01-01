@@ -130,7 +130,7 @@ export interface SimResult {
    * When each status with a colour was up. It ends early when it's used up. `away`: parts of
    * a debuff with no boss to hurt. `usedMs`: when the skill it unlocks was used, if that didn't end it.
    */
-  buffs: { id: string; startMs: number; endMs: number; usedMs?: number; away?: { startMs: number; endMs: number }[] }[];
+  buffs: { id: string; startMs: number; endMs: number; usedMs?: number; /** Stacks left when its time ran out. */ left?: number; away?: { startMs: number; endMs: number }[] }[];
 }
 
 export interface PetAction {
@@ -185,7 +185,7 @@ export const secondsLeft = (ms: number) => (Math.ceil(ms / 100 - 1e-6) / 10).toF
 /** The skills a combo skill can come after. */
 export const follows = (a: ActionDef): string[] => (a.combo ? [a.combo, ...(a.comboAlso ?? [])] : []);
 /** What can follow a combo skill. Some combos branch, such as Storm's Path and Storm's Eye. */
-const comboNext = (job: JobData, id: string) => job.actions.filter((x) => follows(x).includes(id));
+export const comboNext = (job: JobData, id: string) => job.actions.filter((x) => follows(x).includes(id));
 export const leadsOn = (job: JobData, a: ActionDef) => comboNext(job, a.id).length > 0;
 /** GCDs usually have no cooldown of their own. */
 export const hasCooldown = (a: ActionDef) => a.kind !== "gcd" || a.cooldownMs !== undefined;
@@ -1050,7 +1050,7 @@ export function simulate(input: SimInput): SimResult {
   const buffs = buffLog.map(({ id, span }) => {
     const endMs = upUntil(span);
     const used = results.find((r) => !r.problem && r.pressMs >= span.startMs && r.pressMs < endMs && actions.get(r.actionId)!.requires.some((q) => q.status === id));
-    const b = { id, startMs: span.startMs, endMs, ...(used && !job.songs?.each[id] && !statusDefs.get(id)?.damageMultiplier && !statusDefs.get(id)?.maxStacks ? { usedMs: used.pressMs } : {}) };
+    const b = { id, startMs: span.startMs, endMs, ...(used && !job.songs?.each[id] && !statusDefs.get(id)?.damageMultiplier && !statusDefs.get(id)?.maxStacks ? { usedMs: used.pressMs } : {}), ...((statusDefs.get(id)?.maxStacks ?? 1) > 1 && span.stacks > 0 && span.endMs <= span.removedMs ? { left: span.stacks } : {}) };
     return statusDefs.get(id)?.debuff ? { ...b, away: downtimes(fight, b.startMs, b.endMs) } : b;
   });
   return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
@@ -1094,7 +1094,7 @@ export function totals(sim: SimResult, fight: Fight, untilMs: number): Totals {
   };
 }
 
-export interface Insertion { problem: Problem | null; waitMs: number; breaks: number }
+export interface Insertion { problem: Problem | null; waitMs: number; breaks: number; /** When the last of them would be pressed. */ atMs: number }
 
 /** What would happen if these steps were inserted at `index`? Pass `before` when trying several, to save work. */
 export function tryInsert(input: SimInput, index: number, added: Step | Step[], before = simulate(input)): Insertion {
@@ -1104,6 +1104,7 @@ export function tryInsert(input: SimInput, index: number, added: Step | Step[], 
   const wasBroken = new Set(before.steps.filter((s) => s.problem).map((s) => s.stepId));
   return {
     problem: bad?.problem ?? null,
+    atMs: after.steps[index + list.length - 1]?.pressMs ?? 0,
     waitMs: bad?.problem?.code === "cooldown" ? bad.problem.readyAtMs - bad.pressMs : 0,
     breaks: after.steps.filter((s, i) => i >= index + list.length && s.problem && !wasBroken.has(s.stepId)).length,
   };

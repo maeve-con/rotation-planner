@@ -1,4 +1,5 @@
 import { follows, secondsLeft, type Insertion } from "../engine/simulate";
+import type { Hint } from "../engine/hints";
 import type { ActionDef, JobData } from "../engine/types";
 import { iconFor } from "./icons";
 import { SKILL_MIME, skillType } from "./Timeline";
@@ -21,9 +22,11 @@ function chains(actions: ActionDef[]): ActionDef[][] {
   return out;
 }
 
-export function SkillPanel({ job, availability, rowId, rowLabel, tip, onPlace }: {
+export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onPlace }: {
   job: JobData; rowId: string; rowLabel: string; tip: (c: TipContent) => object; onPlace: (a: ActionDef) => void;
   availability: Map<string, Insertion & { fill: ActionDef[] }>;
+  /** Skills to outline, as the game does for combos and procs. */
+  hints: Map<string, Hint>;
 }) {
   return (
     <footer className="skills" aria-label={`Skills, added to ${rowLabel}`}>
@@ -35,17 +38,18 @@ export function SkillPanel({ job, availability, rowId, rowLabel, tip, onPlace }:
               <div key={chain[0]!.id} className="chain">
                 {chain.map((a) => {
                   const { problem = null, waitMs = 0, fill = [] } = availability.get(a.id) ?? {};
-                  const icon = iconFor(a);
+                  const icon = iconFor(a), hint = hints.get(a.id);
                   return (
-                    <button key={a.id} className={`skill t-${a.tone} ${problem ? "off" : ""}`} draggable
-                      aria-label={problem ? `${a.name}. ${problem.text}` : fill.length ? `${a.name}. ${alsoAdds(fill)}` : a.name}
-                      {...tip({ action: a, rowId, problem, fill })}
+                    <button key={a.id} className={`skill t-${a.tone} ${problem ? "off" : ""} ${hint ? "lit" : ""}`} draggable
+                      aria-label={problem ? `${a.name}. ${problem.text}` : fill.length ? `${a.name}. ${alsoAdds(fill)}` : hint ? `${a.name}. ${hint.text}` : a.name}
+                      {...tip({ action: a, rowId, problem, fill, hint: hint?.text })}
                       onClick={() => onPlace(a)}
                       onDragStart={(e) => { e.dataTransfer.setData(SKILL_MIME, a.id); e.dataTransfer.setData(skillType(a.id), ""); e.dataTransfer.effectAllowed = "copy"; }}
                     >
                       {icon ? <img src={icon} alt="" draggable={false} /> : <b>{a.short}</b>}
                       {problem?.code === "cooldown" && <i>{secondsLeft(waitMs)}</i>}
                       {fill.length > 0 && <em>+{fill.length}</em>}
+                      {hint && <s aria-hidden="true" />}
                     </button>
                   );
                 })}

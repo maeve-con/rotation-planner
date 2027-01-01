@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { cleaveWindows, downtimes, formatTime, type SimResult, type Totals } from "../engine/simulate";
+import { cleaveWindows, cooldownKey, downtimes, formatTime, type SimResult, type Totals } from "../engine/simulate";
 import { type ActionDef, MAX_ROWS, type Fight, type JobData, type Plan, type Row } from "../engine/types";
 import type { Selection } from "./App";
 import { Icon } from "./Icon";
@@ -7,6 +7,7 @@ import { BAR_H, BuffBars, packBars } from "./BuffBars";
 import { ResourceLegend, ResourceStrip } from "./ResourceStrip";
 import { MAX_ZOOM, MIN_ZOOM } from "./ZoomControl";
 import { cooldownCheck, type CooldownCheck } from "../engine/checks";
+import type { CooldownUse, UnusedBuff } from "../engine/waste";
 import { LockIcon } from "./LockIcon";
 import { iconFor } from "./icons";
 import type { TipContent } from "./Tooltip";
@@ -24,7 +25,7 @@ const END_PX = 180;
 const HEAD = 232;
 
 interface Props {
-  job: JobData; plan: Plan; fight: Fight; sims: SimResult[]; sums: Totals[]; untilMs: number; zoom: number; sel: Selection;
+  job: JobData; plan: Plan; fight: Fight; sims: SimResult[]; sums: Totals[]; waste: { cooldowns: CooldownUse[]; buffs: UnusedBuff[] }[]; untilMs: number; zoom: number; sel: Selection;
   gearName: (r: Row) => string;
   tip: (c: TipContent) => object;
   onZoom: (z: number) => void;
@@ -35,7 +36,7 @@ interface Props {
   /** Right-click on an empty part of a row. `free`: far enough from other actions to stand alone. */
   onLaneMenu: (r: Row, spot: { index: number; ms: number; free: boolean }, x: number, y: number) => void;
   onMove: (r: Row, ids: Set<string>, index: number) => void;
-  onGear: (r: Row) => void; onSpread: (r: Row) => void;
+  onGear: (r: Row) => void; onSpread: (r: Row) => void; onWaste: (r: Row) => void;
   onRename: (r: Row, label: string) => void;
   onPrepull: (r: Row, ms: number) => void;
   onDuplicate: (r: Row) => void;
@@ -249,6 +250,11 @@ export function Timeline(p: Props) {
           if (rowId === r.id && freeDrag.current) p.onPutAt(r, new Set(ids), freeMs(r, e.clientX, e.currentTarget));
           else if (rowId === r.id) p.onMove(r, new Set(ids), index);
         };
+        const { cooldowns, buffs: unused } = p.waste[i]!;
+        const lateBy = new Map(cooldowns.flatMap((c) => c.idle.flatMap((d) => (d.stepId ? [[d.stepId, d.lateMs] as const] : []))));
+        const driftMs = cooldowns.reduce((n, c) => n + c.lateMs, 0);
+        // The selected skill shows every stretch where it sat ready.
+        const picked = active && p.sel.ids.size === 1 ? cooldowns.find((c) => p.job.actions.some((a) => a.id === r.steps.find((s) => p.sel.ids.has(s.id))?.actionId && cooldownKey(a) === c.key)) : undefined;
         const low = lowWeaves(sim, p.job);
         const { bars, lanes } = packBars(p.job, sim);
         const caret = dropAt?.rowId === r.id ? (dropAt.free ? null : dropAt.index) : active ? p.sel.caret : null;
@@ -270,6 +276,7 @@ export function Timeline(p: Props) {
                 {sum.ghosted > 0 && <span className="ghost">{sum.ghosted} ghosted</span>}
                 {sum.lostTicks > 0 && <span className="ghost">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</span>}
                 {sum.lostPetHits > 0 && <span className="ghost" title="The pet had nothing to hit, or left before getting to them">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</span>}
+                {(driftMs > 0 || unused.length > 0) && <button onClick={() => p.onWaste(r)} title="Cooldowns that were used late, and buffs that ran out. Click for the list">{[driftMs > 0 && `${Math.round(driftMs / 1000)}s drift`, unused.length > 0 && `${unused.length} buff${unused.length > 1 ? "s" : ""} unused`].filter(Boolean).join(", ")}</button>}
                 {sum.clipMs > 0 && <span className="warn-text">{(sum.clipMs / 1000).toFixed(1)}s clipped</span>}
                 {r.steps.length > 0 && sum.gcdUptimePct < 99.5 && <span>GCD rolling {sum.gcdUptimePct.toFixed(0)}%</span>}
               </div>
@@ -318,7 +325,8 @@ export function Timeline(p: Props) {
               {cleave.map((c) => <div key={c.startMs} className="cleave" style={{ left: x(c.startMs), width: ((c.endMs - c.startMs) / 1000) * zoom }} />)}
               {over && <div className="over" style={{ left: x(end) }} />}
               <ResourceStrip job={p.job} sim={sim} x={x} width={width} />
-              <BuffBars job={p.job} bars={bars} endMs={sim.lastActionEndMs} x={x} top={BARS_TOP} onPick={(id) => p.onSelect({ rowId: r.id, ids: new Set([id]), caret: sim.steps.findIndex((s) => s.stepId === id) + 1 })} />
+              <BuffBars job={p.job} bars={bars} unused={unused} endMs={sim.lastActionEndMs} x={x} top={BARS_TOP} onPick={(id) => p.onSelect({ rowId: r.id, ids: new Set([id]), caret: sim.steps.findIndex((s) => s.stepId === id) + 1 })} />
+              {picked?.idle.map((d) => <i key={d.startMs} className="idle" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }}><span>{picked.action.name} ready</span></i>)}
               {sim.steps.map((s, n) => {
                 const a = p.job.actions.find((y) => y.id === s.actionId);
                 const mine = sim.hits.filter((h) => h.stepId === s.stepId);
@@ -333,7 +341,7 @@ export function Timeline(p: Props) {
                 return (
                   <button key={s.stepId} data-step={s.stepId} className={cls.filter(Boolean).join(" ")} style={gcd ? { left: x(s.pressMs), width: w } : { left: x(s.pressMs), width: w, height: w, top: WEAVE_TOP + drop, zIndex: isLow ? 4 : 5, "--stem": `${drop + 6}px` } as React.CSSProperties} draggable
                     aria-label={`${a?.name ?? s.actionId} at ${formatTime(s.pressMs, 1)}${s.problem ? `. ${s.problem.text}` : ""}`}
-                    {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: sim.hits.filter((h) => h.stepId === s.stepId) }) : {})}
+                    {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: sim.hits.filter((h) => h.stepId === s.stepId), lateMs: lateBy.get(s.stepId) }) : {})}
                     aria-pressed={p.sel.ids.has(s.stepId)}
                     onClick={(e) => {
                       const ids = new Set(e.ctrlKey && active ? p.sel.ids : []);
@@ -359,6 +367,7 @@ export function Timeline(p: Props) {
                     {icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}
                     {s.castMs > 0 && !s.problem && <i className="cast" style={{ width: (s.castMs / 1000) * zoom }} />}
                     {!r.log && r.steps[n]?.atMs !== undefined && <i className="unlocked"><LockIcon open /></i>}
+                    {lateBy.has(s.stepId) && w >= 24 && <i className="late">+{lateText(lateBy.get(s.stepId)!)}</i>}
                     {s.clipMs > 0 && <i className="clip" style={{ width: (s.clipMs / 1000) * zoom }} />}
                   </button>
                 );
@@ -397,6 +406,9 @@ export function lowWeaves(sim: SimResult, job: JobData): Set<string> {
   }
   return low;
 }
+
+/** Short, because it has to fit on an icon. */
+const lateText = (ms: number) => (ms < 9950 ? (ms / 1000).toFixed(1) : `${Math.round(ms / 1000)}`);
 
 /** Where the next inserted action would go. */
 function caretTime(sim: SimResult, index: number, from: number): number {

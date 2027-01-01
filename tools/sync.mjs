@@ -16,7 +16,7 @@ const run = (...args) => execFileSync(process.execPath, args, { cwd: root, stdio
 const recipes = await Promise.all((await readdir(join(root, "data", "fights", "recipes"))).filter((f) => f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(join(root, "data", "fights", "recipes", f), "utf8"))));
 const sources = [
   ...recipes.map((r) => ({ ...timelineSource(r.timeline), title: `cactbot timeline for ${r.name}`, fight: r.id })),
-  ...["Action", "ActionTransient", "Trait", "TraitTransient", "Status", "Item", "ItemLevel", "ItemFood", "ItemAction", "Materia", "BaseParam", "ClassJobCategory"].map((t) => ({ ...tableSource(t), title: `Game data: ${t}` })),
+  ...["Action", "ActionProcStatus", "ActionTransient", "Trait", "TraitTransient", "Status", "Item", "ItemLevel", "ItemFood", "ItemAction", "Materia", "BaseParam", "ClassJobCategory"].map((t) => ({ ...tableSource(t), title: `Game data: ${t}` })),
   ...Object.entries(PRESETS).flatMap(([fight, jobs]) => Object.keys(jobs).map((job) => ({ ...bisSource(job, fight), title: `${job} gear for ${fight.toUpperCase()}` }))),
 ];
 

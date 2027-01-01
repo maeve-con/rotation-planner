@@ -3,6 +3,8 @@ import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "..
 import { syncedSet, syncLevel } from "../engine/gear";
 import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
 import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
+import { hints } from "../engine/hints";
+import { cooldownUse, unusedBuffs } from "../engine/waste";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, JobData, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
@@ -24,6 +26,7 @@ import { ContextMenu } from "./ContextMenu";
 import { KillTimes } from "./KillTimes";
 import { Luck } from "./Luck";
 import { SpreadDialog } from "./SpreadDialog";
+import { WasteDialog } from "./WasteDialog";
 import { LockIcon } from "./LockIcon";
 import { SideMenu } from "./SideMenu";
 import { ZoomControl } from "./ZoomControl";
@@ -34,7 +37,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -128,6 +131,8 @@ export function App() {
   const untilMs = Math.max(...sims.map((s) => s.lastActionEndMs));
   const sums = useMemo(() => sims.map((s) => totals(s, fight, untilMs)), [sims, fight, untilMs]);
 
+  const waste = useMemo(() => sims.map((s) => ({ cooldowns: cooldownUse(JOB, fight, s, plan.focus?.initialState), buffs: unusedBuffs(JOB, s) })), [JOB, fight, sims, plan.focus]);
+
   /** What the row the gear window is open for (or the selected one) does with another set. */
   const gearRowId = dialog?.kind === "gear" ? dialog.rowId ?? sel.rowId : null;
   const rateGear = useCallback((g: GearSet) => {
@@ -146,6 +151,7 @@ export function App() {
     const input = inputOf(row);
     return new Map(JOB.actions.map((a) => [a.id, tryPlace(input, caret, { id: "probe", actionId: a.id }, sims[rowIndex])]));
   }, [JOB, inputOf, row, rowIndex, sims, caret]);
+  const lit = useMemo(() => (row.log ? new Map() : hints(JOB, sims[rowIndex]!, caret, availability, plan.focus?.initialState)), [JOB, row.log, sims, rowIndex, caret, availability, plan.focus]);
 
   // ── Edits ──
   // Any edit clears the message, so its button can't act on a row that has changed since.
@@ -442,7 +448,7 @@ export function App() {
       <div className="middle">
         <main>
           <Timeline
-            job={JOB} plan={plan} fight={fight} sims={sims} sums={sums} untilMs={untilMs} zoom={zoom} tip={tip} sel={{ ...sel, rowId: row.id, caret }}
+            job={JOB} plan={plan} fight={fight} sims={sims} sums={sums} waste={waste} untilMs={untilMs} zoom={zoom} tip={tip} sel={{ ...sel, rowId: row.id, caret }}
             onZoom={setZoom} onSelect={setSel} gearName={(r) => gearOf(r.gearSetId).name}
             onDropSkill={(r, i, id) => { const a = JOB.actions.find((x) => x.id === id); if (a) place(r, i, a); }}
             onDropSkillAt={(r, ms, id) => { const a = JOB.actions.find((x) => x.id === id); if (a) placeFree(r, a, ms); }}
@@ -452,6 +458,7 @@ export function App() {
             onPutAt={putAt}
             onGear={(r) => setDialog({ kind: "gear", rowId: r.id })}
             onSpread={(r) => setDialog({ kind: "spread", rowId: r.id })}
+            onWaste={(r) => setDialog({ kind: "waste", rowId: r.id })}
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={duplicate}
@@ -479,7 +486,7 @@ export function App() {
           onDelete={(p) => setDialog({ kind: "delete-plan", plan: p })}
         />
       </div>
-      <SkillPanel job={JOB} tip={tip} rowId={row.id} availability={availability} rowLabel={row.label} onPlace={(a) => place(row, caret, a)} />
+      <SkillPanel job={JOB} tip={tip} rowId={row.id} availability={availability} hints={lit} rowLabel={row.label} onPlace={(a) => place(row, caret, a)} />
       {!menu && tooltip}
       {menu?.spot && (
         <ContextMenu x={menu.x} y={menu.y} onClose={closeMenu} items={[{
@@ -503,6 +510,11 @@ export function App() {
       )}
       {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={useFight} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "waste" && (() => {
+        const i = plan.rows.findIndex((r) => r.id === dialog.rowId), r = plan.rows[i];
+        return r && <WasteDialog row={r} sim={sims[i]!} {...waste[i]!} onClose={() => setDialog(null)}
+          onShow={(id) => { setSel({ rowId: r.id, ids: new Set([id]), caret: r.steps.findIndex((s) => s.id === id) + 1 }); setDialog(null); }} />;
+      })()}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}
       {dialog?.kind === "delete-plan" && <DeletePlanDialog plan={dialog.plan} open={dialog.plan.id === plan.id} onClose={() => setDialog(null)} onDelete={() => void deletePlan(dialog.plan)} />}
