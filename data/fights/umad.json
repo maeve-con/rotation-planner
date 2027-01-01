@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "umad",
- "name": "Dancing Mad (Ultimate)",
+ "name": "Dancing Mad",
  "source": "preset",
  "category": "ultimate",
  "note": "P3's time is when the second boss dies. Past 5:01, Chaos is treated as dying at 5:01.",

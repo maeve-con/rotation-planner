@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "ucob",
- "name": "The Unending Coil of Bahamut (Ultimate)",
+ "name": "The Unending Coil of Bahamut",
  "source": "preset",
  "category": "ultimate",
  "note": "The kill times come from one log. Nael's and the adds' order of attacks changes from pull to pull, but not the length.",
