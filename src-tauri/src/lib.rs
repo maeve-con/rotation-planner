@@ -9,6 +9,7 @@ use tauri::{AppHandle, Manager};
 
 const KINDS: [&str; 4] = ["plans", "fights", "gear", "draft"];
 const MAX_BYTES: usize = 5_000_000;
+const MAX_REPORT_BYTES: usize = 150_000_000;
 
 /// <app data>/<kind>, after checking the kind is one we know.
 fn folder(root: &Path, kind: &str) -> Result<PathBuf, String> {
@@ -49,18 +50,22 @@ fn list(root: &Path, kind: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-/// Writes to a temporary file first, so a crash can't leave half a plan.
+/// Writes to a temporary file first, so a crash can't leave half a file.
+fn write(path: &Path, body: &str) -> Result<(), String> {
+    let tmp = path.with_extension("tmp");
+    let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
+    f.write_all(body.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())?;
+    drop(f);
+    fs::rename(&tmp, path).map_err(|e| e.to_string())
+}
+
 fn save(root: &Path, kind: &str, id: &str, body: &str) -> Result<(), String> {
     if body.len() > MAX_BYTES {
         return Err("Too large to save".into());
     }
     let path = file(root, kind, id)?;
     fs::create_dir_all(folder(root, kind)?).map_err(|e| e.to_string())?;
-    let tmp = path.with_extension("tmp");
-    let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
-    f.write_all(body.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())?;
-    drop(f);
-    fs::rename(&tmp, &path).map_err(|e| e.to_string())
+    write(&path, body)
 }
 
 fn delete(root: &Path, kind: &str, id: &str) -> Result<(), String> {
@@ -68,6 +73,27 @@ fn delete(root: &Path, kind: &str, id: &str) -> Result<(), String> {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
         _ => Ok(()),
     }
+}
+
+/// data/logs of the PPDP project the app runs from. None for an installed copy, which has no project around it.
+fn logs_folder(from: &Path) -> Option<PathBuf> {
+    from.ancestors().find_map(|dir| {
+        let conf = fs::read_to_string(dir.join("src-tauri").join("tauri.conf.json")).ok()?;
+        let logs = dir.join("data").join("logs");
+        (conf.contains("\"com.ppdp.rotation-planner\"") && logs.is_dir()).then_some(logs)
+    })
+}
+
+/// Report names have spaces, capitals and dots, but never anything that could lead to another folder.
+fn report_name(name: &str) -> Result<String, String> {
+    let first = name.split('.').next().unwrap_or("").trim().to_ascii_lowercase();
+    let reserved = ["con", "prn", "aux", "nul"].contains(&first.as_str())
+        || (first.len() == 4 && (first.starts_with("com") || first.starts_with("lpt")));
+    let ok = !first.is_empty()
+        && !reserved
+        && name.len() <= 120
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b" ._-".contains(&b));
+    if ok { Ok(format!("{name}.json")) } else { Err("Invalid report name".into()) }
 }
 
 /// Folders beside ours from when the app had another identifier.
@@ -140,6 +166,18 @@ fn store_delete(app: AppHandle, kind: String, id: String) -> Result<(), String> 
     delete(&root(&app)?, &kind, &id)
 }
 
+/// Saves a timing report in the project. False if there's no project, so the page can download it instead.
+#[tauri::command]
+fn report_save(name: String, body: String) -> Result<bool, String> {
+    let file = report_name(&name)?;
+    if body.len() > MAX_REPORT_BYTES {
+        return Err("Too large to save. Tick fewer fights".into());
+    }
+    let places = [std::env::current_exe(), std::env::current_dir()];
+    let Some(dir) = places.iter().flatten().find_map(|p| logs_folder(p)) else { return Ok(false) };
+    write(&dir.join(file), &body).map(|_| true)
+}
+
 pub fn run() {
     tauri::Builder::default()
         .manage(fflogs::TokenCache::default())
@@ -148,7 +186,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            store_list, store_save, store_delete,
+            store_list, store_save, store_delete, report_save,
             fflogs::fflogs_has_key, fflogs::fflogs_save_key, fflogs::fflogs_forget_key, fflogs::fflogs_query,
             gear::gear_fetch
         ])
@@ -192,6 +230,29 @@ mod tests {
         assert_eq!(read(&old, "plans", "b").as_deref(), Some("old b"));
         assert_eq!(read(&other, "plans", "x").as_deref(), Some("x"));
         fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn finds_only_its_own_project() {
+        let base = std::env::temp_dir().join(format!("rp-logs-{}", std::process::id()));
+        let (ours, other) = (base.join("ours"), base.join("other"));
+        for (dir, id) in [(&ours, "com.ppdp.rotation-planner"), (&other, "com.someone.else")] {
+            fs::create_dir_all(dir.join("src-tauri/target/debug")).unwrap();
+            fs::create_dir_all(dir.join("data/logs")).unwrap();
+            fs::write(dir.join("src-tauri/tauri.conf.json"), format!("{{\"identifier\": \"{id}\"}}")).unwrap();
+        }
+        assert_eq!(logs_folder(&ours.join("src-tauri/target/debug/app.exe")), Some(ours.join("data/logs")));
+        assert_eq!(logs_folder(&other.join("src-tauri/target/debug/app.exe")), None);
+        assert_eq!(logs_folder(&base), None);
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn report_names_stay_in_the_folder() {
+        assert_eq!(report_name("6 jobs log-a1-377.report").unwrap(), "6 jobs log-a1-377.report.json");
+        for n in ["", "..", "../x", "a/b", "a\\b", "C:x", ".x", "con", "NUL.report", "com1", "a\u{0}b"] {
+            assert!(report_name(n).is_err(), "{n}");
+        }
     }
 
     #[test]

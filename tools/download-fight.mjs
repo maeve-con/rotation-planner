@@ -5,23 +5,46 @@ import { convertFight, LOCK_NAME, measureDelays } from "./convert-fight.mjs";
 
 const MAX_REQUESTS = 60; // safety stop, so a bug can't use up the hourly limit
 
-/** Takes only the report code and fight number out of a link. The link itself is never opened. */
-export function parseLink(link) {
+/** Takes only the report code and fight number out of a link. The link itself is never opened. No number = the whole report. */
+export function parseReport(link) {
   const code = /^\s*(?:https?:\/\/)?(?:[a-z]+\.)?fflogs\.com\/reports\/([A-Za-z0-9]{10,40})(?![A-Za-z0-9])/.exec(link)?.[1];
   if (!code) throw new Error("That isn't a link to an FF Logs report");
   const fightId = Number(/[?#&]fight=(\d{1,5})(?!\d)/.exec(link)?.[1]);
+  return { code, fightId: fightId || null };
+}
+export function parseLink(link) {
+  const { code, fightId } = parseReport(link);
   if (!fightId) throw new Error("Open one fight in the report first, so the link has a number such as fight=8");
   return { code, fightId };
 }
+export const fightLink = (code, id) => `https://www.fflogs.com/reports/${code}?fight=${id}`;
+
+/** Every fight in a report, without player names: what it was, how long, and which jobs were there. */
+export async function listFights({ link, query }) {
+  const { code } = parseReport(link);
+  const body = await query(
+    `query($code:String!){reportData{report(code:$code){
+      fights{id name kill encounterID startTime endTime friendlyPlayers}
+      masterData{actors(type:"Player"){id subType}}
+    }}}`, { code });
+  if (body?.errors) throw new Error(`FF Logs: ${body.errors.map((e) => e.message).join("; ")}`);
+  const report = body?.data?.reportData?.report;
+  if (!report) throw new Error("FF Logs can't find that report, or it's private");
+  const jobs = new Map(report.masterData.actors.map((a) => [a.id, a.subType]));
+  return { code, fights: report.fights.map((f) => ({
+    id: f.id, name: f.name, boss: f.encounterID > 0, kill: !!f.kill, durationMs: Math.round(f.endTime - f.startTime),
+    jobs: (f.friendlyPlayers ?? []).map((id) => jobs.get(id)).filter((j) => j && j !== "Unknown" && j !== "LimitBreak").sort(),
+  })) };
+}
 
 /**
- * @param {{ link: string, job: string, query: (q: string, variables: object) => Promise<any>, onProgress?: (label: string, events?: number) => void }} options
+ * @param {{ link: string, job: string, jobs?: string[] | null, query: (q: string, variables: object) => Promise<any>, onProgress?: (label: string, events?: number) => void }} options
  */
-export async function downloadFight({ link, job, query, onProgress = () => {} }) {
+export async function downloadFight({ link, job, jobs = null, query, onProgress = () => {} }) {
   const { code, fightId } = parseLink(link);
-  let requests = 0;
+  let requests = 0, most = MAX_REQUESTS;
   const ask = async (q, variables) => {
-    if (++requests > MAX_REQUESTS) throw new Error(`Stopped after ${MAX_REQUESTS} requests`);
+    if (++requests > most) throw new Error(`Stopped after ${most} requests`);
     const body = await query(q, variables);
     if (body?.errors) throw new Error(`FF Logs: ${body.errors.map((e) => e.message).join("; ")}`);
     return body?.data?.reportData?.report;
@@ -37,11 +60,13 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
   const fight = info?.fights?.[0];
   if (!fight) throw new Error(`Fight ${fightId} isn't in that report, or the report is private`);
   const { actors, abilities } = info.masterData;
-  const players = actors.filter((a) => a.type === "Player" && a.subType === job && fight.friendlyPlayers.includes(a.id));
+  const there = actors.filter((a) => a.type === "Player" && fight.friendlyPlayers.includes(a.id));
+  // Alone on a striking dummy there's only one job it can be, whatever is picked in the app.
+  const players = there.length === 1 ? there : there.filter((a) => a.subType === job);
+  const petsOf = (id) => actors.filter((a) => id !== null && a.type === "Pet" && a.petOwner === id).map((a) => a.id);
   // The fight itself doesn't need your job, only the timing report does. Without it, anyone's one-boss debuffs will do.
   const me = players[0]?.id ?? null;
   const anyone = me ?? fight.friendlyPlayers[0] ?? null;
-  const pets = actors.filter((a) => me !== null && a.type === "Pet" && a.petOwner === me).map((a) => a.id);
 
   const events = async (label, args) => {
     const all = [];
@@ -59,6 +84,10 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
     return all;
   };
   const partyDamage = await events("Damage", "dataType:DamageDone,hostilityType:Friendlies");
+  // Who gets a timing report: you, or one of each job in the list that did any damage.
+  const hit = (a) => partyDamage.some((e) => e.sourceID === a.id || petsOf(a.id).includes(e.sourceID));
+  const measured = jobs ? jobs.flatMap((j) => there.filter((a) => a.subType === j && hit(a)).slice(0, 1)) : players.slice(0, 1);
+  most += 15 * measured.length;
   const enemyCasts = await events("Boss casts", "dataType:Casts,hostilityType:Enemies");
   // FF Logs files each event under one side or the other, so ask for both. Repeats do no harm.
   const bothSides = async (label, args) => [
@@ -66,8 +95,6 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
     ...(await events(`${label} (enemies)`, `dataType:All,hostilityType:Enemies,${args}`)),
   ];
   const targetability = await bothSides("Targetability", `filterExpression:"type='targetabilityupdate'"`);
-  const myCasts = me === null ? [] : await events("Your job's casts", `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`);
-
   // Debuffs that tie you to one boss, such as Epic Hero. They decide when cleaving works.
   const lockIds = abilities.filter((a) => LOCK_NAME.test(a.name)).map((a) => Number(a.gameID)).filter(Number.isInteger);
   const lockEvents = lockIds.length ? await bothSides("One-boss debuffs", `filterExpression:"ability.id in (${lockIds.join(",")})"`) : [];
@@ -75,26 +102,58 @@ export async function downloadFight({ link, job, query, onProgress = () => {} })
   const names = new Map(abilities.map((a) => [a.gameID, a.name]));
   const abilityName = (x) => names.get(x) ?? `Unknown ${x}`;
   const phaseNames = new Map((info.phases ?? []).find((p) => p.encounterID === fight.encounterID)?.phases.map((p) => [p.id, p.name]) ?? []);
-  const mine = partyDamage.filter((e) => e.sourceID === me || pets.includes(e.sourceID));
   const converted = convertFight({ code, fight, actors, abilities, phaseNames, partyDamage, enemyCasts, targetability, lockEvents, playerId: anyone });
-  const report = {
-    note: "No player names. Times are ms from the pull.",
-    job: me === null ? null : job, targetWindowsFrom: converted.targetSources,
-    damageDelays: measureDelays(mine.filter((e) => e.sourceID === me), abilityName),
-    petDamageDelays: measureDelays(mine.filter((e) => pets.includes(e.sourceID)), abilityName),
-    damageTotal: mine.filter((e) => e.type === "damage").reduce((n, e) => n + (e.amount ?? 0) + (e.absorbed ?? 0), 0),
-    durationMs: converted.fight.durationMs,
-    casts: myCasts.filter((e) => e.type === "cast").map((e) => ({ t: Math.round(e.timestamp - fight.startTime), gameId: e.abilityGameID, name: abilityName(e.abilityGameID) })),
-    petHits: mine.filter((e) => pets.includes(e.sourceID) && e.type === "calculateddamage").map((e) => ({ t: Math.round(e.timestamp - fight.startTime), name: abilityName(e.abilityGameID) })),
+  const at = (e) => Math.round(e.timestamp - fight.startTime), enemyIds = new Set(actors.filter((a) => a.type === "NPC" || a.type === "Boss").map((a) => a.id));
+  // Only for the timing reports, so a problem with the buffs never stops an import.
+  const unlanded = [];
+  let debuffs = null, buffsMissing = false;
+  const measure = async (player) => {
+    const me = player?.id ?? null, who = player ? player.subType.replace(/([a-z])([A-Z])/g, "$1 $2") : "";
+    const pets = petsOf(me), mine = partyDamage.filter((e) => e.sourceID === me || pets.includes(e.sourceID));
+    let buffs = [];
+    if (me !== null) try {
+      debuffs ??= await events("Debuffs", "dataType:Debuffs,hostilityType:Enemies");
+      buffs = [...(await events(`${who}'s buffs`, `dataType:Buffs,hostilityType:Friendlies,sourceID:${Number(me)}`)), ...debuffs]
+        .filter((e) => e.sourceID === me && /^(apply|refresh|remove)(de)?buff(stack)?$/.test(e.type));
+    } catch { buffsMissing = true; }
+    const myCasts = me === null ? [] : await events(`${who}'s casts`, `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`);
+    // A dummy or enemy with no HP left: the press is in the log, but not when it landed, unless the skill also puts something on it.
+    const pressed = mine.filter((e) => e.sourceID === me && !e.tick && e.type === "calculateddamage").length, delays = measureDelays(mine.filter((e) => e.sourceID === me), abilityName);
+    const landed = delays.reduce((n, d) => n + d.samples, 0);
+    if (pressed >= 5 && landed < pressed / 2) unlanded.push(`${who}: only ${landed} of ${pressed} hits have a landing time. The enemy was probably out of HP, so this can't measure much.`);
+    return {
+      note: "No player names. Times are ms from the pull.",
+      job: player?.subType ?? null, targetWindowsFrom: converted.targetSources,
+      hitsPressed: pressed, hitsLanded: landed, damageDelays: delays,
+      petDamageDelays: measureDelays(mine.filter((e) => pets.includes(e.sourceID)), abilityName),
+      damageTotal: mine.filter((e) => e.type === "damage").reduce((n, e) => n + (e.amount ?? 0) + (e.absorbed ?? 0), 0),
+      durationMs: converted.fight.durationMs,
+      casts: myCasts.filter((e) => e.type === "cast").map((e) => ({ t: at(e), gameId: e.abilityGameID, name: abilityName(e.abilityGameID) })),
+      castStarts: myCasts.filter((e) => e.type === "begincast").map((e) => ({ t: at(e), name: abilityName(e.abilityGameID) })),
+      /** When each hit lands and for how much, to check ticks, pets and the damage formulas. */
+      hits: mine.filter((e) => e.type === "damage").map((e) => ({
+        t: at(e), name: abilityName(e.abilityGameID), amount: (e.amount ?? 0) + (e.absorbed ?? 0),
+        ...(e.overkill ? { overkill: e.overkill } : {}), ...(e.sourceID === me ? {} : { pet: true }), ...(e.tick ? { tick: true } : {}), ...(e.hitType === 2 ? { crit: true } : {}), ...(e.directHit ? { direct: true } : {}), ...(e.multiplier === undefined ? {} : { multiplier: e.multiplier }),
+      })),
+      buffs: buffs.map((e) => ({ t: at(e), type: e.type, name: abilityName(e.abilityGameID), on: e.targetID === me ? "you" : enemyIds.has(e.targetID) ? "enemy" : "someone else", ...(e.stack === undefined ? {} : { stacks: e.stack }) })).sort((a, b) => a.t - b.t),
+      petHits: mine.filter((e) => pets.includes(e.sourceID) && e.type === "calculateddamage").map((e) => ({ t: Math.round(e.timestamp - fight.startTime), name: abilityName(e.abilityGameID) })),
+    };
   };
+  const reports = [];
+  for (const player of measured) reports.push(await measure(player));
+  // Without your job there's still a report, just an empty one.
+  const report = reports.find((r) => r.job === job) ?? reports[0] ?? (await measure(null));
 
   const notes = [];
-  if (me === null) {
+  if (jobs && !measured.length) notes.push("Nobody in this fight plays a job PPDP supports, so there's no timing report.");
+  if (me === null && !jobs) {
     const jobs = [...new Set(actors.filter((a) => a.type === "Player" && fight.friendlyPlayers.includes(a.id)).map((a) => a.subType))].sort();
     notes.push(`No ${job} in this fight, so the timing report has no hit delays or casts. Jobs there: ${jobs.join(", ")}.`);
   }
-  if (players.length > 1) notes.push(`There were ${players.length} of that job. This used the first.`);
+  notes.push(...unlanded);
+  if (buffsMissing) notes.push("FF Logs didn't send the buffs, so the timing report doesn't have them.");
+  if (players.length > 1 && !jobs) notes.push(`There were ${players.length} of that job. This used the first.`);
   for (const l of converted.fight.locks) notes.push(`Tied to one boss (${l.name}): ${(l.startMs / 1000).toFixed(1)}s to ${(l.endMs / 1000).toFixed(1)}s`);
   for (const [t, s] of Object.entries(converted.targetSources)) if (s.startsWith("guessed")) notes.push(`${t}'s downtime was ${s}, so check it.`);
-  return { fight: converted.fight, report, notes, requests };
+  return { fight: converted.fight, report, reports, notes, requests };
 }

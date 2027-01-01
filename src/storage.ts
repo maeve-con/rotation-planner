@@ -51,8 +51,17 @@ export async function readImport(file: File): Promise<{ kind: "plans" | "fights"
   throw new Error("That file isn't a PPDP plan, fight or gear set");
 }
 
-export function download(name: string, item: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(item, null, 2)], { type: "application/json" }));
+/** Puts a timing report in the project's data/logs. An installed app has no project, so it goes to your downloads. Gives back where it went, in words. */
+export async function saveReport(name: string, item: unknown): Promise<string> {
+  const body = JSON.stringify(item), plain = name.replace(/[^A-Za-z0-9 ._-]/g, "").trim().slice(0, 110);
+  if (isTauri() && (await invoke<boolean>("report_save", { name: plain, body }))) return "in the project's data/logs folder";
+  download(plain, item, true);
+  return "in your downloads";
+}
+
+/** `small`: without line breaks, for big files nobody reads. */
+export function download(name: string, item: unknown, small = false) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(item, null, small ? 0 : 2)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = `${name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "plan"}.json`;

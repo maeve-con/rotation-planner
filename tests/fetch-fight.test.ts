@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { FightSchema } from "../src/engine/types";
 import { targetWindows } from "../tools/convert-fight.mjs";
-import { downloadFight, parseLink } from "../tools/download-fight.mjs";
+import { downloadFight, fightLink, listFights, parseLink, parseReport } from "../tools/download-fight.mjs";
 
-let server: Server, host: string, sawSecretInUrl = false, withTargetability = true;
+let server: Server, host: string, sawSecretInUrl = false, withTargetability = true, buffsFail = false, alone = false;
 const T0 = 1000;
 const hit = (t: number, src: number, tgt: number, ability: number, packetID: number, delay: number) => [
   { type: "calculateddamage", timestamp: T0 + t, sourceID: src, targetID: tgt, abilityGameID: ability, packetID },
@@ -35,13 +35,15 @@ beforeAll(async () => {
     const report = (r: unknown) => send({ data: { reportData: { report: r } } });
     if (query.includes("masterData")) return report({
       phases: [{ encounterID: 7, phases: [{ id: 1, name: "P1: Kefka" }, { id: 2, name: "P2: God Kefka" }] }],
-      fights: [{ id: 8, name: "Dancing Mad", kill: true, encounterID: 7, startTime: T0, endTime: T0 + 40_000, friendlyPlayers: [1, 2], phaseTransitions: [{ id: 1, startTime: T0 }, { id: 2, startTime: T0 + 15_000 }] }],
+      fights: [{ id: 8, name: "Dancing Mad", kill: true, encounterID: 7, startTime: T0, endTime: T0 + 40_000, friendlyPlayers: alone ? [1] : [1, 2], phaseTransitions: [{ id: 1, startTime: T0 }, { id: 2, startTime: T0 + 15_000 }] }],
       masterData: {
         actors: [{ id: 1, name: "Secret Tankname", type: "Player", subType: "DarkKnight" }, { id: 2, name: "Other Person", type: "Player", subType: "Monk" }, { id: 5, name: "Esteem", type: "Pet", petOwner: 1 }, { id: 10, name: "Kefka", type: "NPC" }, { id: 11, name: "Kefka", type: "NPC" }],
         abilities: [{ gameID: 7392, name: "Bloodspiller" }, { gameID: 3617, name: "Hard Slash" }, { gameID: 17904, name: "Abyssal Drain" }, { gameID: 50, name: "Light of Judgment" }, { gameID: 99, name: "x" }, { gameID: 1004192, name: "Epic Hero" }, { gameID: 1004194, name: "Fated Hero" }],
       },
     });
     const page = (data: unknown[], next: number | null = null) => report({ events: { data, nextPageTimestamp: next } });
+    if (query.includes("dataType:Buffs")) return page([{ type: "applybuff", timestamp: T0 + 100, sourceID: 1, targetID: 1, abilityGameID: 1000001 }, { type: "removebuff", timestamp: T0 + 20_800, sourceID: 1, targetID: 1, abilityGameID: 1000001 }]);
+    if (query.includes("dataType:Debuffs")) return buffsFail ? send({ errors: [{ message: "busy" }] }) : page([{ type: "applydebuff", timestamp: T0 + 50, sourceID: 2, targetID: 10, abilityGameID: 1000002 }, { type: "applydebuff", timestamp: T0 + 60, sourceID: 1, targetID: 10, abilityGameID: 1000002 }]);
     if (query.includes("DamageDone")) return variables.from === T0 ? page(damage.slice(0, 5), T0 + 4000) : page(damage.slice(5));
     if (query.includes("targetabilityupdate")) return page(withTargetability && query.includes("hostilityType:Enemies") ? [{ type: "targetabilityupdate", timestamp: T0 + 12_000, sourceID: 10, targetID: 10, targetable: 0 }, { type: "targetabilityupdate", timestamp: T0 + 18_000, sourceID: 11, targetID: 11, targetable: 1 }] : []);
     if (query.includes("ability.id in (1004192,1004194)")) return page(query.includes("hostilityType:Friendlies") ? [] : [
@@ -75,6 +77,10 @@ it("builds a fight the planner accepts, with delays and no names", async () => {
   const report = JSON.parse(files.report!);
   expect(report.damageDelays).toMatchObject([{ name: "Bloodspiller", samples: 2, minMs: 800, maxMs: 802 }, { name: "Hard Slash", medianMs: 580 }]);
   expect(report.petDamageDelays).toMatchObject([{ name: "Abyssal Drain", medianMs: 700 }]);
+  expect(report.hits[0]).toEqual({ t: 800, name: "Bloodspiller", amount: 1000 });
+  expect(report.hits.find((h: { pet?: boolean }) => h.pet)).toMatchObject({ t: 7500, name: "Abyssal Drain" });
+  // Only this player's buffs and debuffs.
+  expect(report.buffs).toMatchObject([{ t: 60, type: "applydebuff", on: "enemy" }, { t: 100, type: "applybuff", on: "you" }, { t: 20_800, type: "removebuff" }]);
   expect(files.fight! + files.report! + text).not.toMatch(/Tankname|Other Person|s3cret/);
   expect(sawSecretInUrl).toBe(false);
 });
@@ -99,6 +105,19 @@ it("a boss with no 'gone' event leaves at its last hit, not at the end of the fi
   // First seen leaving, long after the pull: it wasn't there from the start.
   expect(windows(7, [500_000, 510_000], t(7, false, 520_000))).toEqual([{ startMs: 500_000, endMs: 520_000 }]);
 });
+it("alone on a dummy, it measures whatever job is there", async () => {
+  alone = true;
+  const { files, text } = await run("s3cret", "Monk");
+  alone = false;
+  expect([JSON.parse(files.report!).job, /No Monk/.test(text)]).toEqual(["DarkKnight", false]);
+});
+it("still imports if FF Logs won't send the buffs", async () => {
+  buffsFail = true;
+  const { files, text } = await run();
+  buffsFail = false;
+  expect([JSON.parse(files.report!).buffs, JSON.parse(files.report!).damageDelays.length]).toEqual([[], 2]);
+  expect(text).toMatch(/didn't send the buffs/);
+});
 it("a wrong key gives a clear message", async () => {
   expect(await run("nope")).toMatchObject({ code: 1, text: expect.stringMatching(/refused the key/) });
 });
@@ -112,6 +131,39 @@ const CODE = "MLnkgjXYfQJqmD6x";
 it("takes only the code and fight number from a link", () => {
   for (const l of [`https://www.fflogs.com/reports/${CODE}?fight=8&type=damage-done`, `https://www.fflogs.com/reports/${CODE}#fight=8`, `  fflogs.com/reports/${CODE}?type=x&fight=8`, `https://ja.fflogs.com/reports/${CODE}?fight=8`])
     expect(parseLink(l)).toEqual({ code: CODE, fightId: 8 });
+});
+it("measures every supported job that did damage, not only the picked one", async () => {
+  const query = async (q: string, variables: object) => (await fetch(`${host}/api/v2/client`, { method: "POST", body: JSON.stringify({ query: q, variables }) })).json();
+  const get = (jobs: string[]) => downloadFight({ link: `https://www.fflogs.com/reports/${CODE}?fight=8`, job: "Dragoon", jobs, query });
+  const both = await get(["Dragoon", "Monk", "DarkKnight"]);
+  expect(both.reports.map((r: { job: string; damageDelays: { name: string }[] }) => [r.job, r.damageDelays.map((d) => d.name)])).toEqual([["Monk", ["x"]], ["DarkKnight", ["Bloodspiller", "Hard Slash"]]]);
+  expect(JSON.stringify(both)).not.toMatch(/Tankname|Other Person/);
+  // An enemy with no HP left: presses in the log, but no landing times.
+  const drained = await downloadFight({ link: `https://www.fflogs.com/reports/${CODE}?fight=8`, job: "Monk", jobs: ["Monk"], query: async (q: string, v: object) => {
+    const r = await query(q, v), events = r.data?.reportData.report.events;
+    if (q.includes("DamageDone") && events) events.data = Array.from({ length: 6 }, (_, i) => ({ type: "calculateddamage", timestamp: T0 + i, sourceID: 2, targetID: 11, abilityGameID: 99, packetID: 50 + i }));
+    return r;
+  } });
+  expect(drained.notes.join()).toMatch(/Monk: only 0 of \d+ hits have a landing time/);
+  const none = await get(["Dragoon"]);
+  expect([none.reports, none.notes[0]]).toEqual([[], expect.stringMatching(/no timing report/)]);
+});
+it("lists a whole report's fights without any names", async () => {
+  expect(parseReport(`https://www.fflogs.com/reports/${CODE}`)).toEqual({ code: CODE, fightId: null });
+  expect(parseLink(fightLink(CODE, 12))).toEqual({ code: CODE, fightId: 12 });
+  const sent: string[] = [];
+  const reply = { fights: [
+    { id: 1, name: "Striking Dummy", kill: null, encounterID: 0, startTime: 0, endTime: 120_400, friendlyPlayers: [1] },
+    { id: 2, name: "Dancing Mad", kill: true, encounterID: 7, startTime: 200_000, endTime: 1_300_000, friendlyPlayers: [2, 1, 3] },
+  ], masterData: { actors: [{ id: 1, name: "Secret Tankname", subType: "Summoner" }, { id: 2, subType: "DarkKnight" }, { id: 3, subType: "LimitBreak" }] } };
+  const query = async (q: string) => { sent.push(q); return { data: { reportData: { report: reply } } }; };
+  const r = await listFights({ link: `https://www.fflogs.com/reports/${CODE}?fight=last`, query });
+  expect(r).toEqual({ code: CODE, fights: [
+    { id: 1, name: "Striking Dummy", boss: false, kill: false, durationMs: 120_400, jobs: ["Summoner"] },
+    { id: 2, name: "Dancing Mad", boss: true, kill: true, durationMs: 1_100_000, jobs: ["DarkKnight", "Summoner"] },
+  ] });
+  expect(sent.every((q) => q.startsWith("query(") && q.length <= 4000)).toBe(true);
+  await expect(listFights({ link: `https://www.fflogs.com/reports/${CODE}`, query: async () => ({ data: { reportData: { report: null } } }) })).rejects.toThrow(/private/);
 });
 it("refuses anything that isn't an FF Logs report link", () => {
   for (const l of ["", "javascript:alert(1)", "file:///C:/x?fight=8", `https://evil.example/fflogs.com/reports/${CODE}?fight=8`, `https://fflogs.com.evil.example/reports/${CODE}?fight=8`, `https://evilfflogs.com/reports/${CODE}?fight=8`, `https://www.fflogs.com@evil.example/reports/${CODE}?fight=8`, "https://www.fflogs.com/reports/../../x?fight=8"])
