@@ -6,22 +6,26 @@ Everything PPDP assumes that I haven't confirmed yet. If I'm unsure about someth
 **Where to check:** *Log* means an FF Logs report can answer it, *Game* means test in game, *Docs* means find a better source.
 **HIGH** marks every rule about how a job works: what a skill needs, gives, locks out or loses. These change what a plan looks like, so I check them first. Exact hit delays and animation locks stay normal, because a small error there rarely changes a plan.
 
-## Waiting for game access
+## Check in game first
 
-I don't have access to the game right now, so everything marked *Game* waits. When I'm back, I'll start here:
+The logs settled the timings. These need the game itself, most useful first. The first three affect every job.
 
+- [ ] **When does a gauge fill: at the press or when the hit lands?** Air Anchor on a dummy, and watch Battery. Then any other job's gauge skill.
+- [ ] **When does combat start: at the press or when the first hit lands?** Bard, Stormbite on a dummy, and see when a combat-only skill lights up. More under [Timing](#timing).
+- [ ] **Does a skill that hits nothing still continue the combo?** More under [Ghosting](#ghosting).
+- [ ] **My stats in FRU,** see [Gear](#gear). Every damage number there depends on it.
 - [ ] **Reaper tooltips while synced to 70 and 80.** Any duty at those levels works. No other source has these potencies, and TEA, UWU and UCoB need them.
   - At both 70 and 80: Slice, Waxing Slice, Shadow of Death, Harpe, Spinning Scythe, Infernal Slice, Whorl of Death, Nightmare Scythe, Blood Stalk, Grim Swathe, Soul Slice, Soul Scythe, Gibbet, Gallows, Unveiled Gibbet, Unveiled Gallows, Guillotine
   - Only at 80: Gluttony, Void Reaping, Cross Reaping, Grim Reaping
   - Also note any skill whose name is different at that level.
-- [ ] **My stats in FRU,** see [Gear](#gear)
-- [ ] The rest marked **HIGH**
+- [ ] **Dragoon and Summoner animation locks:** press the jump, then mash another oGCD, about 5 times each. High Jump, Dragonfire Dive, Elusive Jump, Stardiver and Crimson Cyclone.
+- [ ] The rest marked **HIGH**, job by job
 
 ## Logs to record
 
 Every job is in, so this is the big check. **Real duties at level 100 are best:** one raid log measures every supported job in the group at once. In PPDP: **Import from FF Logs**, paste the link to the whole report and press **Import**. Search for the fights, tick them, then **Save timing reports**. They all go in one file. Put it in `data/logs/`, which stays out of git.
 
-**Dummies can run out of HP.** Then FF Logs knows when I pressed a skill, but not when it landed. My Dragoon log from 1 January 2027 only had landing times for Chaos Thrust, out of 143 casts. PPDP now says so after saving. I don't know yet if a level 100 dummy has the same problem.
+**Dummies can run out of HP.** Then FF Logs knows when I pressed a skill, but not when it landed. My Dragoon log from 1 January 2027 only had landing times for Chaos Thrust, out of 143 casts. PPDP now says so after saving. I don't know if a level 100 dummy has the same problem.
 
 Only Tri-disaster still has no hit delay at all. Other AoE skills are mostly from Ama's sim.
 
@@ -90,9 +94,9 @@ For when their jobs are added.
 - [ ] **HIGH:** **Blood Stalk during Executioner replaces it,** and Gluttony during Soul Reaver does the same. *Game.* The game only says they can't be up together.
 - [ ] **HIGH:** **Enhanced Void and Cross Reaping end with Enshroud.** *Game.* Assumed.
 - [x] **Plentiful Harvest is ready 6.6s after Arcane Circle.** Two UMAD logs, 1 January 2027, 16 uses: 6.58s to 6.63s.
-- [ ] **HIGH:** **Immortal Sacrifice lasts 36s after Arcane Circle.** *Log.* The stacks last 30s, but they arrive over the first few seconds.
+- [~] **Immortal Sacrifice lasts 36s after Arcane Circle.** *Log.* The stacks arrive within 0.8 to 5.1s of the press (UMAD logs, 1 January 2027), but nobody waited long enough to see them run out.
 - [ ] **HIGH:** **Grim Reaping's GCD is 1.5s.** *Game.* Ama's sim says 1.5s and The Balance's skill page 2.5s. Void and Cross Reaping are 1.5s everywhere, and the game describes all three's cooldown in the same words, so 1.5s is likely.
-- [ ] **HIGH:** **Shadow of Death's damage lands after 1.16s, but the debuff starts when you press it.** *Log.* From Ama's sim, as are all Reaper's other hit delays. Whorl of Death too.
+- [x] **Shadow of Death's damage lands after 1.16s, but the debuff starts when you press it.** UMAD logs, 1 January 2027.
 - [ ] **Two debuff timers.** With three enemies, Shadow of Death on "the other enemy" counts for both others.
 
 ## Samurai
@@ -114,7 +118,7 @@ For when their jobs are added.
 - [~] **HIGH:** **The form after Perfect Balance.** *Game.* PPDP goes by the skill text: Leaping Opo as the third skill leaves me in raptor form. Xivgear leaves no form at all. Test: use three skills with Perfect Balance, no blitz, and look at the form.
 - [~] **HIGH:** **Perfect Balance uses up a Formless Fist that's already up.** *Game.* It goes with the first skill. Xivgear does the same, but the game's text doesn't say.
 - [~] **HIGH:** **Beast Chakra last 20s after the last one opened.** *Game.* The Balance gives 20s to use the blitz. That each new chakra restarts the timer is assumed.
-- [ ] **HIGH:** **Wind's Reply and Six-sided Star don't change the form or use Formless Fist.** *Game.* The game's text doesn't mention forms for either.
+- [~] **HIGH:** **Six-sided Star doesn't change the form or use Formless Fist.** *Game.* Wind's Reply leaves Formless Fist alone, 6 times out of 6 in logs (UMAD logs, 1 January 2027).
 - [x] **Riddle of Fire lasts 20.78s from the press.** UMAD logs, 1 January 2027, 66 uses.
 - [x] **Riddle of Wind lasts 15.8s from the press.** UMAD logs, 1 January 2027, 43 uses. The game says 15s.
 - [ ] **HIGH:** **Demolish with a Coeurl's Fury left wastes one.** *Game.* The limits of 1, 1 and 2 stacks come from Xivgear.
@@ -124,11 +128,11 @@ For when their jobs are added.
 ## Dancer
 
 - [x] **Standard Step's 3.5s and Technical Step's 5.5s, steps included.** UMAD logs, 1 January 2027: 1.51s for the first, about 0.98s for each step, then 1.5s after the finish.
-- [ ] **HIGH:** **Finishing Move and Tillana are followed by a normal 2.5s GCD.** *Game.* Xivgear says 2.5s for both. Ama's sim says 1.5s for Finishing Move.
+- [x] **Finishing Move and Tillana are followed by a normal 2.5s GCD.** UMAD logs, 1 January 2027.
 - [~] **HIGH:** **Standard Step's 30s and Technical Step's 120s don't get shorter with speed.** *Game.*
 - [~] **HIGH:** **How much Esprit others give.** *Log.* 10 each time, on 20% of their GCDs (The Balance), with one GCD every 2.5s. So my partner gives about 2 per GCD, and 7 players about 14 during Technical Finish. Only counted with the 5% party bonus on.
 - [ ] **HIGH:** **My own Esprit needs Standard or Technical Finish up.** *Game.* Test: Cascade on a dummy before any dance.
-- [ ] **HIGH:** **Silken Symmetry is used before Flourishing Symmetry** when I have both, and the same for Flow. *Game.*
+- [x] **Silken Symmetry is used before Flourishing Symmetry** when I have both, and the same for Flow. UMAD logs, 1 January 2027, 5 times out of 5.
 - [ ] **Potions work while dancing.** *Game.* Everything else is locked until the finish.
 - [x] **Technical Finish lasts 20.6s from the press.** UMAD logs, 1 January 2027. The game says 20s, Ama's sim 20.45s.
 - [ ] **Auto-attacks go on while dancing.** *Log.*
@@ -138,11 +142,11 @@ For when their jobs are added.
 
 - [ ] **HIGH:** **When Repertoire can happen.** *Log.* PPDP has 14 chances in a 45s song: 3s after the press, then every 3s, and none as it ends.
 - [ ] **HIGH:** **Songs go on while the boss is away,** and so does Repertoire. *Log.*
-- [~] **HIGH:** **Barrage leaves Hawk's Eye alone.** *Game.* With both up, Refulgent Arrow only uses Barrage. Test: get Hawk's Eye, use Barrage, then Refulgent Arrow, and see if Hawk's Eye is still there.
+- [x] **Barrage leaves Hawk's Eye alone.** UMAD logs, 1 January 2027, 21 times out of 21.
 - [~] **HIGH:** **Army's Muse is 1, 2, 4 or 12% faster** for 1 to 4 stacks. *Game.* Ama's sim and two wikis agree. The game only gives the numbers for the Paeon.
 - [ ] **HIGH:** **The Muse also works up to 30s after the Paeon ended by itself** (Army's Ethos). *Game.*
 - [ ] **Empyreal Arrow gives Repertoire when it lands,** 1.03s after the press. *Log.*
-- [ ] **Iron Jaws starts both again the moment I press it,** like the other DoTs, with the buffs from then. *Log.*
+- [x] **Iron Jaws starts both again when it lands,** 0.63s after the press. UMAD logs, 1 January 2027.
 - [x] **Hit delays,** except some AoE. UMAD logs, 1 January 2027.
 
 ## Red Mage
@@ -177,7 +181,7 @@ For when their jobs are added.
 - [x] **Two Topaz Rites in a row lose the first Mountain Buster.** I confirmed this, 31 December 2026.
 - [x] **Crimson Cyclone, Slipstream and Mountain Buster have no time limit.** I confirmed this, 31 December 2026. Only the Rites end after 30s. The next summon still takes them all away.
 - [x] **Emerald Rite's 1.5s never gets shorter with spell speed.** I confirmed this, 31 December 2026, and a UMAD log shows it too.
-- [~] **HIGH:** **Spell speed shortens the demi-summons' 60s cooldown.** *Game.* From Icy Veins. At 2.48 it's 59.5s.
+- [x] **Spell speed shortens the demi-summons' 60s cooldown.** UMAD logs, 1 January 2027: seen once, two of them only 59.69s apart.
 - [~] **A demi-summon attacks 4 times in its 15s.** UMAD logs, 1 January 2027: 17 of 19 summons. The other two were cut short by the boss leaving and the fight ending. *Log.* Not seen yet: what happens if I stop attacking while the boss is still there.
 - [~] **HIGH:** **Summons only get 88% of my Intelligence,** no party bonus, and no race bonus. *Game.* Only from Ama's sim. Test on a dummy, alone: about 16% less than my own spell at the same potency.
 - [~] **Enkindle lands about 1.4s after the press.** UMAD logs, 1 January 2027, 19 uses. The summon finishes what it's doing first, so it starts after 0.1 to 1.6s and lands 0.85 to 1.03s later. PPDP always uses 0.5s for the start.
@@ -211,7 +215,7 @@ For when their jobs are added.
 - [ ] **HIGH:** **Vicewinder can't be used again while a coil is left.** *Game.* Assumed.
 - [~] **HIGH:** **Vicewinder's 40s cooldown doesn't get shorter with speed or Swiftscaled,** but the 3s GCD after it does. *Game.*
 - [ ] **HIGH:** **Coils, Uncoiled Fury and Reawaken don't break the basic combo.** *Game.* Test: Steel Fangs, Vicewinder, then see if Hunter's Sting still lights up.
-- [ ] **HIGH:** **Vicewinder, Uncoiled Fury and Writhing Snap work during Reawakened.** *Game.* The four Generation skills replace the basic skills and the coils, so PPDP locks those.
+- [~] **HIGH:** **Vicewinder and Writhing Snap work during Reawakened.** *Game.* Uncoiled Fury does, twice in a log (UMAD logs, 1 January 2027).
 - [~] **HIGH:** **A Generation used out of order gets 480 potency instead of 680.** *Game.* PPDP doesn't allow it unless I choose to break the combo.
 - [x] **Hit delays,** except some AoE. UMAD logs, 1 January 2027.
 
@@ -220,7 +224,7 @@ For when their jobs are added.
 - [x] **Each mudra takes 0.5s, and the ninjutsu starts a 1.5s GCD.** Two UMAD logs, 1 January 2027: 0.49s and 1.51s.
 - [x] **Kunai's Bane and Dokumori help from the press, and last until their full time after they land:** 16.3s and 21.1s. They don't help their own hit. Two UMAD logs, 1 January 2027. PPDP had them starting when they land.
 - [~] **HIGH:** **Dokumori gives its Ninki straight away,** so Bunshin fits right behind it. *Log or game.* For every other skill PPDP gives Ninki when the hit lands.
-- [~] **HIGH:** **Kunai's Bane and Meisui both use up Shadow Walker.** *Game.*
+- [x] **Kunai's Bane and Meisui both use up Shadow Walker.** UMAD logs, 1 January 2027, 24 uses.
 - [ ] **HIGH:** **Phantom Kamaitachi and ninjutsu don't use a Bunshin stack.** *Game.* Neither do they end Raiju Ready.
 - [~] **HIGH:** **Raiju Ready is lost on any other melee weaponskill,** but not on Throwing Dagger or Phantom Kamaitachi. *Game.*
 - [~] **HIGH:** **My shadow uses its own stats,** for Bunshin's hits and Phantom Kamaitachi: job modifier 100 instead of 110, no party bonus, and my own clan bonus. *Game.* That's about 7% less than my own hit. Test: Phantom Kamaitachi and Fuma Shuriken on a dummy, compared by potency.
@@ -228,8 +232,8 @@ For when their jobs are added.
 - [x] **Ten Chi Jin's ninjutsu are 1s apart.** Two UMAD logs, 1 January 2027.
 - [ ] **HIGH:** **Doton ticks 6 times, the first 3s after it goes down.** *Log.* The game only says 18s.
 - [ ] **HIGH:** **Hollow Nozuchi** hits once for each Death Blossom, Hakke Mujinsatsu in combo, Katon, Goka Mekkyaku or Phantom Kamaitachi used while Doton is down. *Log.*
-- [ ] **Animation locks of ninjutsu,** 600ms like most skills. *Log.*
-- [ ] **Huton's hit delay** is a guess. The others are all from Ama's sim. *Log.*
+- [x] **Animation locks of ninjutsu,** 600ms like most skills. UMAD logs, 1 January 2027.
+- [ ] **Huton's hit delay** is a guess. *Log.* Nobody used it. The single-target ones are measured (UMAD logs, 1 January 2027).
 
 ## Machinist
 
@@ -237,11 +241,11 @@ For when their jobs are added.
 - [~] **Wildfire counts weaponskills that land in its 10s,** not ones I press in that time. *Log.* The 10s are confirmed (UMAD logs, 1 January 2027): from 0.62s to 10.6s after the press, and it never crits. No use had a weaponskill right on the edge.
 - [~] **HIGH:** **Wildfire uses the buffs from when I press it.** *Log.* Ama's sim does this. Xivgear uses the ones from when it goes off. Of my own buffs, only a potion makes a difference.
 - [~] **Wildfire gets stronger with skill speed.** *Game.* Xivgear says yes, Ama's sim no. PPDP says yes. With the usual 2.50 sets it makes no difference.
-- [~] **HIGH:** **Overheated stacks are only used by Blazing Shot and Auto Crossbow.** *Game.* Other single-target weaponskills get the 20 potency without using one. Both simulators take a stack for them too. Test: Hypercharge, then Drill, and count the stacks.
+- [~] **Overheated stacks are only used by Blazing Shot and Auto Crossbow.** *Game.* Other single-target weaponskills get the 20 potency without using one. Seen once in a log: Chain Saw left the stacks alone. Both simulators take one.
 - [x] **When the Queen attacks.** UMAD logs, 1 January 2027, 23 uses: she starts each attack 5.57, 8.73, 10.29, 11.85, 13.41 and 15.46s after the press, and they land 0.76 to 1.96s later. Sometimes up to 0.4s later. PPDP had the damage about 1s too early.
 - [x] **She starts with Roller Dash, or with two Arm Punches if she's close,** which add up to the same potency. UMAD logs, 1 January 2027.
 - [ ] **HIGH:** **The Queen keeps to her timer while the boss is away,** so those attacks are lost. *Log.*
-- [ ] **HIGH:** **When I can call her again.** *Game.* PPDP says after her last hit, 16.1s. Xivgear uses 20.5s.
+- [ ] **HIGH:** **When I can call her again.** *Game.* PPDP says after her last hit, 15.5s. The shortest gap in logs was 22.4s, so they don't settle it. Xivgear uses 20.5s.
 - [ ] **HIGH:** **Queen Overdrive:** Pile Bunker starts 1s after I press it, which is a guess, and Crowned Collider 2.05s later. *Log.* Also, can I call a new Queen straight after it?
 - [~] **HIGH:** **Drill and Bioblaster's 20s isn't shortened by speed,** but Air Anchor's 40s and Chain Saw's 60s are. *Game.*
 - [~] **Full Metal Field leaves Reassemble up** if I use it in between. *Game.* The text says it isn't affected by it.
@@ -251,7 +255,7 @@ For when their jobs are added.
 ## Potions
 
 - [ ] **The 10% includes the party bonus.** *Game.* Only matters in a synced fight, where Strength is low enough for the 10% to be under the limit. From Xivgear. In FRU a potion then gives about 519 instead of 494.
-- [ ] **Animation lock 0.65s.** *Log.* From Ama's sim. Xivgear uses 0.6s.
+- [x] **Potion's animation lock is 0.6s,** like other oGCDs. UMAD logs, 1 January 2027.
 
 ## Damage formulas
 
@@ -310,10 +314,10 @@ These are the totals for the main FRU preset of each job, with food and without 
 
 ## Timing
 
-- [ ] **Animation lock of 600ms** for every Dark Knight action. *Log.*
-- [ ] **My real ping.** The default is 100ms and can be changed in the side menu. *Game.*
+- [x] **Animation lock of 600ms** for every Dark Knight action. UMAD logs, 1 January 2027.
+- [~] **My real ping.** *Game.* The default is 25ms, because people in logs weaved about 0.62s apart. It can be changed in the side menu.
 - [~] **Hit delays:** Quietus, Impalement, Flood of Shadow and Abyssal Drain are from Ama's sim. *Log.* The rest are measured (UMAD logs, 1 January 2027).
-- [ ] **Unmend's delay** of about 1000ms. *Log.*
+- [x] **Unmend's delay** is 0.98s. UMAD logs, 1 January 2027.
 - [x] **Casts lock in half a second before they end,** and the hit delay counts from there. Two UMAD logs, 1 January 2027: 0.52s, for Red Mage, Pictomancer, Samurai and Reaper.
 - [ ] **Time lost after a cast: 0.1s, plus my ping.** *Log.* Both simulators use 0.1s without ping.
 - [ ] **HIGH:** **Combo timeout of 30s.** *Game.*
@@ -325,7 +329,7 @@ These are the totals for the main FRU preset of each job, with food and without 
 ### The pull
 
 - [ ] **HIGH:** **Combat starts when my first hit lands,** not when I press it. *Game.* It decides how soon Perfect Balance, Infuriate and other combat-only skills work. If it starts at the press, they can go a little earlier. Test: Dragon Kick on a dummy, and see when Perfect Balance lights up. Bard is a better test: Stormbite lands 1.29s after the press, so The Wanderer's Minuet and Empyreal Arrow right behind it clip the next GCD by 0.3s in PPDP. If they fit without clipping in game, combat starts sooner.
-- [ ] **Hit delays of first GCDs.** *Log.* If one is wrong, the early press is wrong by the same amount.
+- [x] **Hit delays of first GCDs.** UMAD logs, 1 January 2027. All measured.
 
 ## Ghosting
 
@@ -341,11 +345,11 @@ These are the totals for the main FRU preset of each job, with food and without 
 
 ## Fights
 
-- [~] **UMAD timings.** *Log.* Cactbot, Thaliak and one kill log agree within a second or two. A second log would settle it.
-- [~] **Phase 2 Kefka leaves at 2:52.5.** *Log.* The old import kept him until 3:32, probably because of one late scripted hit. I need to import the log again to see if the fix works. If he's at 1 HP he may stay a few seconds longer, which PPDP leaves out.
+- [x] **UMAD timings.** Seven kills by six groups (UMAD logs, 1 January 2027) match PPDP's casts: typically within 0.3s in P2 to P5, and about 0.6s early in P1. I don't know why P1 differs, maybe where the log starts. Casts whose order is random couldn't be compared.
+- [~] **Phase 2 Kefka leaves at 2:52.5.** *Log.* In seven kills the last hit on him came 2:42 to 2:48 into the phase (UMAD logs, 1 January 2027). The longest anyone hit him was 2:47.6, so PPDP may give about 5s too much.
 - [x] **A kill still counts after the final enrage goes off,** as long as the boss can be targeted and someone is alive. I confirmed this, 29 December 2026.
-- [ ] **Phase 3 bosses die together** if the kill time is 5:01.5 or earlier. In the log Chaos died 3.7s before Exdeath. Past that, Chaos dies at 5:01.5 and only Exdeath is left.
-- [ ] **The gap after an early phase 3 kill stays 4.5s.** *Log.* From one log.
+- [~] **Phase 3 bosses die 0.7s apart.** In seven kills Chaos died at 4:51 and Exdeath at 4:52, give or take 0.5s (UMAD logs, 1 January 2027). PPDP's usual time is 5:01.5.
+- [x] **The gap after an early phase 3 kill stays 4.5s.** UMAD logs, 1 January 2027, 7 out of 7.
 - [ ] **UMAD phase 3 cleave windows,** the first 3s, then 0:34.7 to 1:57.4 into the phase. *Game.* Can both bosses really be reached for all of it?
 
 ### UCoB
