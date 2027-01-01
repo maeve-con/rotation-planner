@@ -1356,6 +1356,97 @@
   }
  },
  {
+  "id": "blm-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "BLM",
+  "sourceUrl": "https://xivgear.app/?page=sl|36373602-51ae-4ade-b708-d504fd75ad66",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51006,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    }
+   }
+  }
+ },
+ {
   "id": "blm-bis-214",
   "name": "BiS 2.14 relic",
   "job": "BLM",
@@ -1532,97 +1623,6 @@
      "materia": [
       41772,
       41782
-     ]
-    }
-   }
-  }
- },
- {
-  "id": "blm-bis-250",
-  "name": "BiS 2.50 relic",
-  "job": "BLM",
-  "sourceUrl": "https://xivgear.app/?page=sl|36373602-51ae-4ade-b708-d504fd75ad66",
-  "build": {
-   "clan": "Seeker of the Sun",
-   "food": 49240,
-   "items": {
-    "weapon": {
-     "id": 51006,
-     "materia": [],
-     "relic": {
-      "directHit": 447,
-      "crit": 447,
-      "determination": 108
-     }
-    },
-    "head": {
-     "id": 49710,
-     "materia": [
-      41772,
-      41771
-     ]
-    },
-    "body": {
-     "id": 49711,
-     "materia": [
-      41773,
-      41773
-     ]
-    },
-    "hands": {
-     "id": 49712,
-     "materia": [
-      41773,
-      41773
-     ]
-    },
-    "legs": {
-     "id": 49636,
-     "materia": [
-      41773,
-      41772
-     ]
-    },
-    "feet": {
-     "id": 49637,
-     "materia": [
-      41773,
-      41771
-     ]
-    },
-    "ears": {
-     "id": 49719,
-     "materia": [
-      41773,
-      41772
-     ]
-    },
-    "neck": {
-     "id": 49647,
-     "materia": [
-      41773,
-      41771
-     ]
-    },
-    "wrists": {
-     "id": 49652,
-     "materia": [
-      41772,
-      41771
-     ]
-    },
-    "ringLeft": {
-     "id": 49657,
-     "materia": [
-      41771,
-      41771
-     ]
-    },
-    "ringRight": {
-     "id": 49734,
-     "materia": [
-      41773,
-      41772
      ]
     }
    }

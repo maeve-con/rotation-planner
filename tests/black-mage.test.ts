@@ -5,7 +5,7 @@ import { simulate, type SimInput } from "../src/engine/simulate";
 import type { InitialState, Step } from "../src/engine/types";
 import { FROM_ZERO } from "./settings";
 
-const job = JOBS.BLM!, gear = DEFAULT_GEAR.find((g) => g.job === "BLM")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
+const job = JOBS.BLM!, gear = DEFAULT_GEAR.find((g) => g.id === "blm-bis-214")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 type Given = string | Partial<Step> & { actionId: string };
 const input = (ids: Given[], state?: Partial<InitialState>, more: Partial<SimInput> = {}): SimInput => ({
   job, fight: dummy, gear, prepullMs: 0, settings: { ...FROM_ZERO, partyBonusPct: 0 },
@@ -131,6 +131,7 @@ describe("speed and instant casts", () => {
   });
 });
 
+it("starts with the 2.50 critical hit set", () => expect(usualGcdMs(job, DEFAULT_GEAR.find((g) => g.job === "BLM")!.stats.skillSpeed)).toBe(2500));
 it("the standard opener works", () => {
   const f4 = "fire_iv";
   const r = run(["fire_iii", "high_thunder", "swiftcast", "amplifier", f4, f4, "xenoglossy", "triplecast", "ley_lines", f4, f4, "despair", "manafont", "triplecast", f4, f4, "flare_star", f4, "high_thunder", "paradox", f4, f4, f4, "despair", "blizzard_iii", "blizzard_iv", "paradox", "fire_iii"]);
