@@ -1,0 +1,128 @@
+{
+ "schemaVersion": 1,
+ "job": "MCH",
+ "iconId": 62131,
+ "name": "Machinist",
+ "gearClass": "aiming",
+ "logName": "Machinist",
+ "patch": "7.5",
+ "mode": "reborn",
+ "validForLevels": [
+  100,
+  100
+ ],
+ "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. Checked against the game's own tables with `npm run check-jobs`.",
+ "sources": [
+  "https://na.finalfantasyxiv.com/jobguide/machinist/",
+  "https://github.com/xivapi/ffxiv-datamining (Action.csv, ActionTransient.csv, Status.csv)",
+  "https://github.com/xiv-gear-planner/gear-planner (Machinist simulator)"
+ ],
+ "comboTimeoutMs": 30000,
+ "gauges": [
+  {
+   "id": "heat",
+   "max": 100,
+   "start": 0,
+   "color": "#f0743e"
+  },
+  {
+   "id": "battery",
+   "max": 100,
+   "start": 0,
+   "color": "#54b6ea"
+  }
+ ],
+ "statuses": [
+  {
+   "id": "wildfire",
+   "debuff": true,
+   "color": "#e8455a",
+   "iconId": 213011
+  },
+  {
+   "id": "overheated",
+   "maxStacks": 5,
+   "addsPotency": 20,
+   "color": "#ffb13d",
+   "iconId": 218385
+  },
+  {
+   "id": "reassembled",
+   "nextWeaponskillSure": true,
+   "color": "#c9d257",
+   "iconId": 213001
+  },
+  {
+   "id": "hypercharged",
+   "readyFor": [
+    "hypercharge"
+   ],
+   "color": "#d98bd6",
+   "iconId": 213022
+  },
+  {
+   "id": "excavator_ready",
+   "readyFor": [
+    "excavator"
+   ],
+   "color": "#5fc9a0",
+   "iconId": 213023
+  },
+  {
+   "id": "full_metal_machinist",
+   "readyFor": [
+    "full_metal_field"
+   ],
+   "color": "#8f9df2",
+   "iconId": 213024
+  },
+  {
+   "id": "flamethrower",
+   "stopsAutos": true,
+   "color": "#b8763a",
+   "iconId": 213017
+  },
+  {
+   "id": "automaton_queen",
+   "quiet": true
+  }
+ ],
+ "defaults": {
+  "animationLockMs": 600,
+  "applicationDelayMs": 600,
+  "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+ },
+ "autoAttack": {
+  "potency": 80
+ },
+ "stats": {
+  "mainStatModifier": 115,
+  "attackPowerModifier": 237,
+  "traitMultiplier": 1.2,
+  "pet": {"jobModifier": 100, "attackPowerModifier": 237, "raceBonus": 0}
+ },
+ "actions": [
+  {"id": "heated_split_shot", "gameId": 7411, "iconId": 3031, "name": "Heated Split Shot", "kind": "gcd", "category": "weaponskill", "learnedAt": 54, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 758, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 220}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "heat", "amount": 5, "at": "press"}], "preservesCombo": false, "panel": "main", "short": "Spl", "tone": "combo", "unverified": [], "panelOrder": 1},
+  {"id": "heated_slug_shot", "gameId": 7412, "iconId": 3032, "name": "Heated Slug Shot", "kind": "gcd", "category": "weaponskill", "learnedAt": 60, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 800, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 140, "combo": 320}, "combo": "heated_split_shot", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "heat", "amount": 5, "at": "press", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "Slu", "tone": "combo", "unverified": [], "panelOrder": 2},
+  {"id": "heated_clean_shot", "gameId": 7413, "iconId": 3033, "name": "Heated Clean Shot", "kind": "gcd", "category": "weaponskill", "learnedAt": 64, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 800, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 160, "combo": 420}, "combo": "heated_slug_shot", "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "heat", "amount": 5, "at": "press", "onCombo": true}, {"type": "changeGauge", "gauge": "battery", "amount": 10, "at": "press", "onCombo": true}], "preservesCombo": false, "panel": "main", "short": "Cle", "tone": "combo", "unverified": [], "panelOrder": 3},
+  {"id": "drill", "gameId": 16498, "iconId": 3043, "name": "Drill", "kind": "gcd", "category": "weaponskill", "learnedAt": 58, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "cooldownMs": 20000, "recastGroup": "drill", "charges": 2, "animationLockMs": 600, "applicationDelayMs": 1150, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 660}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "Dri", "tone": "blood", "unverified": [], "fixedCooldown": true, "panelOrder": 4},
+  {"id": "air_anchor", "gameId": 16500, "iconId": 3045, "name": "Air Anchor", "kind": "gcd", "category": "weaponskill", "learnedAt": 76, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "cooldownMs": 40000, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1150, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 660}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "battery", "amount": 20, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "AA", "tone": "blood", "unverified": [], "panelOrder": 5},
+  {"id": "chain_saw", "gameId": 25788, "iconId": 3048, "name": "Chain Saw", "kind": "gcd", "category": "weaponskill", "learnedAt": 90, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "cooldownMs": 60000, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1030, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 25, "falloff": 0.25, "potency": {"base": 660}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "battery", "amount": 20, "at": "press"}, {"type": "grantStatus", "status": "excavator_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "main", "short": "CS", "tone": "blood", "unverified": [], "panelOrder": 6},
+  {"id": "excavator", "gameId": 36981, "iconId": 3500, "name": "Excavator", "kind": "gcd", "category": "weaponskill", "learnedAt": 96, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1070, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.25, "potency": {"base": 660}, "replaces": "chain_saw", "costs": [], "requires": [{"type": "status", "status": "excavator_ready"}], "effects": [{"type": "changeGauge", "gauge": "battery", "amount": 20, "at": "press"}, {"type": "consumeStatus", "status": "excavator_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "Exc", "tone": "burst", "unverified": [], "panelOrder": 7},
+  {"id": "full_metal_field", "gameId": 36982, "iconId": 3049, "name": "Full Metal Field", "kind": "gcd", "category": "weaponskill", "learnedAt": 100, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1030, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.25, "potency": {"base": 900}, "sureHit": true, "costs": [], "requires": [{"type": "status", "status": "full_metal_machinist"}], "effects": [{"type": "consumeStatus", "status": "full_metal_machinist", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "FMF", "tone": "burst", "unverified": [], "skipsSure": true, "panelOrder": 8},
+  {"id": "blazing_shot", "gameId": 36978, "iconId": 3506, "name": "Blazing Shot", "kind": "gcd", "category": "weaponskill", "learnedAt": 68, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 850, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 240}, "costs": [], "requires": [{"type": "status", "status": "overheated"}], "effects": [{"type": "consumeStatus", "status": "overheated", "stacks": 1, "at": "press"}, {"type": "reduceCooldown", "action": "double_check", "ms": 15000, "at": "press"}, {"type": "reduceCooldown", "action": "checkmate", "ms": 15000, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "Bla", "tone": "burst", "unverified": [], "panelOrder": 9},
+  {"id": "double_check", "gameId": 36979, "iconId": 3507, "name": "Double Check", "kind": "ogcd", "learnedAt": 92, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 3, "animationLockMs": 600, "applicationDelayMs": 710, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.3, "potency": {"base": 180}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "DC", "tone": "blood", "unverified": [], "panelOrder": 1},
+  {"id": "checkmate", "gameId": 36980, "iconId": 3508, "name": "Checkmate", "kind": "ogcd", "learnedAt": 92, "castMs": 0, "recastMs": 30000, "recastScalesWithSpeed": false, "charges": 3, "animationLockMs": 600, "applicationDelayMs": 710, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.3, "potency": {"base": 180}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "CM", "tone": "blood", "unverified": [], "panelOrder": 2},
+  {"id": "reassemble", "gameId": 2876, "iconId": 3022, "name": "Reassemble", "kind": "ogcd", "learnedAt": 10, "castMs": 0, "recastMs": 55000, "recastScalesWithSpeed": false, "charges": 2, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "reassembled", "at": "press", "durationMs": 5000}], "preservesCombo": true, "panel": "ogcd", "short": "Rea", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 3},
+  {"id": "barrel_stabilizer", "gameId": 7414, "iconId": 3034, "name": "Barrel Stabilizer", "kind": "ogcd", "learnedAt": 66, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "needsCombat": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "hypercharged", "at": "press", "durationMs": 30000}, {"type": "grantStatus", "status": "full_metal_machinist", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "BS", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 4},
+  {"id": "hypercharge", "gameId": 17209, "iconId": 3041, "name": "Hypercharge", "kind": "ogcd", "learnedAt": 30, "castMs": 0, "recastMs": 10000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [{"type": "gauge", "gauge": "heat", "amount": 50, "freeWith": "hypercharged"}], "requires": [], "effects": [{"type": "grantStatus", "status": "overheated", "at": "press", "durationMs": 10000, "stacks": 5}], "preservesCombo": true, "panel": "ogcd", "short": "HC", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 5},
+  {"id": "wildfire", "gameId": 2878, "iconId": 3018, "name": "Wildfire", "kind": "ogcd", "learnedAt": 45, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 622, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "wildfire", "at": "impact", "durationMs": 10000}], "preservesCombo": true, "panel": "ogcd", "short": "WF", "tone": "burst", "unverified": [], "countsHits": {"status": "wildfire", "potency": 240, "max": 6, "durationMs": 10000}, "panelOrder": 6},
+  {"id": "detonator", "gameId": 16766, "iconId": 3039, "name": "Detonator", "kind": "ogcd", "learnedAt": 45, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 670, "needsTarget": false, "shape": "self", "rangeYalms": 25, "radiusYalms": 0, "potency": null, "replaces": "wildfire", "costs": [], "requires": [{"type": "status", "status": "wildfire"}], "effects": [{"type": "consumeStatus", "status": "wildfire", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "Det", "tone": "utility", "unverified": [], "setsOff": "wildfire", "panelOrder": 7},
+  {"id": "automaton_queen", "gameId": 16501, "iconId": 3501, "name": "Automaton Queen", "kind": "ogcd", "learnedAt": 80, "castMs": 0, "recastMs": 6000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "blockedBy": ["automaton_queen"], "costs": [{"type": "gauge", "gauge": "battery", "amount": 50, "all": true}], "requires": [], "effects": [{"type": "grantStatus", "status": "automaton_queen", "at": "press", "durationMs": 15460}], "preservesCombo": true, "panel": "ogcd", "short": "AQ", "tone": "ability", "unverified": ["animationLockMs"], "summon": {"durationMs": 17500, "firstActionMs": 5570, "intervalMs": 1500, "color": "#3f8fc4", "ignoresStatuses": [], "atMs": [5570, 8730, 10290, 11850, 13410, 15460], "grows": "battery", "finish": 4, "actions": [{"name": "Roller Dash", "gameId": 17206, "iconId": 3505, "potency": 240, "delayMs": 892}, {"name": "Arm Punch", "gameId": 16504, "iconId": 3504, "potency": 120, "delayMs": 758}, {"name": "Arm Punch", "gameId": 16504, "iconId": 3504, "potency": 120, "delayMs": 758}, {"name": "Arm Punch", "gameId": 16504, "iconId": 3504, "potency": 120, "delayMs": 758}, {"name": "Pile Bunker", "gameId": 16503, "iconId": 3503, "potency": 340, "delayMs": 1292}, {"name": "Crowned Collider", "gameId": 25787, "iconId": 3047, "potency": 390, "delayMs": 1960}]}, "panelOrder": 8},
+  {"id": "queen_overdrive", "gameId": 16502, "iconId": 3502, "name": "Queen Overdrive", "kind": "ogcd", "learnedAt": 80, "castMs": 0, "recastMs": 15000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 30, "radiusYalms": 0, "potency": null, "replaces": "automaton_queen", "costs": [], "requires": [{"type": "status", "status": "automaton_queen"}], "effects": [{"type": "consumeStatus", "status": "automaton_queen", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "QO", "tone": "utility", "unverified": ["animationLockMs"], "finishesPet": {"action": "automaton_queen", "delayMs": 1000}, "panelOrder": 9},
+  {"id": "scattergun", "gameId": 25786, "iconId": 3046, "name": "Scattergun", "kind": "gcd", "category": "weaponskill", "learnedAt": 82, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1150, "needsTarget": true, "shape": "aoe", "rangeYalms": 12, "radiusYalms": 12, "falloff": 0, "potency": {"base": 130}, "costs": [], "requires": [], "effects": [{"type": "changeGauge", "gauge": "heat", "amount": 10, "at": "press"}], "preservesCombo": false, "panel": "situational", "short": "Sca", "tone": "combo", "unverified": [], "panelOrder": 1},
+  {"id": "bioblaster", "gameId": 16499, "iconId": 3044, "name": "Bioblaster", "kind": "gcd", "category": "weaponskill", "learnedAt": 72, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "cooldownMs": 20000, "recastGroup": "drill", "charges": 2, "animationLockMs": 600, "applicationDelayMs": 970, "needsTarget": true, "shape": "aoe", "rangeYalms": 12, "radiusYalms": 12, "falloff": 0, "potency": {"base": 50}, "ticks": {"potency": 50, "immediate": false, "count": 5, "intervalMs": 3000}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "situational", "short": "Bio", "tone": "blood", "unverified": [], "fixedCooldown": true, "panelOrder": 2},
+  {"id": "auto_crossbow", "gameId": 16497, "iconId": 3042, "name": "Auto Crossbow", "kind": "gcd", "category": "weaponskill", "learnedAt": 52, "castMs": 0, "recastMs": 1500, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": 890, "needsTarget": true, "shape": "aoe", "rangeYalms": 12, "radiusYalms": 12, "falloff": 0, "potency": {"base": 180}, "costs": [], "requires": [{"type": "status", "status": "overheated"}], "effects": [{"type": "consumeStatus", "status": "overheated", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "situational", "short": "AC", "tone": "burst", "unverified": ["animationLockMs"], "panelOrder": 3},
+  {"id": "flamethrower", "gameId": 7418, "iconId": 3038, "name": "Flamethrower", "kind": "gcd", "category": null, "learnedAt": 70, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": false, "cooldownMs": 60000, "charges": 1, "animationLockMs": null, "applicationDelayMs": 890, "needsTarget": false, "shape": "aoe", "rangeYalms": 0, "radiusYalms": 12, "potency": null, "ticks": {"potency": 120, "immediate": false, "count": 10, "intervalMs": 1000, "channel": true}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "flamethrower", "at": "press", "durationMs": 10000}], "preservesCombo": true, "panel": "situational", "short": "FT", "tone": "utility", "unverified": ["animationLockMs"], "falloff": 0, "panelOrder": 4}
+ ]
+}

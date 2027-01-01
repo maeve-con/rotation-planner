@@ -1,0 +1,233 @@
+{
+ "schemaVersion": 1,
+ "job": "BRD",
+ "iconId": 62123,
+ "name": "Bard",
+ "gearClass": "aiming",
+ "logName": "Bard",
+ "patch": "7.5",
+ "mode": "reborn",
+ "validForLevels": [
+  100,
+  100
+ ],
+ "about": "null = no source yet, so 'defaults' is used. Names in 'unverified' are blank or approximate. Checked against the game's own tables with `npm run check-jobs`.",
+ "sources": [
+  "https://na.finalfantasyxiv.com/jobguide/bard/",
+  "https://github.com/xivapi/ffxiv-datamining (Action.csv, ActionTransient.csv, Status.csv)",
+  "https://github.com/xiv-gear-planner/gear-planner (Bard simulator)"
+ ],
+ "comboTimeoutMs": 30000,
+ "gauges": [
+  {
+   "id": "soul_voice",
+   "max": 100,
+   "start": 0,
+   "color": "#8fb7f2"
+  },
+  {
+   "id": "repertoire",
+   "max": 4,
+   "start": 0,
+   "color": "#d9b25c",
+   "graph": false
+  },
+  {
+   "id": "wanderers_coda",
+   "max": 1,
+   "start": 0,
+   "graph": false
+  },
+  {
+   "id": "mages_coda",
+   "max": 1,
+   "start": 0,
+   "graph": false
+  },
+  {
+   "id": "armys_coda",
+   "max": 1,
+   "start": 0,
+   "graph": false
+  }
+ ],
+ "statuses": [
+  {
+   "id": "raging_strikes",
+   "damageMultiplier": 1.15,
+   "color": "#e8643c",
+   "iconId": 210354
+  },
+  {
+   "id": "radiant_finale",
+   "multiplierByStacks": [
+    1.02,
+    1.04,
+    1.06
+   ],
+   "maxStacks": 3,
+   "color": "#f2c14b",
+   "iconId": 212624
+  },
+  {
+   "id": "battle_voice",
+   "directRate": 0.2,
+   "color": "#4fb5d8",
+   "iconId": 212601
+  },
+  {
+   "id": "the_wanderers_minuet",
+   "critRate": 0.02,
+   "color": "#5f8f4e",
+   "iconId": 212610
+  },
+  {
+   "id": "mages_ballad",
+   "damageMultiplier": 1.01,
+   "color": "#a65b9c",
+   "iconId": 212603
+  },
+  {
+   "id": "armys_paeon",
+   "directRate": 0.03,
+   "color": "#b9883f",
+   "iconId": 212605
+  },
+  {
+   "id": "armys_muse",
+   "color": "#e2c489",
+   "iconId": 212619
+  },
+  {
+   "id": "hawks_eye",
+   "readyFor": [
+    "refulgent_arrow",
+    "shadowbite"
+   ],
+   "color": "#9ad06a",
+   "iconId": 213075
+  },
+  {
+   "id": "barrage",
+   "readyFor": [
+    "refulgent_arrow",
+    "shadowbite"
+   ],
+   "color": "#d86f8f",
+   "iconId": 210356
+  },
+  {
+   "id": "resonant_arrow_ready",
+   "readyFor": [
+    "resonant_arrow"
+   ],
+   "color": "#7f9cf0",
+   "iconId": 213076
+  },
+  {
+   "id": "blast_arrow_ready",
+   "readyFor": [
+    "blast_arrow"
+   ],
+   "color": "#62c9a6",
+   "iconId": 212621
+  },
+  {
+   "id": "radiant_encore_ready",
+   "readyFor": [
+    "radiant_encore"
+   ],
+   "maxStacks": 3,
+   "color": "#c59bf0",
+   "iconId": 213077
+  }
+ ],
+ "defaults": {
+  "animationLockMs": 600,
+  "applicationDelayMs": 600,
+  "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
+ },
+ "chances": [
+  {
+   "id": "repertoire",
+   "name": "Repertoire from songs",
+   "percent": 80
+  },
+  {
+   "id": "hawks_eye",
+   "name": "Hawk's Eye",
+   "percent": 35,
+   "on": "Grants Hawk's Eye"
+  }
+ ],
+ "songs": {
+  "gauge": "repertoire",
+  "chance": "repertoire",
+  "everyMs": 3000,
+  "count": 14,
+  "durationMs": 45000,
+  "voice": {
+   "gauge": "soul_voice",
+   "amount": 5
+  },
+  "each": {
+   "the_wanderers_minuet": {
+    "max": 3
+   },
+   "mages_ballad": {
+    "cuts": {
+     "action": "heartbreak_shot",
+     "ms": 7500
+    }
+   },
+   "armys_paeon": {
+    "max": 4,
+    "haste": 4
+   }
+  },
+  "muse": {
+   "status": "armys_muse",
+   "haste": [
+    1,
+    2,
+    4,
+    12
+   ],
+   "durationMs": 10000,
+   "keepsMs": 30000
+  }
+ },
+ "autoAttack": {
+  "potency": 80
+ },
+ "stats": {
+  "mainStatModifier": 115,
+  "attackPowerModifier": 237,
+  "traitMultiplier": 1.2
+ },
+ "actions": [
+  {"id": "burst_shot", "gameId": 16495, "iconId": 2618, "name": "Burst Shot", "kind": "gcd", "category": "weaponskill", "learnedAt": 76, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1470, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 220}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "hawks_eye", "at": "press", "durationMs": 30000, "chance": "hawks_eye"}], "preservesCombo": false, "panel": "main", "short": "Bur", "tone": "combo", "unverified": [], "panelOrder": 1},
+  {"id": "refulgent_arrow", "gameId": 7409, "iconId": 2616, "name": "Refulgent Arrow", "kind": "gcd", "category": "weaponskill", "learnedAt": 70, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1470, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 280}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "main", "short": "Ref", "tone": "blood", "unverified": [], "requiresAny": ["barrage", "hawks_eye"], "hitsWith": {"status": "barrage", "hits": 3}, "panelOrder": 2},
+  {"id": "caustic_bite", "gameId": 7406, "iconId": 2613, "name": "Caustic Bite", "kind": "gcd", "category": "weaponskill", "learnedAt": 64, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1290, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 150}, "ticks": {"potency": 20, "immediate": false, "count": 15, "intervalMs": 3000}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "hawks_eye", "at": "press", "durationMs": 30000, "chance": "hawks_eye"}], "preservesCombo": false, "panel": "main", "short": "Cau", "tone": "utility", "unverified": [], "panelOrder": 3},
+  {"id": "stormbite", "gameId": 7407, "iconId": 2614, "name": "Stormbite", "kind": "gcd", "category": "weaponskill", "learnedAt": 64, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1290, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 100}, "ticks": {"potency": 25, "immediate": false, "count": 15, "intervalMs": 3000}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "hawks_eye", "at": "press", "durationMs": 30000, "chance": "hawks_eye"}], "preservesCombo": false, "panel": "main", "short": "Sto", "tone": "utility", "unverified": [], "panelOrder": 4},
+  {"id": "iron_jaws", "gameId": 3560, "iconId": 2608, "name": "Iron Jaws", "kind": "gcd", "category": "weaponskill", "learnedAt": 56, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 625, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 100}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "hawks_eye", "at": "press", "durationMs": 30000, "chance": "hawks_eye"}], "preservesCombo": true, "panel": "main", "short": "IJ", "tone": "utility", "unverified": [], "refreshes": ["caustic_bite", "stormbite"], "panelOrder": 5},
+  {"id": "apex_arrow", "gameId": 16496, "iconId": 2619, "name": "Apex Arrow", "kind": "gcd", "category": "weaponskill", "learnedAt": 80, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1070, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 25, "falloff": 0, "potency": {"base": 140}, "costs": [{"type": "gauge", "gauge": "soul_voice", "amount": 20, "all": true}], "requires": [], "effects": [{"type": "grantStatus", "status": "blast_arrow_ready", "at": "press", "durationMs": 10000, "ifSpent": 80}], "preservesCombo": false, "panel": "main", "short": "Apx", "tone": "burst", "unverified": [], "growsWithCost": true, "panelOrder": 6},
+  {"id": "blast_arrow", "gameId": 25784, "iconId": 2621, "name": "Blast Arrow", "kind": "gcd", "category": "weaponskill", "learnedAt": 86, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1650, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 25, "falloff": 0.5, "potency": {"base": 700}, "replaces": "apex_arrow", "costs": [], "requires": [{"type": "status", "status": "blast_arrow_ready"}], "effects": [{"type": "consumeStatus", "status": "blast_arrow_ready", "stacks": 1, "at": "press"}], "preservesCombo": false, "panel": "main", "short": "Blt", "tone": "burst", "unverified": [], "panelOrder": 7},
+  {"id": "resonant_arrow", "gameId": 36976, "iconId": 2624, "name": "Resonant Arrow", "kind": "gcd", "category": "weaponskill", "learnedAt": 96, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1160, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.5, "potency": {"base": 640}, "costs": [], "requires": [{"type": "status", "status": "resonant_arrow_ready"}], "effects": [{"type": "consumeStatus", "status": "resonant_arrow_ready", "stacks": 1, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "Res", "tone": "burst", "unverified": [], "panelOrder": 8},
+  {"id": "radiant_encore", "gameId": 36977, "iconId": 2100, "name": "Radiant Encore", "kind": "gcd", "category": "weaponskill", "learnedAt": 100, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1960, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.5, "potency": {"base": 700}, "costs": [], "requires": [{"type": "status", "status": "radiant_encore_ready"}], "effects": [{"type": "consumeStatus", "status": "radiant_encore_ready", "stacks": 3, "at": "press"}], "preservesCombo": true, "panel": "main", "short": "Enc", "tone": "burst", "unverified": [], "potencyByStacks": {"status": "radiant_encore_ready", "potencies": [700, 800, 1100]}, "panelOrder": 9},
+  {"id": "the_wanderers_minuet", "gameId": 3559, "iconId": 2607, "name": "The Wanderer's Minuet", "kind": "ogcd", "learnedAt": 52, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "needsCombat": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "the_wanderers_minuet", "at": "press", "durationMs": 45000}, {"type": "changeGauge", "gauge": "wanderers_coda", "amount": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "WM", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 1},
+  {"id": "mages_ballad", "gameId": 114, "iconId": 2602, "name": "Mage's Ballad", "kind": "ogcd", "learnedAt": 30, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "needsCombat": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "mages_ballad", "at": "press", "durationMs": 45000}, {"type": "changeGauge", "gauge": "mages_coda", "amount": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "MB", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 2},
+  {"id": "armys_paeon", "gameId": 116, "iconId": 2603, "name": "Army's Paeon", "kind": "ogcd", "learnedAt": 40, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "needsCombat": true, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "armys_paeon", "at": "press", "durationMs": 45000}, {"type": "changeGauge", "gauge": "armys_coda", "amount": 1, "at": "press"}], "preservesCombo": true, "panel": "ogcd", "short": "AP", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 3},
+  {"id": "empyreal_arrow", "gameId": 3558, "iconId": 2606, "name": "Empyreal Arrow", "kind": "ogcd", "learnedAt": 54, "castMs": 0, "recastMs": 15000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1030, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 260}, "costs": [], "requires": [], "effects": [{"type": "repertoire", "at": "impact"}], "preservesCombo": false, "panel": "ogcd", "short": "EA", "tone": "blood", "unverified": [], "panelOrder": 4},
+  {"id": "pitch_perfect", "gameId": 7404, "iconId": 2611, "name": "Pitch Perfect", "kind": "ogcd", "learnedAt": 52, "castMs": 0, "recastMs": 1000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 800, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0.5, "potency": {"base": 100}, "costs": [{"type": "gauge", "gauge": "repertoire", "amount": 1, "all": true}], "requires": [{"type": "status", "status": "the_wanderers_minuet"}], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "PP", "tone": "burst", "unverified": [], "growsWithCost": [100, 220, 360], "panelOrder": 5},
+  {"id": "heartbreak_shot", "gameId": 36975, "iconId": 2623, "name": "Heartbreak Shot", "kind": "ogcd", "learnedAt": 92, "castMs": 0, "recastMs": 15000, "recastScalesWithSpeed": false, "recastGroup": "heartbreak", "charges": 3, "animationLockMs": 600, "applicationDelayMs": 1650, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 180}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "HS", "tone": "blood", "unverified": [], "panelOrder": 6},
+  {"id": "sidewinder", "gameId": 3562, "iconId": 2610, "name": "Sidewinder", "kind": "ogcd", "learnedAt": 60, "castMs": 0, "recastMs": 60000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 530, "needsTarget": true, "shape": "single", "rangeYalms": 25, "radiusYalms": 0, "potency": {"base": 400}, "costs": [], "requires": [], "effects": [], "preservesCombo": true, "panel": "ogcd", "short": "Sid", "tone": "blood", "unverified": [], "panelOrder": 7},
+  {"id": "raging_strikes", "gameId": 101, "iconId": 352, "name": "Raging Strikes", "kind": "ogcd", "learnedAt": 4, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 535, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "raging_strikes", "at": "press", "durationMs": 20000, "fromLanding": true}], "preservesCombo": true, "panel": "ogcd", "short": "RS", "tone": "ability", "unverified": [], "panelOrder": 8},
+  {"id": "battle_voice", "gameId": 118, "iconId": 2601, "name": "Battle Voice", "kind": "ogcd", "learnedAt": 50, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 625, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 30, "falloff": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "battle_voice", "at": "press", "durationMs": 20000, "fromLanding": true}], "preservesCombo": true, "panel": "ogcd", "short": "BV", "tone": "ability", "unverified": [], "panelOrder": 9},
+  {"id": "radiant_finale", "gameId": 25785, "iconId": 2622, "name": "Radiant Finale", "kind": "ogcd", "learnedAt": 90, "castMs": 0, "recastMs": 110000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 625, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 30, "falloff": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "radiant_finale", "at": "press", "durationMs": 20000, "perUsed": true, "fromLanding": true}, {"type": "grantStatus", "status": "radiant_encore_ready", "at": "press", "durationMs": 30000, "perUsed": true}], "preservesCombo": false, "panel": "ogcd", "short": "RF", "tone": "ability", "unverified": [], "uses": {"name": "Coda", "gauges": ["wanderers_coda", "mages_coda", "armys_coda"]}, "panelOrder": 10},
+  {"id": "barrage", "gameId": 107, "iconId": 353, "name": "Barrage", "kind": "ogcd", "learnedAt": 38, "castMs": 0, "recastMs": 120000, "recastScalesWithSpeed": false, "charges": 1, "animationLockMs": null, "applicationDelayMs": null, "needsTarget": false, "shape": "self", "rangeYalms": 0, "radiusYalms": 0, "potency": null, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "barrage", "at": "press", "durationMs": 10000}, {"type": "grantStatus", "status": "resonant_arrow_ready", "at": "press", "durationMs": 30000}], "preservesCombo": true, "panel": "ogcd", "short": "Bar", "tone": "ability", "unverified": ["animationLockMs"], "panelOrder": 11},
+  {"id": "ladonsbite", "gameId": 25783, "iconId": 2620, "name": "Ladonsbite", "kind": "gcd", "category": "weaponskill", "learnedAt": 82, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1110, "needsTarget": true, "shape": "aoe", "rangeYalms": 12, "radiusYalms": 12, "falloff": 0, "potency": {"base": 140}, "costs": [], "requires": [], "effects": [{"type": "grantStatus", "status": "hawks_eye", "at": "press", "durationMs": 30000, "chance": "hawks_eye"}], "preservesCombo": false, "panel": "situational", "short": "Lad", "tone": "combo", "unverified": [], "panelOrder": 1},
+  {"id": "shadowbite", "gameId": 16494, "iconId": 2617, "name": "Shadowbite", "kind": "gcd", "category": "weaponskill", "learnedAt": 72, "castMs": 0, "recastMs": 2500, "recastScalesWithSpeed": true, "charges": 1, "animationLockMs": 600, "applicationDelayMs": 1430, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 5, "falloff": 0, "potency": {"base": 200}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "situational", "short": "Sha", "tone": "blood", "unverified": [], "requiresAny": ["barrage", "hawks_eye"], "variants": [{"status": "barrage", "potency": 300}], "panelOrder": 2},
+  {"id": "rain_of_death", "gameId": 117, "iconId": 2605, "name": "Rain of Death", "kind": "ogcd", "learnedAt": 45, "castMs": 0, "recastMs": 15000, "recastScalesWithSpeed": false, "recastGroup": "heartbreak", "charges": 3, "animationLockMs": 600, "applicationDelayMs": 1650, "needsTarget": true, "shape": "aoe", "rangeYalms": 25, "radiusYalms": 8, "falloff": 0, "potency": {"base": 100}, "costs": [], "requires": [], "effects": [], "preservesCombo": false, "panel": "situational", "short": "RoD", "tone": "blood", "unverified": [], "panelOrder": 3}
+ ]
+}
