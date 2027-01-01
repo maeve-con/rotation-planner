@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import data from "../data/potions.json";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { damageModel } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate } from "../src/engine/simulate";
+import { simulate } from "../src/engine/simulate";
+import { DEFAULT_SETTINGS } from "./settings";
 import { MAIN_STAT, withPotion } from "../src/potions";
 import { newest } from "../tools/build-potions.mjs";
 import { GEAR_CLASS } from "../tools/gear-class.mjs";
@@ -34,7 +35,7 @@ describe("potions", () => {
   });
   it("lasts 30s and comes back after 4:30", () => {
     const r = run("DRK", ["hard_slash", "potion", "syphon_strike", "potion@270", "potion@271.5"]);
-    expect(r.buffs.filter((b) => b.id === "medicated").map((b) => b.endMs - b.startMs)).toEqual([30_000, 30_000]);
+    expect(r.buffs.filter((b) => b.id === "medicated").map((b) => b.endMs - b.startMs)).toEqual([30_625, 30_625]);
     expect(r.steps[3]!.problem?.text).toMatch(/cooldown for another/);
     expect(r.steps[4]!.problem).toBeNull();
     expect(hitOf(r, 2)[0]!.damage).toBeGreaterThan(hitOf(run("DRK", ["hard_slash", "syphon_strike"]), 1)[0]!.damage * 1.05);

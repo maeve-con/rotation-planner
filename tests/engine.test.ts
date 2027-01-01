@@ -73,12 +73,12 @@ describe("timing", () => {
     const r = run(["the_blackest_night", "hard_slash"], { prepullMs: 3000 });
     expect(r.steps.map((s) => s.pressMs)).toEqual([-3000, 0]);
   });
-  it("casts lock you for the cast and snapshot at the end", () => {
+  it("casts lock you for the cast and lock in half a second before the end", () => {
     const spell: ActionDef = { ...job.actions.find((a) => a.id === "unmend")!, id: "cast", castMs: 1500 };
     const j: JobData = { ...job, actions: [...job.actions, spell] };
     const r = run(["cast", "delirium"], { job: j });
     expect(r.steps[1]!.pressMs).toBe(1700);
-    expect(r.hits.find((h) => h.name === "Unmend")).toMatchObject({ snapshotMs: 1500, impactMs: 2500 });
+    expect(r.hits.find((h) => h.name === "Unmend")).toMatchObject({ snapshotMs: 1000, impactMs: 1980 });
   });
 });
 
@@ -209,18 +209,18 @@ describe("damage buffs and pets", () => {
   });
   const pet = (r: ReturnType<typeof simulate>) => r.pets[0]!.actions.map((a) => [a.name, a.startMs, a.lost]);
   it("Living Shadow's order and timing", () => {
-    expect(pet(run(["living_shadow"]))).toEqual([["Abyssal Drain", 6800, false], ["Shadowstride", 8980, false], ["Shadowbringer", 11_160, false], ["Edge of Shadow", 13_340, false], ["Bloodspiller", 15_520, false], ["Disesteem", 17_700, false]]);
+    expect(pet(run(["living_shadow"]))).toEqual([["Abyssal Drain", 7000, false], ["Shadowstride", 9180, false], ["Shadowbringer", 11_360, false], ["Edge of Shadow", 13_540, false], ["Bloodspiller", 15_720, false], ["Disesteem", 17_900, false]]);
   });
   it("with nothing to hit, a pet waits, which pushes the rest back", () => {
-    // Boss away 8s to 12s. Shadowstride waits from 8.98 to 12.
+    // Boss away 8s to 12s. Shadowstride waits from 9.18 to 12.
     const r = run(["living_shadow"], { fight: fightWith([0, 8000], [12_000, 60_000]) });
-    expect(pet(r).map((x) => x[1])).toEqual([6800, 12_000, 14_180, 16_360, 18_540, 20_720]);
+    expect(pet(r).map((x) => x[1])).toEqual([7000, 12_000, 14_180, 16_360, 18_540, 20_720]);
     expect(totals(r, dummy, 60_000)).toMatchObject({ potency: 2450, lostPetHits: 0 });
   });
   it("what it hasn't started when it leaves at 22s is lost", () => {
     const f = fightWith([0, 8000], [16_000, 60_000]);
     const r = run(["living_shadow"], { fight: f });
-    expect(pet(r)).toEqual([["Abyssal Drain", 6800, false], ["Shadowstride", 16_000, false], ["Shadowbringer", 18_180, false], ["Edge of Shadow", 20_360, false], ["Bloodspiller", null, true], ["Disesteem", null, true]]);
+    expect(pet(r)).toEqual([["Abyssal Drain", 7000, false], ["Shadowstride", 16_000, false], ["Shadowbringer", 18_180, false], ["Edge of Shadow", 20_360, false], ["Bloodspiller", null, true], ["Disesteem", null, true]]);
     expect(totals(r, f, 60_000)).toMatchObject({ potency: 420 + 570 + 420, lostPetHits: 2, ghosted: 0 });
   });
   it("a pet carries on through a phase change", () => {
@@ -232,20 +232,20 @@ describe("damage buffs and pets", () => {
   it("after downtime, a pet waits for your first hit", () => {
     const fight = fightWith([0, 8000], [12_000, 60_000]);
     const r = run(slashAt(0, 11_500), { fight });
-    const back = r.hits.find((h) => h.kind === "direct" && h.impactMs > 12_000)!.impactMs;
-    expect(back).toBeGreaterThan(12_500);
-    expect(pet(r).slice(0, 3).map((x) => x[1])).toEqual([6800, back, back + 2180]);
+    const back = r.hits.find((h) => h.kind === "direct" && h.impactMs > 12_000)!.snapshotMs;
+    expect(back).toBeGreaterThan(12_000);
+    expect(pet(r).slice(0, 3).map((x) => x[1])).toEqual([7000, back, back + 2180]);
   });
   it("a new phase with no downtime also needs a new hit", () => {
     const fight = { ...fightWith([0, 60_000]), phases: [{ id: "a", name: "A", startMs: 0, endMs: 10_000 }, { id: "b", name: "B", startMs: 10_000, endMs: 60_000 }] };
     const r = run(slashAt(0, 11_500), { fight });
-    const first = r.hits.find((h) => h.kind === "direct" && h.impactMs > 10_000)!.impactMs;
+    const first = r.hits.find((h) => h.kind === "direct" && h.impactMs > 10_000)!.snapshotMs;
     expect(first).toBeGreaterThan(13_000);
-    expect(pet(r).map((x) => x[1]).slice(0, 4)).toEqual([6800, 8980, first, first + 2180]);
+    expect(pet(r).map((x) => x[1]).slice(0, 4)).toEqual([7000, 9180, first, first + 2180]);
   });
   it("a hit before the summon doesn't start it", () => {
     const r = run([S("hard_slash"), S("living_shadow"), S("syphon_strike", { waitMs: 12_000 })]);
-    const second = r.hits.filter((h) => h.kind === "direct")[1]!.impactMs;
+    const second = r.hits.filter((h) => h.kind === "direct")[1]!.snapshotMs;
     expect(pet(r)[0]![1]).toBe(second);
   });
   it("a job without a pet still gets damage numbers", () => {
@@ -253,11 +253,12 @@ describe("damage buffs and pets", () => {
     expect(D.damageModel(gear, { ...job, stats }, 5).hit(300, "direct")).toBe(D.damageModel(gear, job, 5).hit(300, "direct"));
   });
   it("the fight ending cuts it off", () => {
-    const f = fightWith([0, 12_000]);
+    // Shadowbringer starts at 11.36 and lands 0.67s later.
+    const f = fightWith([0, 12_500]);
     expect(totals(run(["living_shadow"], { fight: f }), f, 60_000)).toMatchObject({ potency: 420 + 570, lostPetHits: 3 });
   });
   it("each pet action has its own number of enemies", () => {
-    // Tied to one boss from 10s to 14s, so only Shadowbringer (11.16) is capped at 1.
+    // Tied to one boss from 10s to 14s, so only Shadowbringer (11.36) is capped at 1.
     const f = { ...pair, locks: [{ name: "Epic Hero", startMs: 10_000, endMs: 14_000 }] };
     const go = (petTargets?: number[]) => run([S("living_shadow", { petTargets })], { fight: f });
     expect(go().pets[0]!.actions.map((a) => a.maxTargets)).toEqual([2, 1, 1, 1, 1, 2]);
@@ -286,9 +287,9 @@ describe("damage buffs and pets", () => {
     expect(run(["living_shadow", S("disesteem", { targets: 2 })], { fight: pair }).hits.find((h) => h.name === "Disesteem")!.potency).toBe(1750);
   });
   it("each DoT tick has its own cap", () => {
-    // Ticks at 5.76, 6.5, 9.5 hit both. 12.5, 15.5 and 18.5 hit one.
+    // Ticks at 5.76, 7.26 hit both, 10.26, 13.26, 16.26 and 19.26 hit one.
     const r = run([S("salted_earth", { targets: 2, waitMs: 5000 })], { fight: pair });
-    expect(r.hits.filter((h) => h.kind === "tick").map((h) => h.potency)).toEqual([100, 100, 100, 50, 50, 50]);
+    expect(r.hits.filter((h) => h.kind === "tick").map((h) => h.potency)).toEqual([100, 100, 50, 50, 50, 50]);
   });
   it("cleave windows leave out the time you're tied to one boss", () => {
     expect(cleaveWindows(pair, 0, 60_000)).toEqual([{ startMs: 0, endMs: 10_000, enemies: 2 }, { startMs: 20_000, endMs: 60_000, enemies: 2 }]);
@@ -440,6 +441,7 @@ describe("job data", () => {
       a.effects.forEach((e) => {
         if (e.type === "changeGauge") expect(g).toContain(e.gauge);
         else if (e.type === "reduceCooldown") expect(ids).toContain(e.action);
+        else if (e.type === "repertoire") expect(job.songs).toBeDefined();
         else { expect(st).toContain(e.status); if (e.type === "grantStatus") [e.during, e.endsWith, e.addsStacks?.becomes].forEach((x) => x && expect(st).toContain(x)); }
       });
     }

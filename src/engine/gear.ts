@@ -104,9 +104,10 @@ export function itemTotals(lib: GearLibrary, b: BuildItem, syncTo?: number): Ite
 }
 
 export type RelicStats = NonNullable<BuildItem["relic"]>;
-const NAMES: Record<Substat, string> = { crit: "Critical hit", determination: "Determination", directHit: "Direct hit", skillSpeed: "Skill speed", tenacity: "Tenacity" };
+/** Casters and healers have spell speed. It's saved as skillSpeed too, because no job uses both. */
+export const statNames = (gearClass: string): Record<Substat, string> => ({ crit: "Critical hit", determination: "Determination", directHit: "Direct hit", skillSpeed: gearClass === "casting" || gearClass === "healing" ? "Spell speed" : "Skill speed", tenacity: "Tenacity" });
 /** The right arrow on a relic's stat. Fills it, or goes to the small value once two others are full. Returns why it can't if it can't. */
-export function raiseRelic(rule: NonNullable<GearItem["relic"]>, now: RelicStats, stat: Substat): RelicStats | string {
+export function raiseRelic(rule: NonNullable<GearItem["relic"]>, now: RelicStats, stat: Substat, NAMES = statNames("")): RelicStats | string {
   const others = rule.stats.filter((s) => s !== stat && now[s]), full = others.filter((s) => now[s] === rule.large);
   if (now[stat] === rule.large) return `${NAMES[stat]} is already at its highest`;
   if (others.length >= 3) return "Only 3 stats can be used at once. Set one to 0 first";

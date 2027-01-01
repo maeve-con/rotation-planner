@@ -45,6 +45,8 @@ describe("fight presets", () => {
   it("every job has one for FRU, with every slot and used materia socket filled", () => {
     for (const job of Object.keys(JOBS)) {
       const lib = GEAR_LIBRARY[job]!, mine = DEFAULT_GEAR.filter((g) => g.job === job && g.fight === "fru");
+      // Nobody has published one for Black Mage, so it starts with its usual set, synced.
+      if (job === "BLM") { expect([mine.length, defaultGear(job, "fru")]).toEqual([0, "blm-bis-214"]); continue; }
       expect(mine.length, job).toBeGreaterThan(0);
       expect(defaultGear(job, "fru")).toBe(mine[0]!.id);
       expect(DEFAULT_GEAR.find((g) => g.id === defaultGear(job, "umad"))!.fight).toBeUndefined();

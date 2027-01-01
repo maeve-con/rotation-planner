@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
-import { DEFAULT_SETTINGS, landedHits, simulate, type SimInput } from "../src/engine/simulate";
+import { DEFAULT_SETTINGS as APP, landedHits, simulate, type SimInput } from "../src/engine/simulate";
+import { DEFAULT_SETTINGS } from "./settings";
 import type { Fight, InitialState } from "../src/engine/types";
+
+it("the app starts with 25ms ping, so a weave takes 0.625s, as in real logs", () => expect(APP.extraLockMs).toBe(25));
 
 const dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const run = (job: string, ids: string[], more: Partial<SimInput> & { pull?: number } = {}) => simulate({

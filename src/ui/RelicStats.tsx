@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { raiseRelic, type GearItem, type RelicStats as Stats, type Substat } from "../engine/gear";
+import { raiseRelic, statNames, type GearItem, type RelicStats as Stats, type Substat } from "../engine/gear";
 import { Icon } from "./Icon";
 
-const NAMES: Record<Substat, string> = { crit: "Critical hit", determination: "Determination", directHit: "Direct hit", skillSpeed: "Skill speed", tenacity: "Tenacity" };
-
 /** Picks a relic weapon's stats the way the game does: an arrow on each side of a meter. */
-export function RelicStats({ rule, value, onChange }: { rule: NonNullable<GearItem["relic"]>; value: Stats; onChange: (s: Stats) => void }) {
+export function RelicStats({ rule, gearClass, value, onChange }: { gearClass: string; rule: NonNullable<GearItem["relic"]>; value: Stats; onChange: (s: Stats) => void }) {
+  const NAMES = statNames(gearClass);
   const [error, setError] = useState<{ stat: Substat; text: string } | null>(null);
   useEffect(() => {
     if (!error) return;
@@ -13,7 +12,7 @@ export function RelicStats({ rule, value, onChange }: { rule: NonNullable<GearIt
     return () => clearTimeout(t);
   }, [error]);
   const change = (s: Stats) => { setError(null); onChange(s); };
-  const raise = (stat: Substat) => { const r = raiseRelic(rule, value, stat); if (typeof r === "string") setError({ stat, text: r }); else change(r); };
+  const raise = (stat: Substat) => { const r = raiseRelic(rule, value, stat, NAMES); if (typeof r === "string") setError({ stat, text: r }); else change(r); };
   return (
     <div className="relic">
       {rule.stats.map((s) => {

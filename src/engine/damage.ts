@@ -1,6 +1,6 @@
 // Damage and speed formulas for level 100. Values and sources are in
 // docs/game-formulas.md, how they're used is in docs/formulas.md. Change both places.
-import type { GearSet, JobData } from "./types";
+import type { GearSet, JobData, PetStats } from "./types";
 
 /** Level 100 constants. */
 export const LEVEL = { main: 440, sub: 420, div: 2780 };
@@ -26,12 +26,12 @@ export const recastWithSpeed = (baseMs: number, speed: number, hastePct = 0) =>
 /** Two kinds of haste at once, in percent. They multiply, in hundredths. */
 export const bothHastes = (a: number, b: number) => 100 - fl(((100 - a) * (100 - b)) / 100);
 /** The usual GCD, with the job's own haste buff up if it has one. */
-export const usualGcdMs = (job: JobData, speed: number) => recastWithSpeed(2500, speed, bothHastes(Math.max(0, ...job.statuses.map((s) => s.haste ?? 0)), job.haste ?? 0));
+export const usualGcdMs = (job: JobData, speed: number) => recastWithSpeed(2500, speed, bothHastes(Math.max(0, ...job.statuses.map((s) => (s.brief ? 0 : s.haste ?? 0))), job.haste ?? 0));
 
 export type HitKind = "direct" | "tick" | "pet" | "auto";
 
-/** sureCrit, sureDirect: guaranteed. critRate: added by buffs. */
-export interface HitRules { sureCrit?: boolean; sureDirect?: boolean; critRate?: number }
+/** sureCrit, sureDirect: guaranteed. critRate, directRate: added by buffs. noLuck: never a critical or direct hit. */
+export interface HitRules { sureCrit?: boolean; sureDirect?: boolean; critRate?: number; directRate?: number; noLuck?: boolean }
 
 /**
  * How much critical hits add on average. A guaranteed one still gains from crit rate buffs:
@@ -41,6 +41,10 @@ export function critFactor(crit: number, { sureCrit, critRate: extra = 0 }: HitR
   const m = critMultiplier(crit);
   return sureCrit ? m * (fl((1 + (m - 1) * extra) * 1000) / 1000) : 1 + Math.min(1, critRate(crit) + extra) * (m - 1);
 }
+
+/** The same for direct hits. */
+const directFactor = (dh: number, { sureDirect, directRate: extra = 0 }: HitRules = {}): number =>
+  sureDirect ? DIRECT_HIT_MULTIPLIER * (fl((1 + (DIRECT_HIT_MULTIPLIER - 1) * extra) * 1000) / 1000) : 1 + Math.min(1, directHitRate(dh) + extra) * (DIRECT_HIT_MULTIPLIER - 1);
 
 export interface Roll { base: number; crit: [chance: number, times: number]; direct: [chance: number, times: number] }
 export interface DamageModel {
@@ -62,8 +66,8 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
   const main = boosted(fl(s.main * (1 + partyBonusPct / 100)), boost);
   const playerBase = fl((LEVEL.main * m.mainStatModifier) / 100) + gear.racialBonus;
   // No party bonus for pets. Without a pet these aren't used.
-  const pet = m.pet ?? { jobModifier: m.mainStatModifier, attackPowerModifier: m.attackPowerModifier, raceBonus: gear.racialBonus };
-  const petMain = boosted(s.main - playerBase + fl((LEVEL.main * pet.jobModifier) / 100) + (pet.raceBonus === "yours" ? gear.racialBonus : pet.raceBonus), boost);
+  const pet: PetStats = m.pet ?? { jobModifier: m.mainStatModifier, attackPowerModifier: m.attackPowerModifier, raceBonus: gear.racialBonus };
+  const petMain = (pet.mainStatScale ?? 1) * boosted(s.main - playerBase + fl((LEVEL.main * pet.jobModifier) / 100) + (pet.raceBonus === "yours" ? gear.racialBonus : pet.raceBonus), boost);
 
   const ap = attackPower(main, m.attackPowerModifier);
   const petAp = attackPower(petMain, pet.attackPowerModifier);
@@ -75,28 +79,29 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
   const sureDet = fl((det + sureHitBonus(s.directHit)) * 1000) / 1000;
   const ten = tenacity(s.tenacity);
   const speed = speedTickMultiplier(s.skillSpeed);
-  const directAverage = 1 + directHitRate(s.directHit) * (DIRECT_HIT_MULTIPLIER - 1);
-
   const direct = directHitRate(s.directHit);
   return {
     main,
     roll(potency, kind, how = {}) {
+      const base = plain(potency, kind, how);
+      if (how.noLuck) return { base, crit: [0, 1], direct: [0, 1] };
       return {
-        base: plain(potency, kind, how),
+        base,
         crit: how.sureCrit ? [1, critFactor(s.crit, how)] : [Math.min(1, critRate(s.crit) + (how.critRate ?? 0)), critMultiplier(s.crit)],
-        direct: [how.sureDirect ? 1 : direct, DIRECT_HIT_MULTIPLIER],
+        direct: how.sureDirect ? [1, directFactor(s.directHit, how)] : [Math.min(1, direct + (how.directRate ?? 0)), DIRECT_HIT_MULTIPLIER],
       };
     },
-    hit: (potency, kind, how = {}) => plain(potency, kind, how) * critFactor(s.crit, how) * (how.sureDirect ? DIRECT_HIT_MULTIPLIER : directAverage),
+    hit: (potency, kind, how = {}) => plain(potency, kind, how) * (how.noLuck ? 1 : critFactor(s.crit, how) * directFactor(s.directHit, how)),
   };
   /** Average damage without critical or direct hits. */
   function plain(potency: number, kind: HitKind, how: HitRules) {
     const power = kind === "pet" ? petAp : ap;
     const weapon = kind === "pet" ? petWd : kind === "auto" ? autoWd : wd;
-    let d = fl(fl(fl(fl(potency * power) * (how.sureDirect ? sureDet : det)) * ten) * weapon);
+    const sure = how.sureDirect ? sureDet : det;
+    let d = m.magic && kind !== "auto" && kind !== "pet" ? fl(fl(fl(power * sure * 100) / 100 * fl(weapon * potency)) * ten) : fl(fl(fl(fl(potency * power) * sure) * ten) * weapon);
     if (kind === "tick" || kind === "auto") d = fl(d * speed);
     if (potency < 100) d += 1;
-    return d;
+    return kind === "auto" ? d : fl(d * (m.traitMultiplier ?? 1));
   }
 }
 
@@ -107,7 +112,7 @@ export function statEffects(job: JobData, stats: GearSet["stats"]): Partial<Reco
     crit: `${share(critRate(stats.crit))} chance, +${share(critMultiplier(stats.crit) - 1)} damage`,
     determination: `+${share(determination(stats.determination) - 1)} damage`,
     directHit: `${share(directHitRate(stats.directHit))} chance, +${share(DIRECT_HIT_MULTIPLIER - 1).replace(".0", "")} damage`,
-    skillSpeed: `${(usualGcdMs(job, stats.skillSpeed) / 1000).toFixed(2)}s GCD, +${share(speedTickMultiplier(stats.skillSpeed) - 1)} auto-attack and DoT damage`,
+    skillSpeed: `${(usualGcdMs(job, stats.skillSpeed) / 1000).toFixed(2)}s GCD, +${share(speedTickMultiplier(stats.skillSpeed) - 1)} ${job.stats.magic ? "DoT" : "auto-attack and DoT"} damage`,
     tenacity: `+${share(tenacity(stats.tenacity) - 1)} damage`,
   };
 }

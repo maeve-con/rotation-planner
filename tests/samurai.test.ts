@@ -83,10 +83,10 @@ describe("Samurai's other rules", () => {
     const c = gear.stats.crit, r = run(["midare_setsugekka"], { gauges: all });
     expect(r.hits.find((h) => h.stepId === "0")!.potency).toBeCloseTo((680 * critMultiplier(c)) / (1 + critRate(c) * (critMultiplier(c) - 1)), 6);
   });
-  it("Higanbana: 20 ticks that start when the cast ends, with the buffs from then", () => {
+  it("Higanbana: 20 ticks that start half a second before the cast ends, with the buffs from then", () => {
     const r = run(["higanbana"], { gauges: { ka: 1 } }), ticks = r.hits.filter((h) => h.kind === "tick");
-    expect([ticks.length, ticks[0]!.snapshotMs]).toEqual([20, 1280]);
-    expect(r.buffs.find((b) => b.id === "higanbana")!.startMs).toBe(1280);
+    expect([ticks.length, ticks[0]!.snapshotMs]).toEqual([20, 780]);
+    expect(r.buffs.find((b) => b.id === "higanbana")!.startMs).toBe(780);
   });
   it("Ikishoten opens Ogi Namikiri, its Kaeshi, and Zanshin", () => {
     const r = run(["gyofu", "ikishoten", "ogi_namikiri", "zanshin", "kaeshi_namikiri", "ogi_namikiri"]);

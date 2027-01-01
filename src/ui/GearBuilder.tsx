@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { damageModel, statEffects } from "../engine/damage";
-import { allowed, bestFirst, clanBonus, CLANS, fits, MAIN_STAT, gearTotals, itemTotals, slotsOf, usesTenacity, socketsOf, SUBSTATS, syncedSet, wear, withTotals, type Food, type GearItem, type GearLibrary, type Slot, type Substat } from "../engine/gear";
+import { allowed, bestFirst, clanBonus, CLANS, fits, MAIN_STAT, gearTotals, itemTotals, slotsOf, usesTenacity, socketsOf, SUBSTATS, statNames, syncedSet, wear, withTotals, type Food, type GearItem, type GearLibrary, type Slot, type Substat } from "../engine/gear";
 import { GearSetSchema, type Build, type BuildItem, type GearSet, type JobData } from "../engine/types";
 import { Dialog } from "./Dialog";
 import { iconFor } from "./icons";
@@ -9,7 +9,6 @@ import { RelicStats } from "./RelicStats";
 const SLOT_LABELS: Record<Slot, string> = { weapon: "Weapon", offhand: "Shield", head: "Head", body: "Body", hands: "Hands", legs: "Legs", feet: "Feet", ears: "Ears", neck: "Neck", wrists: "Wrists", ringLeft: "Left ring", ringRight: "Right ring" };
 type Pick = Slot | "food";
 const SHORT: Record<Substat, string> = { crit: "Crit", determination: "Det", directHit: "DH", skillSpeed: "Speed", tenacity: "Ten" };
-const TOTALS = [["crit", "Critical hit"], ["determination", "Determination"], ["directHit", "Direct hit"], ["skillSpeed", "Skill speed"], ["tenacity", "Tenacity"]] as const;
 export const statLabel = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 const foodText = (f: Food) => f.bonus.map((b) => `${SHORT[b.stat]} up to ${b.max}`).join(", ");
 const statText = (stats: Partial<Record<string, number>>) => SUBSTATS.filter((s) => stats[s]).map((s) => `${SHORT[s]} ${stats[s]}`).join(", ");
@@ -123,7 +122,7 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
           {item && worn && (
             <div className="gear-worn">
               <h3>{slotName}: {item.name}</h3>
-              {item.relic && <RelicStats key={item.id} rule={item.relic} value={worn.relic ?? {}} onChange={(relic) => change({ ...worn, relic })} />}
+              {item.relic && <RelicStats gearClass={lib.gearClass} key={item.id} rule={item.relic} value={worn.relic ?? {}} onChange={(relic) => change({ ...worn, relic })} />}
               {syncTo && item.ilvl > syncTo && <p className="note">Lowered to item level {syncTo} in this fight{socketsOf(item) > 0 ? ", so its materia does nothing here" : ""}.</p>}
               {socketsOf(item) > 0 && (
                 <div className="gear-materia">
@@ -174,7 +173,7 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
       <div className="gear-totals" role="status">
         <dl>
           <div><dt>{statLabel(MAIN_STAT[job.gearClass]!)}</dt><dd>{shown.stats.main.toLocaleString()} <Change now={shown.stats.main} was={wasShown.stats.main} /></dd></div>
-          {TOTALS.filter(([k]) => k !== "tenacity" || usesTenacity(lib)).map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{shown.stats[k].toLocaleString()} <Change now={shown.stats[k]} was={wasShown.stats[k]} /><small>{effects[k]}</small></dd></div>)}
+          {SUBSTATS.map((k) => [k, statNames(lib.gearClass)[k]] as const).filter(([k]) => k !== "tenacity" || usesTenacity(lib)).map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{shown.stats[k].toLocaleString()} <Change now={shown.stats[k]} was={wasShown.stats[k]} /><small>{effects[k]}</small></dd></div>)}
           <div><dt>Item level</dt><dd>{total.ilvl}</dd></div>
           <div><dt>Damage per 100 potency</dt><dd>{Math.round(base).toLocaleString()} <Change now={(base / damage(wasShown) - 1) * 100} was={0} digits={2} unit="%" /></dd></div>
           {now && before && before.dps > 0 && <div><dt>Your rotation</dt><dd>{Math.round(now.dps).toLocaleString()} DPS <Change now={(now.dps / before.dps - 1) * 100} was={0} digits={2} unit="%" /></dd></div>}

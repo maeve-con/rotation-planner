@@ -49,9 +49,9 @@ const EtroSet = z.object({
 });
 
 const XIV_SLOTS: Record<string, Slot> = { Weapon: "weapon", OffHand: "offhand", Head: "head", Body: "body", Hand: "hands", Legs: "legs", Feet: "feet", Ears: "ears", Neck: "neck", Wrist: "wrists", RingLeft: "ringLeft", RingRight: "ringRight" };
-const XIV_STATS: Record<string, Substat> = { crit: "crit", dhit: "directHit", determination: "determination", skillspeed: "skillSpeed", tenacity: "tenacity" };
+const XIV_STATS: Record<string, Substat> = { crit: "crit", dhit: "directHit", determination: "determination", skillspeed: "skillSpeed", spellspeed: "skillSpeed", tenacity: "tenacity" };
 const ETRO_SLOTS = { weapon: "weapon", offHand: "offhand", head: "head", body: "body", hands: "hands", legs: "legs", feet: "feet", ears: "ears", neck: "neck", wrists: "wrists", fingerL: "ringLeft", fingerR: "ringRight" } as const satisfies Record<string, Slot>;
-const PARAMS: Record<number, Substat> = { 19: "tenacity", 22: "directHit", 27: "crit", 44: "determination", 45: "skillSpeed" };
+const PARAMS: Record<number, Substat> = { 19: "tenacity", 22: "directHit", 27: "crit", 44: "determination", 45: "skillSpeed", 46: "skillSpeed" };
 const SLOT_NAMES: Record<Slot, string> = { weapon: "weapon", offhand: "shield", head: "head", body: "body", hands: "hands", legs: "legs", feet: "feet", ears: "ears", neck: "neck", wrists: "wrists", ringLeft: "left ring", ringRight: "right ring" };
 
 function check<T>(schema: z.ZodType<T>, data: unknown): T {

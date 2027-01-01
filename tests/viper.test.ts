@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { usualGcdMs } from "../src/engine/damage";
-import { DEFAULT_SETTINGS, simulate, type SimInput } from "../src/engine/simulate";
+import { simulate, type SimInput } from "../src/engine/simulate";
+import { DEFAULT_SETTINGS } from "./settings";
 import type { InitialState } from "../src/engine/types";
 
 const job = JOBS.VPR!, gear = DEFAULT_GEAR.find((g) => g.job === "VPR")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;

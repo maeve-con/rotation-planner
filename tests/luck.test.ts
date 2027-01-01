@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { critRate, directHitRate } from "../src/engine/damage";
 import { beats, dpsAt, dpsSpread, luckyAt, procOdds, shareBelow } from "../src/engine/luck";
-import { DEFAULT_SETTINGS, landedHits, simulate, totals, type SimInput } from "../src/engine/simulate";
+import { landedHits, simulate, totals, type SimInput } from "../src/engine/simulate";
+import { DEFAULT_SETTINGS } from "./settings";
 import type { Step } from "../src/engine/types";
 import { newPlan, rollProcs } from "../src/state";
 

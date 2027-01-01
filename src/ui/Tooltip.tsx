@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { damageModel } from "../engine/damage";
-import { formatTime, type Hit, type Problem, type StepResult, fullPotency } from "../engine/simulate";
+import { formatTime, type Hit, type Problem, type StepResult, fullPotency, SLIDECAST_MS, statusLabel } from "../engine/simulate";
 import type { ActionDef, GearSet, JobData } from "../engine/types";
 import { lines, stats } from "./describe";
 import { iconFor } from "./icons";
@@ -74,6 +74,8 @@ function Tooltip({ action: a, problem, fill = [], result, hits = [], box, job, g
       {result && !result.problem && (
         <dl className="tip-here">
           <dt>Used at</dt><dd>{formatTime(result.pressMs, 2)}</dd>
+          {result.castMs > 0 && <><dt>Cast ends</dt><dd>{formatTime(result.pressMs + result.castMs, 2)}</dd><dt>Free to move</dt><dd>{formatTime(result.pressMs + Math.max(0, result.castMs - SLIDECAST_MS), 2)}</dd></>}
+          {result.instantFrom && <><dt>Instant from</dt><dd>{statusLabel(result.instantFrom)}</dd></>}
           {hits.length > 0 && <><dt>{hits.length > 1 ? "Last hit" : "Lands at"}</dt><dd>{formatTime(hits.at(-1)!.impactMs, 2)}</dd></>}
           {hits.length > 0 && <><dt>Potency here</dt><dd>{Math.round(landed.reduce((n, h) => n + h.potency, 0)).toLocaleString()}{landed.length < hits.length ? `, ${hits.length - landed.length} ${a.ticks ? "ticks lost" : "ghosted"}` : ""}</dd></>}
           {damage > 0 && <><dt>Average damage</dt><dd>{Math.round(damage).toLocaleString()}</dd></>}

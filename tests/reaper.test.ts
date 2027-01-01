@@ -112,10 +112,10 @@ describe("Reaper's other rules", () => {
     expect(r.steps[2]!.clipMs).toBe(0);
     expect(run(["soulsow"]).steps[0]!.problem).toBeTruthy();
   });
-  it("Harpe can be cast before the pull, to finish as it starts", () => {
+  it("Harpe can be cast before the pull, to lock in as it starts", () => {
     const r = run(["harpe", "shadow_of_death"], undefined, dummy, 3000);
-    expect(r.steps[0]!.pressMs).toBe(-1300);
-    expect(r.steps[1]!.pressMs).toBe(1200);
+    expect(r.steps[0]!.pressMs).toBe(-800);
+    expect(r.steps[1]!.pressMs).toBe(1700);
     expect(r.hits.find((h) => h.stepId === "0")!.ghosted).toBe(false);
   });
   it("Hell's Ingress makes Harpe instant, and only then does Harpe shorten it", () => {

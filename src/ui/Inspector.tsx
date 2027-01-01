@@ -1,4 +1,4 @@
-import { formatTime, gaugeLabel, statusLabel, type Hit, type PetWindow, type StepResult } from "../engine/simulate";
+import { castText, formatTime, gaugeLabel, statusLabel, type Hit, type PetWindow, type StepResult } from "../engine/simulate";
 import type { JobData, Step } from "../engine/types";
 import { useEffect, useState } from "react";
 import { LockIcon } from "./LockIcon";
@@ -33,6 +33,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             <strong>{a.name}</strong>
             {unsnapped ? <TimeBox key={step.id} ms={step.atMs && step.atMs > 0 ? step.atMs : result.pressMs} onTime={onTime} /> : <span>at {formatTime(result.pressMs, 2)}</span>}
             {mine.length > 0 && <span>{Math.round(potency)} potency{mine[0] && !mine[0].ghosted && mine.length === 1 ? `, lands ${formatTime(mine[0].impactMs, 2)}` : ""}</span>}
+            {castText(result) && <span>{castText(result)}</span>}
             {snap}
             {!unsnapped && <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}
             {a.shape === "aoe" && !result.problem && (
@@ -60,8 +61,18 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             {(step.breaksCombo || (result.problem?.code === "combo" && result.problem.canBreak)) && <label><input type="checkbox" checked={!!step.breaksCombo} onChange={(e) => onChange({ breaksCombo: e.target.checked || undefined })} />Allow it to break the combo</label>}
             {result.chance && (
               <label title={`Happens ${(result.chance.p * 100).toFixed(1)}% of the time`}>{job.chances!.find((c) => c.id === result.chance!.id)!.on}
-                <select value={step.proc === undefined ? "" : String(step.proc)} onChange={(e) => onChange({ proc: e.target.value ? e.target.value === "true" : undefined })}><option value="">On average</option><option value="true">Yes</option><option value="false">No</option></select>
+                <select value={step.proc === undefined ? "" : String(step.proc)} onChange={(e) => onChange({ proc: e.target.value ? e.target.value === "true" : undefined })}><option value="">On average{result.chance.got === 1 || result.chance.got === 0 ? `: ${result.chance.got ? "yes" : "no"}` : ""}</option><option value="true">Yes</option><option value="false">No</option></select>
               </label>
+            )}
+            {result.rolls && result.rolls.ticks.length > 0 && (
+              <span className="rolls">Repertoire
+                {result.rolls.ticks.map((x, i) => {
+                  const mark = step.rolls?.[i];
+                  return <button key={x.ms} aria-pressed={x.got} className={mark === "0" || mark === "1" ? "decided" : undefined} title={`${formatTime(x.ms, 1)}: ${x.got ? "yes" : "no"}${mark === "0" || mark === "1" ? "" : ", on average"}. Click to change it`}
+                    onClick={() => onChange({ rolls: Array.from({ length: result.rolls!.count }, (_, j) => (j === i ? (x.got ? "0" : "1") : step.rolls?.[j] ?? "-")).join("") })}>{x.got ? "✓" : "✕"}</button>;
+                })}
+                {step.rolls && /[01]/.test(step.rolls) && <button className="link" onClick={() => onChange({ rolls: undefined })}>Back to average</button>}
+              </span>
             )}
             <button onClick={onDelete}>Remove</button>
           </>
@@ -74,7 +85,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
       </div>
       {at && (
         <div className="ins-state">
-          {job.gauges.filter((g) => g.max || at.after.gauges[g.id]).map((g) => (
+          {job.gauges.filter((g) => !g.hidden).filter((g) => g.max || at.after.gauges[g.id]).map((g) => (
             <span key={g.id} className="gauge" style={{ "--gauge": g.color } as React.CSSProperties}>{gaugeLabel(g.id)} <b>{(+(at.after.gauges[g.id] ?? 0).toFixed(1)).toLocaleString()}</b>
               <meter min={0} max={g.highest ?? g.max} value={at.after.gauges[g.id] ?? 0} />
             </span>

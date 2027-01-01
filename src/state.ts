@@ -85,5 +85,6 @@ export const removeRow = (rowId: string) => (p: Plan): Plan => {
 /** Decides every chance in a row at random, like one real pull. Without `roll`, they go back to the average. */
 export const rollProcs = (rowId: string, sim: SimResult, roll: (() => number) | null) => {
   const chance = new Map(sim.steps.map((s) => [s.stepId, s.chance?.p]));
-  return editRow(rowId, (r) => ({ ...r, steps: r.steps.map((s) => { const p = chance.get(s.id); return p === undefined && s.proc === undefined ? s : { ...s, proc: roll && p !== undefined ? roll() < p : undefined }; }) }));
+  const songs = new Map(sim.steps.map((s) => [s.stepId, s.rolls]));
+  return editRow(rowId, (r) => ({ ...r, steps: r.steps.map((s0) => { const song = songs.get(s0.id), s = song || s0.rolls ? { ...s0, rolls: roll && song ? Array.from({ length: song.count }, () => (roll() < song.p ? "1" : "0")).join("") : undefined } : s0; const p = chance.get(s.id); return p === undefined && s.proc === undefined ? s : { ...s, proc: roll && p !== undefined ? roll() < p : undefined }; }) }));
 };

@@ -36,7 +36,9 @@ type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kin
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
   try {
-    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Partial<Settings>;
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Partial<Settings> & { v?: number };
+    // 100 was the default before, so a saved 100 from then was never a choice.
+    if (!s.v && s.extraLockMs === 100) delete s.extraLockMs;
     const num = (v: unknown, max: number, d: number) => (typeof v === "number" && v >= 0 && v <= max ? v : d);
     return { extraLockMs: num(s.extraLockMs, 500, DEFAULT_SETTINGS.extraLockMs), partyBonusPct: num(s.partyBonusPct, 5, DEFAULT_SETTINGS.partyBonusPct), pullHitMs: num(s.pullHitMs, MAX_PULL_HIT_MS, DEFAULT_SETTINGS.pullHitMs!) };
   } catch { return DEFAULT_SETTINGS; }
@@ -103,7 +105,7 @@ export function App() {
   }, [plan, say]);
 
   useEffect(() => {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* only a convenience */ }
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, v: 1 })); } catch { /* only a convenience */ }
   }, [settings]);
 
   // ── Derived ──
@@ -437,7 +439,7 @@ export function App() {
           {toast.action && <button onClick={() => { setToast(null); toast.action!.run(); }}>{toast.action.label}</button>}
         </div>
       )}
-      {dialog?.kind === "log" && <LogDialog job={JOB.logName} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}

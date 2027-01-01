@@ -1,7 +1,7 @@
 // Turns an ordered list of steps into times, resources, hits and totals.
 // Pure: same input, same output. No UI, storage or network code belongs here.
 import { bothHastes, critRate as baseCritRate, damageModel, fl, recastWithSpeed, type HitKind, type HitRules, type Roll } from "./damage";
-import type { ActionDef, Fight, GearSet, InitialState, JobData, Step } from "./types";
+import type { ActionDef, Fight, GearSet, InitialState, JobData, StatusDef, Step } from "./types";
 
 export interface Settings {
   /** Added to every animation lock, for ping and server delay. */
@@ -11,7 +11,7 @@ export interface Settings {
   pullHitMs?: number | null;
 }
 export const MAX_PULL_HIT_MS = 200;
-export const DEFAULT_SETTINGS: Settings = { extraLockMs: 100, partyBonusPct: 5, pullHitMs: 100 };
+export const DEFAULT_SETTINGS: Settings = { extraLockMs: 25, partyBonusPct: 5, pullHitMs: 100 };
 
 export interface SimInput {
   job: JobData;
@@ -37,6 +37,9 @@ const PET_SEARCH_MS = 750;
 const EMPTY_MS = 3000;
 /** Each mudra, and the GCD after a ninjutsu. During Ten Chi Jin the first two are quicker. None of it changes with speed. */
 const MUDRA_MS = 500, NINJUTSU_MS = 1500, CHAIN_MS = 1000;
+/** A cast locks in, and its hit starts on its way, this long before the bar ends. From then on you can move. */
+export const SLIDECAST_MS = 500;
+const castLocks = (castMs: number) => Math.max(0, castMs - SLIDECAST_MS);
 export const REPEAT_WEAVE = { maxRecastMs: 1500, minGcdMs: 2400 };
 
 export type Problem =
@@ -58,6 +61,10 @@ export interface StepResult {
   freeMs: number;
   /** GCDs only: length of this GCD. */
   recastMs: number;
+  /** How long its cast bar is. 0 = instant. */
+  castMs: number;
+  /** The buff that made it instant. */
+  instantFrom?: string;
   /** GCDs only: time the GCD sat ready because of weaving. */
   clipMs: number;
   /** GCDs only: time spent waiting for a target. */
@@ -71,7 +78,9 @@ export interface StepResult {
   maxTargets: number;
   after: StateSnapshot;
   /** The skill has a chance to do something, and how likely that really is (0 to 1). */
-  chance?: { id: string; p: number };
+  chance?: { id: string; p: number; /** What the plan counts on. */ got: number };
+  /** A song's chances that came up so far, and how many it has in all. */
+  rolls?: { count: number; p: number; ticks: { ms: number; got: boolean }[] };
 }
 
 export interface Hit {
@@ -274,11 +283,13 @@ export function simulate(input: SimInput): SimResult {
   const combos = new Map<string, { id: string; at: number }>();
   const gauges: Record<string, number> = {};
   for (const g of job.gauges) gauges[g.id] = Math.min(g.highest ?? g.max, focus?.initialState.gauges[g.id] ?? g.start);
-  let pending: { at: number; gauge: string; amount: number; warnings: string[]; channel?: boolean }[] = [];
+  let pending: { at: number; gauge: string; amount: number; warnings: string[]; channel?: boolean; /** Only if this is still up. */ span?: ActiveStatus; run?: (at: number) => void }[] = [];
   const regenAt = new Map(
-    job.gauges.filter((g) => g.passiveRegen).map((g) => [g.id, windowStartMs + g.passiveRegen!.everyMs]),
+    job.gauges.filter((g) => g.passiveRegen && (!g.passiveRegen.starts || focus?.initialState.statuses.some((s) => s.id === job.aspects?.fire || s.id === job.aspects?.ice))).map((g) => [g.id, windowStartMs + g.passiveRegen!.everyMs]),
   );
 
+  /** Speed that grows during a song, which one status can't show. */
+  const tempo: { from: number; until: number; percent: number }[] = [];
   const grant = (id: string, at: number, durationMs: number, stacks: number, maxMs?: number) => {
     const old = statuses.get(id);
     if (old && upUntil(old) > at && maxMs) {
@@ -300,9 +311,9 @@ export function simulate(input: SimInput): SimResult {
   /** From buffs that were up before this moment. */
   const hasteAt = (t: number, auto = false) => {
     const up = buffLog.filter((b) => t > b.span.startMs && t < upUntil(b.span)).map((b) => statusDefs.get(b.id));
-    return bothHastes(Math.max(0, ...up.map((d) => Math.max(d?.haste ?? 0, (auto && d?.autoHaste) || 0))), job.haste ?? 0);
+    return bothHastes(Math.max(0, ...tempo.filter((x) => t > x.from && t < x.until).map((x) => x.percent), ...up.map((d) => Math.max(d?.haste ?? 0, (auto && d?.autoHaste) || 0))), job.haste ?? 0);
   };
-  const quicker = (ms: number, t: number) => recastWithSpeed(ms, gear.stats.skillSpeed, hasteAt(t));
+  const quicker = (ms: number, t: number, extra = 0) => recastWithSpeed(ms, gear.stats.skillSpeed, bothHastes(hasteAt(t), extra));
   const active = (id: string, t: number) => {
     const s = statuses.get(id);
     return s && s.stacks > 0 && t < upUntil(s) ? s : null;
@@ -342,8 +353,16 @@ export function simulate(input: SimInput): SimResult {
       if (s && t >= upUntil(s) && gauges[g]! > limit(g, t)) setGauge(g, limit(g, t), upUntil(s));
     }
   };
+  /** Which of two gauges is too far behind, such as White Mana. */
+  let lag: { ms: number; gauge: string | null } | null = null;
   const gain = (gauge: string, amount: number, warnings: string[], ms: number) => {
     const max = limit(gauge, ms);
+    const even = job.balance;
+    if (even?.gauges.includes(gauge)) {
+      // Worked out once for everything that arrives together.
+      if (lag?.ms !== ms) { const [x, y] = even.gauges, gap = gauges[x]! - gauges[y]!; lag = { ms, gauge: gap > even.over ? y : -gap > even.over ? x : null }; }
+      if (lag.gauge === gauge) { amount = Math.floor(amount / 2); warnings.push(`Only half the ${gaugeLabel(gauge)}, because it's more than ${even.over} behind`); }
+    }
     const next = (gauges[gauge] ?? 0) + amount;
     if (next - max > 0.05) {
       // One skill can fill a gauge twice. Say it once.
@@ -353,17 +372,25 @@ export function simulate(input: SimInput): SimResult {
     }
     setGauge(gauge, Math.min(max, next), ms);
   };
+  /** Where a warning about something that happened by itself goes: the last action before it. */
+  let latest: string[] = [];
   const advance = (t: number) => {
     const due = pending.filter((p) => p.at <= t).map((p) => ({ ...p, regen: false }));
     pending = pending.filter((p) => p.at > t);
     for (const [gauge, at] of regenAt) {
       const r = gaugeDefs.get(gauge)!.passiveRegen!;
       let next = at;
-      for (; next <= t; next += r.everyMs) due.push({ at: next, gauge, amount: r.amount, warnings: [], regen: true });
+      for (; next <= t; next += r.everyMs) {
+        const stop = r.notDuring && statuses.get(r.notDuring);
+        if (stop && stop.stacks > 0 && next >= stop.startMs && next < upUntil(stop)) continue;
+        const at = next;
+        if (r.starts) due.push({ at, gauge, amount: 0, warnings: [], regen: false, run: () => { if (gauges[gauge]! >= limit(gauge, at)) latest.push(`${gaugeLabel(gauge)} was already full at ${formatTime(at, 1)}, so one is lost`); else gain(gauge, r.amount, [], at); } });
+        else due.push({ at, gauge, amount: r.amount, warnings: [], regen: true });
+      }
       regenAt.set(gauge, next);
     }
     due.sort((a, b) => a.at - b.at);
-    for (const d of due) { dropExtra(d.at); gain(d.gauge, d.amount, d.regen ? [] : d.warnings, d.at); }
+    for (const d of due) { if (d.span && d.at >= upUntil(d.span)) continue; if (d.run) { d.run(d.at); continue; } dropExtra(d.at); gain(d.gauge, d.amount, d.regen ? [] : d.warnings, d.at); }
     dropExtra(t);
   };
   const charge = (a: ActionDef, t: number): Cooldown => {
@@ -376,42 +403,70 @@ export function simulate(input: SimInput): SimResult {
     cooldowns.set(key, c);
     return c;
   };
+  /** The buff that will make a spell instant, if one is up. */
+  const instantBuff = (a: ActionDef, t: number) => {
+    if (!a.castMs || a.category !== "spell" || readyBefore(a, t)) return undefined;
+    // A buff made for this skill goes before one that helps any spell.
+    const own = a.variants?.find((v) => v.instant && active(v.status, t));
+    return own ? statusDefs.get(own.status) : job.statuses.find((d) => d.makesInstant && (d.makesInstant === true || d.makesInstant.includes(a.id)) && active(d.id, t));
+  };
+  /** Before the fight starts, motifs need no cast. */
+  const readyBefore = (a: ActionDef, t: number) => !!a.instantOutOfCombat && !focus && t < (combatMs ?? 0);
+  /** What makes only some skills faster. */
+  const speedUp = (a: ActionDef, t: number) => job.statuses.find((d) => d.speeds?.actions.includes(a.id) && active(d.id, t));
+  const inFire = (t: number) => (job.aspects && active(job.aspects.fire, t)?.stacks) || 0, inIce = (t: number) => (job.aspects && active(job.aspects.ice, t)?.stacks) || 0;
+  /** Fire spells in full Umbral Ice take half as long, and the other way round. */
+  const barMs = (a: ActionDef, t: number) => ((a.aspect === "fire" && inIce(t) === 3) || (a.aspect === "ice" && inFire(t) === 3) ? a.castMs / 2 : a.castMs);
+  /** What a Black Mage spell costs right now. `hearts`: how many it uses. `least`: what you need to have. */
+  const mpFor = (a: ActionDef, t: number): { mp: number; least: number; hearts: number } | null => {
+    const x = job.aspects;
+    if (!x || a.mpCost === undefined) return null;
+    const fire = inFire(t), ice = inIce(t), have = gauges[x.mp]!, hearts = gauges[x.hearts]!;
+    if (a.variants?.some((v) => v.instant && active(v.status, t))) return { mp: 0, least: 0, hearts: 0 };
+    if (a.mpCost === "all") return a.heartsSaveMp && hearts ? { mp: fl(have * 0.66), least: 800, hearts } : { mp: have, least: 800, hearts: 0 };
+    if (!a.aspect) return fire ? { mp: a.mpCost, least: a.mpCost, hearts: 0 } : { mp: 0, least: 0, hearts: 0 };
+    if (a.aspect === "ice" ? fire || ice : ice) return { mp: 0, least: 0, hearts: 0 };
+    const mp = fire && !hearts ? 2 * a.mpCost : a.mpCost;
+    return { mp, least: mp, hearts: fire && hearts ? 1 : 0 };
+  };
+  const castTime = (a: ActionDef, t: number) => (readyBefore(a, t) || instantBuff(a, t) || a.variants?.some((v) => v.instant && active(v.status, t)) ? 0 : a.castMs && a.recastScalesWithSpeed ? quicker(barMs(a, t), t, speedUp(a, t)?.speeds!.percent) : a.castMs);
   const snapshot = (t: number): StateSnapshot => ({
     gauges: { ...gauges },
-    statuses: [...statuses].filter(([id]) => active(id, t)).map(([id, s]) => ({ id, remainingMs: s.endMs - t, stacks: s.stacks })),
+    statuses: [...statuses].filter(([id]) => active(id, t)).map(([id, s]) => ({ id, remainingMs: s.endMs - Math.max(t, s.startMs), stacks: s.stacks })),
   });
 
   const hits: Hit[] = [];
+  const cuts: SimResult["cuts"] = [];
   /** `on`: the main enemy, or the others. Some debuffs are only on one of them. */
-  const buffsAt = (t: number, ignore: string[] = [], on: "main" | "others" = "main") =>
+  const buffsAt = (t: number, ignore: string[] = [], on: "main" | "others" = "main", physical = false) =>
     buffLog
-      .filter((b) => (statusDefs.get(b.id)?.on ?? on) === on && !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span))
-      .reduce((m, b) => m * (statusDefs.get(b.id)?.damageMultiplier ?? 1), 1);
-  const critRateAt = (t: number, ignore: string[] = []) =>
-    buffLog.filter((b) => !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span)).reduce((n, b) => n + (statusDefs.get(b.id)?.critRate ?? 0), 0);
+      .filter((b) => (statusDefs.get(b.id)?.on ?? on) === on && !(physical && statusDefs.get(b.id)?.magicOnly) && !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span))
+      .reduce((m, b) => m * (statusDefs.get(b.id)?.multiplierByStacks?.[b.span.stacks - 1] ?? statusDefs.get(b.id)?.damageMultiplier ?? 1), 1);
+  const critRateAt = (t: number, ignore: string[] = [], rate: "critRate" | "directRate" = "critRate") =>
+    buffLog.filter((b) => !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span)).reduce((n, b) => n + (statusDefs.get(b.id)?.[rate] ?? 0), 0);
   const boostedAt = (t: number) => potted && buffLog.some((b) => b.id === boost!.id && t > b.span.startMs && t < upUntil(b.span));
   /** Buff lookups wait until every step is known, because buffs can be extended later. */
   const late: (() => void)[] = [];
   const maxTargets = new Map<string, number>();
-  /** When your own hits land on something. Pets wait for one. */
-  const attacks: number[] = [];
-  const addHit = (h: { stepId: string | null; name: string; kind: HitKind; snapshotMs: number; impactMs: number; ignore?: string[]; lostFrom?: number; rules?: HitRules; onOther?: boolean; dot?: { replacedMs: number } }, potency: number, targets = 1, falloff = 0) => {
+  /** When you attack something that can be hit. Pets wait for one. */
+  const attacks: { press: number; land: number }[] = [];
+  const addHit = (h: { stepId: string | null; name: string; kind: HitKind; snapshotMs: number; impactMs: number; ignore?: string[]; lostFrom?: number; rules?: HitRules; onOther?: boolean; physical?: boolean; dot?: { replacedMs: number } }, potency: number, targets = 1, falloff = 0) => {
     const ghosted = !targetsAt(fight, h.impactMs) || h.impactMs >= (h.lostFrom ?? Infinity);
     const most = Math.max(1, enemiesAt(fight, h.impactMs));
-    if (h.kind === "direct" && !ghosted) attacks.push(h.impactMs);
+    if (h.kind === "direct" && !ghosted) attacks.push({ press: h.snapshotMs, land: h.impactMs });
     if (h.stepId) maxTargets.set(h.stepId, Math.max(most, maxTargets.get(h.stepId) ?? 1));
     const others = Math.min(targets, most) - 1;
     late.push(() => {
       // Ticks a newer use of the same DoT took the place of never happen.
       if (h.dot && h.impactMs >= h.dot.replacedMs) return;
       // Every enemy hit, each with its own debuffs.
-      const each = [buffsAt(h.snapshotMs, h.ignore, h.onOther ? "others" : "main"), ...(others ? Array<number>(others).fill((1 - falloff) * buffsAt(h.snapshotMs, h.ignore, "others")) : [])];
-      const spread = each.reduce((n, x) => n + x, 0), critRate = critRateAt(h.snapshotMs, h.ignore);
+      const each = [buffsAt(h.snapshotMs, h.ignore, h.onOther ? "others" : "main", h.physical), ...(others ? Array<number>(others).fill((1 - falloff) * buffsAt(h.snapshotMs, h.ignore, "others", h.physical)) : [])];
+      const spread = each.reduce((n, x) => n + x, 0), critRate = critRateAt(h.snapshotMs, h.ignore), directRate = critRateAt(h.snapshotMs, h.ignore, "directRate");
       const plain = model.hit(potency, h.kind), now = boostedAt(h.snapshotMs) ? potted! : model;
-      const damage = critRate || h.rules || now !== model ? now.hit(potency, h.kind, { ...h.rules, critRate }) : plain;
+      const damage = critRate || directRate || h.rules || now !== model ? now.hit(potency, h.kind, { ...h.rules, critRate, directRate }) : plain;
       hits.push({
         stepId: h.stepId, name: h.name, kind: h.kind, snapshotMs: h.snapshotMs, impactMs: h.impactMs,
-        potency: potency * spread * (damage / plain), damage: damage * spread, ghosted, roll: { ...now.roll(potency, h.kind, { ...h.rules, critRate }), each },
+        potency: potency * spread * (damage / plain), damage: damage * spread, ghosted, roll: { ...now.roll(potency, h.kind, { ...h.rules, critRate, directRate }), each },
       });
     });
   };
@@ -430,15 +485,32 @@ export function simulate(input: SimInput): SimResult {
       const at = Math.max(from, s.startMs);
       if (at >= s.endMs) continue;
       const since = Math.max(s.startMs, summonedMs + PET_SEARCH_MS);
-      const hits = attacks.filter((x) => x >= since && x < s.endMs);
+      // It reacts to the press, but only to one that lands after the pet was ready for it.
+      const hits = attacks.filter((x) => x.land >= since && x.land < s.endMs).map((x) => Math.max(x.press, s.startMs));
       for (const e of emptyTime) { const first = Math.max(since, e.startMs); if (first < Math.min(e.endMs, s.endMs)) hits.push(first); }
       if (hits.length) return Math.max(at, Math.min(...hits));
       if (s.endMs >= lastActionEndMs) return at;
     }
     return null;
   };
-  const summonPet = (step: Step, a: ActionDef, t: number) => {
+  /** When a pet was told to finish early, by the step that called it. */
+  const finished = new Map<string, { at: number; firstMs: number }>();
+  /** One with fixed times doesn't wait for anything. What it does depends on the gauge you spent. */
+  const summonTimed = (step: Step, a: ActionDef, t: number, share: number) => {
+    const s = a.summon!, early = finished.get(step.id), finish = s.finish ?? Infinity, atMs = s.atMs!;
+    const list = s.actions.map((x, i): PetAction => {
+      const startMs = early ? (i >= finish ? early.firstMs + atMs[i]! - atMs[finish]! : t + atMs[i]! < early.at ? t + atMs[i]! : null) : t + atMs[i]!;
+      const potency = x.potency * share, base = { name: x.name, iconId: x.iconId, potency, aoe: false, startMs, targets: 1, maxTargets: 1 };
+      if (startMs === null) return { ...base, lost: true };
+      addHit({ stepId: step.id, name: `${a.name}: ${x.name}`, kind: "pet", snapshotMs: startMs, impactMs: startMs + (x.delayMs ?? 0), ignore: s.ignoresStatuses }, potency);
+      return { ...base, lost: !targetsAt(fight, startMs + (x.delayMs ?? 0)) };
+    });
+    const endMs = early ? early.firstMs + s.durationMs - atMs[finish]! : t + s.durationMs;
+    pets.push({ stepId: step.id, startMs: t, endMs, away: downtimes(fight, t, endMs), actions: list });
+  };
+  const summonPet = (step: Step, a: ActionDef, t: number, share: number) => {
     const s = a.summon!;
+    if (s.atMs) return summonTimed(step, a, t, share);
     const endMs = t + s.durationMs;
     let next: number | null = t + s.firstActionMs;
     const list = s.actions.map((x, i): PetAction => {
@@ -449,7 +521,7 @@ export function simulate(input: SimInput): SimResult {
       const base = { name: x.name, iconId: x.iconId, potency: x.potency, aoe: !!x.aoe, startMs, targets: 1, maxTargets: 1 };
       if (startMs === null) return { ...base, lost: x.potency > 0 };
       if (!x.potency) return { ...base, lost: false };
-      const impactMs = startMs + job.defaults.applicationDelayMs;
+      const impactMs = startMs + (x.delayMs ?? job.defaults.applicationDelayMs);
       const maxTargets = x.aoe ? Math.max(1, enemiesAt(fight, impactMs)) : 1;
       const targets = Math.min(step.petTargets?.[i] ?? 1, maxTargets);
       addHit({ stepId: step.id, name: `${a.name}: ${x.name}`, kind: "pet", snapshotMs: startMs, impactMs, ignore: s.ignoresStatuses }, x.potency, targets, x.falloff);
@@ -458,17 +530,89 @@ export function simulate(input: SimInput): SimResult {
     pets.push({ stepId: step.id, startMs: t, endMs, away: downtimes(fight, t, endMs), actions: list });
   };
 
+  /**
+   * Whether something that happens by chance does. On average, the chances are saved up: at 35% a time,
+   * the third try has 105%, so that one works and 5% is left over.
+   */
+  const bank = new Map<string, number>();
+  const draw = (id: string, decided?: boolean): { id: string; p: number; got: number } => {
+    const p = job.chances!.find((c) => c.id === id)!.percent! / 100, rate = input.procs?.[id];
+    let got = decided;
+    if (got === undefined) { const saved = (bank.get(id) ?? 0) + (rate === undefined ? p : rate / 100); got = saved >= 1 - TINY; bank.set(id, got ? saved - 1 : saved); }
+    chances.push({ id, p, tries: 1, got: Number(got) });
+    return { id, p, got: Number(got) };
+  };
+
+  // ── Songs ──
+  const songs = job.songs;
+  let song: { id: string; span: ActiveStatus; warnings: string[] } | null = null, ethos: { stacks: number; until: number } | null = null;
+  const repertoire = (at: number) => {
+    if (!song || at >= upUntil(song.span)) return;
+    const { voice, gauge } = songs!, { max, haste, cuts: cut } = songs!.each[song.id]!, have = gauges[gauge]!;
+    gain(voice.gauge, voice.amount, song.warnings, at);
+    if (cut) { const a = actions.get(cut.action)!, c = charge(a, at); if (c.charges < c.max) { c.rechargeAt -= cut.ms; cuts.push({ key: cooldownKey(a), atMs: at, ms: cut.ms }); } }
+    if (max && have < max) {
+      setGauge(gauge, have + 1, at);
+      if (haste) { const last = tempo.at(-1); if (last && last.until > at) last.until = at; tempo.push({ from: at, until: song.span.endMs, percent: haste * (have + 1) }); }
+    } else if (max && !haste) song.warnings.push(`Repertoire was already full at ${formatTime(at, 1)}, so one is wasted`);
+  };
+  /** `span`: how long it's up. `after`: chances before this have already been. */
+  const sing = (id: string, startMs: number, span: ActiveStatus, warnings: string[], after: number, step?: Step): StepResult["rolls"] => {
+    const s = songs!, own = { id, span, warnings }, p = job.chances!.find((c) => c.id === s.chance)!.percent! / 100, rolls = { count: s.count, p, ticks: [] as { ms: number; got: boolean }[] };
+    song = own;
+    for (let i = 1; i <= s.count; i++) {
+      const at = startMs + i * s.everyMs, mark = step?.rolls?.[i - 1];
+      if (at > after) pending.push({ at, gauge: s.gauge, amount: 0, warnings, span, run: (now) => { const got = !!draw(s.chance, mark === "1" ? true : mark === "0" ? false : undefined).got; rolls.ticks.push({ ms: now, got }); if (got) repertoire(now); } });
+    }
+    pending.push({ at: span.endMs, gauge: s.gauge, amount: 0, warnings, run: (now) => {
+      if (song !== own) return;
+      if (s.each[id]!.haste && gauges[s.gauge]) ethos = { stacks: gauges[s.gauge]!, until: now + s.muse.keepsMs };
+      setGauge(s.gauge, 0, now); song = null;
+    } });
+    return rolls;
+  };
+  /** What the rest of the party gives you while a buff is up. Counted as an average, a little every second. */
+  const partyPays = (span: ActiveStatus | undefined, def: StatusDef | undefined, from: number, lasts: number) => {
+    if (!span || !def?.partyGauge || settings.partyBonusPct <= 0) return;
+    const { gauge, chance: id, triesPerSecond: tries, amount = 1 } = def.partyGauge, p = job.chances!.find((c) => c.id === id)!.percent! / 100, got = (tries * (input.procs?.[id] ?? p * 100)) / 100;
+    for (let i = 1; i * 1000 <= lasts; i++) {
+      const at = from + i * 1000;
+      if (at >= 0 && at < windowEndMs && targetsAt(fight, at)) pending.push({ at, gauge, amount: 0, warnings: [], span, run: () => { chances.push({ id, p, tries, got }); dropExtra(at); gain(gauge, got * amount, [], at); } });
+    }
+  };
+  const startSong = (id: string, t: number, warnings: string[], step: Step): StepResult["rolls"] => {
+    const s = songs!, was = song, stacks = was && s.each[was.id]!.haste ? gauges[s.gauge]! : ethos && t < ethos.until ? ethos.stacks : 0;
+    if (was) { was.span.removedMs = Math.min(was.span.removedMs, t); for (const x of tempo) x.until = Math.min(x.until, t); }
+    ethos = null;
+    setGauge(s.gauge, 0, t);
+    if (stacks && !s.each[id]!.haste) { grant(s.muse.status, t, s.muse.durationMs, 1); tempo.push({ from: t, until: t + s.muse.durationMs, percent: s.muse.haste[stacks - 1]! }); }
+    grant(id, t, s.durationMs, 1);
+    return sing(id, t, statuses.get(id)!, warnings, t, step);
+  };
+  // One that was already going when this section starts.
+  if (songs) for (const s of focus?.initialState.statuses ?? []) if (songs.each[s.id] && statuses.get(s.id)) {
+    const span = statuses.get(s.id)!, { haste } = songs.each[s.id]!;
+    sing(s.id, span.endMs - songs.durationMs, span, [], windowStartMs);
+    if (haste && gauges[songs.gauge]) tempo.push({ from: start - 10_000, until: span.endMs, percent: haste * gauges[songs.gauge]! });
+  }
+
   // ── Steps ──
   const results: StepResult[] = [];
-  const cuts: SimResult["cuts"] = [];
   /** The DoT each skill has on the boss. A new one takes the place of the old one. */
   const dots = new Map<string, { dot: { replacedMs: number }; ticks: number[]; lostFrom: number }>();
   let lastActionEndMs = windowStartMs;
   /** The mudra the last ninjutsu of Ten Chi Jin ended on. Each can be used once. */
   let chainLast: string | undefined;
+  /** When your weaponskills land, for Wildfire. */
+  const weaponskills: number[] = [];
+  /** The last use of each skill that counts them, and when it goes off. */
+  const counting = new Map<string, { endMs: number }>();
+  const lastPet = new Map<string, string>();
+  /** The damage over time your next action ends. */
+  let breath: { id: string; dot: { replacedMs: number }; ticks: number[]; warnings: string[] } | null = null;
   for (const step of input.steps) {
     const a = actions.get(step.actionId);
-    const base = { stepId: step.id, actionId: step.actionId, recastMs: 0, clipMs: 0, targetWaitMs: 0, heldMs: 0, warnings: [] as string[], inCombo: false, maxTargets: 1 };
+    const base = { stepId: step.id, actionId: step.actionId, recastMs: 0, castMs: 0, clipMs: 0, targetWaitMs: 0, heldMs: 0, warnings: [] as string[], inCombo: false, maxTargets: 1 };
     const fail = (t: number, problem: Problem) =>
       results.push({ ...base, pressMs: t, freeMs: t, problem, after: snapshot(t) });
     if (!a) {
@@ -479,7 +623,7 @@ export function simulate(input: SimInput): SimResult {
     /** The earliest an attack can start at the pull: early enough to land when the first hit should. */
     const attacks = a.needsTarget || (isGcd && !!a.potency);
     const pullPress = (from: number) => pullHit! - (a.applicationDelayMs ?? job.defaults.applicationDelayMs) - (a.ninjutsu && !(job.ninjutsu && active(job.ninjutsu.chain, from)) ? a.ninjutsu.steps * MUDRA_MS : 0)
-      - (a.variants?.some((v) => v.instant && active(v.status, from)) ? 0 : a.castMs && a.recastScalesWithSpeed ? quicker(a.castMs, from) : a.castMs);
+      - castLocks(castTime(a, from));
     // With nothing before it, the first GCD can start before the row does.
     /** The GCD that starts the fight. Put at 0:00 or before, it means "at the pull", so it's timed the same way. */
     const opens = pullHit !== null && isGcd && attacks && combatMs === null, atPull = opens && step.atMs !== undefined && step.atMs <= 0;
@@ -508,7 +652,7 @@ export function simulate(input: SimInput): SimResult {
         continue;
       }
       // A cast can start before the pull, as long as it finishes after it.
-      const first = prepMs ? Math.max(t, back - prepMs) : isGcd && a.castMs && t < windowStartMs && back === windowStartMs ? Math.max(t, back - (a.recastScalesWithSpeed ? quicker(a.castMs, t) : a.castMs)) : back;
+      const first = prepMs ? Math.max(t, back - prepMs) : isGcd && a.castMs && t < windowStartMs && back === windowStartMs ? Math.max(t, back - castLocks(castTime(a, t))) : back;
       targetWaitMs = first - t;
       t = first;
     }
@@ -529,11 +673,16 @@ export function simulate(input: SimInput): SimResult {
     const missing = a.requires.find((r) => !active(r.status, t));
     if (missing) { fail(t, { code: "requirement", text: `${a.name} needs ${statusLabel(missing.status)}` }); continue; }
     const oneOf = a.requiresAny?.map((s) => active(s, t)).find(Boolean);
-    if (a.requiresAny && !oneOf) { fail(t, { code: "requirement", text: `${a.name} must come ${a.requiresAny.map((s) => statusLabel(s).replace(/^After/, "after")).join(" or ")}` }); continue; }
+    if (a.requiresAny && !oneOf) { fail(t, { code: "requirement", text: a.requiresAny.some((s) => !s.startsWith("after_")) ? `${a.name} needs ${a.requiresAny.map(statusLabel).join(" or ")}` : `${a.name} must come ${a.requiresAny.map((s) => statusLabel(s).replace(/^After/, "after")).join(" or ")}` }); continue; }
+    const dancing = a.kind !== "item" && job.statuses.find((d) => d.onlyAllows && !d.onlyAllows.includes(a.id) && active(d.id, t));
+    if (dancing) { fail(t, { code: "requirement", text: `Only ${dancing.onlyAllows!.map((id) => actions.get(id)!.name).join(" or ")} works while you're dancing` }); continue; }
     if (a.needsCombat && t < 0 && combatMs === null) { fail(t, { code: "requirement", text: `${a.name} can only be used in combat, so not before the pull` }); continue; }
     const blocker = a.blockedBy?.find((s) => active(s, t));
-    if (blocker) { fail(t, { code: "requirement", text: a.neverWorth ? blocker === a.id ? `${a.name} is already up, and using it again ${a.neverWorth}` : `${a.name} during ${statusLabel(blocker)} ${a.neverWorth}, so PPDP doesn't allow it` : job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` }); continue; }
+    if (blocker) { fail(t, { code: "requirement", text: !a.neverWorth && blocker === a.id ? `${a.name} is already up` : a.neverWorth ? blocker === a.id ? `${a.name} is already up, and using it again ${a.neverWorth}` : `${a.name} during ${statusLabel(blocker)} ${a.neverWorth}, so PPDP doesn't allow it` : job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` }); continue; }
 
+    if (a.onlyAt && ![a.onlyAt.amount].flat().includes(gauges[a.onlyAt.gauge]!)) { fail(t, { code: "requirement", text: `${a.name} comes after ${[a.onlyAt.after].flat().map((id) => actions.get(id)!.name).join(" or ")}` }); continue; }
+    if (a.needsAspect && !(a.needsAspect !== "ice" && inFire(t)) && !(a.needsAspect !== "fire" && inIce(t))) { fail(t, { code: "requirement", text: `${a.name} needs ${a.needsAspect === "fire" ? "Astral Fire" : a.needsAspect === "ice" ? "Umbral Ice" : "Astral Fire or Umbral Ice"}` }); continue; }
+    if (a.becomes && gauges[a.becomes.gauge]! >= a.becomes.amount) { fail(t, { code: "requirement", text: `${a.name} is replaced by ${actions.get(a.becomes.action)!.name} while you have ${gaugeCount(a.becomes.amount, a.becomes.gauge)}` }); continue; }
     if (a.needsEmpty?.gauges.some((g) => gauges[g])) { fail(t, { code: "requirement", text: `${a.name} can't be used while you have ${a.needsEmpty.name}` }); continue; }
     if (a.onlyBelow && (gauges[a.onlyBelow.gauge] ?? 0) >= a.onlyBelow.amount - TINY) { fail(t, { code: "resource", text: `${a.name} needs less than ${a.onlyBelow.amount} ${gaugeLabel(a.onlyBelow.gauge)}` }); continue; }
     // Monk's forms.
@@ -565,40 +714,69 @@ export function simulate(input: SimInput): SimResult {
     const breaks = next.length > 0 && alone && !!step.breaksCombo;
     if (next.length && !breaks) { fail(t, { code: "combo", canBreak: alone, text: `${a.name} would break the combo. ${next.map((x) => x.name).join(" or ")} ${next.length > 1 ? "come" : "comes"} next` }); continue; }
     if (a.combo && !inCombo && !freed) { fail(t, { code: "combo", text: `${a.name} must follow ${follows(a).map((id) => actions.get(id)?.name).join(" or ")}` }); continue; }
+    // Mana Stacks are a combo too: any spell but the finishers loses them.
+    const stacksOf = job.emptiedBySpells, lost = stacksOf && a.category === "spell" && !inCombo && !a.costs.some((c) => c.gauge === stacksOf) ? gauges[stacksOf]! : 0;
+    if (lost && !step.breaksCombo) {
+      const uses = job.actions.filter((x) => x.costs.some((c) => c.gauge === stacksOf && c.amount <= lost)).map((x) => x.name).join(" or ");
+      fail(t, { code: "combo", canBreak: true, text: `${a.name} would lose your ${gaugeCount(lost, stacksOf!)}.${uses ? ` ${uses} comes next` : ""}` });
+      continue;
+    }
     const warnings = base.warnings;
     if (breaks) warnings.push(`Breaks the combo after ${actions.get(lastId!)!.name}`);
     let short: string | null = null;
-    const paid: (() => void)[] = [];
+    const paid: (() => void)[] = [], paidBy = new Set<ActiveStatus>();
+    let share = 1, used = 0;
     for (const c of a.costs) {
       const free = c.freeWith && active(c.freeWith, t);
-      if (free) { paid.push(() => spend(free, 1, t)); continue; }
+      // One stack pays for the whole skill, even if it costs two kinds of mana.
+      if (free) { if (!paidBy.has(free)) paid.push(() => spend(free, 1, t)); paidBy.add(free); continue; }
       const have = gauges[c.gauge] ?? 0;
       if (have < c.amount - TINY) {
         const regen = gaugeDefs.get(c.gauge)?.passiveRegen;
-        if (regen && have + regen.amount >= c.amount) warnings.push(`${c.amount - have} ${gaugeLabel(c.gauge)} short. Only works if a regen tick lands first`);
+        if (regen && !regen.starts && have + regen.amount >= c.amount) warnings.push(`${c.amount - have} ${gaugeLabel(c.gauge)} short. Only works if a regen tick lands first`);
         else { short = `${a.name} needs ${gaugeCount(c.amount, c.gauge)}, you have ${round1(have)}`; break; }
       }
-      paid.push(() => { setGauge(c.gauge, Math.max(0, have - c.amount), t); });
+      paid.push(() => { setGauge(c.gauge, c.all ? 0 : Math.max(0, have - c.amount), t); if (c.all) share = have / c.amount; });
     }
     if (a.uses) {
       const { name, gauges: from, count, gives } = a.uses, full = from.filter((g) => gauges[g]);
       if (count === undefined ? !full.length : full.length !== count) short = `${a.name} needs ${count === undefined ? "at least 1" : `exactly ${count}`} ${name}, you have ${full.length}`;
+      used = full.length;
       paid.push(() => { for (const g of full) setGauge(g, 0, t); if (gives) gain(gives.gauge, gives.each * full.length, warnings, t); });
     }
+    const mp = mpFor(a, t), fire = inFire(t), ice = inIce(t);
+    if (mp && gauges[job.aspects!.mp]! < mp.least) short = `${a.name} needs ${mp.least} MP, you have ${round1(gauges[job.aspects!.mp]!)}`;
     if (short) { fail(t, { code: "resource", text: short }); continue; }
+    latest = warnings;
     if (form && !inForm) warnings.push(noForm ? `Breaks your ${statusLabel(noForm)}, and has no bonus` : `No bonus, because you're not in ${statusLabel(form.in)}`);
 
     // Press it.
+    const warm = new Set(job.statuses.filter((d) => d.addsPotency && active(d.id, t)).map((d) => d.id));
     // Whatever you were channelling stops.
     const cutShort = pending.filter((p) => p.channel);
     if (cutShort.length) { cutShort[0]!.warnings.push(`Cut short: ${new Set(cutShort.map((p) => p.at)).size} ticks were left when you used ${a.name}`); pending = pending.filter((p) => !p.channel); }
+    const before = { ...gauges };
     if (freed) spend(freed, 1, t);
+    const left = breath?.ticks.filter((x) => x >= t).length;
+    if (left) { breath!.dot.replacedMs = t; breath!.warnings.push(`Cut short: ${left} ticks were left when you used ${a.name}`); const s = active(breath!.id, t); if (s) spend(s, s.stacks, t); }
+    breath = null;
+    const sureBuff = a.category === "weaponskill" && !a.skipsSure ? job.statuses.find((d) => d.nextWeaponskillSure && active(d.id, t)) : undefined;
+    if (sureBuff) spend(active(sureBuff.id, t)!, 1, t);
     const surge = a.category === "weaponskill" ? job.statuses.find((d) => d.nextWeaponskillCrits && active(d.id, t)) : undefined;
     if (surge) spend(active(surge.id, t)!, 1, t);
-    const sure = a.sureHit === true || (!!a.sureHit && !!active(a.sureHit.during, t));
+    const sure = !!sureBuff || a.sureHit === true || (!!a.sureHit && !!active(a.sureHit.during, t));
     const during = new Set(a.effects.flatMap((e) => ("during" in e && e.during && active(e.during, t) ? [e.during] : [])));
+    const stacked = a.potencyByStacks && a.potencyByStacks.potencies[active(a.potencyByStacks.status, t)!.stacks - 1];
+    const manyHits = a.hitsWith && !!active(a.hitsWith.status, t) ? a.hitsWith.hits : a.hits ?? 1;
+    const quick = instantBuff(a, t), castMs = castTime(a, t), faster = speedUp(a, t);
     const variant = a.variants?.find((v) => active(v.status, t));
     if (variant) spend(active(variant.status, t)!, 1, t);
+    if (quick && !(variant?.instant && variant.status === quick.id)) spend(active(quick.id, t)!, 1, t);
+    if (job.dualcast && a.kind !== "ogcd" && !a.keepsInstant && !quick) {
+      const s = active(job.dualcast.status, t);
+      if (s) { spend(s, s.stacks, t); warnings.push(`Loses ${statusLabel(job.dualcast.status)}`); }
+    }
+    if (lost) { warnings.push(`Loses ${gaugeCount(lost, stacksOf!)}`); setGauge(stacksOf!, 0, t); }
     if (oneOf) spend(oneOf, 1, t);
     if (chain) { spend(chain, 1, t); chainLast = a.ninjutsu!.last; }
     if (a.category === "weaponskill") for (const def of job.statuses) { const s = def.endsOnWeaponskill && !(def.maxStacks && a.requires.some((r) => r.status === def.id)) && (def.endsOnWeaponskill === true || a.rangeYalms < 20) && active(def.id, t); if (s) spend(s, s.stacks, t); }
@@ -606,8 +784,13 @@ export function simulate(input: SimInput): SimResult {
       const s = def.endsOnOtherGcds && !a.requires.some((r) => r.status === def.id) && active(def.id, t);
       if (s) { spend(s, s.stacks, t); warnings.push(`Loses ${statusLabel(def.id)}`); }
     }
+    for (const def of job.statuses) { const s = def.endsOn?.includes(a.id) && active(def.id, t); if (s) { warnings.push(`Loses ${def.maxStacks ? `${s.stacks} ` : ""}${statusLabel(def.id)}`); spend(s, s.stacks, t); } }
     paid.forEach((f) => f());
+    if (mp) { const x = job.aspects!; setGauge(x.mp, gauges[x.mp]! - mp.mp, t); setGauge(x.hearts, gauges[x.hearts]! - mp.hearts, t); }
+    /** What Astral Fire and Umbral Ice do to its damage. */
+    const aspected = a.aspect === "fire" ? (fire ? job.aspects!.own[fire - 1]! : ice ? job.aspects!.other[ice - 1]! : 1) : a.aspect === "ice" && fire ? job.aspects!.other[fire - 1]! : 1;
     let extraPotency = 0;
+    if (a.category === "weaponskill" && a.shape === "single") for (const d of job.statuses) if (d.addsPotency && warm.has(d.id)) extraPotency += d.addsPotency;
     if (a.fury && gauges[a.fury.gauge]! >= 1) { extraPotency += a.fury.potency; setGauge(a.fury.gauge, gauges[a.fury.gauge]! - 1, t); }
     if (a.perGauge) { extraPotency += a.perGauge.potency * gauges[a.perGauge.gauge]!; setGauge(a.perGauge.gauge, 0, t); }
     if (a.blitz) {
@@ -629,14 +812,29 @@ export function simulate(input: SimInput): SimResult {
       if (cd.charges === cd.max) cd.rechargeAt = t + cd.recastMs;
       cd.charges--;
     }
-    const recastMs = a.ninjutsu ? prepMs + (chain && a.ninjutsu.steps < 3 ? CHAIN_MS : NINJUTSU_MS) : isGcd ? (a.recastScalesWithSpeed ? quicker(a.recastMs, t) : a.recastMs) : 0;
-    const castMs = variant?.instant ? 0 : a.castMs && a.recastScalesWithSpeed ? quicker(a.castMs, t) : a.castMs;
+    const recastMs = a.ninjutsu ? prepMs + (chain && a.ninjutsu.steps < 3 ? CHAIN_MS : NINJUTSU_MS) : isGcd ? (a.recastScalesWithSpeed ? quicker(variant?.recastMs ?? a.recastMs, t, faster?.speeds!.percent) : a.recastMs) : 0;
     const lock = prepMs + (castMs ? castMs + 100 : a.animationLockMs ?? job.defaults.animationLockMs) + settings.extraLockMs;
     const clipMs = isGcd && seenGcd ? Math.max(0, now - gcdReady) : 0;
-    const snapshotMs = t + castMs + prepMs;
-    /** When a DoT goes on: the end of the cast. */
+    const snapshotMs = t + castLocks(castMs) + prepMs;
+    /** When buffs, debuffs and DoTs go on. */
     const done = snapshotMs;
+    if (faster) {
+      const s = active(faster.id, t)!, { then } = faster.speeds!;
+      spend(s, 1, t);
+      if (s.stacks <= 0) grant(then.status, done, then.durationMs, 1);
+    }
     const impactMs = snapshotMs + (a.applicationDelayMs ?? job.defaults.applicationDelayMs);
+    if (a.shifts) {
+      const x = job.aspects!, to = a.shifts.to === "other" ? (fire ? "ice" : "fire") : a.shifts.to, n = a.shifts.stacks === "more" ? Math.min(3, (to === "fire" ? fire : ice) + 1) : a.shifts.stacks;
+      const was = active(to === "fire" ? x.ice : x.fire, t), same = active(x[to], t);
+      if (to === "fire" ? ice === 3 && gauges[x.hearts]! >= 3 : fire === 3) { if (active(x.paradox, t)) warnings.push(`${statusLabel(x.paradox)} was already up, so one is wasted`); grant(x.paradox, done, 7_200_000, 1); }
+      if (to === "ice" && gauges[x.soul]) { warnings.push(`Loses ${gaugeCount(gauges[x.soul]!, x.soul)}`); setGauge(x.soul, 0, t); }
+      if (!same) grant(x.thunder, done, 7_200_000, 1);
+      // Ends just after the new one starts, so the damage bonus they share never has a gap.
+      if (was) spend(was, was.stacks, done + 1);
+      else if (!same) for (const g of job.gauges) if (g.passiveRegen?.starts) regenAt.set(g.id, done + g.passiveRegen.everyMs);
+      if (same) same.stacks = n; else grant(x[to], done, 7_200_000, n);
+    }
     const fought = combatMs !== null;
     if (attacks && combatMs === null) {
       combatMs = Math.max(0, impactMs);
@@ -654,30 +852,61 @@ export function simulate(input: SimInput): SimResult {
       const { gauge, chance: id } = job.critGauge, extra = critRateAt(snapshotMs);
       const p = sure || sureCrit ? 1 : Math.min(1, baseCritRate(gear.stats.crit) + extra), rate = input.procs?.[id];
       const amount = p === 1 ? 1 : step.proc !== undefined ? Number(step.proc) : rate !== undefined ? Math.min(1, rate / 100 + extra) : p;
-      if (p < 1) { chance = { id, p }; chances.push({ id, p, tries: 1, got: amount }); }
+      if (p < 1) { chance = { id, p, got: amount }; chances.push({ id, p, tries: 1, got: amount }); }
       pending.push({ at: impactMs, gauge, amount, warnings });
     }
+    if (job.aspects && ice && lands && (a.aspect === "ice" || a.restoresMp)) { const { mp: g, restores } = job.aspects; pending.push({ at: a.restoresMp ? t : impactMs, gauge: g, amount: 0, warnings, run: (now) => setGauge(g, Math.min(limit(g, now), gauges[g]! + restores[ice - 1]!), now) }); }
     if (a.potency) {
-      for (let i = 0; i < (a.hits ?? 1); i++) addHit({ stepId: step.id, name: a.name, kind: a.petHit ? "pet" : "direct", snapshotMs, impactMs, onOther, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, (variant?.potency ?? fullPotency(a)) + extraPotency, step.targets, a.falloff);
+      for (let i = 0; i < manyHits; i++) addHit({ stepId: step.id, name: a.name, kind: a.petHit ? "pet" : "direct", snapshotMs: a.actsAfterMs !== undefined ? t + a.actsAfterMs : snapshotMs, impactMs, onOther, physical: a.physical, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, aspected * (stacked ?? variant?.potency ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost[Math.min(a.growsWithCost.length, Math.round(share)) - 1]! : fullPotency(a) * (a.growsWithCost ? share : 1))) + extraPotency, step.targets, a.falloff);
     }
     if (a.ticks) {
       // A DoT on the boss: ticks with no boss, or after a phase change, are lost.
       const k = a.ticks;
       // If the hit that puts it on finds nothing, there's no DoT either.
-      const removed = a.needsTarget && !lands ? done : nextPhaseChange(fight, done);
-      const at = k.immediate ? [done + (a.applicationDelayMs ?? job.defaults.applicationDelayMs)] : [];
-      for (let i = 0; i < k.count; i++) at.push(done + k.intervalMs / 2 + i * k.intervalMs);
-      const dot = { replacedMs: Infinity }, old = dots.get(a.id);
+      // It goes on when the skill lands, with the buffs from the press. One you have to keep holding starts right away.
+      const on = k.channel ? done : impactMs, removed = a.needsTarget && !lands ? on : nextPhaseChange(fight, on);
+      const at = k.immediate ? [on] : [];
+      for (let i = 0; i < k.count; i++) at.push(on + k.intervalMs / 2 + i * k.intervalMs);
+      const dot = { replacedMs: Infinity }, old = dots.get(k.family ?? a.id);
       if (lands || !a.needsTarget) {
-        const left = old?.ticks.filter((x) => x >= done && x < old.lostFrom).length ?? 0;
+        const left = old?.ticks.filter((x) => x >= on && x < old.lostFrom).length ?? 0;
         if (left) base.warnings.push(`Replaces the last one early, so ${left} tick${left > 1 ? "s" : ""} of it ${left > 1 ? "are" : "is"} lost`);
-        if (old) old.dot.replacedMs = done;
-        dots.set(a.id, { dot, ticks: at, lostFrom: removed });
+        if (old) old.dot.replacedMs = on;
+        dots.set(k.family ?? a.id, { dot, ticks: at, lostFrom: removed });
       }
       for (const x of at) addHit({ dot, stepId: step.id, name: `${a.name} (tick)`, kind: "tick", snapshotMs: done, impactMs: x, lostFrom: removed }, variant?.tick ?? k.potency, step.targets);
     }
+    if (a.refreshes) {
+      let any = false;
+      for (const id of a.refreshes) {
+        const old = dots.get(id), k = actions.get(id)!.ticks!, end = old && old.ticks.at(-1)! + k.intervalMs / 2;
+        if (!old || !lands || impactMs >= end! || impactMs >= old.lostFrom) continue;
+        any = true;
+        const left = old.ticks.filter((x) => x >= impactMs).length;
+        if (left > 1) warnings.push(`Starts ${actions.get(id)!.name} again early, so ${left} ticks of it are lost`);
+        old.dot.replacedMs = impactMs;
+        const dot = { replacedMs: Infinity }, at = Array.from({ length: k.count }, (_, i) => impactMs + k.intervalMs / 2 + i * k.intervalMs), lostFrom = nextPhaseChange(fight, impactMs);
+        dots.set(id, { dot, ticks: at, lostFrom });
+        for (const x of at) addHit({ dot, stepId: step.id, name: `${actions.get(id)!.name} (tick)`, kind: "tick", snapshotMs: done, impactMs: x, lostFrom }, k.potency);
+      }
+      if (!any) warnings.push(`Neither ${a.refreshes.map((id) => actions.get(id)!.name).join(" nor ")} is on the target, so there's nothing to start again`);
+    }
+    if (a.ticks?.channel) breath = { id: a.id, dot: dots.get(a.id)!.dot, ticks: dots.get(a.id)!.ticks, warnings };
     if (a.alsoHits && active(a.alsoHits.during, t) && (!a.combo || inCombo)) addHit({ stepId: step.id, name: a.alsoHits.name, kind: "direct", snapshotMs, impactMs }, a.alsoHits.potency, step.targets);
-    if (a.summon) summons.push(() => summonPet(step, a, t));
+    if (a.summon) { summons.push(() => summonPet(step, a, t, share)); lastPet.set(a.id, step.id); }
+    if (a.finishesPet) { const id = lastPet.get(a.finishesPet.action); if (id) finished.set(id, { at: t, firstMs: t + a.finishesPet.delayMs }); }
+    if (a.category === "weaponskill" && a.potency && lands) weaponskills.push(impactMs);
+    if (a.setsOff && counting.get(a.setsOff)) counting.get(a.setsOff)!.endMs = impactMs;
+    if (a.countsHits) {
+      const { potency, max, durationMs } = a.countsHits, run = { endMs: impactMs + durationMs };
+      counting.set(a.id, run);
+      // Once everything is planned, it's known how many landed in time.
+      if (lands) summons.push(() => {
+        const n = Math.min(max, weaponskills.filter((x) => x > impactMs && x <= run.endMs).length);
+        if (n) addHit({ stepId: step.id, name: a.name, kind: "tick", snapshotMs, impactMs: run.endMs, lostFrom: nextPhaseChange(fight, impactMs), rules: { noLuck: true } }, potency * n);
+        if (n < max && run.endMs < lastActionEndMs) warnings.push(`Only ${n} of ${max} weaponskills landed in time`);
+      });
+    }
 
     // Buffs such as Blood Weapon that pay out when a GCD lands.
     for (const def of job.statuses) {
@@ -688,7 +917,16 @@ export function simulate(input: SimInput): SimResult {
       if (pet) addHit({ stepId: step.id, name: pet.name, kind: "pet", snapshotMs, impactMs }, a.shape === "aoe" ? pet.aoe : pet.potency, a.shape === "aoe" ? step.targets : 1);
       if (lands) for (const [g, n] of Object.entries(def.onHit!.gauges)) pending.push({ at: impactMs, gauge: g, amount: n, warnings });
     }
+    let rolls: StepResult["rolls"];
     for (const e of a.effects) {
+      if (e.type === "repertoire") { if (lands) pending.push({ at: impactMs, gauge: "", amount: 0, warnings, run: repertoire }); continue; }
+      if (e.type === "changeGauge" && e.whileAny && !e.whileAny.some((s) => active(s, t))) continue;
+      if ((e.type === "changeGauge" || e.type === "grantStatus") && e.chance) {
+        if (!lands || (a.combo && !inCombo && !freed)) continue;
+        const certain = e.type === "grantStatus" && ((!!e.sureWith && quick?.id === e.sureWith) || (!!e.sureIfLower && before[e.sureIfLower[0]]! < before[e.sureIfLower[1]]!));
+        if (!certain) { chance = draw(e.chance, step.proc); if (!chance.got) continue; }
+        if (e.type === "grantStatus" && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
+      }
       if (e.type === "changeGauge") {
         if (e.onCombo && !inCombo && !freed && !inForm) continue;
         if (e.ifHit && step.shieldBreaks === false) continue;
@@ -702,6 +940,8 @@ export function simulate(input: SimInput): SimResult {
         const other = actions.get(e.action)!, c = charge(other, t);
         if (c.charges < c.max && (!e.during || during.has(e.during))) { c.rechargeAt -= e.ms; cuts.push({ key: cooldownKey(other), atMs: t, ms: e.ms }); }
       } else {
+        if (songs?.each[e.status]) { rolls = startSong(e.status, t, warnings, step); continue; }
+        if (e.ifSpent && share * a.costs[0]!.amount < e.ifSpent) continue;
         if (e.during && !during.has(e.during)) continue;
         if (statusDefs.get(e.status)?.debuff && a.needsTarget && !lands) continue;
         if (e.onlyExtends && !active(e.status, t)) continue;
@@ -714,7 +954,7 @@ export function simulate(input: SimInput): SimResult {
         if (e.ifShieldBreaks && step.shieldBreaks === false) continue;
         if (e.ifShieldBreaks && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so this one is wasted`);
         const cap = e.endsWith ? (active(e.endsWith, t)?.endMs ?? t) - t : Infinity;
-        const def = statusDefs.get(e.status), lasts = Math.min(cap, e.durationMs ?? 3_600_000);
+        const def = statusDefs.get(e.status), lasts = Math.min(cap, (e.durationMs ?? 3_600_000) + (e.fromLanding ? impactMs - done : 0));
         if (lasts <= 0) continue;
         for (const other of [def?.excludes ?? []].flat()) {
           const clash = active(other, t);
@@ -724,19 +964,16 @@ export function simulate(input: SimInput): SimResult {
           if (active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
           for (const f of job.forms.all) { const s = active(f, t); if (s) spend(s, s.stacks, t); }
         }
-        if (def?.partyGauge && settings.partyBonusPct > 0) for (let i = 1; i * 1000 <= lasts; i++) if (targetsAt(fight, t + i * 1000) && t + i * 1000 < windowEndMs) {
-          const { gauge, chance: id, triesPerSecond: tries } = def.partyGauge, p = job.chances!.find((c) => c.id === id)!.percent! / 100, amount = (tries * (input.procs?.[id] ?? p * 100)) / 100;
-          pending.push({ at: t + i * 1000, gauge, amount, warnings: [] });
-          chances.push({ id, p, tries, got: amount });
-        }
-        if (def?.endsOnOtherGcds && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
+        if ((def?.endsOnOtherGcds || def?.wasted) && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
         // A debuff that starts when the hit lands, such as Kunai's Bane, lasts its full time from there.
         if (e.stacksTo && (active(e.status, t)?.stacks ?? 0) >= e.stacksTo) warnings.push(`${statusLabel(e.status)} was already full, so one is wasted`);
-        const from = e.at === "impact" ? impactMs : def?.debuff ? done : t + prepMs;
-        if (!def?.others || !onOther) grant(e.status, from, lasts, e.stacksTo ? Math.min(e.stacksTo, (active(e.status, t)?.stacks ?? 0) + 1) : e.stacks ?? 1, e.extendToMaxMs);
+        const from = e.at === "impact" ? impactMs : def?.debuff || castMs ? done : t + prepMs;
+        if (!def?.others || !onOther) grant(e.status, from, lasts, e.stacksTo ? Math.min(e.stacksTo, (active(e.status, t)?.stacks ?? 0) + 1) : e.perUsed ? used : e.stacks ?? 1, e.extendToMaxMs);
+        partyPays(statuses.get(e.status), def, from, lasts);
         if (def?.others && (onOther || enemiesHit > 1)) grant(def.others, t, lasts, 1, e.extendToMaxMs);
       }
     }
+    if (job.dualcast && castMs && a.category === "spell") grant(job.dualcast.status, done, job.dualcast.durationMs, 1);
     if (a.channel) for (let i = 1; i <= a.channel.count; i++) for (const [gauge, amount] of Object.entries(a.channel.gauges)) pending.push({ at: t + i * a.channel.everyMs, gauge, amount, warnings, channel: true });
     if (!lands) warnings.push("Ghosted: the target is gone when this lands, so it does 0 damage");
 
@@ -751,7 +988,7 @@ export function simulate(input: SimInput): SimResult {
     else if (base.heldMs > 0 && t > gcdReady) seenGcd = false;
     now = t + lock;
     lastActionEndMs = Math.max(lastActionEndMs, Math.min(windowEndMs, Math.max(now, isGcd ? gcdReady : 0)));
-    results.push({ ...base, pressMs: t, freeMs: now, recastMs, clipMs, targetWaitMs, problem: null, inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t), ...(chance ? { chance } : {}) });
+    results.push({ ...base, pressMs: t, freeMs: now, recastMs, castMs, ...(!castMs && (quick || variant?.instant) ? { instantFrom: quick?.id ?? variant!.status } : {}), clipMs, targetWaitMs, problem: null, inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t), ...(chance ? { chance } : {}), ...(rolls ? { rolls } : {}) });
   }
   // Pets last, because they wait for your hits.
   summons.forEach((f) => f());
@@ -759,7 +996,7 @@ export function simulate(input: SimInput): SimResult {
   advance(now + 5000);
 
   // ── Auto-attacks: swing whenever something can be hit, once the row has any action that works ──
-  const fighting = results.some((s) => !s.problem);
+  const fighting = job.autoAttack.potency > 0 && results.some((s) => !s.problem);
   for (let t: number | null = fighting ? nextTargetable(fight, windowStartMs) : null; t !== null && t < windowEndMs; ) {
     const at: number = t;
     const quiet = buffLog.find((b) => statusDefs.get(b.id)?.stopsAutos && at > b.span.startMs && at < upUntil(b.span));
@@ -772,7 +1009,7 @@ export function simulate(input: SimInput): SimResult {
   const buffs = buffLog.map(({ id, span }) => {
     const endMs = upUntil(span);
     const used = results.find((r) => !r.problem && r.pressMs >= span.startMs && r.pressMs < endMs && actions.get(r.actionId)!.requires.some((q) => q.status === id));
-    const b = { id, startMs: span.startMs, endMs, ...(used && !statusDefs.get(id)?.damageMultiplier && !statusDefs.get(id)?.maxStacks ? { usedMs: used.pressMs } : {}) };
+    const b = { id, startMs: span.startMs, endMs, ...(used && !job.songs?.each[id] && !statusDefs.get(id)?.damageMultiplier && !statusDefs.get(id)?.maxStacks ? { usedMs: used.pressMs } : {}) };
     return statusDefs.get(id)?.debuff ? { ...b, away: downtimes(fight, b.startMs, b.endMs) } : b;
   });
   return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
@@ -862,9 +1099,11 @@ export function tryPlace(input: SimInput, index: number, step: Step, before = si
   return { ...first, fill: [] };
 }
 
-const LABELS: Record<string, string> = { mp: "MP", blood: "Blood", beast: "Beast", cartridges: "Cartridges", focus: "Focus", soul: "Soul", shroud: "Shroud", void_shroud: "Void Shroud", opo_opo_fury: "Opo-opo's Fury", raptor_fury: "Raptor's Fury", coeurl_fury: "Coeurl's Fury" };
+const LABELS: Record<string, string> = { mp: "MP", blood: "Blood", beast: "Beast", cartridges: "Cartridges", focus: "Focus", soul: "Soul", shroud: "Shroud", void_shroud: "Void Shroud", opo_opo_fury: "Opo-opo's Fury", palette: "Palette", depictions: "Creatures", demi: "Demi-summons", umbral_hearts: "Umbral Hearts", raptor_fury: "Raptor's Fury", coeurl_fury: "Coeurl's Fury" };
+/** The cast of one step, in words. */
+export const castText = (s: StepResult) => (s.problem ? null : s.castMs ? `${(s.castMs / 1000).toFixed(2)}s cast until ${formatTime(s.pressMs + s.castMs, 2)}, move from ${formatTime(s.pressMs + castLocks(s.castMs), 2)}` : s.instantFrom ? `Instant, uses ${statusLabel(s.instantFrom)}` : null);
 export const gaugeLabel = (id: string) => LABELS[id] ?? statusLabel(id);
 /** "1 Coil", "2 Coils". */
 export const gaugeCount = (n: number, id: string) => `${n.toLocaleString("en-US")} ${n === 1 ? gaugeLabel(id).replace(/([^su])s$/, "$1") : gaugeLabel(id)}`;
-export const statusLabel = (id: string) => id === "deaths_design_others" ? "Death's Design (others)" : id.split("_").map((w, i) => (i && /^(of|or|the|to)$/.test(w) ? w : w[0]!.toUpperCase() + w.slice(1))).join(" ").replace("Dragons ", "Dragon's ").replace("Opo Opo", "Opo-opo").replace(/\b(Hunter|Swiftskin|Grimhunter|Grimskin|Fellhunter|Fellskin|Kunai)s\b/g, "$1's").replace(/^(Fires|Winds) /, (w) => `${w.slice(0, -2)}'s `).replace("Deaths ", "Death's ");
+export const statusLabel = (id: string) => id === "deaths_design_others" ? "Death's Design (others)" : id.split("_").map((w, i) => (i && /^(of|or|the|to)$/.test(w) ? w : w[0]!.toUpperCase() + w.slice(1))).join(" ").replace("Dragons ", "Dragon's ").replace(/ Ii$/, " II").replace("Opo Opo", "Opo-opo").replace(/\b(Hunter|Swiftskin|Grimhunter|Grimskin|Fellhunter|Fellskin|Kunai|Wanderer|Mage|Army|Hawk|Ifrit|Titan|Garuda|Ruby)s\b/g, "$1's").replace(/^(Fires|Winds) /, (w) => `${w.slice(0, -2)}'s `).replace("Deaths ", "Death's ");
 export { seconds };

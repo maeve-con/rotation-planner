@@ -78,7 +78,12 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .item.on { background: var(--raised); box-shadow: inset 3px 0 var(--bone); }
 .item small, .choice small { display: block; color: var(--muted); font-size: 13px; }
 .menu .item { overflow-wrap: anywhere; } .rename { display: block; width: calc(100% - 13px); margin: 3px 0 3px 8px; }
-.wide { width: 100%; } .wide + .wide { margin-top: 8px; } .dialog footer > .bad, .dialog footer > [role=status] { margin-right: auto; } .log-notes { margin: 8px 0; padding-left: 18px; color: var(--muted); font-size: 13px; } .pair { display: flex; gap: 8px; } .pair button { flex: 1; padding-inline: 4px; }
+.wide { width: 100%; } .wide + .wide { margin-top: 8px; } .dialog footer > .bad, .dialog footer > [role=status] { margin-right: auto; } .fight-list { max-height: min(360px, 42vh); overflow-y: auto; margin-top: 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fight-row { display: grid; grid-template-columns: 18px 28px minmax(0, 1fr) 36px 110px 48px; gap: 10px; align-items: center; padding: 6px 8px; font-size: 14px; cursor: pointer; }
+.fight-row:hover { background: var(--raised); } .fight-row input { margin: 0; } .fight-row .num { color: var(--muted); font-variant-numeric: tabular-nums; } .fight-row .num:last-child { text-align: right; }
+.fight-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fight-row.all { grid-template-columns: 18px 1fr; margin-top: 12px; }
+.log-notes { margin: 8px 0; padding-left: 18px; color: var(--muted); font-size: 13px; } .pair { display: flex; gap: 8px; } .pair button { flex: 1; padding-inline: 4px; }
 .setting { display: block; margin-bottom: 10px; } .setting span { display: flex; align-items: center; gap: 8px; margin-top: 3px; } .setting input[type=number] { width: 76px; }
 
 /* Timeline */
@@ -155,6 +160,9 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 /* With an icon, the dot sits in the icon's top right corner, not on the recast bar. */
 .block.has-icon.warned:not(.broken)::before { z-index: 1; top: 2px; right: 2px; border-color: #1b1a1f; }
 .block.has-icon.gcd.warned:not(.broken)::before { right: auto; left: min(29px, max(50% - 6.5px, 100% - 15px)); }
+/* A cast bar along the bottom, with a tick where the cast ends. Short, so it stays clear of the name */
+.cast { position: absolute; left: 0; bottom: 0; height: 14px; z-index: 1; border-right: 2px solid var(--bone); pointer-events: none; }
+.cast::before { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: var(--bone); }
 .clip { position: absolute; right: 100%; bottom: 0; height: 100%; background: repeating-linear-gradient(90deg, var(--warn) 0 2px, transparent 2px 4px); }
 .ghost-mark { position: absolute; top: 83px; width: 9px; height: 9px; margin-left: -5px; border: 2px solid var(--bone); border-radius: 50%; z-index: 3; }
 /* An unsnapped action: a light edge and an open lock */
@@ -294,3 +302,9 @@ dialog { background: var(--bar); color: var(--bone); border: 0; border-radius: 8
 .spread-chart .base, .spread-chart .axis line { stroke: #6b6771; } .spread-chart text { fill: var(--muted); font-size: 13px; } .sigma line { stroke: #6b6771; stroke-dasharray: 2 4; } .sigma.mean line { stroke: var(--muted); stroke-dasharray: none; } .spread-chart .mean text { fill: var(--bone); font-weight: 600; }
 .scrub line { stroke: var(--bone); stroke-width: 2; } .scrub circle { fill: var(--bone); stroke: var(--bar); stroke-width: 2; }
 .spread-table { width: 100%; margin-top: 14px; border-collapse: collapse; } .spread-table th, .spread-table td { padding: 6px 8px; text-align: right; font-weight: 400; border-top: 1px solid var(--line); } .spread-table thead th { border: 0; color: var(--muted); font-size: 13px; } .spread-table th:first-child { text-align: left; } .spread-table th svg { margin-right: 8px; }
+
+/* A song's Repertoire chances in the details bar. */
+.rolls { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.rolls button:not(.link) { min-width: 22px; padding: 2px 4px; opacity: .6; }
+.rolls button[aria-pressed="true"] { opacity: 1; }
+.rolls button.decided { outline: 1px solid currentColor; outline-offset: -1px; }

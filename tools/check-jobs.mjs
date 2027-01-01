@@ -15,11 +15,24 @@ const EXPECTED = {
   "24385": ["potency"],
   // Ogi Namikiri: the game's table says 1.8s and no trait mentions it. Xivgear and Ama's sim both use 1.3s.
   "25781": ["cast"],
+  // Starry Muse: the game says 20s. Nine uses in a log lasted 20.53 to 20.58s.
+  "34675": ["starry muse duration"],
+  // Plain Riposte isn't in PPDP, because you never want it.
+  "7528": ["combo"],
   // Game text says 6s and 30s. Ours are when Plentiful Harvest is ready and until when it can be used. See docs/to-verify.md.
+  // Blazing Shot and Auto Crossbow: 1.5s in game. The table only has the normal GCD.
+  "36978": ["recast"], "16497": ["recast"],
+  // Standard and Technical Finish: 1.5s in game, in both simulators. The table only has the normal GCD.
+  // Technical Finish: the game says 20s. Ama's sim measured 20.45s and The Balance says 20.5s.
+  "16003": ["recast"], "16004": ["recast", "technical finish duration"],
+  // Flamethrower: the table calls it yours, the text says all enemies in a cone.
   // Phantom Kamaitachi: the table has no area, but the text says all enemies within 5 yalms.
   "25774": ["radius"],
   // Riddle of Fire: the game says 20s. Both simulators measured about 20.7s.
-  "7395": ["riddle of fire duration"],
+  // Riddle of Fire and Wind: measured in logs, 0.8s longer than the game says.
+  "7395": ["riddle of fire duration"], "25766": ["riddle of wind duration"],
+  // The Queen: the game says 12s. Her last hit lands about 16s after the press, in both simulators.
+  "16501": ["automaton queen duration"],
   "24405": ["bloodsown circle duration", "immortal sacrifice duration"],
 };
 const plain = (s) => (s ?? "").replace(/\*\*/g, "").replace(/(\d),(\d{3})/g, "$1$2");
@@ -53,7 +66,8 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     const say = (what, ours, game) => { if (String(ours) !== String(game) && !EXPECTED[a.gameId]?.includes(what)) out.push(`${a.name}: ${what} is ${ours}, the game says ${game}`); };
     say("name", a.name, row("Name").replace(/^the /, "The "));
     say("icon", a.iconId, row("Icon"));
-    const recast = +row("Recast100ms") * 100;
+    const faster = traits.map((t) => new RegExp(`Reduces (?:the )?${a.name} recast timer? to (\\d+) seconds`).exec(t)).find(Boolean);
+    const recast = faster ? +faster[1] * 1000 : +row("Recast100ms") * 100;
     say("recast", a.ninjutsu ? a.recastMs : a.cooldownMs ?? a.recastMs, recast);
     if (a.ninjutsu) {
       const [first] = /Mudra Combination: ?([^\n]+)/.exec(text)?.[1].split(" or ") ?? [], mudra = /Any one/.test(first) ? ["any"] : first.trim().split("→");
@@ -63,7 +77,8 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     }
     // The table has the cast time before the trait that shortens it.
     const quicker = a.uses?.count && traits.map((t) => /Reduces Iaijutsu cast time to ([\d.]+) seconds/.exec(t)?.[1]).find(Boolean);
-    say("cast", a.castMs, quicker ? quicker * 1000 : +row("Cast100ms") * 100);
+    const noCast = traits.some((x) => x.includes(`Allows for the immediate casting of ${a.name}.`));
+    say("cast", a.castMs, noCast ? 0 : quicker ? quicker * 1000 : +row("Cast100ms") * 100);
     // Charges added by a trait only show in the text.
     if (!a.ninjutsu) say("charges", a.charges, /Maximum Charges: (\d)/.exec(text)?.[1] ?? Math.max(1, +row("MaxCharges")));
     say("preservesCombo", a.preservesCombo, row("PreservesCombo") === "True");
@@ -86,7 +101,7 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
       say(`potency with ${v.status}`, v.tick ?? v.potency, Math.round(((a.ticks ?? { potency: a.potency?.base }).potency * (100 + more)) / 100));
     } else say(`potency with ${v.status}`, v.potency, v.potency === a.potency?.base ? v.potency : (a.positional && /(?:Flank|Rear) Enhanced Potency: ?(\d+)/.exec(text)?.[1]) || named(v.status, text, a.potency?.base));
     say("level", a.learnedAt, row("ClassJobLevel"));
-    say("range", a.rangeYalms, row("Range") === "-1" ? 3 : row("Range"));
+    say("range", a.rangeYalms, row("Range") === "-1" ? (job.gearClass === "aiming" ? 25 : 3) : row("Range"));
     say("radius", a.radiusYalms, row("EffectRange"));
     say("type", a.category ?? "ability", { 2: "spell", 3: "weaponskill", 4: "ability" }[row("ActionCategory")]);
     say("only in combat", !!a.needsCombat, /only be executed while in combat/.test(text));
@@ -103,12 +118,63 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
       say("potency with Fury", a.fury ? a.potency.base + a.fury.potency : "none", fury ?? "none");
       say("Formless Fist", a.effects.some((e) => e.status === job.forms.any), /Grants Formless Fist/.test(text));
     }
+    if (job.stats.magic && a.potency) say("physical", !!a.physical, row("AttackType") !== "5");
+    if (job.balance) {
+      const mana = (color) => +(new RegExp(`Increases (?:both Black Mana and White|${color}) Mana by (\\d+)`).exec(text)?.[1] ?? 0), ours = (g) => a.effects.find((e) => e.type === "changeGauge" && e.gauge === g)?.amount ?? 0;
+      say("Black Mana", ours("black_mana"), mana("Black")); say("White Mana", ours("white_mana"), mana("White"));
+      say("Mana Stacks", ours("mana_stacks"), /Grants a Mana Stack/.test(text) ? 1 : 0);
+      for (const [g, color] of [["black_mana", "Black"], ["white_mana", "White"]]) say(`${color} Mana cost`, a.costs.find((c) => c.gauge === g)?.amount ?? 0, new RegExp(`Cost: (\\d+) ${color} Mana`).exec(text)?.[1] ?? 0);
+      say("Mana Stack cost", a.costs.find((c) => c.gauge === "mana_stacks")?.amount ?? 0, /Mana Stack Cost: (\d+)/.exec(text)?.[1] ?? 0);
+    }
+    for (const d of job.statuses.filter((x) => x.speeds)) say(`uses ${d.id}`, d.speeds.actions.includes(a.id), /consumes a stack of Hyperphantasia/.test(text));
+    say("instant outside combat", !!a.instantOutOfCombat, /Cast immediately when used outside of combat/.test(text));
     if (a.sureCrit) say("critical hit", true, /Delivers a critical hit/.test(text)); else if (/Delivers a critical hit/.test(text) && !a.sureHit) out.push(`${a.name}: the game makes it a sure critical hit`);
+    if (job.aspects) {
+      const cost = row("PrimaryCostType");
+      say("element", a.aspect ?? "none", a.potency || a.aspect ? /Deals (fire|ice) damage/.exec(text)?.[1] ?? "none" : "none");
+      say("MP cost", a.mpCost ?? 0, cost === "4" ? "all" : cost === "3" ? +row("PrimaryCostValue") * 100 : a.id === "paradox" ? a.mpCost : 0);
+      const [, to, n] = /Grants (Astral Fire|Umbral Ice) (I+)(?![a-z])/.exec(text) ?? [];
+      if (a.shifts && typeof a.shifts.stacks === "number" && a.shifts.to !== "other") say("Astral Fire or Umbral Ice", `${a.shifts.to} ${a.shifts.stacks}`, to && `${to === "Astral Fire" ? "fire" : "ice"} ${n.length}`);
+      else if (to && !a.shifts) out.push(`${a.name}: the game gives ${to}, we have none`);
+      const only = /only be executed while (?:under the effect of )?(.*)/.exec(text)?.[1] ?? "", fire = /Astral Fire/.test(only), ice = /Umbral Ice/.test(only);
+      if (a.id !== "flare_star" && (fire || ice || ["fire", "ice"].includes(a.needsAspect))) say("needs", a.needsAspect, fire && ice ? "any" : fire ? "fire" : ice ? "ice" : "none");
+      // Flare Star only asks for a full Astral Gauge, which you can only have in Astral Fire.
+      const gives = (g) => a.effects.find((e) => e.gauge === g)?.amount ?? 0, count = (what) => +(new RegExp(`(?:Grants|and) (?:(\\d) (?:stacks of )?)?(?:an? )?${what}`).exec(text)?.slice(1)[0] ?? (new RegExp(`Grants (?:an? )?${what}`).test(text) ? 1 : 0));
+      say("Astral Soul", gives("astral_soul"), count("Astral Soul")); say("Umbral Hearts", gives("umbral_hearts"), count("Umbral Heart"));
+    }
+    if (a.summon?.atMs) for (const x of a.summon.actions) { const own = actions.get(String(x.gameId)), t = plain(texts.get(String(x.gameId))); if (own && !a.summon.grows) { say(`${x.name} name`, x.name, own("Name")); say(`${x.name} potency`, x.potency, /potency of (\d+)/.exec(t)?.[1]); } }
     for (const c of a.costs) {
+      if (c.gauge === "astral_soul") { say("Astral Soul cost", c.amount, /(\d|six) (?:stacks of )?Astral Soul|Astral Soul Cost: (\d)/i.exec(text)?.slice(1).find(Boolean)?.replace("six", "6") ?? c.amount); continue; }
+      if (job.balance) break; // Checked above.
+      if (c.gauge === "depictions") continue; // The game counts these another way.
       const type = row("PrimaryCostType"), value = +row("PrimaryCostValue");
       say(`${c.gauge} cost`, c.amount, c.gauge === "mp" ? (type === "3" ? value * 100 / (traits.some((t) => /^Halves MP cost for all spells/.test(t)) ? 2 : 1) : 0) : /(?:Cost|cost): ?(\d+)/.exec(text)?.[1] ?? value);
     }
     if (!a.costs.length && /(?:Gauge|Cartridge|Focus|Void Shroud) Cost: ?\d+/.test(text)) out.push(`${a.name}: the game gives it a cost, we have none`);
+    if (a.countsHits) { say("potency per weaponskill", a.countsHits.potency, /increased by (\d+) for each/.exec(text)?.[1]); say("weaponskills counted", a.countsHits.max, /stacked up to (\d+)/.exec(text)?.[1]); say("time to count", a.countsHits.durationMs, durationOf("", true, text)); }
+    if (a.summon?.grows) for (const x of a.summon.actions) {
+      const t = plain(texts.get(String(x.gameId))), least = /potency of (\d+)/.exec(t)?.[1];
+      say(`${x.name} potency`, x.potency, least); say(`${x.name} potency with 100`, (x.potency * 100) / a.costs[0].amount, /maximum of (\d+)/.exec(t)?.[1]);
+    }
+    for (const e of a.effects) if (e.type === "reduceCooldown" && /Reduces the recast time of both/.test(text)) say(`time off ${e.action}`, e.ms, +/ by (\d+)s/.exec(text)?.[1] * 1000);
+    const steps = a.potencyByStacks?.potencies ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost : null);
+    if (steps) say("potency by stacks", steps.join(), [...text.matchAll(/^\d (?:Coda|Repertoire Stacks?): (\d+)/gm)].map((m) => m[1]).join());
+    if (a.growsWithCost === true) say("highest potency", (a.potency.base * 100) / a.costs[0].amount, /Potency increases up to (\d+)/.exec(text)?.[1]);
+    if (a.hitsWith) say("hits with Barrage", a.hitsWith.hits, { two: 2, three: 3, four: 4 }[new RegExp(`${a.name} will strike the selected target (\\w+) times`).exec(plain(texts.get(String(job.actions.find((x) => x.id === a.hitsWith.status).gameId))))?.[1]]);
+    for (const e of a.effects) if (e.chance) {
+      const c = job.chances.find((x) => x.id === e.chance), what = e.type === "grantStatus" ? e.status.replaceAll("_", " ") : "a fourfold feather";
+      say(`chance of ${what}`, c.percent, [...text.matchAll(/(\d+)% chance of (?:granting|becoming) ([^\n/]+)/g)].find((m) => same(m[2]).startsWith(same(what)))?.[1]);
+    } else if (job.songs?.each[e.status]) {
+      const song = job.songs.each[e.status];
+      say("chance of Repertoire", job.chances.find((x) => x.id === job.songs.chance).percent, /(\d+)% chance to grant Repertoire/.exec(text)?.[1]);
+      if (song.max) say("Repertoire stacks", song.max, /stacked up to (\d+) times/.exec(text)?.[1]);
+      if (song.haste) say("speed from Repertoire", song.haste, /auto-attack delay by (\d+)%/.exec(text)?.[1]);
+      if (song.cuts) say("time off", song.cuts.ms, +/by ([\d.]+)s/.exec(text)?.[1] * 1000);
+      say("Soul Voice from Repertoire", job.songs.voice.amount, traits.map((t) => /Soul Voice Gauge by (\d+) each time Repertoire/.exec(t)?.[1]).find(Boolean));
+      const own = job.statuses.find((x) => x.id === e.status);
+      if (own.directRate) say("direct hit rate", Math.round(own.directRate * 100), /direct hit rate by (\d+)%/.exec(text)?.[1]);
+    }
+    for (const e of a.effects) { const own = e.type === "grantStatus" && job.statuses.find((x) => x.id === e.status); if (own?.multiplierByStacks) say("strength by Coda", own.multiplierByStacks.map((m) => Math.round((m - 1) * 100)).join(), [...text.matchAll(/^\d Coda: (\d+)%/gm)].map((m) => m[1]).join()); if (own?.directRate && !job.songs?.each[e.status]) say(`${e.status} direct hit rate`, Math.round(own.directRate * 100), /direct hit rate[^.%]*? by (\d+)%/.exec(text)?.[1]); }
     if (a.hits) say("hits", a.hits, { twofold: 2, threefold: 3, fourfold: 4 }[/Delivers a (\w+fold) attack/.exec(text)?.[1]] ?? 1);
     if (row("PrimaryCostType") === "10" && statuses && !a.ninjutsu) {
       const need = statuses.get(row("PrimaryCostValue"));
@@ -128,14 +194,30 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
         if (stacks && same(stacks[2]).startsWith(same(name))) say(`${name} stacks`, e.stacks ?? 1, stacks[1]);
       }
       if (e.type === "changeGauge") {
+        if (job.balance) continue; // Checked above.
+        if (["demi", "astral_soul", "umbral_hearts"].includes(e.gauge)) continue; // Checked above, or only counts which summon is next.
+        if (e.gauge === "aetherflow") { say("Aetherflow", e.amount, /Aetherflow (I+)/.exec(text)?.[1].length); continue; }
+        if (e.gauge === "mp" && /Fully restores MP/.test(text)) { say("MP", e.amount, 10_000); continue; }
+        if (e.gauge === "paint") { say("White Paint", e.amount, /Grants White Paint/.test(text) ? 1 : 0); continue; }
+        if (e.gauge === "depictions") { say("depictions", e.amount, /Adds Depiction of/.test(text) ? 1 : 0); continue; }
         const label = { focus: "Firstminds' Focus", offerings: "Serpent Offerings Gauge" }[e.gauge] ?? `${e.gauge} Gauge`;
         const said = new RegExp(`${label} by (\\d+)`, "i").exec(text)?.[1] ?? (e.gauge === "cartridges" ? /adding (\d+) Cartridges/.exec(text)?.[1] ?? (/Adds a Cartridge/.test(text) ? 1 : undefined) : e.gauge === "void_shroud" && /Grants Void Shroud/.test(text) ? 1 : undefined);
+        if (e.chance) continue;
+        // Dancer's Esprit is in two traits: 5, then 10 for the ones the second trait names.
+        const esprit = e.gauge === "esprit" && !said && [...traits].reverse().map((t) => new RegExp(`Increases Esprit Gauge by (\\d+) upon successfully landing (?:[^.]*(?:, |or ))?${a.name}[,.]`).exec(t)?.[1]).filter(Boolean).map(Number);
+        if (esprit?.length) { say("esprit gained", e.amount, Math.max(...esprit)); continue; }
         if (!said && e.amount === 1 && new RegExp(`Grants (?:a stack of )?${e.gauge}\\b`, "i").test(text)) continue;
         if (said) say(`${e.gauge} gained`, e.amount, said); else unknown.push(`${a.name}: how much ${e.gauge === "mp" ? "MP" : e.gauge.replaceAll("_", " ")} it gives (${e.amount.toLocaleString("en")} here)`);
       }
     }
     for (const m of text.matchAll(/Increases (\w+) Gauge by (\d+)\b(?! if)/g)) if (!a.effects.some((e) => e.type === "changeGauge" && e.gauge === m[1].toLowerCase())) out.push(`${a.name}: the game gives ${m[2]} ${m[1]}, we have none`);
-    if (a.ticks && a.potency) say("damage over time", a.ticks.potency, /Damage over time\s+Potency: ?(\d+)/.exec(text)?.[1]);
+    if (a.ticks && a.potency) say("damage over time", a.ticks.potency, /(?:Damage over time|damage over time|Poison)\s+Potency: ?(\d+)/.exec(text)?.[1] ?? /windstorm[^\n]*\n\s*Potency: ?(\d+)/.exec(text)?.[1]);
+  }
+  const raised = Math.max(0, ...traits.map((t) => +(/^Increases (?:base )?action damage(?: and [\w ]+?)? by (\d+)%/.exec(t)?.[1] ?? 0)));
+  if (Math.round(((job.stats.traitMultiplier ?? 1) - 1) * 100) !== raised) out.push(`Damage from traits is +${Math.round(((job.stats.traitMultiplier ?? 1) - 1) * 100)}%, the game says +${raised}%`);
+  if (job.aspects) {
+    const most = Math.max(...traits.map((t) => +(/Enochian's magic damage increase to (\d+)%/.exec(t)?.[1] ?? 0)));
+    for (const id of [job.aspects.fire, job.aspects.ice]) { const own = Math.round((job.statuses.find((x) => x.id === id).damageMultiplier - 1) * 100); if (own !== most) out.push(`${id}: +${own}% damage, the game says +${most}%`); }
   }
   for (const list of groups.values()) if (new Set(list.map((a) => a.recastGroup ?? a.id)).size > 1) out.push(`${list.map((a) => a.name).join(", ")}: the game gives them one shared cooldown`);
   return out;

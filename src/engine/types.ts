@@ -87,6 +87,8 @@ export const StepSchema = z.object({
   otherEnemy: z.boolean().optional(),
   /** Decides a chance on this skill: it happens or it doesn't. Missing = the average. */
   proc: z.boolean().optional(),
+  /** Decides a song's Repertoire chances one by one: 1 = yes, 0 = no, - = the average. */
+  rolls: z.string().regex(/^[01-]{0,20}$/).optional(),
 });
 export type Step = z.infer<typeof StepSchema>;
 
@@ -140,11 +142,17 @@ export type Effect = (
       prepull?: number;
       /** Goes into this gauge instead if the first is full, such as Celestial Revolution's Nadi. */
       orElse?: string;
+      /** Only while one of these is up, such as Esprit during Standard Finish. */
+      whileAny?: string[];
+      /** Doesn't always happen. Which of the job's chances it is. */
+      chance?: string;
     }
   | {
       type: "grantStatus"; status: string; durationMs?: number; extendToMaxMs?: number; stacks?: number; ifShieldBreaks?: boolean;
       /** Only makes a buff you already have longer. */
       onlyExtends?: boolean;
+      /** Helps from the press, but its time only starts when the skill lands, so it lasts that much longer. */
+      fromLanding?: boolean;
       /** Adds stacks to the ones you have. A full stack turns into another status. */
       addsStacks?: { max: number; becomes: string; durationMs: number };
       /** Adds one stack to the ones you have, up to this many, and starts the time again. */
@@ -153,14 +161,26 @@ export type Effect = (
       during?: string;
       /** Can't outlast this one, such as Starcross Ready and Life of the Dragon. */
       endsWith?: string;
+      /** Doesn't always happen, such as Silken Symmetry. */
+      chance?: string;
+      /** Certain instead, if this is what made the spell instant, such as Acceleration. */
+      sureWith?: string;
+      /** Certain instead, while the first of these gauges is lower than the second. */
+      sureIfLower?: [string, string];
+      /** As many stacks as different gauges were used up, such as Coda for Radiant Finale. */
+      perUsed?: boolean;
+      /** Only if at least this much of the cost was spent, such as Blast Arrow Ready. */
+      ifSpent?: number;
     }
+  /** Repertoire for the song you're singing, every time. */
+  | { type: "repertoire" }
   | { type: "consumeStatus"; status: string; stacks: number }
   /** Takes time off another cooldown. `during`: only while this is up. */
   | { type: "reduceCooldown"; action: string; ms: number; during?: string }
 ) & { at: "press" | "impact" };
 
 /** A stronger version of a skill while a buff is up. The first one that fits is used, and a stack of the buff is spent. */
-export interface Variant { status: string; potency: number; instant?: boolean; /** For damage over time. */ tick?: number }
+export interface Variant { status: string; potency: number; instant?: boolean; /** Its GCD is this long instead. */ recastMs?: number; /** For damage over time. */ tick?: number }
 
 export interface ActionDef {
   id: string;
@@ -174,6 +194,28 @@ export interface ActionDef {
   category?: "weaponskill" | "spell";
   learnedAt: number;
   castMs: number;
+  /** Physical damage from a job whose buffs only help magic, such as Fleche. */
+  physical?: boolean;
+  /** Needs no cast time outside combat, such as motifs. */
+  instantOutOfCombat?: boolean;
+  /** Only works with exactly this much of a gauge, which `after` leaves you with, such as Wing Motif after Pom Muse. */
+  onlyAt?: { gauge: string; amount: number | number[]; after: string | string[] };
+  /** Black Mage. A fire or ice spell, which Astral Fire and Umbral Ice make stronger or weaker, and cheaper or dearer. */
+  aspect?: "fire" | "ice";
+  /** Only works in Astral Fire, in Umbral Ice, or in either. */
+  needsAspect?: "fire" | "ice" | "any";
+  /** Puts you in Astral Fire or Umbral Ice with this many stacks. "other" swaps to the one you're not in, "more" adds one. */
+  shifts?: { to: "fire" | "ice" | "other"; stacks: number | "more" };
+  /** Black Mage's MP, before Astral Fire and Umbral Ice change it. "all": everything, at least 800. */
+  mpCost?: number | "all";
+  /** Uses all Umbral Hearts to only cost 66% of your MP, such as Flare. */
+  heartsSaveMp?: boolean;
+  /** Gives the MP an ice spell would, such as Umbral Soul. */
+  restoresMp?: boolean;
+  /** An instant spell that leaves Dualcast and the like alone, such as Grand Impact. */
+  keepsInstant?: boolean;
+  /** Turns into another skill once this gauge is high enough, such as Verthunder III with 3 Mana Stacks. */
+  becomes?: { action: string; gauge: string; amount: number };
   recastMs: number;
   recastScalesWithSpeed: boolean;
   /** GCDs with a cooldown of their own, such as Gnashing Fang. Gets shorter with speed if the recast does. */
@@ -194,8 +236,18 @@ export interface ActionDef {
   variants?: Variant[];
   /** Hits this many times, each with the full potency. */
   hits?: number;
+  /** Hits this many times instead when this status is what made it usable, such as Refulgent Arrow with Barrage. */
+  hitsWith?: { status: string; hits: number };
+  /** Potency depends on how much of the cost was spent: in proportion to it, or one from this list for 1, 2, 3. */
+  growsWithCost?: true | number[];
+  /** Potency depends on how many stacks the status it needs has, such as Radiant Encore. */
+  potencyByStacks?: { status: string; potencies: number[] };
+  /** Starts these skills' damage over time again, if it's still on. */
+  refreshes?: string[];
   /** Your shadow or pet does the damage, not you. */
   petHit?: boolean;
+  /** When a summon starts its attack, after the press. It uses the buffs from then. applicationDelayMs is still from the press to the damage. */
+  actsAfterMs?: number;
   /**
    * A ninjutsu, with its mudra included: half a second each before it goes off. `steps`: how many mudra. `last`: the one it ends on.
    * Uses a mudra charge, except with Kassatsu or during Ten Chi Jin.
@@ -207,6 +259,17 @@ export interface ActionDef {
   sureHit?: true | { during: string };
   /** Always a critical hit, but not a direct one. */
   sureCrit?: boolean;
+  /** Doesn't use up a buff that makes the next weaponskill a critical direct hit, such as Full Metal Field and Reassemble. */
+  skipsSure?: boolean;
+  /**
+   * Counts your weaponskills that land while `status` is on the boss, then does `potency` for each, up to `max`.
+   * It can't be a critical or direct hit, and uses the buffs from when it went on.
+   */
+  countsHits?: { status: string; potency: number; max: number; durationMs: number };
+  /** Sets off a countsHits skill early, such as Detonator. */
+  setsOff?: string;
+  /** Makes the pet use its last actions now, from `summon.finish` on, and leave. `delayMs`: until the first of them. */
+  finishesPet?: { action: string; delayMs: number };
   /**
    * Uses up everything in these gauges, such as Sen. `count`: exactly this many of them must be full. Missing = at least one.
    * `gives`: what each full one turns into.
@@ -239,7 +302,7 @@ export interface ActionDef {
   positional?: "flank" | "rear";
   comboTrack?: string;
   preservesCombo: boolean;
-  costs: { type: "gauge"; gauge: string; amount: number; freeWith?: string }[];
+  costs: { type: "gauge"; gauge: string; amount: number; freeWith?: string; /** Uses up everything you have. The amount is the least it needs. */ all?: boolean }[];
   requires: { type: "status"; status: string }[];
   /** Needs one of these, and uses a stack of it. */
   requiresAny?: string[];
@@ -251,7 +314,7 @@ export interface ActionDef {
   effects: Effect[];
   replaces?: string;
   summon?: Summon;
-  ticks?: { potency: number; immediate: boolean; count: number; intervalMs: number };
+  ticks?: { potency: number; immediate: boolean; count: number; intervalMs: number; /** Your next action ends it, such as Flamethrower. */ channel?: boolean; /** Skills with the same family replace each other's, such as Thunder spells. */ family?: string };
   panel: "main" | "ogcd" | "situational";
   panelOrder: number;
   unverified: string[];
@@ -265,6 +328,8 @@ export interface PetStats {
   attackPowerModifier: number;
   /** Its own, instead of your race's. */
   raceBonus: number | "yours";
+  /** It only gets this much of the main stat. */
+  mainStatScale?: number;
 }
 
 /**
@@ -277,13 +342,27 @@ export interface Summon {
   intervalMs: number;
   color: string;
   ignoresStatuses: string[];
+  /** Fixed times after the press for each action, instead of one after another. An action with nothing to hit is lost. */
+  atMs?: number[];
+  /** Potencies are for the least of this gauge the skill needs, and grow with what was spent. */
+  grows?: string;
+  /** The first of the actions it ends with, which can be set off early. */
+  finish?: number;
   /** The pet's own versions, so game IDs differ from the player's. A potency of 0 does no damage. */
-  actions: { name: string; gameId: number; iconId: number; potency: number; aoe?: boolean; falloff?: number }[];
+  actions: { name: string; gameId: number; iconId: number; potency: number; aoe?: boolean; falloff?: number; /** From the attack to its damage. */ delayMs?: number }[];
 }
 
 export interface StatusDef {
   id: string;
   damageMultiplier?: number;
+  /** The same, but it depends on the stacks it was given, such as Radiant Finale. */
+  multiplierByStacks?: number[];
+  /** Nothing but these skills and items works while it's up, such as dancing. */
+  onlyAllows?: string[];
+  /** Only helps magic damage, such as Embolden. */
+  magicOnly?: boolean;
+  /** The next spell with a cast time needs none, which uses this up: any spell, or one of these. If several are up, the first in the job's list goes. */
+  makesInstant?: true | string[];
   /** Raises your main stat by a share of itself, up to a limit. Potions. */
   mainStat?: { name: string; percent: number; max: number };
   /** On the boss, not you. Keeps counting down while the boss is away, and is removed when the phase changes. */
@@ -294,10 +373,12 @@ export interface StatusDef {
   gameName?: string;
   /** Makes casts, recasts and auto-attacks this many percent shorter. */
   haste?: number;
+  /** Makes only these skills faster, one stack each. The last stack turns into another status, such as Hyperphantasia and Rainbow Bright. */
+  speeds?: { actions: string[]; percent: number; then: { status: string; durationMs: number } };
   /** The same, for auto-attacks only. */
   autoHaste?: number;
   /** What the rest of a full party gives you while it's up, on average. Only counted with the party stat bonus on. */
-  partyGauge?: { gauge: string; chance: string; triesPerSecond: number };
+  partyGauge?: { gauge: string; chance: string; triesPerSecond: number; /** Each time. Missing = 1. */ amount?: number };
   /** Combo skills work without the ones before them. Each combo weaponskill spends a stack. */
   freeCombos?: boolean;
   /** From the game's Status table. For buffs with stacks, the full-stack one: the table's number + stacks - 1. */
@@ -306,6 +387,12 @@ export interface StatusDef {
   readyFor?: string[];
   /** No bar, because it's nearly always up, such as Enhanced Gibbet. */
   quiet?: boolean;
+  /** Using one of these ends it, such as Ifrit's Favor and the next summon. */
+  endsOn?: string[];
+  /** Only now and then, so it doesn't count for the GCD shown with your gear, such as Ley Lines. */
+  brief?: boolean;
+  /** Getting it while you still have it wastes one, such as Titan's Favor. */
+  wasted?: boolean;
   /** Up from the start of the fight, such as Soulsow. */
   startsUp?: boolean;
   /** Any GCD that doesn't need this one takes it away, such as Soul Reaver. */
@@ -325,6 +412,12 @@ export interface StatusDef {
   endsOnWeaponskill?: boolean | "melee";
   /** Added to critical hit rate, such as 0.1 for Battle Litany. Only its effect on you is counted. */
   critRate?: number;
+  /** The same for direct hit rate, such as 0.2 for Battle Voice. */
+  directRate?: number;
+  /** The next weaponskill is a guaranteed critical direct hit, which uses this up, such as Reassemble. */
+  nextWeaponskillSure?: boolean;
+  /** Single-target weaponskills get this much more potency while it's up, such as Overheated. */
+  addsPotency?: number;
   /** The next weaponskill is a guaranteed critical hit, which uses this up. Doesn't affect damage over time. */
   nextWeaponskillCrits?: boolean;
   /** Raises a gauge's limit while it's up. Anything above the normal limit is lost when it ends. */
@@ -343,10 +436,13 @@ export interface GaugeDef {
   color?: string;
   /** false = left out of the graph. */
   graph?: boolean;
+  /** Only counts something in the background, such as which demi-summon is next, so it isn't shown with the others. */
+  hidden?: boolean;
   /** For tight spaces. */
   short?: string;
   start: number;
-  passiveRegen?: { amount: number; everyMs: number } | null;
+  /** `starts`: only from when you first enter Astral Fire or Umbral Ice, such as Polyglot. `notDuring`: stops while this is up. */
+  passiveRegen?: { amount: number; everyMs: number; starts?: boolean; notDuring?: string } | null;
 }
 
 export interface JobData {
@@ -365,6 +461,17 @@ export interface JobData {
   comboTimeoutMs: number;
   /** Ninja. `free`: the next ninjutsu costs no charge. `chain`: three ninjutsu in a row, with one, two, then three mudra, and nothing else in between. */
   ninjutsu?: { free: string; chain: string };
+  /** Red Mage. Any spell you actually cast gives this. A GCD that no buff makes instant takes it away, and so does a potion, unless it has keepsInstant. If another buff makes a spell instant first, such as Acceleration, this stays. */
+  dualcast?: { status: string; durationMs: number };
+  /** Red Mage. With one of these more than `over` behind the other, it only fills half as fast, rounded down. */
+  balance?: { gauges: [string, string]; over: number };
+  /**
+   * Black Mage's Astral Fire and Umbral Ice. `own`: what fire spells do in Astral Fire, by stacks. `other`: spells in the opposite one.
+   * `restores`: MP from an ice spell in Umbral Ice, by the stacks you had when you cast it.
+   */
+  aspects?: { fire: string; ice: string; mp: string; hearts: string; soul: string; thunder: string; paradox: string; own: number[]; other: number[]; restores: number[] };
+  /** Any spell that doesn't use this gauge empties it, such as Mana Stacks. Counts as breaking a combo. */
+  emptiedBySpells?: string;
   /** Always on, from traits: GCDs, casts and auto-attacks are this many percent shorter. */
   haste?: number;
   /** A critical hit from a weaponskill gives one of this. Counted as an average, so it isn't a whole number. */
@@ -372,10 +479,20 @@ export interface JobData {
   /** What happens by chance, for the Luck menu. `percent`: how often, from the game's text. Missing = your critical hit rate. `on`: how a skill's own choice reads. */
   chances?: { id: string; name: string; percent?: number; on?: string }[];
   /** Monk. `any` counts as every form, `balance` too, and opens `chakra`, which close when `timer` ends. */
+  /**
+   * Bard. Every `everyMs` a song has a chance of Repertoire, which also fills `voice`. `each`: what it does in that song: stacks up to `max`,
+   * `haste` percent for each stack, or time off a cooldown. Singing after the one with haste gives `muse`, by its stacks, even up to `keepsMs` after it ends.
+   */
+  songs?: {
+    gauge: string; chance: string; everyMs: number; count: number; durationMs: number; voice: { gauge: string; amount: number };
+    each: Record<string, { max?: number; haste?: number; cuts?: { action: string; ms: number } }>;
+    muse: { status: string; haste: number[]; durationMs: number; keepsMs: number };
+  };
   forms?: { all: string[]; any: string; balance: string; durationMs: number; chakra: string[]; timer: string; timerMs: number; nadi: string[] };
   defaults: { animationLockMs: number; applicationDelayMs: number };
+  /** 0 = left out, because it's next to nothing. */
   autoAttack: { potency: number };
-  stats: { mainStatModifier: number; attackPowerModifier: number; pet?: PetStats };
+  stats: { mainStatModifier: number; attackPowerModifier: number; /** Casters and healers, whose damage is rounded in another order. */ magic?: boolean; pet?: PetStats; /** From a trait: everything except auto-attacks does this many times the damage. */ traitMultiplier?: number };
   gauges: GaugeDef[];
   statuses: StatusDef[];
   actions: ActionDef[];

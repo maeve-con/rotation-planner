@@ -22,7 +22,7 @@ export interface Bar {
 
 /** Packs bars into as few lanes as possible. Damage buffs keep a lane of their own at the top. */
 export function packBars(job: JobData, sim: SimResult): { bars: Bar[]; lanes: number } {
-  const own = job.statuses.filter((s) => (s.damageMultiplier || s.mainStat) && sim.buffs.some((b) => b.id === s.id)).map((s) => s.id);
+  const own = job.statuses.filter((s) => (s.damageMultiplier || s.multiplierByStacks || s.mainStat) && sim.buffs.some((b) => b.id === s.id)).map((s) => s.id);
   const buffs = sim.buffs.flatMap((b): Omit<Bar, "lane">[] => {
     const def = job.statuses.find((s) => s.id === b.id);
     if (!def) return [];
@@ -33,11 +33,14 @@ export function packBars(job: JobData, sim: SimResult): { bars: Bar[]; lanes: nu
     const a = job.actions.find((x) => x.id === sim.steps.find((s) => s.stepId === pet.stepId)?.actionId);
     return a?.summon ? [{ id: a.id, name: a.name, color: a.summon.color, iconId: a.iconId ?? undefined, startMs: pet.startMs, endMs: pet.endMs, away: pet.away, pet }] : [];
   });
+  // You're only ever in one of these, so they share a lane.
+  const pair = job.aspects && [job.aspects.fire, job.aspects.ice].filter((id) => own.includes(id));
+  if (pair?.length === 2) own.splice(own.indexOf(pair[1]!), 1);
   const free: number[] = []; // when each shared lane is next empty
   const bars = [...buffs, ...pets].sort((a, b) => a.startMs - b.startMs).flatMap((b): Bar[] => {
     const startMs = Math.max(b.startMs, sim.windowStartMs), endMs = Math.min(b.endMs, sim.windowEndMs);
     if (endMs <= startMs) return [];
-    let lane = own.indexOf(b.id);
+    let lane = own.indexOf(pair?.includes(b.id) ? pair[0]! : b.id);
     if (lane < 0) {
       let i = free.findIndex((t) => t <= startMs);
       if (i < 0) i = free.length;

@@ -10,10 +10,10 @@ export function withPotion(job: JobData): JobData {
   const p = data.potions[stat];
   const potion: ActionDef = {
     id: "potion", gameId: null, iconId: p.iconId, name: p.name, short: "Pot", tone: "utility", kind: "item", learnedAt: 1,
-    castMs: 0, recastMs: p.recastMs, recastScalesWithSpeed: false, charges: 1, animationLockMs: 650, applicationDelayMs: 625,
+    castMs: 0, recastMs: p.recastMs, recastScalesWithSpeed: false, charges: 1, animationLockMs: 600, applicationDelayMs: 625,
     needsTarget: false, shape: "self", rangeYalms: 0, radiusYalms: 0, potency: null, preservesCombo: true, costs: [], requires: [],
-    effects: [{ type: "grantStatus", at: "press", status: "medicated", durationMs: p.durationMs }],
-    panel: "ogcd", panelOrder: 999, unverified: ["animationLockMs", "applicationDelayMs"],
+    effects: [{ type: "grantStatus", at: "press", status: "medicated", durationMs: p.durationMs, fromLanding: true }],
+    panel: "ogcd", panelOrder: 999, unverified: [],
   };
   const medicated: StatusDef = { id: "medicated", mainStat: { name: stat, percent: p.percent, max: p.max }, color: "#d7d0c0", iconId: data.buffIconId };
   return { ...job, statuses: [...job.statuses, medicated], actions: [...job.actions, potion] };

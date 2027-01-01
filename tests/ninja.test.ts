@@ -111,12 +111,12 @@ describe("weaponskills", () => {
   });
 });
 describe("abilities", () => {
-  it("Kunai's Bane and Dokumori start when they land and don't help their own hit", () => {
+  it("Kunai's Bane and Dokumori help from the press, last their full time from when they land, and don't help their own hit", () => {
     const r = run(["dokumori", "kunais_bane", "spinning_edge"], up("shadow_walker"));
-    expect([potency(r, 0), potency(r, 1)]).toEqual([400, 700]);
+    expect([potency(r, 0), potency(r, 1)]).toEqual([400, 735]);
     const b = (id: string) => r.buffs.find((x) => x.id === id)!;
-    expect([b("dokumori").startMs, b("kunais_bane").startMs]).toEqual([1070, 700 + 1290]);
-    expect([b("dokumori").endMs - b("dokumori").startMs, b("kunais_bane").endMs - b("kunais_bane").startMs]).toEqual([20_000, 15_000]);
+    expect([b("dokumori").startMs, b("kunais_bane").startMs]).toEqual([0, 700]);
+    expect([b("dokumori").endMs - b("dokumori").startMs, b("kunais_bane").endMs - b("kunais_bane").startMs]).toEqual([21_070, 16_290]);
   });
   it("Shadow Walker is used by Kunai's Bane or Meisui, not both", () => {
     expect(problems(run(["suiton", "kunais_bane", "meisui"], {}))[0]).toMatch(/Meisui needs Shadow Walker/);

@@ -11,9 +11,10 @@ export const percent = (share: number) => (share < 0.01 ? "Under 1%" : share > 0
 export function Luck({ job, rates, sim, row, crit, onRate, onRoll }: { job: JobData; rates: Record<string, number>; sim: SimResult; row: Row; crit: number; onRate: (id: string, percent: number | undefined) => void; onRoll: (roll: (() => number) | null) => void }) {
   const kinds = job.chances ?? [];
   if (!kinds.length) return null;
-  const changed = kinds.some((k) => rates[k.id] !== undefined), decided = row.steps.some((s) => s.proc !== undefined), rollable = sim.steps.some((s) => s.chance);
+  const changed = kinds.some((k) => rates[k.id] !== undefined), decided = row.steps.some((s) => s.proc !== undefined || s.rolls), rollable = sim.steps.some((s) => s.chance || s.rolls), saved = kinds.some((k) => k.on?.startsWith("Grants"));
   return (
     <TopPanel name="Luck" value={changed || decided ? "Changed" : "Average"} on={changed || decided} title="How lucky to plan for with procs">
+      {saved && <p className="note">On average, chances are saved up. At 50%, every second try works, and at 35% about every third.</p>}
       {kinds.map((k) => {
         const usual = k.percent ?? critRate(crit) * 100, odds = procOdds(sim.chances.filter((c) => c.id === k.id));
         return (
@@ -25,7 +26,7 @@ export function Luck({ job, rates, sim, row, crit, onRate, onRoll }: { job: JobD
       <h3>One real pull</h3>
       <p className="note">Rolls every proc in {row.label} once and keeps the result. Procs from your party stay average.</p>
       <div className="presets"><button disabled={!rollable} onClick={() => onRoll(Math.random)}>{decided ? "Roll again" : "Roll procs"}</button><button disabled={!decided} onClick={() => onRoll(null)}>Back to average</button></div>
-      <p className="note">To decide one yourself, click its skill on the timeline.</p>
+      <p className="note">To decide one yourself, click its skill on the timeline{job.songs ? ", or the song for Repertoire" : ""}.</p>
     </TopPanel>
   );
 }

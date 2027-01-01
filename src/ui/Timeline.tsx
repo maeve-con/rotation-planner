@@ -325,7 +325,7 @@ export function Timeline(p: Props) {
                 const pet = sim.pets.find((y) => y.stepId === s.stepId)?.actions.filter((y) => y.potency);
                 const ghosted = mine.some((h) => h.ghosted && h.kind === "direct") || (mine.length > 0 && mine.every((h) => h.ghosted)) || !!pet?.every((y) => y.lost);
                 const gcd = a?.kind === "gcd";
-                const w = gcd && !s.problem ? (s.recastMs / 1000) * zoom - 1 : gcd ? 32 : weaveSize;
+                const w = gcd && !s.problem ? (Math.max(s.recastMs, s.castMs) / 1000) * zoom - 1 : gcd ? 32 : weaveSize;
                 const isLow = low.has(s.stepId), drop = isLow ? WEAVE_STEP : 0;
                 const icon = a && iconFor(a);
                 const cls = ["block", icon && "has-icon", gcd ? "gcd" : "ogcd", !gcd && w < 26 && "small", `t-${a?.tone ?? "utility"}`, p.sel.ids.has(s.stepId) && active && "sel", s.problem && "broken", ghosted && "ghosted", s.warnings.length > 0 && "warned", r.steps[n]?.atMs !== undefined && "free"];
@@ -356,6 +356,7 @@ export function Timeline(p: Props) {
                   >
                     {icon && w >= 9 && <img src={icon} alt="" draggable={false} />}
                     {icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}
+                    {s.castMs > 0 && !s.problem && <i className="cast" style={{ width: (s.castMs / 1000) * zoom }} />}
                     {r.steps[n]?.atMs !== undefined && <i className="unlocked"><LockIcon open /></i>}
                     {s.clipMs > 0 && <i className="clip" style={{ width: (s.clipMs / 1000) * zoom }} />}
                   </button>
