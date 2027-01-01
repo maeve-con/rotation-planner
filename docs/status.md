@@ -27,12 +27,17 @@ Last updated: 1 January 2027. Version 0.1.0, first prototype.
 - Save, autosave, export and import
 - Import from FF Logs inside the app, with the key saved once. Works with a real UMAD log. Or only save timing reports: hit delays, casts, hits and buffs, for checking a job, straight into `data/logs/` when the app runs from the project. A link to a whole report lists its fights, to search and save many at once
 
+- Load a real pull as a row: import a log, then **Add this pull as a row**. Every skill sits where it really happened, with a note if PPDP wouldn't have allowed it, and what was used before the pull is worked out. Duplicate the row to get a copy you can edit
+- `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 90 of 32,203 skills on 1 January 2027
+
 ## To check in game or in a log
 
 See [to-verify.md](to-verify.md).
 
 ## Known limits
 
+- A real pull only fits the fight from its own log. Copies of one can have a few red skills, mostly where luck differed
+- A real pull uses the plan's gear, so its DPS is what those skills should do on average, not what the log shows
 - No buffs from other players
 - Positionals always count as hit
 - AoE hits one enemy unless you raise "Enemies hit" on that action
@@ -134,3 +139,10 @@ See [to-verify.md](to-verify.md).
 | 1 Jan 2027 | Damage over time starts when the skill lands, with the buffs from the press. Measured in two UMAD logs |
 | 1 Jan 2027 | Default ping is 25ms, not 100ms, from how fast people weave in logs |
 | 1 Jan 2027 | No healers. Their damage is two GCDs and little else, so there's nothing to plan. Every other job except Blue Mage is in |
+| 1 Jan 2027 | Gauges, MP and stacks come when a skill goes off. A ghosted skill still gives them and continues the combo. Combat starts when the first hit lands |
+| 1 Jan 2027 | Every buff's time starts when its skill lands, except a few measured ones |
+| 1 Jan 2027 | Salted Earth and other areas on the ground carry on through a phase change |
+| 1 Jan 2027 | Real pulls can't be edited, only copied, so what really happened stays as it was |
+| 1 Jan 2027 | Levels below 100 wait until the level 100 rules are solid |
+| 1 Jan 2027 | Black Mage starts with the 2.50 critical hit set, the strongest one in simulations. The 2.14 and 2.32 sets are still there |
+| 1 Jan 2027 | UMAD's kill times stay slower than the logs, because those were from some of the fastest groups |

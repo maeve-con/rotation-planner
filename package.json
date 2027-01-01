@@ -16,6 +16,7 @@
     "build-potions": "node tools/build-potions.mjs",
     "build-bis": "node tools/build-bis.mjs",
     "check-jobs": "node tools/check-jobs.mjs",
+    "check-logs": "node tools/check-logs.mjs",
     "check-xivapi": "node tools/check-xivapi.mjs",
     "sync": "node tools/sync.mjs"
   },

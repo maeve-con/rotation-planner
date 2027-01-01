@@ -37,6 +37,7 @@ PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still 
 - Don't save calculated totals or start times in plans.
 - The app must not go online while in use, except for FF Logs and pasted gear links. New data goes into the build through `tools/sources.mjs`.
 - Run `npm run check-jobs` after changing anything in `data/jobs`. `npm run check-xivapi` checks the game data itself against XIVAPI. It needs v2.xivapi.com, which Claude's cloud workspace can't reach.
+- If there are logs in `data/logs/`, run `npm run check-logs` after changing a rule. A new refusal means the rule is wrong.
 - Never edit `data/gear/library-*.json` by hand. Run `npm run build-gear`. The same goes for `data/gear/bis-*.json` and `npm run build-bis`.
 - Credit every new source or tool in `data/credits.json` and `CREDITS.md`. Add the licence text to `src/assets/licenses.txt` if its work ships inside the app.
 - The user asks for "polished". Check UI changes by looking at them.

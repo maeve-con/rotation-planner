@@ -37,6 +37,7 @@ These are for whoever works on the app. They use saved copies, so they work offl
 | `npm run sync` | Looks for newer cactbot timelines and game data, and says what changed. Saves nothing |
 | `npm run sync -- --apply` | Saves them, rebuilds the gear library and compares every skill with the game's data |
 | `npm run check-jobs` | Compares the skills with the saved game data, and lists what the game doesn't say |
+| `npm run check-logs` | Plays every pull in `data/logs/` through PPDP's rules, and lists the skills it would refuse. Add a job for details: `npm run check-logs -- RPR` |
 | `npm run check-xivapi` | Compares the saved game data with XIVAPI, as a second source |
 
 After an update, look at the changes with `git diff`, run `npm test`, then build the app again.
