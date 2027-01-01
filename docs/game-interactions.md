@@ -31,7 +31,10 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 
 ## Gauges and buffs
 
-- **Gauges fill when the skill goes off,** not when it lands: at the press, or for a cast when it locks in, half a second before the bar ends. The same goes for MP, stacks and procs. *User*
+- **Gauges fill when the skill goes off,** not when it lands: at the press, or for a cast when it locks in, half a second before the bar ends. The same goes for stacks and procs. *User*
+- **MP is the exception:** it comes when the hit lands, and a skill whose hit finds nothing still gives it. It also keeps coming back in downtime and cutscenes, 200 every 3s. *Real MP in UMAD logs*
+- **A skill whose hit finds nothing still gives its buffs.** Hitting an immune boss doesn't, but still continues the combo. *UMAD logs, the immune part only once*
+- **The Blackest Night gives Dark Arts when the shield breaks.** Until then, an Edge costs MP. So you can press it with Dark Arts up, as long as you use that before the new shield breaks. *UMAD logs*
 - **Buffs last a little longer than they say.** They help from the press, but their time starts when the skill lands. Supplication Ready lasts 31.3s, because Atonement takes 1.3s to land. A few start at the press: Life of the Dragon, Overheated, Devilment and Searing Light. *UMAD logs*
 
 ## Critical hits

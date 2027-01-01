@@ -91,16 +91,17 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
    - **Snapshot:** press for instants, half a second before the end for casts. Buffs lock in, and gauges fill.
    - **Impact:** snapshot + application delay. Buffs' time starts here. If nothing can be targeted, the hit is ghosted.
 
-   Gauges, MP and stacks come at the snapshot, and a ghosted skill still gives them.
+   Gauges and stacks come at the snapshot, and MP at the impact. A ghosted skill still gives them.
 
 ## Data
 
-Four kinds, kept apart. All JSON, never containing code.
+Kept apart by kind. All JSON, never containing code.
 
 | Kind | Where | Notes |
 |---|---|---|
 | Job | `data/jobs/<job>.<mode>.json` | One per job, patch and mode, because 8.0 splits jobs into Reborn and Evolved |
 | Fight | `data/fights/`, or imported | Presets and logs use the same shape. Downtime isn't stored: it is any time with nothing targetable |
+| Pulls | With an imported fight, same ID | Each job's casts, hits and buffs from the log, for **Load as…**. Read only when needed. No player names |
 | Gear set | `data/gear/`, or saved by the user | Totals, plus the items they come from unless typed in by hand. `main` is the job's main stat, before the party bonus |
 | Gear library | `data/gear/library-*.json` | Items, materia and food from the game's data. Made by `npm run build-gear` |
 | Plan | Saved by the user | Order of actions, gear, focus. Totals are recalculated on load |
@@ -125,5 +126,5 @@ Job data terms worth knowing:
 
 - UMAD is level 100, item level 795, so normal gear stats apply.
 - Living Shadow's hits check buffs as they happen, ignore Darkside, use different scaling, and can ghost one by one.
-- The Blackest Night gives a free Edge only if the shield breaks. That is a tick box on each use, on by default. The mit planner could answer it one day.
+- The Blackest Night gives a free Edge only if the shield breaks. That is a tick box on each use, on by default, with how long it takes (4s unless changed). The mit planner could answer it one day.
 - Phase lengths depend on the group's damage.

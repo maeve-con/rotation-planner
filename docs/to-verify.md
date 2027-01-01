@@ -20,12 +20,14 @@ The logs settled the timings, the damage formulas and most rules about what can 
 
 ## Rules played against logs
 
-`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 1 January 2027: 77 pulls, all 17 jobs, 32,203 skills, and 90 refused. Wrong rules it found are fixed. What's left:
+`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 1 January 2027: 108 pulls, all 17 jobs, 50,847 skills, and 98 refused. Wrong rules it found are fixed. What's left:
 
-- **Luck from the party:** chakra and Esprit are averages in PPDP, so they're sometimes a bit short (55 of the 90).
-- **Before the pull:** logs start at the pull. PPDP works out most of what came before, but not Red Mage's Acceleration trick (9).
+- **Luck from the party:** chakra and Esprit are averages in PPDP, so they're sometimes a bit short (about 50 of the 98).
+- **Before the pull:** logs start at the pull. PPDP works out most of what came before, but not Red Mage's Acceleration trick (9), or how long a Ninja held the mudras for the first Suiton (4).
+- **Gear:** the check uses PPDP's default sets. A faster GCD brings Double Down back sooner (2).
 - **Deaths and raises:** Red Mage's raise (Verraise) isn't in PPDP, so the cast after it looks wrong. Lucid Dreaming and its MP aren't either.
-- [ ] **Dark Knight's MP** was 400 to 3,000 short, 6 times in 5 pulls. *Log.* I don't know why yet. MP from before the pull would explain some.
+- [x] **Dark Knight's MP.** Real MP in two UMAD logs, 1 January 2027: PPDP now refuses nothing in either, and its MP matches at nearly all 1,331 casts, apart from when the 3s tick falls (200). Three more pulls the same day: nothing refused either, and the same match. Two things were wrong: when MP arrives, and when Dark Arts does. So The Balance's MP amounts are right too.
+- [ ] **Two older logs are still short of MP,** once in one and 6 times in the other. *Log.* They don't have the real MP. Five other pulls do, and have no such problem, so I'm leaving these.
 
 This can only show that PPDP is too strict. If it allows something the game doesn't, a log won't show it, so the **HIGH** rules about that still need the game.
 
@@ -77,9 +79,9 @@ For when their jobs are added.
 - [x] **Jugular Rip is 220 potency.** Xivgear's code says 240. The game's data and the official job guide both say 220, so 220 is used.
 - [~] **Animation locks.** All use 600ms, except Primal Rend (1150ms), High Jump, Dragonfire Dive and Elusive Jump (800ms) and Stardiver (1500ms). UMAD logs, 1 January 2027: only these clearly stood out. Crimson Cyclone may be about 800ms, seen once. *Game.*
 - [x] **Hit delays** for Warrior, Paladin and Gunbreaker, except some AoE. UMAD logs, 1 January 2027.
-- [ ] **HIGH:** **Gnashing Fang and Double Down's cooldowns get shorter with skill speed.** *Game.* Xivgear only says so for Double Down.
+- [x] **Double Down's cooldown gets shorter with skill speed.** UMAD logs, 1 January 2027: 59.74s at a 2.49s GCD, while No Mercy and Bow Shock stayed at 60s. In game, same day: 59.16s on the tooltip at a 2.46s GCD, which is exactly what PPDP's formula gives.
+- [x] **Gnashing Fang's cooldown doesn't:** a charge always takes 30s. In game, 1 January 2027, at a 2.46s GCD. In PPDP, all weaponskills with charges now work this way (Drill, Bioblaster, Soul Slice, Soul Scythe and Vicewinder too).
 - [ ] **HIGH:** **Cartridges when Bloodfest ends.** *Game.* PPDP drops to 3 if you have more. Xivgear uses up the bonus ones first, which could leave fewer.
-- [x] **Paladin's MP gains.** Riot Blade 1,000, Atonement, Supplication and Sepulchre 400 each, Expiacion and Prominence 500. From The Balance's [current skill page](https://www.thebalanceffxiv.com/jobs/tanks/paladin/skills-overview/), 30 December 2026. The official job guide and XIVAPI only say "Restores MP".
 - [x] **Dark Knight's MP gains.** Syphon Strike, Stalwart Soul, Carve and Spit, Abyssal Drain and each Blood Weapon hit 600, Scarlet Delirium, Comeuppance and Torcleaver 200, Impalement 500. From The Balance's [skill page](https://thebalanceffxiv.com/jobs/tanks/dark-knight/skills-overview) for patch 7.5.
 - [ ] **HIGH:** **Paladin's spells ignore skill speed.** *Game.*
 - [~] **HIGH:** **Wrathful lasts 30s.** *Game.* From Xivgear. Burgeoning Fury's 30s is in the game's own text.
@@ -203,7 +205,7 @@ For when their jobs are added.
 - [ ] **HIGH:** **Firestarter goes before both** for Fire III. *Game.*
 - [x] **Blizzard III from Astral Fire gives no MP.** I confirmed this, 31 December 2026.
 - [x] **An ice spell gives MP for the stacks from before it,** so Blizzard III in Umbral Ice I gives 2,500. I confirmed this, 31 December 2026.
-- [ ] **MP from ice spells arrives when the cast locks in.** *Game.* The same question as [Dark Knight's](#ghosting), but guides say to wait for the hit. Astral Soul and Umbral Hearts come at the same moment.
+- [~] **MP from ice spells arrives when the hit lands.** *Log.* Measured for Dark Knight, and guides say the same for Black Mage. Astral Soul and Umbral Hearts come when the cast locks in, like every gauge.
 - [x] **Firestarter and Thunderhead never run out.** I confirmed this, 31 December 2026. The Balance still says 30s for Thunderhead.
 - [x] **Paradox stays ready when I swap again without using it.** I confirmed this, 31 December 2026.
 - [x] **Polyglot's 30s keep running when I have 3,** so that one is lost. I confirmed this, 31 December 2026.
@@ -233,8 +235,9 @@ For when their jobs are added.
 - [x] **Kunai's Bane and Dokumori help from the press, and last until their full time after they land:** 16.3s and 21.1s. They don't help their own hit. Two UMAD logs, 1 January 2027. PPDP had them starting when they land.
 - [x] **Dokumori gives its Ninki straight away,** like every gauge. From my own experience, 1 January 2027.
 - [x] **Kunai's Bane and Meisui both use up Shadow Walker.** UMAD logs, 1 January 2027, 24 uses.
-- [ ] **HIGH:** **Phantom Kamaitachi and ninjutsu don't use a Bunshin stack.** *Game.* Neither do they end Raiju Ready.
-- [~] **HIGH:** **Raiju Ready is lost on any other melee weaponskill,** but not on Throwing Dagger or Phantom Kamaitachi. *Game.*
+- [x] **Phantom Kamaitachi and ninjutsu don't use a Bunshin stack.** UMAD logs, 1 January 2027: 144 uses, never once. Neither do they end Raiju Ready.
+- [x] **Phantom Kamaitachi Ready lasts 45.74s,** because Bunshin takes 0.74s to land. UMAD logs, 1 January 2027: it ran out at that time 3 times.
+- [~] **HIGH:** **Raiju Ready is lost on any other melee weaponskill,** but not on Throwing Dagger or Phantom Kamaitachi. *Game.* UMAD logs, 1 January 2027: it stayed through 5 Phantom Kamaitachi and 1 Throwing Dagger, and Armor Crush ended it once.
 - [x] **My shadow uses its own stats,** for Bunshin's hits and Phantom Kamaitachi: job modifier 100 instead of 110, no party bonus, and my own clan bonus. UMAD logs, 1 January 2027: 75.4 damage per potency, PPDP gives 74.8.
 - [ ] **HIGH:** **Ten Chi Jin stops auto-attacks,** and only ninjutsu work until it's done. *Log.* In game, moving or pressing anything else ends it, so PPDP doesn't allow anything in between.
 - [x] **Ten Chi Jin's ninjutsu are 1s apart.** Two UMAD logs, 1 January 2027.
@@ -332,6 +335,7 @@ These are the totals for the main FRU preset of each job, with food and without 
 - [ ] **Time lost after a cast: 0.1s, plus my ping.** *Log.* Both simulators use 0.1s without ping.
 - [ ] **HIGH:** **Combo timeout of 30s.** *Game.*
 - [ ] **HIGH:** **Same oGCD twice in a row** when its recast is 1.50s or less and the GCD is 2.40s or slower. *Game.* A rule I set, not a game value.
+- [ ] **MP before the pull comes back at 200 every 3s too.** *Game.* Out of combat it's probably faster, so a Blackest Night before the pull may cost less than PPDP shows.
 - [ ] **MP comes every 3s from the start.** In game it depends on the server tick, so it can be up to 3s out. *Can't be planned exactly.*
 - [ ] **Salted Earth's first timed tick at 1.5s.** Random in game, so this is the middle. *Can't be planned exactly.*
 - [~] **Black Mage gets the normal 200 MP every 3s outside Astral Fire,** and none in it. *Log.* None in Astral Fire is the game's own text. The rest is assumed, and hardly matters: ice spells fill it up anyway.
@@ -345,14 +349,18 @@ These are the totals for the main FRU preset of each job, with food and without 
 
 - [x] **A ghosted GCD still continues the combo.** From my own experience, 1 January 2027.
 - [x] **A ghosted GCD still gives its gauge and Blood Weapon's Blood,** and uses the stack. It only has to go off. From my own experience, 1 January 2027.
-- [ ] **MP arrives at the press too,** and a ghosted hit still gives it, like every other gauge. *Game.* It hardly changes a plan. Two Edges in logs (UMAD, 1 January 2027) came 0.05s before the hit that paid for them landed, which hints at the press, but that's within a log's timing error. Test: spend MP until I have less than 3,000, use Syphon Strike in combo, and watch if MP moves with the press or the hit.
+- [x] **MP arrives when the hit lands,** unlike every other gauge. Real MP in two UMAD logs, 1 January 2027: in 34 of 39 cases where something was pressed before the hit landed, the MP wasn't there yet.
+- [x] **A ghosted hit still gives its buffs,** like Draconian Fire, Atonement Ready and Surging Tempest. UMAD logs, 1 January 2027: in nearly all of about 180 uses, on a dozen jobs.
+- [~] **Hitting a boss that's immune is different:** the combo goes on, but no buff comes. *Game.* UMAD logs, 1 January 2027: one Dragoon in P3, Drakesbane, High Jump and Spiral Blow twice. PPDP doesn't know about immune bosses, so it gives the buffs.
+- [x] **A ghosted hit still gives its MP.** Real MP in two UMAD logs, 1 January 2027: Syphon Strike, once in each.
+- [x] **MP comes back at 200 every 3s in downtime and cutscenes too.** Real MP in two UMAD logs, 1 January 2027: 15 ticks in the 45s before P3.
 
 ## Buffs and debuffs
 
 - [x] **Salted Earth carries on through a phase change.** UMAD logs, 1 January 2027. PPDP had it stopping. The same now goes for Doton and other areas on the ground, which is assumed.
 - [x] **Salted Earth placed with no boss up** still hurts the boss when it appears. UMAD logs, 1 January 2027, twice: put down 1.3s and 2.2s before the boss came back.
 - [ ] **Every phase counts as a new boss** in UMAD. *Log.*
-- [ ] **The Blackest Night's shield breaks.** Assumed, with a tick box on each use. Dark Arts starts straight away, though it really starts when the shield breaks.
+- [x] **The Blackest Night gives Dark Arts when the shield breaks,** not when I press it. Real MP in two UMAD logs, 1 January 2027: every one gave one free Edge, 1.2 to 7.2s after the press. Each use has a tick box and a time for it. The time is 4s unless I change it: 86 shields on myself broke after 3.9s on average.
 
 ## Fights
 
