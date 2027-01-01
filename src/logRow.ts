@@ -22,6 +22,8 @@ const MUDRA = /^(Ten|Chi|Jin)$/;
 /** A cast shows up in the log when it locks in, half a second before its bar ends. */
 const LOCK_MS = 500;
 const MUDRA_MS = 500;
+/** The Blackest Night on someone else, breaks after about this long, as far as logs can tell. On yourself this late, it ran out instead. */
+const SHIELD_MS = 2000, SHIELD_ENDS_MS = 7400;
 /** How long after a use its hits and procs can show up. */
 const SOON_MS = 3000;
 /** An AoE doesn't reach every enemy at the same moment. */
@@ -57,6 +59,13 @@ export function logSteps(job: JobData, log: LogReport): LogSteps {
     const proc = a.effects.find((e) => e.type === "grantStatus" && e.chance);
     if (proc?.type === "grantStatus") step.proc = soon(log.buffs, (b) => b.on === "you" && /^(apply|refresh)buff/.test(b.type) && plain(b.name) === plain(statusLabel(proc.status)) && b.t <= c.t + 1500).length > 0;
     else if (job.critGauge && a.category === "weaponskill" && a.potency && hits.length) step.proc = !!hits[0]!.crit;
+    if (a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks)) {
+      const mine = (b: LogReport["buffs"][number]) => b.on === "you" && plain(b.name) === plain(a.name.replace(/^The /, ""));
+      const on = log.buffs.some((b) => mine(b) && b.type === "applybuff" && Math.abs(b.t - c.t) < SOON_MS), off = on ? log.buffs.find((b) => mine(b) && b.type === "removebuff" && b.t > c.t) : undefined;
+      // On someone else, the log doesn't show it.
+      const ms = off ? off.t - c.t : SHIELD_MS;
+      if (ms > SHIELD_ENDS_MS) step.shieldBreaks = false; else step.shieldBreakMs = ms;
+    }
     steps.push(step);
   });
   return { steps: steps.sort((a, b) => a.atMs - b.atMs), before: [], skipped };

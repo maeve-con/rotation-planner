@@ -68,14 +68,15 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
   const me = players[0]?.id ?? null;
   const anyone = me ?? fight.friendlyPlayers[0] ?? null;
 
-  const events = async (label, args) => {
+  /** `more`: asks for more about each event, such as the player's MP. */
+  const events = async (label, args, more = "") => {
     const all = [];
     let from = fight.startTime;
     while (from) {
       onProgress(label, all.length);
       const page = (await ask(
         `query($code:String!,$ids:[Int],$from:Float!,$to:Float!){reportData{report(code:$code){
-          events(fightIDs:$ids,startTime:$from,endTime:$to,limit:10000,${args}){data nextPageTimestamp}}}}`,
+          events(fightIDs:$ids,startTime:$from,endTime:$to,limit:10000,${args}${more}){data nextPageTimestamp}}}}`,
         { code, ids: [fightId], from, to: fight.endTime })).events;
       all.push(...page.data);
       from = page.nextPageTimestamp;
@@ -116,7 +117,9 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
       buffs = [...(await events(`${who}'s buffs`, `dataType:Buffs,hostilityType:Friendlies,sourceID:${Number(me)}`)), ...debuffs]
         .filter((e) => e.sourceID === me && /^(apply|refresh|remove)(de)?buff(stack)?$/.test(e.type));
     } catch { buffsMissing = true; }
-    const myCasts = me === null ? [] : await events(`${who}'s casts`, `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`);
+    const castArgs = [`${who}'s casts`, `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`];
+    // MP is only for checking how much a skill gives back, so a log without it still works.
+    const myCasts = me === null ? [] : await events(...castArgs, ",includeResources:true").catch(() => events(...castArgs));
     // A dummy or enemy with no HP left: the press is in the log, but not when it landed, unless the skill also puts something on it.
     const pressed = mine.filter((e) => e.sourceID === me && !e.tick && e.type === "calculateddamage").length, delays = measureDelays(mine.filter((e) => e.sourceID === me), abilityName);
     const landed = delays.reduce((n, d) => n + d.samples, 0);
@@ -128,7 +131,7 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
       petDamageDelays: measureDelays(mine.filter((e) => pets.includes(e.sourceID)), abilityName),
       damageTotal: mine.filter((e) => e.type === "damage").reduce((n, e) => n + (e.amount ?? 0) + (e.absorbed ?? 0), 0),
       durationMs: converted.fight.durationMs,
-      casts: myCasts.filter((e) => e.type === "cast").map((e) => ({ t: at(e), gameId: e.abilityGameID, name: abilityName(e.abilityGameID) })),
+      casts: myCasts.filter((e) => e.type === "cast").map((e) => ({ t: at(e), gameId: e.abilityGameID, name: abilityName(e.abilityGameID), ...(Number.isFinite(e.sourceResources?.mp) ? { mp: e.sourceResources.mp } : {}) })),
       castStarts: myCasts.filter((e) => e.type === "begincast").map((e) => ({ t: at(e), name: abilityName(e.abilityGameID) })),
       /** When each hit lands and for how much, to check ticks, pets and the damage formulas. */
       hits: mine.filter((e) => e.type === "damage").map((e) => ({

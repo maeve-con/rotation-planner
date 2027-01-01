@@ -26,8 +26,24 @@ export const FightSchema = z.object({
   bossCasts: z.array(z.object({ name, startMs: ms, endMs: ms })).max(3000),
   /** Debuffs on the player that let them hurt only one enemy, such as Epic Hero in UMAD phase 3. */
   locks: z.array(z.object({ name, startMs: ms, endMs: ms })).max(100).optional(),
+  /** From a log: what FF Logs calls each job whose pull was saved with it. */
+  logJobs: z.array(z.string().max(30)).max(30).optional(),
 });
 export type Fight = z.infer<typeof FightSchema>;
+
+const logName = z.string().max(120), logTime = z.number().int().min(-60_000).max(7_200_000);
+/** What's kept of each job's pull in an imported log, so it can be loaded as any of them. Has the same ID as its fight. */
+export const PullsSchema = z.object({
+  id,
+  jobs: z.array(z.object({
+    job: z.string().max(30),
+    casts: z.array(z.object({ t: logTime, gameId: z.number(), name: logName })).max(20_000),
+    castStarts: z.array(z.object({ t: logTime, name: logName })).max(20_000),
+    hits: z.array(z.object({ t: logTime, name: logName, amount: z.number(), crit: z.boolean().optional(), tick: z.boolean().optional(), pet: z.boolean().optional() })).max(50_000),
+    buffs: z.array(z.object({ t: logTime, type: z.string().max(30), name: logName, on: z.string().max(20) })).max(50_000),
+  })).max(30),
+});
+export type Pulls = z.infer<typeof PullsSchema>;
 
 const stat = z.number().int().min(0).max(99_999);
 const gameId = z.number().int().min(0).max(9_999_999);
@@ -68,6 +84,9 @@ export const GearSetSchema = z.object({
 });
 export type GearSet = z.infer<typeof GearSetSchema>;
 
+/** How long after the press The Blackest Night's shield breaks, unless a step says otherwise. */
+export const SHIELD_BREAK_MS = 4000;
+
 export const StepSchema = z.object({
   id: z.string().max(64),
   actionId: z.string().max(64),
@@ -81,6 +100,8 @@ export const StepSchema = z.object({
   petTargets: z.array(z.number().int().min(1).max(20)).max(20).optional(),
   /** The Blackest Night: does the shield fully break? Default true. */
   shieldBreaks: z.boolean().optional(),
+  /** How long after the press the shield breaks, which is when it pays out. SHIELD_BREAK_MS if not set. */
+  shieldBreakMs: z.number().int().min(0).max(7500).optional(),
   /** May start a new combo in the middle of another. Default false, so combos aren't broken by accident. */
   breaksCombo: z.boolean().optional(),
   /** Used on the second enemy instead of the main one, to put a debuff such as Death's Design on it. Ignored while only one can be hurt. */

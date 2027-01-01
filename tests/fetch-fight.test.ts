@@ -10,7 +10,7 @@ import { FightSchema } from "../src/engine/types";
 import { targetWindows } from "../tools/convert-fight.mjs";
 import { downloadFight, fightLink, listFights, parseLink, parseReport } from "../tools/download-fight.mjs";
 
-let server: Server, host: string, sawSecretInUrl = false, withTargetability = true, buffsFail = false, alone = false;
+let server: Server, host: string, sawSecretInUrl = false, withTargetability = true, buffsFail = false, alone = false, noResources = false;
 const T0 = 1000;
 const hit = (t: number, src: number, tgt: number, ability: number, packetID: number, delay: number) => [
   { type: "calculateddamage", timestamp: T0 + t, sourceID: src, targetID: tgt, abilityGameID: ability, packetID },
@@ -50,7 +50,8 @@ beforeAll(async () => {
       { type: "applydebuff", timestamp: T0 + 19_000, sourceID: 10, targetID: 1, abilityGameID: 1004192 }, { type: "applydebuff", timestamp: T0 + 19_000, sourceID: 10, targetID: 2, abilityGameID: 1004194 },
       { type: "removedebuff", timestamp: T0 + 25_000, sourceID: 10, targetID: 1, abilityGameID: 1004192 }, { type: "applydebuff", timestamp: T0 + 35_000, sourceID: 10, targetID: 1, abilityGameID: 1004194 }]);
     if (query.includes("Enemies")) return page([{ type: "begincast", timestamp: T0 + 8000, sourceID: 10, abilityGameID: 50 }, { type: "cast", timestamp: T0 + 12_000, sourceID: 10, abilityGameID: 50 }]);
-    return page([{ type: "cast", timestamp: T0, sourceID: 1, abilityGameID: 7392 }]);
+    if (query.includes("includeResources") && noResources) return send({ errors: [{ message: "Unknown argument" }] });
+    return page([{ type: "cast", timestamp: T0, sourceID: 1, abilityGameID: 7392, ...(query.includes("includeResources") ? { sourceResources: { hitPoints: 1, mp: 7000, maxMP: 10000 } } : {}) }]);
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   host = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
@@ -182,4 +183,12 @@ it("only sends requests the desktop side allows", async () => {
 });
 it("shows what FF Logs said when it refuses a request", async () => {
   await expect(downloadFight({ link: `https://www.fflogs.com/reports/${CODE}?fight=8`, job: "DarkKnight", query: async () => ({ errors: [{ message: "nope" }] }) })).rejects.toThrow("FF Logs: nope");
+});
+
+it("keeps the real MP of each cast, and does without if FF Logs won't send it", async () => {
+  const casts = async () => JSON.parse((await run()).files.report!).casts;
+  expect(await casts()).toEqual([{ t: 0, gameId: 7392, name: "Bloodspiller", mp: 7000 }]);
+  noResources = true;
+  expect(await casts()).toEqual([{ t: 0, gameId: 7392, name: "Bloodspiller" }]);
+  noResources = false;
 });

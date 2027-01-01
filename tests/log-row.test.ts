@@ -4,6 +4,8 @@ import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { simulate, type SimInput } from "../src/engine/simulate";
 import { gcdFromLog, logSteps, playLog, type LogReport } from "../src/logRow";
 import { newRow, planFromLog } from "../src/state";
+import { FightSchema, PullsSchema } from "../src/engine/types";
+import { jobsIn } from "../src/ui/SideMenu";
 import { FROM_ZERO } from "./settings";
 
 const dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
@@ -70,4 +72,14 @@ it("a copy you can edit follows on as usual, and keeps its time only after a pau
   expect(copy.log).toBeUndefined();
   expect(copy.steps.map((s) => s.atMs)).toEqual([made.steps[0]!.atMs, undefined, undefined, undefined, 20_000]);
   expect(simulate({ ...base("DRK"), steps: copy.steps, prepullMs: 0, focus: null }).steps.filter((s) => s.problem)).toEqual([]);
+});
+
+it("an imported log knows which jobs it can be loaded as, and keeps only what a row needs", () => {
+  const fight = { ...dummy, id: "log-x-1", source: "log" as const, logJobs: ["Paladin", "WhiteMage", "DarkKnight"] };
+  expect(jobsIn(FightSchema.parse(fight)).map((j) => j.job)).toEqual(["PLD", "DRK"]);
+  expect(jobsIn(dummy)).toEqual([]);
+  const log = logOf("DRK", ["hard_slash", "syphon_strike"]);
+  const kept = PullsSchema.parse({ id: "log-x-1", jobs: [{ job: "DarkKnight", ...log, damageTotal: 5, note: "x" }] });
+  expect(Object.keys(kept.jobs[0]!)).toEqual(["job", "casts", "castStarts", "hits", "buffs"]);
+  expect(playLog(base("DRK"), kept.jobs[0]!).log.steps.map((s) => s.actionId)).toEqual(["hard_slash", "syphon_strike"]);
 });

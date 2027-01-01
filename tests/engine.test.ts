@@ -37,6 +37,8 @@ describe("formulas match Xivgear for the 2.50 relic set", () => {
   it("recast", () => {
     expect(D.recastWithSpeed(2500, 420)).toBe(2500);
     expect(D.recastWithSpeed(2500, 1000)).toBe(2430);
+    // Double Down's tooltip in game.
+    expect([D.recastWithSpeed(2500, 720), D.recastWithSpeed(60_000, 720)]).toEqual([2460, 59_160]);
   });
   it("average hits, from running Xivgear's own code with this set", () => {
     const m = D.damageModel(gear, job, 5);
@@ -134,8 +136,27 @@ describe("resources", () => {
   });
   it("keeps a history of each gauge, for the strip under the timeline", () => {
     const r = run(["hard_slash", "edge_of_shadow", "syphon_strike"]);
-    expect(r.gaugeLog.mp!.slice(0, 4)).toEqual([{ ms: 0, value: 10_000 }, { ms: 700, value: 7000 }, { ms: 2500, value: 7600 }, { ms: 3000, value: 7800 }]);
+    expect(r.gaugeLog.mp!.slice(0, 4)).toEqual([{ ms: 0, value: 10_000 }, { ms: 700, value: 7000 }, { ms: 3000, value: 7200 }, { ms: 3120, value: 7800 }]);
     expect(r.buffs).toEqual([{ id: "darkside", startMs: 700, endMs: 30_700 }]);
+  });
+  it("MP spent before the pull already comes back", () => {
+    const r = run(["the_blackest_night", S("hard_slash", { atMs: 0 })], { prepullMs: 10_000 });
+    expect(r.gaugeLog.mp!.filter((x) => x.ms < 0).map((x) => [x.ms, x.value])).toEqual([[-10_000, 10_000], [-10_000, 7000], [-9000, 7200], [-6000, 7400], [-3000, 7600]]);
+  });
+  it("MP comes when the hit lands, or would have landed", () => {
+    for (const end of [60_000, 3000]) {
+      const r = run(["hard_slash", "syphon_strike"], { fight: fightWith([0, end], [20_000, 60_000]), focus: at(0, { mp: 5000 }) });
+      expect(r.hits.find((h) => h.name === "Syphon Strike")!.ghosted).toBe(end === 3000);
+      expect(r.gaugeLog.mp!.find((x) => x.value >= 5600)!.ms).toBe(3120);
+    }
+  });
+  it("Dark Arts comes when the shield breaks", () => {
+    const go = (shieldBreakMs?: number) => run([S("the_blackest_night", { shieldBreakMs }), "edge_of_shadow", S("edge_of_shadow", { waitMs: 3000 })]).steps.map((s) => s.after.gauges.mp);
+    const late = (shieldBreakMs?: number) => run([S("the_blackest_night", { shieldBreakMs }), S("edge_of_shadow", { waitMs: 3000 })]).steps[1]!.after.gauges.mp;
+    expect(go(0).slice(1)).toEqual([7000, 4200]);
+    expect(go(2000)).toEqual([7000, 4000, 4200]);
+    expect(late()).toBe(late(4000));
+    expect(late()).not.toBe(late(2000));
   });
   it("a job without passive regen gets none", () => {
     const j: JobData = { ...job, gauges: job.gauges.map((g) => ({ ...g, passiveRegen: null })) };
@@ -152,7 +173,7 @@ describe("resources", () => {
     expect(r.steps[6]!.after.gauges.blood).toBe(50);
   });
   it("The Blackest Night gives a free Edge only if the shield breaks", () => {
-    const go = (shieldBreaks: boolean) => run(["hard_slash", S("the_blackest_night", { shieldBreaks }), "syphon_strike", "edge_of_shadow"]).steps[3]!.after.gauges.mp;
+    const go = (shieldBreaks: boolean) => run(["hard_slash", S("the_blackest_night", { shieldBreaks, shieldBreakMs: 0 }), "syphon_strike", "edge_of_shadow"]).steps[3]!.after.gauges.mp;
     expect(go(true)! - go(false)!).toBe(3000);
   });
   it("warns when a gain is wasted", () => {
@@ -494,7 +515,7 @@ describe("windows for follow-up skills", () => {
     expect(bar(r, "delirium")).toEqual([{ id: "delirium", startMs: 0, endMs: r.steps[3]!.pressMs }]);
   });
   it("Dark Arts ends when Edge uses it", () => {
-    const r = run(["the_blackest_night", "hard_slash", "edge_of_shadow"]);
+    const r = run([S("the_blackest_night", { shieldBreakMs: 0 }), "hard_slash", "edge_of_shadow"]);
     expect(bar(r, "dark_arts")[0]!.endMs).toBe(r.steps[2]!.pressMs);
   });
   it("bars share lanes only when they don't overlap, and Darkside keeps the top one", () => {

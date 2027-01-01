@@ -1,5 +1,5 @@
 import { castText, formatTime, gaugeLabel, statusLabel, type Hit, type PetWindow, type StepResult } from "../engine/simulate";
-import type { JobData, Step } from "../engine/types";
+import { SHIELD_BREAK_MS, type JobData, type Step } from "../engine/types";
 import { useEffect, useState } from "react";
 import { LockIcon } from "./LockIcon";
 import { parseTime } from "./parseTime";
@@ -54,6 +54,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             )}
             {pet?.actions.some((x) => x.lost) && <span className="warn-text">Lost: {pet.actions.filter((x) => x.lost).map((x) => x.name).join(", ")}</span>}
             {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />Shield breaks</label>}
+            {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && step.shieldBreaks !== false && <label title="Dark Arts starts when the shield breaks. 4s unless you change it">after<input type="number" min={0} max={7.4} step={0.5} value={(step.shieldBreakMs ?? SHIELD_BREAK_MS) / 1000} onChange={(e) => onChange({ shieldBreakMs: Math.round(Math.max(0, Math.min(7.4, +e.target.value)) * 1000) })} />s</label>}
             {a.effects.some((e) => e.type === "changeGauge" && e.ifHit) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />You get hit</label>}
             {a.shape === "single" && most > 1 && !result.problem && a.effects.some((e) => e.type === "grantStatus" && job.statuses.find((d) => d.id === e.status)?.others) && (
               <label><input type="checkbox" checked={!!step.otherEnemy} onChange={(e) => onChange({ otherEnemy: e.target.checked || undefined })} />On the other enemy</label>

@@ -1,7 +1,7 @@
 // Turns an ordered list of steps into times, resources, hits and totals.
 // Pure: same input, same output. No UI, storage or network code belongs here.
 import { bothHastes, critRate as baseCritRate, damageModel, fl, recastWithSpeed, type HitKind, type HitRules, type Roll } from "./damage";
-import type { ActionDef, Fight, GearSet, InitialState, JobData, StatusDef, Step } from "./types";
+import { SHIELD_BREAK_MS, type ActionDef, type Fight, type GearSet, type InitialState, type JobData, type StatusDef, type Step } from "./types";
 
 export interface Settings {
   /** Added to every animation lock, for ping and server delay. */
@@ -295,8 +295,14 @@ export function simulate(input: SimInput): SimResult {
   const gauges: Record<string, number> = {};
   for (const g of job.gauges) gauges[g.id] = Math.min(g.highest ?? g.max, focus?.initialState.gauges[g.id] ?? g.start);
   let pending: { at: number; gauge: string; amount: number; warnings: string[]; channel?: boolean; /** Only if this is still up. */ span?: ActiveStatus; run?: (at: number) => void }[] = [];
+  /** When each one next goes up by itself. MP already does before the pull, on the same 3s beat. */
   const regenAt = new Map(
-    job.gauges.filter((g) => g.passiveRegen && (!g.passiveRegen.starts || focus?.initialState.statuses.some((s) => s.id === job.aspects?.fire || s.id === job.aspects?.ice))).map((g) => [g.id, windowStartMs + g.passiveRegen!.everyMs]),
+    job.gauges.filter((g) => g.passiveRegen && (!g.passiveRegen.starts || focus?.initialState.statuses.some((s) => s.id === job.aspects?.fire || s.id === job.aspects?.ice))).map((g) => {
+      const { everyMs, starts } = g.passiveRegen!;
+      let first = windowStartMs + everyMs;
+      while (!starts && first - everyMs > start) first -= everyMs;
+      return [g.id, first];
+    }),
   );
 
   /** Speed that grows during a song, which one status can't show. */
@@ -880,7 +886,9 @@ export function simulate(input: SimInput): SimResult {
       if (p < 1) { chance = { id, p, got: amount }; chances.push({ id, p, tries: 1, got: amount }); }
       whenDone(() => gain(gauge, amount, warnings, done));
     }
-    if (job.aspects && ice && (a.aspect === "ice" || a.restoresMp)) { const { mp: g, restores } = job.aspects; whenDone(() => setGauge(g, Math.min(limit(g, done), gauges[g]! + restores[ice - 1]!), done)); }
+    /** MP is the exception: an attack gives it when its hit lands, or would have landed. Real MP in logs shows both. */
+    const giveMp = (run: (ms: number) => void) => { if (!a.potency) whenDone(() => run(done)); else pending.push({ at: impactMs, gauge: "", amount: 0, warnings, run }); };
+    if (job.aspects && ice && (a.aspect === "ice" || a.restoresMp)) { const { mp: g, restores } = job.aspects; giveMp((ms) => setGauge(g, Math.min(limit(g, ms), gauges[g]! + restores[ice - 1]!), ms)); }
     if (a.potency) {
       for (let i = 0; i < manyHits; i++) addHit({ stepId: step.id, name: a.name, kind: a.petHit ? "pet" : "direct", snapshotMs: a.actsAfterMs !== undefined ? t + a.actsAfterMs : snapshotMs, impactMs, onOther, physical: a.physical, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, aspected * (stacked ?? variant?.potency ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost[Math.min(a.growsWithCost.length, Math.round(share)) - 1]! : fullPotency(a) * (a.growsWithCost ? share : 1))) + extraPotency, step.targets, a.falloff);
     }
@@ -940,7 +948,7 @@ export function simulate(input: SimInput): SimResult {
       spend(s, def.onHit!.consumeStacks, t);
       const pet = def.onHit!.pet;
       if (pet) addHit({ stepId: step.id, name: pet.name, kind: "pet", snapshotMs, impactMs }, a.shape === "aoe" ? pet.aoe : pet.potency, a.shape === "aoe" ? step.targets : 1);
-      for (const [g, n] of Object.entries(def.onHit!.gauges)) whenDone(() => gain(g, n, warnings, done));
+      for (const [g, n] of Object.entries(def.onHit!.gauges)) if (g === "mp") giveMp((ms) => gain(g, n, warnings, ms)); else whenDone(() => gain(g, n, warnings, done));
     }
     let rolls: StepResult["rolls"];
     for (const e of a.effects) {
@@ -956,7 +964,8 @@ export function simulate(input: SimInput): SimResult {
         if (e.onCombo && !inCombo && !freed && !inForm) continue;
         if (e.ifHit && step.shieldBreaks === false) continue;
         const into = e.orElse && gauges[e.gauge]! >= limit(e.gauge, t) ? e.orElse : e.gauge;
-        whenDone(() => gain(into, t < 0 && !fought && e.prepull ? Math.min(e.prepull, limit(into, t) - gauges[into]!) : e.amount, warnings, done));
+        if (e.gauge === "mp") giveMp((ms) => gain(into, e.amount, warnings, ms));
+        else whenDone(() => gain(into, t < 0 && !fought && e.prepull ? Math.min(e.prepull, limit(into, t) - gauges[into]!) : e.amount, warnings, done));
       } else if (e.type === "consumeStatus") {
         const s = active(e.status, t);
         if (s) spend(s, e.stacks, t);
@@ -976,7 +985,13 @@ export function simulate(input: SimInput): SimResult {
           continue;
         }
         if (e.ifShieldBreaks && step.shieldBreaks === false) continue;
-        if (e.ifShieldBreaks && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so this one is wasted`);
+        if (e.ifShieldBreaks) {
+          pending.push({ at: done + (step.shieldBreakMs ?? SHIELD_BREAK_MS), gauge: "", amount: 0, warnings, run: (ms) => {
+            if (active(e.status, ms)) warnings.push(`${statusLabel(e.status)} was already up when the shield broke, so one is wasted`);
+            grant(e.status, ms, e.durationMs ?? 3_600_000, e.stacks ?? 1);
+          } });
+          continue;
+        }
         const cap = e.endsWith ? (active(e.endsWith, t)?.endMs ?? t) - t : Infinity;
         const def = statusDefs.get(e.status), lasts = Math.min(cap, (e.durationMs ?? 3_600_000) + (e.at === "impact" || e.durationMs === undefined || e.extendToMaxMs ? 0 : def?.debuff ? (e.fromLanding ? impactMs - done : 0) : e.fromPress ? 0 : a.applicationDelayMs ?? 0));
         if (lasts <= 0) continue;

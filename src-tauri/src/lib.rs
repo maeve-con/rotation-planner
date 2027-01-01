@@ -7,7 +7,7 @@ mod gear;
 use std::{fs, io::Write, path::{Path, PathBuf}, sync::Once};
 use tauri::{AppHandle, Manager};
 
-const KINDS: [&str; 4] = ["plans", "fights", "gear", "draft"];
+const KINDS: [&str; 5] = ["plans", "fights", "gear", "draft", "pulls"];
 const MAX_BYTES: usize = 5_000_000;
 const MAX_REPORT_BYTES: usize = 150_000_000;
 
@@ -48,6 +48,18 @@ fn list(root: &Path, kind: &str) -> Result<Vec<String>, String> {
         }
     }
     Ok(out)
+}
+
+/// One item, or nothing if it was never saved.
+fn read(root: &Path, kind: &str, id: &str) -> Result<Option<String>, String> {
+    let path = file(root, kind, id)?;
+    match fs::metadata(&path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(e.to_string()),
+        Ok(m) if m.len() > MAX_BYTES as u64 => return Err("Too large to read".into()),
+        Ok(_) => {}
+    }
+    fs::read_to_string(path).map(Some).map_err(|e| e.to_string())
 }
 
 /// Writes to a temporary file first, so a crash can't leave half a file.
@@ -158,6 +170,10 @@ fn store_list(app: AppHandle, kind: String) -> Result<Vec<String>, String> {
     list(&root(&app)?, &kind)
 }
 #[tauri::command]
+fn store_read(app: AppHandle, kind: String, id: String) -> Result<Option<String>, String> {
+    read(&root(&app)?, &kind, &id)
+}
+#[tauri::command]
 fn store_save(app: AppHandle, kind: String, id: String, body: String) -> Result<(), String> {
     save(&root(&app)?, &kind, &id, &body)
 }
@@ -186,7 +202,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            store_list, store_save, store_delete, report_save,
+            store_list, store_read, store_save, store_delete, report_save,
             fflogs::fflogs_has_key, fflogs::fflogs_save_key, fflogs::fflogs_forget_key, fflogs::fflogs_query,
             gear::gear_fetch
         ])
@@ -205,6 +221,9 @@ mod tests {
         save(&root, "plans", "abc-1", "one").unwrap();
         save(&root, "plans", "abc-1", "two").unwrap();
         assert_eq!(list(&root, "plans").unwrap(), vec!["two"]);
+        assert_eq!(read(&root, "plans", "abc-1").unwrap().as_deref(), Some("two"));
+        assert_eq!(read(&root, "pulls", "abc-1").unwrap(), None);
+        assert!(read(&root, "plans", "../x").is_err());
         delete(&root, "plans", "abc-1").unwrap();
         delete(&root, "plans", "abc-1").unwrap();
         assert_eq!(list(&root, "plans").unwrap(), Vec::<String>::new());

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, type Settings } from "../engine/simulate";
 import type { Fight, GearSet, Plan } from "../engine/types";
 import { Folder } from "./Folder";
@@ -9,13 +9,18 @@ import { JOBS } from "../data";
 const FOLDERS = [{ id: "ultimate", name: "Ultimates" }, { id: "savage", name: "Savage" }, { id: "practice", name: "Practice" }, { id: "log", name: "From logs" }] as const;
 const folderOf = (f: Fight) => (f.source === "log" ? "log" : f.category ?? "practice");
 
+/** The jobs an imported log can be loaded as. None for one from before PPDP kept them. */
+export const jobsIn = (f: Fight) => Object.values(JOBS).filter((j) => f.logJobs?.includes(j.logName));
+
 export function SideMenu(p: {
   open: boolean;
   fights: Fight[]; fight: Fight; plans: Plan[]; planId: string; settings: Settings; onSettings: (s: Settings) => void;
-  onFight: (id: string) => void; onOpen: (p: Plan) => void; onNew: () => void; onSaveCopy: () => void;
+  onFight: (id: string) => void; /** Opens another job's pull from an imported log. `job`: what FF Logs calls it. */ onLoadAs: (f: Fight, job: string) => void; onOpen: (p: Plan) => void; onNew: () => void; onSaveCopy: () => void;
   onExport: (p: Plan) => void; onImport: (f: File) => void; onLog: () => void; hasKey: boolean; onForgetKey: () => void; onCredits: () => void; gear: GearSet; syncTo?: number; onDelete: (p: Plan) => void; onRename: (p: Plan, name: string) => void;
 }) {
   const [menu, setMenu] = useState<{ x: number; y: number; plan: Plan } | null>(null);
+  /** The right-click menu of an imported log, and then the jobs in it. */
+  const [logMenu, setLogMenu] = useState<{ x: number; y: number; fight: Fight; pick?: boolean } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   /** Leaving the field saves the name. Esc doesn't. */
   const finishRename = (plan: Plan, name: string | null) => {
@@ -48,7 +53,7 @@ export function SideMenu(p: {
               {inside.length ? (
                 <ul>
                   {inside.map((f) => (
-                    <li key={f.id}><button className={f.id === p.fight.id ? "item on" : "item"} onClick={() => p.onFight(f.id)}>{f.name}</button></li>
+                    <li key={f.id}><button className={f.id === p.fight.id ? "item on" : "item"} onClick={() => p.onFight(f.id)} {...(f.source === "log" ? { "aria-haspopup": "menu" as const, title: "Right-click to load it as another job", onContextMenu: (e: MouseEvent<HTMLButtonElement>) => { e.preventDefault(); const box = e.currentTarget.getBoundingClientRect(); setLogMenu({ fight: f, x: e.clientX || box.left + 20, y: e.clientY || box.bottom }); } } : {})}>{f.name}</button></li>
                   ))}
                 </ul>
               ) : <p className="note">No fights here yet.</p>}
@@ -98,6 +103,16 @@ export function SideMenu(p: {
       <p className="note legal">FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved. PPDP (PuPu Damage Planner) is an unofficial fan tool.</p>
       <button className="wide" onClick={p.onCredits}>Credits</button>
       </div>
+      {logMenu && !logMenu.pick && (
+        <ContextMenu x={logMenu.x} y={logMenu.y} onClose={() => setLogMenu((m) => (m?.pick ? m : null))} items={[
+          jobsIn(logMenu.fight).length ? { label: "Load as…", run: () => setLogMenu({ ...logMenu, pick: true }) } : { label: "Load as… (import the log again first)", disabled: true, run: () => {} },
+        ]} />
+      )}
+      {logMenu?.pick && (
+        <ContextMenu x={logMenu.x} y={logMenu.y} label={`Load ${logMenu.fight.name} as`} onClose={() => setLogMenu(null)} items={jobsIn(logMenu.fight).map((j, i) => ({
+          heading: i ? undefined : "Load as", label: <><JobIcon job={j} />{j.name}</>, run: () => p.onLoadAs(logMenu.fight, j.logName),
+        }))} />
+      )}
       {menu && (
         <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} items={[
           { label: "Rename", run: () => setRenaming(menu.plan.id) },

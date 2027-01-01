@@ -2,7 +2,7 @@
 // Rust (src-tauri/src/lib.rs). In a plain browser, localStorage stands in.
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { z } from "zod";
-import { FightSchema, GearSetSchema, PlanSchema, type Fight, type Plan } from "./engine/types";
+import { FightSchema, GearSetSchema, PlanSchema, PullsSchema, type Fight, type Plan, type Pulls } from "./engine/types";
 import { repairFight, repairPlan } from "./repair";
 
 const SCHEMAS = { plans: PlanSchema, fights: FightSchema, gear: GearSetSchema, draft: PlanSchema };
@@ -17,11 +17,16 @@ const backend = isTauri()
       list: (kind: Kind) => invoke<string[]>("store_list", { kind }),
       save: (kind: Kind, id: string, body: string) => invoke<void>("store_save", { kind, id, body }),
       remove: (kind: Kind, id: string) => invoke<void>("store_delete", { kind, id }),
+      pulls: (id: string) => invoke<string | null>("store_read", { kind: "pulls", id }),
+      savePulls: (id: string, body: string) => invoke<void>("store_save", { kind: "pulls", id, body }),
     }
   : {
       list: async (kind: Kind) => Object.keys(localStorage).filter((k) => k.startsWith(lsPrefix(kind))).map((k) => localStorage.getItem(k)!),
       save: async (kind: Kind, id: string, body: string) => localStorage.setItem(lsPrefix(kind) + id, body),
       remove: async (kind: Kind, id: string) => localStorage.removeItem(lsPrefix(kind) + id),
+      // Too big for localStorage, and the browser can't import logs anyway.
+      pulls: async (_id: string): Promise<string | null> => null,
+      savePulls: async () => {},
     };
 
 /** Reads every item of a kind. Files that fail the check are skipped and counted. */
@@ -37,6 +42,12 @@ export async function loadAll<K extends Kind>(kind: K): Promise<{ items: Item<K>
   return { items, bad };
 }
 export const save = <K extends Kind>(kind: K, item: Item<K>) => backend.save(kind, item.id, JSON.stringify(item, null, 1));
+/** Every job's pull in an imported log. Read only when needed, because they're big. */
+export async function loadPulls(id: string): Promise<Pulls | null> {
+  const text = await backend.pulls(id);
+  return text === null ? null : PullsSchema.parse(JSON.parse(text));
+}
+export const savePulls = (pulls: Pulls) => backend.savePulls(pulls.id, JSON.stringify(PullsSchema.parse(pulls)));
 export const remove = (kind: Kind, id: string) => backend.remove(kind, id);
 
 const MAX_IMPORT_BYTES = 5_000_000;

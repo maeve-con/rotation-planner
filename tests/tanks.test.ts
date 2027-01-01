@@ -58,6 +58,10 @@ describe("Warrior", () => {
 });
 
 describe("Gunbreaker", () => {
+  it("skill speed shortens Double Down's cooldown, but not Gnashing Fang's", () => {
+    const fixed = (name: string) => !!JOBS.GNB!.actions.find((a) => a.name === name)!.fixedCooldown;
+    expect([fixed("Double Down"), fixed("Gnashing Fang")]).toEqual([false, true]);
+  });
   it("Gnashing Fang has its own cooldown with 2 charges, and its follow-ups end on the next weaponskill", () => {
     const g = { gauges: { cartridges: 3 } };
     expect(problems(run("GNB", ["gnashing_fang", "jugular_rip", "savage_claw", "abdomen_tear", "wicked_talon", "eye_gouge"], g))).toEqual([]);

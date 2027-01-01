@@ -10,7 +10,7 @@ export const hasKey = () => invoke<boolean>("fflogs_has_key");
 export const saveKey = (id: string, secret: string) => invoke<void>("fflogs_save_key", { id, secret });
 export const forgetKey = () => invoke<void>("fflogs_forget_key");
 
-export interface LogImport { fight: Fight; report: { job: string | null } & LogReport; reports: { job: string }[]; notes: string[] }
+export interface LogImport { fight: Fight; report: { job: string | null } & LogReport; reports: ({ job: string } & LogReport)[]; notes: string[] }
 
 export interface ReportFight { id: number; name: string; boss: boolean; kill: boolean; durationMs: number; jobs: string[] }
 export { fightLink };

@@ -37,7 +37,7 @@ input[type=range] { padding: 0; border: 0; background: none; }
 .top-panel { position: relative; } .slide { margin-bottom: 14px; }
 .panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 300px; padding: 14px 16px 6px; background: var(--bar); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
 .slide label { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .slide label input { width: 64px; padding: 3px 6px; text-align: right; }
-.slide input[type=range] { display: block; width: 100%; margin: 4px 0 2px; } .slide small { display: flex; justify-content: space-between; color: var(--muted); } .slide .link { background: none; padding: 0; font-size: inherit; text-decoration: underline; }
+.slide input[type=range] { display: block; width: 100%; margin: 4px 0 2px; } .slide small { display: flex; justify-content: space-between; color: var(--muted); } .slide .link, dialog .link { background: none; padding: 0; font-size: inherit; text-decoration: underline; }
 h1, h2, h3 { margin: 0; font-weight: 600; }
 h2 { font-size: 14px; }
 h3 { font-size: 14px; margin: 18px 0 6px; }
@@ -308,3 +308,5 @@ dialog { background: var(--bar); color: var(--bone); border: 0; border-radius: 8
 .rolls button:not(.link) { min-width: 22px; padding: 2px 4px; opacity: .6; }
 .rolls button[aria-pressed="true"] { opacity: 1; }
 .rolls button.decided { outline: 1px solid currentColor; outline-offset: -1px; }
+.load-as { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.load-as button { display: inline-flex; align-items: center; gap: 6px; }

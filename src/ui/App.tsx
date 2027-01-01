@@ -4,13 +4,14 @@ import { syncedSet, syncLevel } from "../engine/gear";
 import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
 import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
-import type { ActionDef, Fight, GearSet, Plan, Row, Step } from "../engine/types";
+import type { ActionDef, Fight, GearSet, JobData, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
 import { recastWithSpeed } from "../engine/damage";
 import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, reducer, removeRow, removeSteps, rollProcs } from "../state";
 import { canUseLogs, hasKey, type LogImport } from "../fflogs";
-import { gcdFromLog, playLog } from "../logRow";
-import { download, loadAll, readImport, remove, save } from "../storage";
+import { gcdFromLog, playLog, type LogReport } from "../logRow";
+import { download, loadAll, loadPulls, readImport, remove, save, savePulls } from "../storage";
+import { DeleteRowDialog, UnsavedDialog } from "./ConfirmDialogs";
 import { FocusDialog } from "./FocusDialog";
 import { CreditsDialog } from "./CreditsDialog";
 import { JobPicker } from "./JobPicker";
@@ -33,7 +34,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -160,14 +161,17 @@ export function App() {
     if (r.log) say("This row is a real pull, so it can't be changed", "info", full ? undefined : { label: "Make a copy I can edit", run: () => duplicate(r) });
     return !!r.log;
   };
-  /** Draws an imported pull as a row. Returns what's worth knowing about it. */
-  const addLogRow = (r: LogImport): string => {
-    if (r.report.job !== JOB.logName) throw new Error(`This plan is for ${JOB.name}, and that isn't the job in the log`);
-    if (full) throw new Error(`A plan can have ${MAX_ROWS} rows. Remove one first`);
-    const gear = inFight(gearOf(null)), { log } = playLog({ job: JOB, fight: r.fight, gear, settings, procs: plan.procRates }, r.report), gcd = gcdFromLog(JOB, r.report), mine = recastWithSpeed(2500, gear.stats.skillSpeed);
+  const pullRow = (job: JobData, logFight: Fight, gear: GearSet, report: LogReport) => {
+    const { log } = playLog({ job, fight: logFight, gear, settings, procs: plan.procRates }, report);
     if (!log.steps.length) throw new Error("That log has no skills PPDP knows");
-    const added: Row = { ...newRow("Real pull", log.steps), prepullMs: Math.min(30_000, Math.ceil(Math.max(0, -log.steps[0]!.atMs!) / 500) * 500), log: true };
-    edit((p) => ({ ...p, fightId: r.fight.id, rows: [...p.rows, added] }));
+    const row: Row = { ...newRow("Real pull", log.steps), prepullMs: Math.min(30_000, Math.ceil(Math.max(0, -log.steps[0]!.atMs!) / 500) * 500), log: true };
+    return { row, log };
+  };
+  /** Draws an imported pull as a row. Returns what's worth knowing about it. */
+  const addLogRow = (logFight: Fight, report: LogReport): string => {
+    if (full) throw new Error(`A plan can have ${MAX_ROWS} rows. Remove one first`);
+    const gear = inFight(gearOf(null)), { row: added, log } = pullRow(JOB, logFight, gear, report), gcd = gcdFromLog(JOB, report), mine = recastWithSpeed(2500, gear.stats.skillSpeed);
+    edit((p) => ({ ...p, ...(p.fightId === logFight.id ? {} : { fightId: logFight.id, killTimes: undefined, focus: null }), rows: [...p.rows, added] }));
     setSel({ rowId: added.id, ids: new Set(), caret: 0 });
     return [`Added ${log.steps.length} skills as a row.`, log.before.length ? `Logs start at the pull, so PPDP worked out what came before it: ${log.before.join(", ")}.` : "", gcd && !JOB.haste && Math.abs(gcd - mine) > 25 ? `Your GCD was about ${(gcd / 1000).toFixed(2)}s, and this plan's gear gives ${(mine / 1000).toFixed(2)}s.` : ""].filter(Boolean).join(" ");
   };
@@ -280,24 +284,44 @@ export function App() {
   };
   const openPlan = (p: Plan, saved: boolean) => {
     dispatch({ do: "load", plan: p, saved });
-    setSel({ rowId: p.rows[0]!.id, ids: new Set(), caret: p.rows[0]!.steps.length });
+    setSel({ rowId: p.rows[0]!.id, ids: new Set(), caret: p.rows[0]!.log ? 0 : p.rows[0]!.steps.length });
+  };
+  /** Work that would be missed: unsaved, and more than an empty plan. */
+  const atRisk = h.saved !== plan && (plan.rows.some((r) => r.steps.length > 0) || !!plan.killTimes || !!plan.focus);
+  /** Asks first if that would take unsaved work away. */
+  const guard = (ask: { title: string; note: string; go: string; noSave?: boolean }, run: () => void) => (atRisk ? setDialog({ kind: "unsaved", ...ask, run }) : run());
+  /** Opens one job's pull from an imported log, without downloading it again. Next to your plan if it's for the same job and fight, or else as a new one. */
+  const loadAs = async (logFight: Fight, logName: string) => {
+    const job = Object.values(JOBS).find((j) => j.logName === logName)!;
+    try {
+      const report = (await loadPulls(logFight.id))?.jobs.find((x) => x.job === logName);
+      if (!report) throw new Error("That pull isn't saved on this PC. Import the log again to get it back");
+      if (job.job === plan.job && logFight.id === plan.fightId && !full && plan.rows.some((r) => r.steps.length) && !plan.rows.some((r) => r.log)) { const text = addLogRow(logFight, report); setDialog(null); say(text); return; }
+      guard({ title: `Load the log as ${job.name}?`, note: "It opens as a new plan, in place of this one.", go: "Load" }, () => {
+        try {
+          const set = [...DEFAULT_GEAR, ...myGear].find((g) => g.id === defaultGear(job.job, logFight.id))!, lib = GEAR_LIBRARY[job.job]!;
+          const { row } = pullRow(job, logFight, syncedSet(lib, job, set, syncLevel(lib, logFight)), report);
+          openPlan({ ...newPlan(logFight.id, set.id, job.patch, job.job), name: `${logFight.name}, ${job.name}`.slice(0, 120), rows: [row] }, true);
+          setDialog(null);
+        } catch (e) { setDialog(null); say(errorText(e), "bad"); }
+      });
+    } catch (e) { setDialog(null); say(errorText(e), "bad"); }
   };
   /** Skills don't carry over to another job, so a plan with any in it is left alone and a new one starts. */
-  const switchJob = (job: string) => {
+  const switchJob = (job: string) => guard({ title: `Switch to ${JOBS[job]!.name}?`, note: "Skills don't carry over to another job, so this starts a new plan in place of this one.", go: "Switch" }, () => {
     clipboard.current = [];
     const next = newPlan(plan.fightId, defaultGear(job, plan.fightId), JOBS[job]!.patch, job);
     if (!plan.rows.some((r) => r.steps.length)) { openPlan({ ...next, id: plan.id, name: plan.name, killTimes: plan.killTimes }, false); return; }
     openPlan({ ...next, killTimes: plan.killTimes }, true);
     say(`Started a new ${JOBS[job]!.name} plan`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) });
-  };
+  });
   /** A built-in set follows the fight if the new fight has its own preset, or the old one's preset is in use. Your own sets stay. */
-  const switchFight = (id: string) => {
-    if (id === plan.fightId) return;
+  const switchFight = (id: string) => id !== plan.fightId && guard({ title: `Change the fight to ${fights.find((f) => f.id === id)!.name}?`, note: "Your skills stay, but they move to fit the new fight, and its kill times and section are reset.", go: "Change" }, () => {
     const g = gearOf(null), best = defaultGear(plan.job, id), forNew = gearSets.find((x) => x.id === best)!;
     const swap = g.origin === "default" && g.fight !== forNew.fight;
     edit((p) => ({ ...p, fightId: id, focus: null, killTimes: undefined, ...(swap ? { gearSetId: best } : {}) }));
     if (swap) say(`Gear changed to ${forNew.name}`, "info", { label: "Keep the old gear", run: () => edit((p) => ({ ...p, gearSetId: g.id })) });
-  };
+  });
   const savePlan = async (asNew: boolean) => {
     const p = { ...plan, id: asNew ? newId() : plan.id === "current" ? newId() : plan.id, name: asNew ? `${plan.name} (copy)`.slice(0, 120) : plan.name, updatedAt: new Date().toISOString() };
     try {
@@ -305,7 +329,8 @@ export function App() {
       dispatch({ do: "saved", plan: p });
       setPlans((all) => [p, ...all.filter((x) => x.id !== p.id)]);
       say(`Saved "${p.name}"`);
-    } catch (e) { say(`Couldn't save: ${errorText(e)}`, "bad"); }
+      return true;
+    } catch (e) { say(`Couldn't save: ${errorText(e)}`, "bad"); return false; }
   };
   /** Renames the saved copy only. Unsaved changes to an open plan stay unsaved. */
   const renamePlan = async (p: Plan, name: string) => {
@@ -321,18 +346,27 @@ export function App() {
     setPlans((all) => all.filter((x) => x.id !== p.id));
     say(`Deleted "${p.name}"`, "info", { label: "Undo", run: () => { void save("plans", p).then(() => setPlans((all) => [p, ...all]), (e) => say(`Couldn't bring it back: ${errorText(e)}`, "bad")); } });
   };
-  const addFight = async (f: Fight) => {
+  /** Uses a fight for this plan. Importing the same one again keeps the section you were working on. */
+  const useFight = (f: Fight) => edit((p) => ({ ...p, fightId: f.id, killTimes: undefined, focus: p.fightId === f.id && p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
+  /** Saves an imported fight. It only becomes this plan's fight by itself if no unsaved work is in the way. */
+  const addFight = async (f: Fight): Promise<boolean> => {
     if (PRESET_FIGHTS.some((x) => x.id === f.id)) throw new Error("A built-in fight already uses that ID");
     await save("fights", f);
     setMyFights((all) => [...all.filter((x) => x.id !== f.id), f]);
-    // Importing the same fight again keeps the section you were working on.
-    edit((p) => ({ ...p, fightId: f.id, killTimes: undefined, focus: p.fightId === f.id && p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
+    if (atRisk) return false;
+    useFight(f);
+    return true;
+  };
+  const importLogFight = async (r: LogImport) => {
+    const jobs = r.reports.filter((x) => x.casts.length);
+    if (jobs.length) await savePulls({ id: r.fight.id, jobs });
+    return addFight({ ...r.fight, logJobs: jobs.map((x) => x.job) });
   };
   const importFile = async (file: File) => {
     try {
       const { kind, item } = await readImport(file);
       if (kind === "fights") {
-        await addFight(item as Fight);
+        if (!(await addFight(item as Fight))) { say(`Imported "${item.name}". It's under Fights, so your plan stays as it is`); return; }
       } else if (kind === "gear") {
         const g = { ...(item as GearSet), id: newId(), origin: "custom" as const };
         await save("gear", g);
@@ -342,7 +376,7 @@ export function App() {
         if (!JOBS[p.job]) throw new Error(`That plan is for ${p.job}, which PPDP doesn't have yet`);
         await save("plans", p);
         setPlans((all) => [p, ...all]);
-        openPlan(p, true);
+        guard({ title: `Open "${p.name}"?`, note: "It opens in place of this plan. It's under Saved plans too, so you can also open it later.", go: "Open" }, () => openPlan(p, true));
       }
       say(`Imported "${item.name}"`);
     } catch (e) { say(errorText(e), "bad"); }
@@ -421,7 +455,7 @@ export function App() {
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={duplicate}
-            onRemoveRow={(r) => edit(removeRow(r.id))}
+            onRemoveRow={(r) => (r.steps.length ? setDialog({ kind: "delete-row", row: r }) : edit(removeRow(r.id)))}
             onAddRow={() => edit(addRow())}
           />
           <Inspector
@@ -435,9 +469,9 @@ export function App() {
         <SideMenu onLog={() => setDialog({ kind: "log" })} hasKey={logKey === true} onForgetKey={() => setDialog({ kind: "forget-key" })}
           open={menuOpen}
           fights={fights} fight={fullFight} plans={plans} planId={plan.id} settings={settings} onSettings={setSettings}
-          onFight={switchFight} gear={gearOf(null)} syncTo={syncTo} onCredits={() => setDialog({ kind: "credits" })}
-          onOpen={(p) => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }}
-          onNew={() => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch, plan.job), true)}
+          onFight={switchFight} onLoadAs={(f, job) => void loadAs(f, job)} gear={gearOf(null)} syncTo={syncTo} onCredits={() => setDialog({ kind: "credits" })}
+          onOpen={(p) => { if (p.id === plan.id && !dirty) return; guard({ title: `Open "${p.name}"?`, note: p.id === plan.id ? "This goes back to how you last saved it." : "It opens in place of this plan.", go: "Open", noSave: p.id === plan.id }, () => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }); }}
+          onNew={() => guard({ title: "Start a new plan?", note: "It opens in place of this one.", go: "Start" }, () => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch, plan.job), true))}
           onSaveCopy={() => void savePlan(true)}
           onExport={(p) => download(p.name, p)}
           onImport={(f) => void importFile(f)}
@@ -467,11 +501,13 @@ export function App() {
           {toast.action && <button onClick={() => { setToast(null); toast.action!.run(); }}>{toast.action.label}</button>}
         </div>
       )}
-      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onRow={addLogRow} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={useFight} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}
       {dialog?.kind === "delete-plan" && <DeletePlanDialog plan={dialog.plan} open={dialog.plan.id === plan.id} onClose={() => setDialog(null)} onDelete={() => void deletePlan(dialog.plan)} />}
+      {dialog?.kind === "delete-row" && <DeleteRowDialog row={dialog.row} last={plan.rows.length === 1} onClose={() => setDialog(null)} onDelete={() => { edit(removeRow(dialog.row.id)); setDialog(null); }} />}
+      {dialog?.kind === "unsaved" && <UnsavedDialog plan={plan} title={dialog.title} note={dialog.note} go={dialog.go} onSave={dialog.noSave ? undefined : () => savePlan(false)} onClose={(goOn) => { setDialog(null); if (goOn) dialog.run(); }} />}
       {dialog?.kind === "focus" && (
         <FocusDialog job={JOB} fight={fight} focus={plan.focus} onClose={() => setDialog(null)}
           onApply={(focus) => { edit((p) => ({ ...p, focus })); setDialog(null); }} />

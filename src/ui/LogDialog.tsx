@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { canUseLogs, forgetKey, importLog, isOneFight, reportFights, saveKey, type LogImport, type ReportFight } from "../fflogs";
 import { saveReport } from "../storage";
+import { JOBS } from "../data";
+import type { Fight } from "../engine/types";
 import { Dialog } from "./Dialog";
+import { JobIcon } from "./JobPicker";
 import { FightPicker, jobTitle } from "./FightPicker";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -26,7 +29,7 @@ export function ForgetKeyDialog({ onForgotten, onClose }: { onForgotten: () => v
 }
 
 /** hasKey is null while that's being checked. */
-export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onRow, onClose }: { job: string; /** What FF Logs calls every job PPDP supports. */ jobs: string[]; hasKey: boolean | null; onKeySaved: () => void; onImported: (r: LogImport) => Promise<void>; /** Draws the pull as a row, and says how that went. */ onRow: (r: LogImport) => string; onClose: () => void }) {
+export function LogDialog({ job, jobs, hasKey, fightId, onKeySaved, onImported, onUse, onRow, onLoadAs, onClose }: { job: string; /** What FF Logs calls every job PPDP supports. */ jobs: string[]; hasKey: boolean | null; onKeySaved: () => void; /** The plan's fight now. */ fightId: string; /** Saves it. Gives back whether the plan uses it now. */ onImported: (r: LogImport) => Promise<boolean>; onUse: (f: Fight) => void; onLoadAs: (f: Fight, job: string) => void; /** Draws the pull as a row, and says how that went. */ onRow: (r: LogImport) => string; onClose: () => void }) {
   const [id, setId] = useState("");
   const [secret, setSecret] = useState("");
   const [link, setLink] = useState("");
@@ -46,7 +49,7 @@ export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onRow, on
     e.preventDefault();
     void work("Checking the key with FF Logs", async () => { await saveKey(id, secret); setSecret(""); setId(""); onKeySaved(); });
   };
-  const importOne = async (from: string) => { const r = await importLog(from, job, setBusy); await onImported(r); setDone(r); };
+  const importOne = async (from: string) => { const r = await importLog(from, job, setBusy, jobs); await onImported(r); setDone(r); };
   const openList = async () => {
     setSaved(null); setBusy("Reading the report");
     const found = await reportFights(link);
@@ -77,15 +80,20 @@ export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onRow, on
       : hasKey === null ? <p className="note">Checking for a saved key…</p>
       : done ? (
         <>
-          <p>Imported <b>{done.fight.name}</b>. It's now the fight for this plan.</p>
+          <p>Imported <b>{done.fight.name}</b>. {fightId === done.fight.id ? "It's now the fight for this plan." : <>Your plan has unsaved changes, so it keeps its own fight. <button className="link" onClick={() => onUse(done.fight)}>Use this one instead</button></>}</p>
           {done.notes.length > 0 && <ul className="log-notes">{done.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
           {row && <p role="status">{row}</p>}
-          <p className="note">The timing report has measured hit delays, and your job's casts, hits and buffs. It has no player names.</p>
+          {done.reports.length > 0 && (
+            <div className="load-as"><span>Load it as</span>
+              {Object.values(JOBS).filter((j) => done.reports.some((r) => r.job === j.logName && r.casts.length)).map((j) => <button key={j.job} onClick={() => onLoadAs(done.fight, j.logName)}><JobIcon job={j} />{j.name}</button>)}
+            </div>
+          )}
+          <p className="note">You can also do this later: right-click the log under Fights. Nothing saved has player names in it.</p>
           <footer>
             {error ? <span className="bad" role="alert">{error}</span> : saved && <span role="status">{saved}</span>}
-            <button disabled={!!busy} onClick={() => void work("Saving", async () => setSaved(`Saved ${await putReport(done, [done.report])}.`))}>Save timing report</button>
+            <button disabled={!!busy} onClick={() => void work("Saving", async () => setSaved(`Saved ${await putReport(done, done.reports.length ? done.reports : [done.report])}.`))}>Save timing report</button>
             <button onClick={() => { setDone(null); setRow(null); setError(null); setLink(""); setSaved(null); }}>Import another</button>
-            {done.report.job === job && !row && <button className="primary" onClick={() => addRow(done)}>Add this pull as a row</button>}
+            {done.report.job === job && !row && <button className="primary" onClick={() => addRow(done)}>{fightId === done.fight.id ? "Add this pull as a row" : "Use this fight and add the pull as a row"}</button>}
             <button className={done.report.job === job && !row ? undefined : "primary"} onClick={onClose}>Done</button>
           </footer>
         </>
