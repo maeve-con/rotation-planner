@@ -100,7 +100,7 @@ describe("Samurai's other rules", () => {
   it("Meditate pays every 3s until your next action", () => {
     const rested = run(["gyofu", "meditate", "gyofu@30"]), cut = run(["gyofu", "meditate", "enpi@9"]);
     expect(rested.steps[2]!.after.gauges).toMatchObject({ kenki: 55, meditation: 3 });
-    expect(cut.steps[2]!.after.gauges).toMatchObject({ kenki: 25, meditation: 2 });
+    expect(cut.steps[2]!.after.gauges).toMatchObject({ kenki: 35, meditation: 2 });
     expect(cut.steps[1]!.warnings).toEqual(["Cut short: 3 ticks were left when you used Enpi"]);
   });
   it("Tengentsu gives Kenki only if you're hit", () => {

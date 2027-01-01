@@ -15,7 +15,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 
 - **The first GCD starts a little early,** so its damage lands at 0:00.10. You can set that from 0 to 0.2s under Timing. How early depends on the skill: its hit delay, plus its cast or mudra. *PPDP's rule, from the user*
 - **Nothing lands before that.** Anything that hits the boss waits until it would land at that time or later. *PPDP's rule*
-- **Skills that need combat** can be used from that first hit on, so Perfect Balance waits for Dragon Kick to land. *Assumed, not checked in game yet*
+- **Skills that need combat** can be used from that first hit on, so Perfect Balance waits for Dragon Kick to land. *User*
 - **By hand too.** An unsnapped first GCD put at 0:00 or earlier means "at the pull", so it's timed the same way. Put it after 0:00 and it stays exactly there. *PPDP's rule*
 - **Only at the pull.** When a boss comes back later, you can't target it any sooner, so the first GCD is pressed when it can be hit.
 
@@ -26,8 +26,13 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Guaranteed crits don't apply to ticks.** Life Surge on Chaotic Spring only affects the first hit. *Confirmed, from the skill's description*
 - **Using it again early replaces it.** The old DoT is removed first, along with every tick it hadn't dealt yet. The new one starts at full length with a new snapshot. *User*
 - **The timer runs during downtime,** but ticks do nothing while the boss can't be targeted or is invincible. This beats the snapshot rule. *User*
-- **A phase change removes it,** because the next boss is a new one. *User*
+- **A phase change removes it,** because the next boss is a new one. Areas on the ground stay: Salted Earth, and we assume Doton and the like. *User, and UMAD logs for Salted Earth*
 - **If the skill ghosts, the DoT isn't applied.** *Assumed*
+
+## Gauges and buffs
+
+- **Gauges fill when the skill goes off,** not when it lands: at the press, or for a cast when it locks in, half a second before the bar ends. The same goes for MP, stacks and procs. *User*
+- **Buffs last a little longer than they say.** They help from the press, but their time starts when the skill lands. Supplication Ready lasts 31.3s, because Atonement takes 1.3s to land. A few start at the press: Life of the Dragon, Overheated, Devilment and Searing Light. *UMAD logs*
 
 ## Critical hits
 
@@ -64,7 +69,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Soul Reaver and Executioner** are lost if you press any other GCD. oGCDs are fine. *User, and the game's trait text*
 - **Infuriate** only works in combat, so not before the pull. *Game text*
 - **Starting Enshroud** removes Perfectio Parata, so a saved Perfectio is lost. *Game text (Enhanced Enshroud trait)*
-- **During Enshroud** only its own GCDs, Shadow of Death, Whorl of Death and Harvest Moon can be used. *User, to be checked*
+- **During Enshroud** only its own GCDs, Shadow of Death, Whorl of Death, Harvest Moon, Harpe and Soulsow can be used. *User, and UMAD logs for the last two*
 
 ## Monk
 
@@ -152,7 +157,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **Enochian:** everything does 27% more in either one. *Game text*
 - **Swapping at 3 stacks** halves the cast of the opposite spell. *Icy Veins*
 - **MP:** fire costs double in Astral Fire, unless an Umbral Heart pays. Flare with any hearts uses them all, and costs 66% of your MP instead of all of it. Despair takes everything. Both need at least 800. *Game text, and the user for Flare*
-- **Getting MP back:** each ice spell that lands while you're in Umbral Ice gives 2,500, 5,000 or 10,000, for the stacks you had when you cast it. Blizzard III from Astral Fire gives none. *User, Icy Veins and the Console Games Wiki*
+- **Getting MP back:** each ice spell you cast while you're in Umbral Ice gives 2,500, 5,000 or 10,000, for the stacks you had when you cast it. Blizzard III from Astral Fire gives none. *User, Icy Veins and the Console Games Wiki*
 - **Paradox** is ready after leaving Astral Fire with 3 stacks, or Umbral Ice with 3 stacks and 3 hearts, and after Manafont. In Astral Fire it gives Firestarter. *Game text*
 - **Firestarter** makes the next Fire III instant and free, and stays when you swap. *Game text, and The Balance*
 - **Thunderhead** comes each time you go into Astral Fire or Umbral Ice from the other one or from nothing, and from Manafont. High Thunder and High Thunder II replace each other. *Game text, and The Balance*
@@ -181,6 +186,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 
 ## Samurai
 
+- **Hissatsu: Senei and Guren** have a 60s cooldown from level 94, and 120s before that. *Game's trait text, and a UMAD log*
 - **Fuka** makes casts, GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities. *Game text*
 - **Iaijutsu** need an exact number of Sen: 1 for Higanbana, 2 for Tenka Goken, 3 for Midare Setsugekka. All of it is used. *Game text*
 - **Meikyo Shisui** makes three combo skills work on their own, and then Gekko also grants Fugetsu and Kasha grants Fuka. Iaijutsu, Ogi Namikiri and Enpi don't spend a stack. *Game text*
@@ -206,4 +212,5 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 ## Ghosting and downtime
 
 - **A boss that can't be targeted, or is invincible, takes no damage at all.** Hits already in the air, new hits and DoTs already on it all do nothing. *User*
+- **A skill that goes off counts, even if its hit finds nothing.** It still continues the combo and gives its gauge, MP and stacks. Only the damage is lost. *User*
 - **Pets wait when there's nothing to hit.** They start again after your next hit. *User*

@@ -134,7 +134,7 @@ describe("resources", () => {
   });
   it("keeps a history of each gauge, for the strip under the timeline", () => {
     const r = run(["hard_slash", "edge_of_shadow", "syphon_strike"]);
-    expect(r.gaugeLog.mp!.slice(0, 4)).toEqual([{ ms: 0, value: 10_000 }, { ms: 700, value: 7000 }, { ms: 3000, value: 7200 }, { ms: 3120, value: 7800 }]);
+    expect(r.gaugeLog.mp!.slice(0, 4)).toEqual([{ ms: 0, value: 10_000 }, { ms: 700, value: 7000 }, { ms: 2500, value: 7600 }, { ms: 3000, value: 7800 }]);
     expect(r.buffs).toEqual([{ id: "darkside", startMs: 700, endMs: 30_700 }]);
   });
   it("a job without passive regen gets none", () => {
@@ -149,7 +149,7 @@ describe("resources", () => {
     const r = run(["hard_slash", "delirium", "scarlet_delirium", "comeuppance", "torcleaver", "syphon_strike", "souleater"]);
     expect(r.steps.map((s) => s.problem)).toEqual(Array(7).fill(null));
     expect(r.steps[5]!.after.gauges.blood).toBe(30);
-    expect(r.steps[6]!.after.gauges.blood).toBe(30);
+    expect(r.steps[6]!.after.gauges.blood).toBe(50);
   });
   it("The Blackest Night gives a free Edge only if the shield breaks", () => {
     const go = (shieldBreaks: boolean) => run(["hard_slash", S("the_blackest_night", { shieldBreaks }), "syphon_strike", "edge_of_shadow"]).steps[3]!.after.gauges.mp;
@@ -311,6 +311,13 @@ describe("downtime and ghosting", () => {
     expect(totals(spill, dummy, 60_000)).toMatchObject({ potency: 0, ghosted: 1 });
     expect(go("hard_slash").hits.find((h) => h.kind === "direct")!.ghosted).toBe(false);
   });
+  it("a skill that ghosts still gives its gauge and continues the combo", () => {
+    const f = fightWith([0, 5300], [20_000, 60_000]), r = run(["hard_slash", "syphon_strike", "souleater", "hard_slash"], { fight: f, focus: at(0, { mp: 5000 }) });
+    expect(r.hits.filter((h) => h.kind === "direct").map((h) => h.ghosted)).toEqual([false, false, true, false]);
+    expect(r.steps[2]!).toMatchObject({ problem: null, inCombo: true });
+    expect(r.steps[2]!.after.gauges.blood).toBe(20);
+    expect(r.steps[3]!.problem).toBeNull();
+  });
   it("GCDs wait for the boss; targetless actions do not; oGCDs that need a target are refused", () => {
     const f = fightWith([0, 3000], [20_000, 60_000]);
     const r = run(["hard_slash", "syphon_strike", "souleater"], { fight: f });
@@ -363,15 +370,17 @@ describe("DoTs are debuffs on the boss", () => {
     expect(r.buffs[0]).toEqual({ id: "salted_earth", startMs: 0, endMs: 15_000, away: [{ startMs: 4000, endMs: 9000 }] });
     expect(totals(r, f, 60_000)).toMatchObject({ potency: 120 + 4 * 50, lostTicks: 2, ghosted: 0 });
   });
-  it("a phase change removes it, even with no downtime", () => {
-    const f = { ...fightWith([0, 60_000]), phases: phases([0, 9000], [9000, 60_000]) };
-    expect(lost(f)).toEqual([false, false, false, false, true, true]);
-    const r = run(["salted_earth", S("salt_and_darkness", { waitMs: 9000 })], { fight: f });
+  it("a phase change removes one on the boss, even with no downtime", () => {
+    const f = { ...fightWith([0, 60_000]), phases: phases([0, 9000], [9000, 60_000]) }, gnb = JOBS.GNB!;
+    const r = run(["bow_shock"], { fight: f, job: gnb, gear: DEFAULT_GEAR.find((g) => g.job === "GNB")! });
+    expect(r.hits.filter((h) => h.kind === "tick").map((h) => h.ghosted)).toEqual([false, false, false, true, true]);
     expect(r.buffs[0]!.endMs).toBe(9000);
-    expect(r.steps[1]!.problem?.code).toBe("requirement");
   });
-  it("a phase change during downtime also removes it", () => {
-    expect(lost({ ...fightWith([0, 4000], [9000, 60_000]), phases: phases([0, 4000], [9000, 60_000]) })).toEqual([false, false, true, true, true, true]);
+  it("an area on the ground stays, and hurts the next boss", () => {
+    const f = { ...fightWith([0, 60_000]), phases: phases([0, 9000], [9000, 60_000]) };
+    expect(lost(f)).toEqual(Array(6).fill(false));
+    expect(run(["salted_earth", S("salt_and_darkness", { waitMs: 9000 })], { fight: f }).steps[1]!.problem).toBeNull();
+    expect(lost({ ...fightWith([0, 4000], [9000, 60_000]), phases: phases([0, 4000], [9000, 60_000]) })).toEqual([false, false, true, true, false, false]);
   });
   it("the pull isn't a phase change", () => {
     const r = run(["salted_earth"], { prepullMs: 1000 });

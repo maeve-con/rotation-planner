@@ -88,6 +88,8 @@ export const StepSchema = z.object({
   /** Decides a chance on this skill: it happens or it doesn't. Missing = the average. */
   proc: z.boolean().optional(),
   /** Decides a song's Repertoire chances one by one: 1 = yes, 0 = no, - = the average. */
+  /** From a log: it was instant there, whatever PPDP thinks. */
+  instant: z.boolean().optional(),
   rolls: z.string().regex(/^[01-]{0,20}$/).optional(),
 });
 export type Step = z.infer<typeof StepSchema>;
@@ -99,6 +101,8 @@ export const RowSchema = z.object({
   gearSetId: z.string().max(64).nullable(),
   prepullMs: z.number().int().min(0).max(30_000),
   steps: z.array(StepSchema).max(3000),
+  /** A real pull from a log. Its skills stay where they happened, and can't be edited. */
+  log: z.boolean().optional(),
 });
 export type Row = z.infer<typeof RowSchema>;
 
@@ -151,7 +155,12 @@ export type Effect = (
       type: "grantStatus"; status: string; durationMs?: number; extendToMaxMs?: number; stacks?: number; ifShieldBreaks?: boolean;
       /** Only makes a buff you already have longer. */
       onlyExtends?: boolean;
-      /** Helps from the press, but its time only starts when the skill lands, so it lasts that much longer. */
+      /**
+       * Buffs help from the press, but their time only starts when the skill lands, so they last that
+       * much longer. fromPress: this one doesn't, or its time was measured from the press.
+       */
+      fromPress?: boolean;
+      /** The same for a debuff that helps from the press, such as Kunai's Bane. */
       fromLanding?: boolean;
       /** Adds stacks to the ones you have. A full stack turns into another status. */
       addsStacks?: { max: number; becomes: string; durationMs: number };
@@ -177,7 +186,10 @@ export type Effect = (
   | { type: "consumeStatus"; status: string; stacks: number }
   /** Takes time off another cooldown. `during`: only while this is up. */
   | { type: "reduceCooldown"; action: string; ms: number; during?: string }
-) & { at: "press" | "impact" };
+) & {
+  /** "press": when the skill goes off, which for a cast is when it locks in. "impact": when its hit lands. Gauges always use "press". */
+  at: "press" | "impact";
+};
 
 /** A stronger version of a skill while a buff is up. The first one that fits is used, and a stack of the buff is spent. */
 export interface Variant { status: string; potency: number; instant?: boolean; /** Its GCD is this long instead. */ recastMs?: number; /** For damage over time. */ tick?: number }
@@ -367,6 +379,8 @@ export interface StatusDef {
   mainStat?: { name: string; percent: number; max: number };
   /** On the boss, not you. Keeps counting down while the boss is away, and is removed when the phase changes. */
   debuff?: boolean;
+  /** An area on the ground, such as Salted Earth. It stays when the phase changes. */
+  ground?: boolean;
   /** Gives it a bar on the timeline. Required with damageMultiplier, mainStat, debuff or readyFor, or if a skill needs it. Must differ from the job's other colours. */
   color?: string;
   /** What the game calls it, if several share a name. */

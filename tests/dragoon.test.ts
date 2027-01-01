@@ -26,8 +26,7 @@ describe("Dragoon combos", () => {
   it("Drakesbane turns True Thrust into Raiden Thrust, which starts both combos", () => {
     const r = run([...SPIRAL, "drakesbane", "raiden_thrust", ...LANCE.slice(1), "drakesbane", "raiden_thrust"]);
     expect(problems(r)).toEqual([]);
-    expect(r.steps.at(-1)!.after.gauges.focus).toBe(1);
-    expect(r.gaugeLog.focus!.at(-1)!.value).toBe(2);
+    expect(r.steps.at(-1)!.after.gauges.focus).toBe(2);
     expect(problems(run([...SPIRAL, "drakesbane", "true_thrust"]))[0]).toMatch(/replaced/);
   });
   it("Piercing Talon doesn't use up Draconian Fire", () => expect(problems(run([...SPIRAL, "drakesbane", "piercing_talon", "raiden_thrust"]))).toEqual([]));

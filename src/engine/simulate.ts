@@ -24,6 +24,11 @@ export interface SimInput {
   settings: Settings;
   /** How often each kind of proc happens, in percent, instead of the usual. */
   procs?: Record<string, number>;
+  /**
+   * These steps come from a log, so they really happened. Each goes at its own time, and one that
+   * breaks a rule is still used. What PPDP thinks is wrong with it ends up in `disagrees`.
+   */
+  happened?: boolean;
 }
 
 /**
@@ -39,6 +44,8 @@ const EMPTY_MS = 3000;
 const MUDRA_MS = 500, NINJUTSU_MS = 1500, CHAIN_MS = 1000;
 /** A cast locks in, and its hit starts on its way, this long before the bar ends. From then on you can move. */
 export const SLIDECAST_MS = 500;
+/** Times in a log are when the server saw a press, so a cooldown can look this much too short. */
+const LOG_SLACK_MS = 150;
 const castLocks = (castMs: number) => Math.max(0, castMs - SLIDECAST_MS);
 export const REPEAT_WEAVE = { maxRecastMs: 1500, minGcdMs: 2400 };
 
@@ -72,6 +79,10 @@ export interface StepResult {
   /** Unsnapped only: empty time it holds open before itself. */
   heldMs: number;
   problem: Problem | null;
+  /** From a log only: rules it broke, though it really happened. */
+  disagrees?: Problem[];
+  /** From a log only: how long before PPDP thought it was possible. */
+  earlyMs?: number | undefined;
   warnings: string[];
   inCombo: boolean;
   /** Most enemies this could hurt when it lands. For a DoT, the best of its ticks. */
@@ -297,7 +308,7 @@ export function simulate(input: SimInput): SimResult {
       return;
     }
     const def = statusDefs.get(id);
-    const s = { startMs: at, endMs: at + durationMs, stacks, removedMs: def?.debuff ? nextPhaseChange(fight, Math.max(at, windowStartMs)) : Infinity };
+    const s = { startMs: at, endMs: at + durationMs, stacks, removedMs: def?.debuff && !def.ground ? nextPhaseChange(fight, Math.max(at, windowStartMs)) : Infinity };
     statuses.set(id, s);
     if (old) old.removedMs = Math.min(old.removedMs, at);
     if (def?.color) buffLog.push({ id, span: s });
@@ -612,9 +623,15 @@ export function simulate(input: SimInput): SimResult {
   let breath: { id: string; dot: { replacedMs: number }; ticks: number[]; warnings: string[] } | null = null;
   for (const step of input.steps) {
     const a = actions.get(step.actionId);
-    const base = { stepId: step.id, actionId: step.actionId, recastMs: 0, castMs: 0, clipMs: 0, targetWaitMs: 0, heldMs: 0, warnings: [] as string[], inCombo: false, maxTargets: 1 };
+    const base = { stepId: step.id, actionId: step.actionId, recastMs: 0, castMs: 0, clipMs: 0, targetWaitMs: 0, heldMs: 0, warnings: [] as string[], inCombo: false, maxTargets: 1, earlyMs: undefined as number | undefined };
     const fail = (t: number, problem: Problem) =>
       results.push({ ...base, pressMs: t, freeMs: t, problem, after: snapshot(t) });
+    const disagrees: Problem[] = [];
+    /** True if the step stops here. One from a log goes on, because it really happened. */
+    const refuse = (t: number, problem: Problem) => {
+      if (input.happened) { disagrees.push(problem); base.warnings.push(`PPDP wouldn't allow this: ${problem.text}`); } else fail(t, problem);
+      return !input.happened;
+    };
     if (!a) {
       fail(now, { code: "unknown-action", text: `"${step.actionId}" is not in this version of the job data` });
       continue;
@@ -644,7 +661,8 @@ export function simulate(input: SimInput): SimResult {
     let targetWaitMs = 0;
     // Mudra need no target, only the ninjutsu at the end.
     const chain = job.ninjutsu && active(job.ninjutsu.chain, t), prepMs = a.ninjutsu && !chain ? a.ninjutsu.steps * MUDRA_MS : 0;
-    if (a.needsTarget && !targetsAt(fight, t + prepMs) && !(pullHit !== null && t < 0)) {
+    if (input.happened && step.atMs !== undefined) { const due = isGcd ? Math.max(now, gcdReady) : now; if (due > step.atMs && results.length) base.earlyMs = due - step.atMs; t = step.atMs; base.heldMs = 0; base.warnings.length = 0; }
+    else if (a.needsTarget && !targetsAt(fight, t + prepMs) && !(pullHit !== null && t < 0)) {
       const back = nextTargetable(fight, t + prepMs);
       if (back === null) { fail(t, { code: "no-target", text: "No target for the rest of the fight" }); continue; }
       if (!isGcd && t >= windowStartMs) {
@@ -660,45 +678,46 @@ export function simulate(input: SimInput): SimResult {
     if (t >= windowEndMs) { fail(t, { code: "after-end", text: "This is after the end of the timeline" }); continue; }
 
     // Is it allowed?
+    const mayBreak = !!step.breaksCombo || !!input.happened;
     if (chain) {
       const step = 4 - chain.stacks, name = statusLabel(job.ninjutsu!.chain), kind = ["a one-mudra ninjutsu", "a two-mudra ninjutsu", "a three-mudra ninjutsu"][step - 1];
       const wrong = !a.ninjutsu ? `Only ninjutsu work during ${name}. Next is ${kind}` : a.ninjutsu.steps !== step ? `${name} needs ${kind} next` : step === 3 && a.ninjutsu.last === chainLast ? `${a.name} ends on the same mudra as the last ninjutsu, and ${name} only has each one once` : null;
-      if (wrong) { fail(t, { code: "requirement", text: wrong }); continue; }
+      if (wrong && refuse(t, { code: "requirement", text: wrong })) continue;
     }
     const cd = hasCooldown(a) && !(a.ninjutsu && (chain || active(job.ninjutsu!.free, t))) ? charge(a, t) : null;
     if (cd && cd.charges < 1) {
-      fail(t, { code: "cooldown", readyAtMs: cd.rechargeAt, text: `${a.name} is on cooldown for another ${secondsLeft(cd.rechargeAt - t)}s` });
-      continue;
+      if (!(input.happened && cd.rechargeAt - t <= LOG_SLACK_MS) && refuse(t, { code: "cooldown", readyAtMs: cd.rechargeAt, text: `${a.name} is on cooldown for another ${secondsLeft(cd.rechargeAt - t)}s` })) continue;
+      cd.charges = 1;
     }
     const missing = a.requires.find((r) => !active(r.status, t));
-    if (missing) { fail(t, { code: "requirement", text: `${a.name} needs ${statusLabel(missing.status)}` }); continue; }
+    if (missing && refuse(t, { code: "requirement", text: `${a.name} needs ${statusLabel(missing.status)}` })) continue;
     const oneOf = a.requiresAny?.map((s) => active(s, t)).find(Boolean);
-    if (a.requiresAny && !oneOf) { fail(t, { code: "requirement", text: a.requiresAny.some((s) => !s.startsWith("after_")) ? `${a.name} needs ${a.requiresAny.map(statusLabel).join(" or ")}` : `${a.name} must come ${a.requiresAny.map((s) => statusLabel(s).replace(/^After/, "after")).join(" or ")}` }); continue; }
+    if (a.requiresAny && !oneOf && refuse(t, { code: "requirement", text: a.requiresAny.some((s) => !s.startsWith("after_")) ? `${a.name} needs ${a.requiresAny.map(statusLabel).join(" or ")}` : `${a.name} must come ${a.requiresAny.map((s) => statusLabel(s).replace(/^After/, "after")).join(" or ")}` })) continue;
     const dancing = a.kind !== "item" && job.statuses.find((d) => d.onlyAllows && !d.onlyAllows.includes(a.id) && active(d.id, t));
-    if (dancing) { fail(t, { code: "requirement", text: `Only ${dancing.onlyAllows!.map((id) => actions.get(id)!.name).join(" or ")} works while you're dancing` }); continue; }
-    if (a.needsCombat && t < 0 && combatMs === null) { fail(t, { code: "requirement", text: `${a.name} can only be used in combat, so not before the pull` }); continue; }
+    if (dancing && refuse(t, { code: "requirement", text: `Only ${dancing.onlyAllows!.map((id) => actions.get(id)!.name).join(" or ")} works while you're dancing` })) continue;
+    if (a.needsCombat && t < 0 && combatMs === null && refuse(t, { code: "requirement", text: `${a.name} can only be used in combat, so not before the pull` })) continue;
     const blocker = a.blockedBy?.find((s) => active(s, t));
-    if (blocker) { fail(t, { code: "requirement", text: !a.neverWorth && blocker === a.id ? `${a.name} is already up` : a.neverWorth ? blocker === a.id ? `${a.name} is already up, and using it again ${a.neverWorth}` : `${a.name} during ${statusLabel(blocker)} ${a.neverWorth}, so PPDP doesn't allow it` : job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` }); continue; }
+    if (blocker && refuse(t, { code: "requirement", text: !a.neverWorth && blocker === a.id ? `${a.name} is already up` : a.neverWorth ? blocker === a.id ? `${a.name} is already up, and using it again ${a.neverWorth}` : `${a.name} during ${statusLabel(blocker)} ${a.neverWorth}, so PPDP doesn't allow it` : job.actions.some((x) => x.replaces === a.id && x.requires.some((q) => q.status === blocker)) ? `${a.name} is replaced by another skill during ${statusLabel(blocker)}` : `${a.name} can't be used during ${statusLabel(blocker)}` })) continue;
 
-    if (a.onlyAt && ![a.onlyAt.amount].flat().includes(gauges[a.onlyAt.gauge]!)) { fail(t, { code: "requirement", text: `${a.name} comes after ${[a.onlyAt.after].flat().map((id) => actions.get(id)!.name).join(" or ")}` }); continue; }
-    if (a.needsAspect && !(a.needsAspect !== "ice" && inFire(t)) && !(a.needsAspect !== "fire" && inIce(t))) { fail(t, { code: "requirement", text: `${a.name} needs ${a.needsAspect === "fire" ? "Astral Fire" : a.needsAspect === "ice" ? "Umbral Ice" : "Astral Fire or Umbral Ice"}` }); continue; }
-    if (a.becomes && gauges[a.becomes.gauge]! >= a.becomes.amount) { fail(t, { code: "requirement", text: `${a.name} is replaced by ${actions.get(a.becomes.action)!.name} while you have ${gaugeCount(a.becomes.amount, a.becomes.gauge)}` }); continue; }
-    if (a.needsEmpty?.gauges.some((g) => gauges[g])) { fail(t, { code: "requirement", text: `${a.name} can't be used while you have ${a.needsEmpty.name}` }); continue; }
-    if (a.onlyBelow && (gauges[a.onlyBelow.gauge] ?? 0) >= a.onlyBelow.amount - TINY) { fail(t, { code: "resource", text: `${a.name} needs less than ${a.onlyBelow.amount} ${gaugeLabel(a.onlyBelow.gauge)}` }); continue; }
+    if (a.onlyAt && ![a.onlyAt.amount].flat().includes(gauges[a.onlyAt.gauge]!) && refuse(t, { code: "requirement", text: `${a.name} comes after ${[a.onlyAt.after].flat().map((id) => actions.get(id)!.name).join(" or ")}` })) continue;
+    if (a.needsAspect && !(a.needsAspect !== "ice" && inFire(t)) && !(a.needsAspect !== "fire" && inIce(t)) && refuse(t, { code: "requirement", text: `${a.name} needs ${a.needsAspect === "fire" ? "Astral Fire" : a.needsAspect === "ice" ? "Umbral Ice" : "Astral Fire or Umbral Ice"}` })) continue;
+    if (a.becomes && gauges[a.becomes.gauge]! >= a.becomes.amount && refuse(t, { code: "requirement", text: `${a.name} is replaced by ${actions.get(a.becomes.action)!.name} while you have ${gaugeCount(a.becomes.amount, a.becomes.gauge)}` })) continue;
+    if ((a.needsEmpty?.gauges.some((g) => gauges[g])) && refuse(t, { code: "requirement", text: `${a.name} can't be used while you have ${a.needsEmpty.name}` })) continue;
+    if ((a.onlyBelow && (gauges[a.onlyBelow.gauge] ?? 0) >= a.onlyBelow.amount - TINY) && refuse(t, { code: "resource", text: `${a.name} needs less than ${a.onlyBelow.amount} ${gaugeLabel(a.onlyBelow.gauge)}` })) continue;
     // Monk's forms.
     const forms = job.forms, form = a.form;
     const balance = form && active(forms!.balance, t), anyForm = form && active(forms!.any, t);
     const inForm = !!form && !!(balance || anyForm || active(form.in, t));
     const noForm = form && !inForm ? forms!.all.find((f) => active(f, t)) : undefined;
-    if (form?.must && !inForm) { fail(t, { code: "requirement", text: `${a.name} needs ${statusLabel(form.in)}` }); continue; }
-    if (noForm && !step.breaksCombo) { fail(t, { code: "combo", canBreak: true, text: `${a.name} would break your ${statusLabel(noForm)}, and lose its own bonus` }); continue; }
+    if ((form?.must && !inForm) && refuse(t, { code: "requirement", text: `${a.name} needs ${statusLabel(form.in)}` })) continue;
+    if (noForm && !mayBreak && refuse(t, { code: "combo", canBreak: true, text: `${a.name} would break your ${statusLabel(noForm)}, and lose its own bonus` })) continue;
     if (a.blitz) {
       const open = forms!.chakra.reduce((n, g) => n + gauges[g]!, 0), kinds = forms!.chakra.filter((g) => gauges[g]).length, nadi = forms!.nadi.every((g) => gauges[g]);
       const wrong = open !== 3 ? `${a.name} needs 3 Beast Chakra, you have ${open}`
         : a.blitz === "nadi" ? (nadi ? null : `${a.name} needs both Nadi`)
         : nadi ? `${a.name} is replaced by ${job.actions.find((x) => x.blitz === "nadi")!.name} while both Nadi are open`
         : kinds !== a.blitz ? `${a.name} needs ${a.blitz === 1 ? "3 of the same Beast Chakra" : `${a.blitz} kinds of Beast Chakra`}, you have ${kinds} kind${kinds > 1 ? "s" : ""}` : null;
-      if (wrong) { fail(t, { code: "resource", text: wrong }); continue; }
+      if (wrong && refuse(t, { code: "resource", text: wrong })) continue;
     }
 
     const track = a.comboTrack ?? COMBO_MAIN;
@@ -711,15 +730,14 @@ export function simulate(input: SimInput): SimResult {
     // Meikyo Shisui and the like: combo skills need nothing before them.
     const freed = a.category === "weaponskill" && !a.preservesCombo ? job.statuses.flatMap((d) => (d.freeCombos && active(d.id, t)) || []).at(0) : undefined;
     const alone = !a.combo || !!freed;
-    const breaks = next.length > 0 && alone && !!step.breaksCombo;
-    if (next.length && !breaks) { fail(t, { code: "combo", canBreak: alone, text: `${a.name} would break the combo. ${next.map((x) => x.name).join(" or ")} ${next.length > 1 ? "come" : "comes"} next` }); continue; }
-    if (a.combo && !inCombo && !freed) { fail(t, { code: "combo", text: `${a.name} must follow ${follows(a).map((id) => actions.get(id)?.name).join(" or ")}` }); continue; }
+    const breaks = next.length > 0 && alone && mayBreak;
+    if (next.length && !breaks && refuse(t, { code: "combo", canBreak: alone, text: `${a.name} would break the combo. ${next.map((x) => x.name).join(" or ")} ${next.length > 1 ? "come" : "comes"} next` })) continue;
+    if (a.combo && !inCombo && !freed && refuse(t, { code: "combo", text: `${a.name} must follow ${follows(a).map((id) => actions.get(id)?.name).join(" or ")}` })) continue;
     // Mana Stacks are a combo too: any spell but the finishers loses them.
     const stacksOf = job.emptiedBySpells, lost = stacksOf && a.category === "spell" && !inCombo && !a.costs.some((c) => c.gauge === stacksOf) ? gauges[stacksOf]! : 0;
-    if (lost && !step.breaksCombo) {
+    if (lost && !mayBreak) {
       const uses = job.actions.filter((x) => x.costs.some((c) => c.gauge === stacksOf && c.amount <= lost)).map((x) => x.name).join(" or ");
-      fail(t, { code: "combo", canBreak: true, text: `${a.name} would lose your ${gaugeCount(lost, stacksOf!)}.${uses ? ` ${uses} comes next` : ""}` });
-      continue;
+      if (refuse(t, { code: "combo", canBreak: true, text: `${a.name} would lose your ${gaugeCount(lost, stacksOf!)}.${uses ? ` ${uses} comes next` : ""}` })) continue;
     }
     const warnings = base.warnings;
     if (breaks) warnings.push(`Breaks the combo after ${actions.get(lastId!)!.name}`);
@@ -734,9 +752,9 @@ export function simulate(input: SimInput): SimResult {
       if (have < c.amount - TINY) {
         const regen = gaugeDefs.get(c.gauge)?.passiveRegen;
         if (regen && !regen.starts && have + regen.amount >= c.amount) warnings.push(`${c.amount - have} ${gaugeLabel(c.gauge)} short. Only works if a regen tick lands first`);
-        else { short = `${a.name} needs ${gaugeCount(c.amount, c.gauge)}, you have ${round1(have)}`; break; }
+        else { short = `${a.name} needs ${gaugeCount(c.amount, c.gauge)}, you have ${round1(have)}`; if (!input.happened) break; }
       }
-      paid.push(() => { setGauge(c.gauge, c.all ? 0 : Math.max(0, have - c.amount), t); if (c.all) share = have / c.amount; });
+      paid.push(() => { setGauge(c.gauge, c.all ? 0 : Math.max(0, have - c.amount), t); if (c.all) share = Math.max(1, have / c.amount); });
     }
     if (a.uses) {
       const { name, gauges: from, count, gives } = a.uses, full = from.filter((g) => gauges[g]);
@@ -746,7 +764,7 @@ export function simulate(input: SimInput): SimResult {
     }
     const mp = mpFor(a, t), fire = inFire(t), ice = inIce(t);
     if (mp && gauges[job.aspects!.mp]! < mp.least) short = `${a.name} needs ${mp.least} MP, you have ${round1(gauges[job.aspects!.mp]!)}`;
-    if (short) { fail(t, { code: "resource", text: short }); continue; }
+    if (short && refuse(t, { code: "resource", text: short })) continue;
     latest = warnings;
     if (form && !inForm) warnings.push(noForm ? `Breaks your ${statusLabel(noForm)}, and has no bonus` : `No bonus, because you're not in ${statusLabel(form.in)}`);
 
@@ -766,9 +784,11 @@ export function simulate(input: SimInput): SimResult {
     if (surge) spend(active(surge.id, t)!, 1, t);
     const sure = !!sureBuff || a.sureHit === true || (!!a.sureHit && !!active(a.sureHit.during, t));
     const during = new Set(a.effects.flatMap((e) => ("during" in e && e.during && active(e.during, t) ? [e.during] : [])));
-    const stacked = a.potencyByStacks && a.potencyByStacks.potencies[active(a.potencyByStacks.status, t)!.stacks - 1];
+    const stacked = a.potencyByStacks && a.potencyByStacks.potencies[(active(a.potencyByStacks.status, t)?.stacks ?? 1) - 1];
     const manyHits = a.hitsWith && !!active(a.hitsWith.status, t) ? a.hitsWith.hits : a.hits ?? 1;
-    const quick = instantBuff(a, t), castMs = castTime(a, t), faster = speedUp(a, t);
+    const quick = instantBuff(a, t), usual = castTime(a, t), castMs = step.instant ? 0 : usual, faster = speedUp(a, t);
+    if (step.instant && usual) disagrees.push({ code: "requirement", text: `${a.name} was instant, and PPDP doesn't know why` });
+    if (step.instant === false && !usual && a.castMs) disagrees.push({ code: "requirement", text: `${a.name} had a cast bar, and PPDP says it's instant` });
     const variant = a.variants?.find((v) => active(v.status, t));
     if (variant) spend(active(variant.status, t)!, 1, t);
     if (quick && !(variant?.instant && variant.status === quick.id)) spend(active(quick.id, t)!, 1, t);
@@ -778,7 +798,9 @@ export function simulate(input: SimInput): SimResult {
     }
     if (lost) { warnings.push(`Loses ${gaugeCount(lost, stacksOf!)}`); setGauge(stacksOf!, 0, t); }
     if (oneOf) spend(oneOf, 1, t);
-    if (chain) { spend(chain, 1, t); chainLast = a.ninjutsu!.last; }
+    if (chain && a.ninjutsu) { spend(chain, 1, t); chainLast = a.ninjutsu.last; }
+    // Anything else ends it in game.
+    else if (chain) spend(chain, chain.stacks, t);
     if (a.category === "weaponskill") for (const def of job.statuses) { const s = def.endsOnWeaponskill && !(def.maxStacks && a.requires.some((r) => r.status === def.id)) && (def.endsOnWeaponskill === true || a.rangeYalms < 20) && active(def.id, t); if (s) spend(s, s.stacks, t); }
     if (isGcd) for (const def of job.statuses) {
       const s = def.endsOnOtherGcds && !a.requires.some((r) => r.status === def.id) && active(def.id, t);
@@ -786,7 +808,7 @@ export function simulate(input: SimInput): SimResult {
     }
     for (const def of job.statuses) { const s = def.endsOn?.includes(a.id) && active(def.id, t); if (s) { warnings.push(`Loses ${def.maxStacks ? `${s.stacks} ` : ""}${statusLabel(def.id)}`); spend(s, s.stacks, t); } }
     paid.forEach((f) => f());
-    if (mp) { const x = job.aspects!; setGauge(x.mp, gauges[x.mp]! - mp.mp, t); setGauge(x.hearts, gauges[x.hearts]! - mp.hearts, t); }
+    if (mp) { const x = job.aspects!; setGauge(x.mp, Math.max(0, gauges[x.mp]! - mp.mp), t); setGauge(x.hearts, gauges[x.hearts]! - mp.hearts, t); }
     /** What Astral Fire and Umbral Ice do to its damage. */
     const aspected = a.aspect === "fire" ? (fire ? job.aspects!.own[fire - 1]! : ice ? job.aspects!.other[ice - 1]! : 1) : a.aspect === "ice" && fire ? job.aspects!.other[fire - 1]! : 1;
     let extraPotency = 0;
@@ -814,7 +836,8 @@ export function simulate(input: SimInput): SimResult {
     }
     const recastMs = a.ninjutsu ? prepMs + (chain && a.ninjutsu.steps < 3 ? CHAIN_MS : NINJUTSU_MS) : isGcd ? (a.recastScalesWithSpeed ? quicker(variant?.recastMs ?? a.recastMs, t, faster?.speeds!.percent) : a.recastMs) : 0;
     const lock = prepMs + (castMs ? castMs + 100 : a.animationLockMs ?? job.defaults.animationLockMs) + settings.extraLockMs;
-    const clipMs = isGcd && seenGcd ? Math.max(0, now - gcdReady) : 0;
+    // In a log, the last moment before the press counts, and a few hundredths are only the server's timing.
+    const late = Math.max(0, (input.happened ? Math.min(now, t) : now) - gcdReady), clipMs = isGcd && seenGcd && !(input.happened && late < LOG_SLACK_MS) ? late : 0;
     const snapshotMs = t + castLocks(castMs) + prepMs;
     /** When buffs, debuffs and DoTs go on. */
     const done = snapshotMs;
@@ -836,6 +859,8 @@ export function simulate(input: SimInput): SimResult {
       if (same) same.stacks = n; else grant(x[to], done, 7_200_000, n);
     }
     const fought = combatMs !== null;
+    /** Gauges fill when a skill goes off, even if its hit then finds nothing: at the press, or when a cast locks in. */
+    const whenDone = (run: () => void) => (done > t ? pending.push({ at: done, gauge: "", amount: 0, warnings, run }) : run());
     if (attacks && combatMs === null) {
       combatMs = Math.max(0, impactMs);
       const late = pullHit !== null && isGcd && !focus && step.atMs === undefined && !step.waitMs && impactMs > pullHit + 1 && !results.some((r) => !r.problem && actions.get(r.actionId)!.needsCombat);
@@ -848,14 +873,14 @@ export function simulate(input: SimInput): SimResult {
     const sureCrit = !!surge || !!a.sureCrit || (!!form?.sureCrit && inForm);
     // On average: the chance of a critical hit is how much of one you get.
     let chance: StepResult["chance"];
-    if (job.critGauge && !a.noCritGauge && a.category === "weaponskill" && a.potency && lands) {
+    if (job.critGauge && !a.noCritGauge && a.category === "weaponskill" && a.potency) {
       const { gauge, chance: id } = job.critGauge, extra = critRateAt(snapshotMs);
       const p = sure || sureCrit ? 1 : Math.min(1, baseCritRate(gear.stats.crit) + extra), rate = input.procs?.[id];
       const amount = p === 1 ? 1 : step.proc !== undefined ? Number(step.proc) : rate !== undefined ? Math.min(1, rate / 100 + extra) : p;
       if (p < 1) { chance = { id, p, got: amount }; chances.push({ id, p, tries: 1, got: amount }); }
-      pending.push({ at: impactMs, gauge, amount, warnings });
+      whenDone(() => gain(gauge, amount, warnings, done));
     }
-    if (job.aspects && ice && lands && (a.aspect === "ice" || a.restoresMp)) { const { mp: g, restores } = job.aspects; pending.push({ at: a.restoresMp ? t : impactMs, gauge: g, amount: 0, warnings, run: (now) => setGauge(g, Math.min(limit(g, now), gauges[g]! + restores[ice - 1]!), now) }); }
+    if (job.aspects && ice && (a.aspect === "ice" || a.restoresMp)) { const { mp: g, restores } = job.aspects; whenDone(() => setGauge(g, Math.min(limit(g, done), gauges[g]! + restores[ice - 1]!), done)); }
     if (a.potency) {
       for (let i = 0; i < manyHits; i++) addHit({ stepId: step.id, name: a.name, kind: a.petHit ? "pet" : "direct", snapshotMs: a.actsAfterMs !== undefined ? t + a.actsAfterMs : snapshotMs, impactMs, onOther, physical: a.physical, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, aspected * (stacked ?? variant?.potency ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost[Math.min(a.growsWithCost.length, Math.round(share)) - 1]! : fullPotency(a) * (a.growsWithCost ? share : 1))) + extraPotency, step.targets, a.falloff);
     }
@@ -864,7 +889,7 @@ export function simulate(input: SimInput): SimResult {
       const k = a.ticks;
       // If the hit that puts it on finds nothing, there's no DoT either.
       // It goes on when the skill lands, with the buffs from the press. One you have to keep holding starts right away.
-      const on = k.channel ? done : impactMs, removed = a.needsTarget && !lands ? on : nextPhaseChange(fight, on);
+      const on = k.channel ? done : impactMs, removed = a.needsTarget && !lands ? on : statusDefs.get(a.id)?.ground ? Infinity : nextPhaseChange(fight, on);
       const at = k.immediate ? [on] : [];
       for (let i = 0; i < k.count; i++) at.push(on + k.intervalMs / 2 + i * k.intervalMs);
       const dot = { replacedMs: Infinity }, old = dots.get(k.family ?? a.id);
@@ -908,21 +933,21 @@ export function simulate(input: SimInput): SimResult {
       });
     }
 
-    // Buffs such as Blood Weapon that pay out when a GCD lands.
+    // Buffs such as Blood Weapon that pay out with each GCD.
     for (const def of job.statuses) {
       const s = def.onHit && a.category && a.potency && def.onHit.categories.includes(a.category) && !def.onHit.except?.includes(a.id) ? active(def.id, t) : null;
       if (!s) continue;
       spend(s, def.onHit!.consumeStacks, t);
       const pet = def.onHit!.pet;
       if (pet) addHit({ stepId: step.id, name: pet.name, kind: "pet", snapshotMs, impactMs }, a.shape === "aoe" ? pet.aoe : pet.potency, a.shape === "aoe" ? step.targets : 1);
-      if (lands) for (const [g, n] of Object.entries(def.onHit!.gauges)) pending.push({ at: impactMs, gauge: g, amount: n, warnings });
+      for (const [g, n] of Object.entries(def.onHit!.gauges)) whenDone(() => gain(g, n, warnings, done));
     }
     let rolls: StepResult["rolls"];
     for (const e of a.effects) {
-      if (e.type === "repertoire") { if (lands) pending.push({ at: impactMs, gauge: "", amount: 0, warnings, run: repertoire }); continue; }
+      if (e.type === "repertoire") { whenDone(() => repertoire(done)); continue; }
       if (e.type === "changeGauge" && e.whileAny && !e.whileAny.some((s) => active(s, t))) continue;
       if ((e.type === "changeGauge" || e.type === "grantStatus") && e.chance) {
-        if (!lands || (a.combo && !inCombo && !freed)) continue;
+        if (a.combo && !inCombo && !freed) continue;
         const certain = e.type === "grantStatus" && ((!!e.sureWith && quick?.id === e.sureWith) || (!!e.sureIfLower && before[e.sureIfLower[0]]! < before[e.sureIfLower[1]]!));
         if (!certain) { chance = draw(e.chance, step.proc); if (!chance.got) continue; }
         if (e.type === "grantStatus" && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so one is wasted`);
@@ -931,8 +956,7 @@ export function simulate(input: SimInput): SimResult {
         if (e.onCombo && !inCombo && !freed && !inForm) continue;
         if (e.ifHit && step.shieldBreaks === false) continue;
         const into = e.orElse && gauges[e.gauge]! >= limit(e.gauge, t) ? e.orElse : e.gauge;
-        if (e.at === "press") gain(into, t < 0 && !fought && e.prepull ? Math.min(e.prepull, limit(into, t) - gauges[into]!) : e.amount, warnings, t);
-        else if (lands) pending.push({ at: impactMs, gauge: e.gauge, amount: e.amount, warnings });
+        whenDone(() => gain(into, t < 0 && !fought && e.prepull ? Math.min(e.prepull, limit(into, t) - gauges[into]!) : e.amount, warnings, done));
       } else if (e.type === "consumeStatus") {
         const s = active(e.status, t);
         if (s) spend(s, e.stacks, t);
@@ -954,7 +978,7 @@ export function simulate(input: SimInput): SimResult {
         if (e.ifShieldBreaks && step.shieldBreaks === false) continue;
         if (e.ifShieldBreaks && active(e.status, t)) warnings.push(`${statusLabel(e.status)} was already up, so this one is wasted`);
         const cap = e.endsWith ? (active(e.endsWith, t)?.endMs ?? t) - t : Infinity;
-        const def = statusDefs.get(e.status), lasts = Math.min(cap, (e.durationMs ?? 3_600_000) + (e.fromLanding ? impactMs - done : 0));
+        const def = statusDefs.get(e.status), lasts = Math.min(cap, (e.durationMs ?? 3_600_000) + (e.at === "impact" || e.durationMs === undefined || e.extendToMaxMs ? 0 : def?.debuff ? (e.fromLanding ? impactMs - done : 0) : e.fromPress ? 0 : a.applicationDelayMs ?? 0));
         if (lasts <= 0) continue;
         for (const other of [def?.excludes ?? []].flat()) {
           const clash = active(other, t);
@@ -975,7 +999,7 @@ export function simulate(input: SimInput): SimResult {
     }
     if (job.dualcast && castMs && a.category === "spell") grant(job.dualcast.status, done, job.dualcast.durationMs, 1);
     if (a.channel) for (let i = 1; i <= a.channel.count; i++) for (const [gauge, amount] of Object.entries(a.channel.gauges)) pending.push({ at: t + i * a.channel.everyMs, gauge, amount, warnings, channel: true });
-    if (!lands) warnings.push("Ghosted: the target is gone when this lands, so it does 0 damage");
+    if (!lands) warnings.push("Ghosted: the target is gone when this lands, so it does 0 damage. You still get its gauge and combo");
 
     if (a.comboTrack || !a.preservesCombo) {
       if (leadsOn(job, a)) combos.set(track, { id: a.id, at: t });
@@ -985,10 +1009,12 @@ export function simulate(input: SimInput): SimResult {
     // A cast longer than the GCD, such as Soulsow, holds the next one up. That isn't clipping.
     if (isGcd) { gcdReady = t + Math.max(recastMs, castMs ? lock : 0); seenGcd = true; }
     // An unsnapped weave in empty time starts afresh. The time before it was left empty on purpose, so it isn't clipping.
-    else if (base.heldMs > 0 && t > gcdReady) seenGcd = false;
+    else if ((base.heldMs > 0 || input.happened) && t > gcdReady) seenGcd = false;
     now = t + lock;
     lastActionEndMs = Math.max(lastActionEndMs, Math.min(windowEndMs, Math.max(now, isGcd ? gcdReady : 0)));
-    results.push({ ...base, pressMs: t, freeMs: now, recastMs, castMs, ...(!castMs && (quick || variant?.instant) ? { instantFrom: quick?.id ?? variant!.status } : {}), clipMs, targetWaitMs, problem: null, inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t), ...(chance ? { chance } : {}), ...(rolls ? { rolls } : {}) });
+    // Nothing else can be pressed during a cast, so "after" it includes what it gives.
+    if (done > t) advance(done);
+    results.push({ ...base, pressMs: t, freeMs: now, recastMs, castMs, ...(!castMs && (quick || variant?.instant) ? { instantFrom: quick?.id ?? variant!.status } : {}), clipMs, targetWaitMs, problem: null, ...(disagrees.length ? { disagrees } : {}), inCombo: inCombo || (!!freed && !!a.combo), maxTargets: maxTargets.get(step.id) ?? 1, after: snapshot(t), ...(chance ? { chance } : {}), ...(rolls ? { rolls } : {}) });
   }
   // Pets last, because they wait for your hits.
   summons.forEach((f) => f());

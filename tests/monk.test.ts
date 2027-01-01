@@ -155,7 +155,7 @@ describe("chakra", () => {
     expect(problems(run(["forbidden_meditation"], { gauges: { chakra: 5 } }))).toEqual(["forbidden_meditation: Forbidden Meditation needs less than 5 Chakra"]);
   });
   it("The Forbidden Chakra needs 5", () => {
-    expect(problems(run(["dragon_kick", "forbidden_chakra"]))[0]).toMatch(/needs 5 Chakra, you have 0$/);
+    expect(problems(run(["dragon_kick", "forbidden_chakra"]))[0]).toMatch(/needs 5 Chakra, you have 0\.\d$/);
   });
 });
 it("both standard openers work from start to end", () => {

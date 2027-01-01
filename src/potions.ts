@@ -12,7 +12,7 @@ export function withPotion(job: JobData): JobData {
     id: "potion", gameId: null, iconId: p.iconId, name: p.name, short: "Pot", tone: "utility", kind: "item", learnedAt: 1,
     castMs: 0, recastMs: p.recastMs, recastScalesWithSpeed: false, charges: 1, animationLockMs: 600, applicationDelayMs: 625,
     needsTarget: false, shape: "self", rangeYalms: 0, radiusYalms: 0, potency: null, preservesCombo: true, costs: [], requires: [],
-    effects: [{ type: "grantStatus", at: "press", status: "medicated", durationMs: p.durationMs, fromLanding: true }],
+    effects: [{ type: "grantStatus", at: "press", status: "medicated", durationMs: p.durationMs }],
     panel: "ogcd", panelOrder: 999, unverified: [],
   };
   const medicated: StatusDef = { id: "medicated", mainStat: { name: stat, percent: p.percent, max: p.max }, color: "#d7d0c0", iconId: data.buffIconId };

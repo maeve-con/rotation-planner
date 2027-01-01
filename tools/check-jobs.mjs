@@ -66,7 +66,7 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     const say = (what, ours, game) => { if (String(ours) !== String(game) && !EXPECTED[a.gameId]?.includes(what)) out.push(`${a.name}: ${what} is ${ours}, the game says ${game}`); };
     say("name", a.name, row("Name").replace(/^the /, "The "));
     say("icon", a.iconId, row("Icon"));
-    const faster = traits.map((t) => new RegExp(`Reduces (?:the )?${a.name} recast timer? to (\\d+) seconds`).exec(t)).find(Boolean);
+    const faster = traits.map((t) => new RegExp(`Reduces (?:the )?(?:[^.\\n]* and )?${a.name}(?: and [^.\\n]*?)? recast timer? to (\\d+) seconds`).exec(t)).find(Boolean);
     const recast = faster ? +faster[1] * 1000 : +row("Recast100ms") * 100;
     say("recast", a.ninjutsu ? a.recastMs : a.cooldownMs ?? a.recastMs, recast);
     if (a.ninjutsu) {

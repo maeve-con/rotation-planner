@@ -74,6 +74,7 @@
     {
       "id": "salted_earth",
       "debuff": true,
+      "ground": true,
       "color": "#4cc2ad",
       "iconId": 213104
     },
@@ -151,7 +152,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 600,
-          "at": "impact",
+          "at": "press",
           "onCombo": true
         }
       ],
@@ -194,7 +195,7 @@
           "type": "changeGauge",
           "gauge": "blood",
           "amount": 20,
-          "at": "impact",
+          "at": "press",
           "onCombo": true
         }
       ],
@@ -288,7 +289,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 200,
-          "at": "impact"
+          "at": "press"
         }
       ],
       "replaces": "bloodspiller",
@@ -342,7 +343,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 200,
-          "at": "impact"
+          "at": "press"
         }
       ],
       "replaces": "scarlet_delirium",
@@ -396,7 +397,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 200,
-          "at": "impact"
+          "at": "press"
         }
       ],
       "replaces": "comeuppance",
@@ -571,7 +572,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 600,
-          "at": "impact"
+          "at": "press"
         }
       ],
       "panel": "ogcd",
@@ -595,7 +596,7 @@
       "recastScalesWithSpeed": false,
       "charges": 1,
       "animationLockMs": null,
-      "applicationDelayMs": null,
+      "applicationDelayMs": 600,
       "needsTarget": false,
       "shape": "self",
       "rangeYalms": 0,
@@ -985,14 +986,14 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 600,
-          "at": "impact",
+          "at": "press",
           "onCombo": true
         },
         {
           "type": "changeGauge",
           "gauge": "blood",
           "amount": 20,
-          "at": "impact",
+          "at": "press",
           "onCombo": true
         }
       ],
@@ -1088,7 +1089,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 500,
-          "at": "impact"
+          "at": "press"
         }
       ],
       "replaces": "quietus",
@@ -1179,7 +1180,7 @@
           "type": "changeGauge",
           "gauge": "mp",
           "amount": 600,
-          "at": "impact"
+          "at": "press"
         }
       ],
       "panel": "situational",

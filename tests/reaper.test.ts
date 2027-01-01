@@ -83,10 +83,10 @@ describe("Enshroud", () => {
     expect(r.steps[1]!.after.gauges.void_shroud).toBe(1);
     expect(r.steps[3]!.after.gauges.void_shroud).toBe(0);
   });
-  it("only allows its own GCDs, Death's Design and Harvest Moon", () => {
+  it("only allows its own GCDs, Death's Design, Harvest Moon, Harpe and Soulsow", () => {
     const state = { ...full, statuses: [{ id: "soulsow", remainingMs: 60_000 }] };
-    for (const id of ["shadow_of_death", "whorl_of_death", "harvest_moon", "void_reaping", "grim_reaping", "communio"]) expect(problems(run(["enshroud", id], state)), id).toEqual([]);
-    for (const id of ["slice", "soul_slice", "spinning_scythe", "harpe", "blood_stalk", "gluttony", "enshroud"]) expect(run(["enshroud", id], state).steps[1]!.problem, id).toBeTruthy();
+    for (const id of ["shadow_of_death", "whorl_of_death", "harvest_moon", "void_reaping", "grim_reaping", "communio", "harpe"]) expect(problems(run(["enshroud", id], state)), id).toEqual([]);
+    for (const id of ["slice", "soul_slice", "spinning_scythe", "blood_stalk", "gluttony", "enshroud"]) expect(run(["enshroud", id], state).steps[1]!.problem, id).toBeTruthy();
     expect(problems(run(["enshroud", "slice"], state))[0]).toMatch(/can't be used during Enshrouded/);
   });
   it("Arcane Circle leads to Plentiful Harvest, a free Enshroud, Communio and Perfectio", () => {

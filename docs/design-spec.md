@@ -88,8 +88,10 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 
 4. Every damaging action has three moments:
    - **Press:** cooldown and costs are spent. Darkside starts.
-   - **Snapshot:** press for instants, half a second before the end for casts. Buffs lock in.
-   - **Impact:** snapshot + application delay. MP and Blood arrive. If nothing can be targeted, the hit is ghosted.
+   - **Snapshot:** press for instants, half a second before the end for casts. Buffs lock in, and gauges fill.
+   - **Impact:** snapshot + application delay. Buffs' time starts here. If nothing can be targeted, the hit is ghosted.
+
+   Gauges, MP and stacks come at the snapshot, and a ghosted skill still gives them.
 
 ## Data
 
@@ -106,8 +108,9 @@ Four kinds, kept apart. All JSON, never containing code.
 Job data terms worth knowing:
 
 - `gameId`: the number the game uses for the skill. FF Logs uses it too, so it matches log data to our skills. `iconId` is its icon number.
-- `onHit` (on Blood Weapon): pays out when one of your GCDs lands, using up a stack.
-- `effects[].at`: whether an effect happens on `press` or `impact`. One action can have both.
+- `onHit` (on Blood Weapon): pays out with each of your GCDs, using up a stack.
+- `effects[].at`: whether an effect happens on `press` or `impact`. Gauges always use `press`.
+- `effects[].fromPress`: this buff's time starts at the press, not when the skill lands.
 - `costs[].freeWith`: a buff that pays the cost instead, such as Dark Arts.
 - `combo`: the skill that must come right before. Finish one, or let its 30s run out, before starting another, unless the step has `breaksCombo`. A focused section can start mid-combo (`initialState.combos`).
 - `preservesCombo`: true means it fits in the middle of the main combo, such as Bloodspiller.

@@ -65,11 +65,11 @@ describe("Gunbreaker", () => {
     const set = ["gnashing_fang", "savage_claw", "wicked_talon"];
     expect(problems(run("GNB", [...set, ...set, "gnashing_fang"], g))[0]).toMatch(/Gnashing Fang is on cooldown for another 15/);
   });
-  it("Bloodfest raises the limit to 6 for 30s", () => {
+  it("Bloodfest raises the limit to 6 for 30s from when it lands", () => {
     const r = run("GNB", ["bloodfest", "keen_edge@31"], { gauges: { cartridges: 3 } });
     expect(r.steps[0]!.after.gauges.cartridges).toBe(6);
     expect(r.steps[1]!.after.gauges.cartridges).toBe(3);
-    expect(r.gaugeLog.cartridges!.at(-1)).toEqual({ ms: 30_000, value: 3 });
+    expect(r.gaugeLog.cartridges!.at(-1)).toEqual({ ms: 30_470, value: 3 });
   });
   it("Sonic Break: a hit and 5 ticks", () => {
     const r = run("GNB", ["no_mercy", "sonic_break"]);

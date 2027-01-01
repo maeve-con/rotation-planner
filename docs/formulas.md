@@ -22,7 +22,7 @@ average = d × (1 + crit rate × (crit damage − 1)) × (1 + dh rate × 0.25) �
 - **Auto-attacks:** 90 potency every weapon delay. Weapon part is `⌊⌊440 × 105 / 1000 + weapon damage⌋ × delay / 3⌋ / 100`. They count for DPS, not potency or PPS, and only once the row has an action that works.
 - **Living Shadow** (`stats.pet` in the job data; every pet is in [game-formulas.md](game-formulas.md#pets)): about 16% stronger than your own hit at the same potency with the default set (6% if you have Darkside), because attack power uses 237 instead of 190, the weapon part uses 100 instead of 105, and there is no party bonus. Its Strength is `strength − (462 + racial bonus) + 440 + 2`.
 - **AoE:** first target full, each other target `1 − falloff`. "Enemies hit" is capped by how many can be hurt when it lands: bosses up, or 1 while a debuff ties you to one boss.
-- **DoTs (Salted Earth):** a debuff on the boss. The timer runs during downtime, but ticks then do nothing. A phase change removes it, along with any ticks left.
+- **DoTs (Salted Earth):** an area on the ground. The timer runs during downtime, but ticks then do nothing. It carries on through a phase change. DoTs on the boss itself are removed by one, along with any ticks left.
 - **Darkside:** ×1.10. Not applied to the Edge that starts it (assumed) or to Living Shadow.
 
 ## Row totals

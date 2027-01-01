@@ -43,7 +43,7 @@ describe("breaking a combo", () => {
 describe("Draconian Fire", () => {
   const combo = ["true_thrust", "spiral_blow", "chaotic_spring", "wheeling_thrust", "drakesbane"];
   const fire = (ids: string[]) => run("DRG", ids).map((s) => ({ problem: s.problem, left: s.after.statuses.find((x) => x.id === "draconian_fire")?.remainingMs }));
-  it("comes from Drakesbane, for 30s", () => expect(fire(combo).at(-1)!.left).toBe(30_000));
+  it("comes from Drakesbane, for 30s from when it lands", () => expect(fire(combo).at(-1)!.left).toBe(31_650));
   it("is spent on Raiden Thrust or Draconian Fury", () => {
     for (const id of ["raiden_thrust", "draconian_fury"]) expect(fire([...combo, id]).at(-1), id).toEqual({ problem: null, left: undefined });
   });
