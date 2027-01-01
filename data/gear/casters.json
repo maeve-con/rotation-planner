@@ -1,0 +1,1631 @@
+[
+ {
+  "id": "rdm-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "RDM",
+  "sourceUrl": "https://xivgear.app/?page=bis|rdm|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51014,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "rdm-bis-250-savage-weapon",
+  "name": "BiS 2.50 Savage weapon",
+  "job": "RDM",
+  "sourceUrl": "https://xivgear.app/?page=bis|rdm|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49672,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "rdm-bis-250-dmu-weapon",
+  "name": "BiS 2.50 DMU weapon",
+  "job": "RDM",
+  "sourceUrl": "https://xivgear.app/?page=bis|rdm|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52313,
+     "materia": [
+      41772,
+      41772,
+      41773
+     ]
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "rdm-bis-249",
+  "name": "BiS 2.49 relic",
+  "job": "RDM",
+  "sourceUrl": "https://xivgear.app/?page=bis|rdm|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51014,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "rdm-bis-248",
+  "name": "BiS 2.48 relic",
+  "job": "RDM",
+  "sourceUrl": "https://xivgear.app/?page=bis|rdm|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51014,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "pct-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "PCT",
+  "sourceUrl": "https://xivgear.app/?page=bis|pct|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51020,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "pct-bis-250-savage-weapon",
+  "name": "BiS 2.50 Savage weapon",
+  "job": "PCT",
+  "sourceUrl": "https://xivgear.app/?page=bis|pct|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49678,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "pct-bis-250-dmu-weapon",
+  "name": "BiS 2.50 DMU weapon",
+  "job": "PCT",
+  "sourceUrl": "https://xivgear.app/?page=bis|pct|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52319,
+     "materia": [
+      41772,
+      41772,
+      41773
+     ]
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "pct-bis-249",
+  "name": "BiS 2.49 relic",
+  "job": "PCT",
+  "sourceUrl": "https://xivgear.app/?page=bis|pct|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51020,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "pct-bis-248",
+  "name": "BiS 2.48 relic",
+  "job": "PCT",
+  "sourceUrl": "https://xivgear.app/?page=bis|pct|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51020,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "smn-bis-248",
+  "name": "BiS 2.48 relic",
+  "job": "SMN",
+  "sourceUrl": "https://xivgear.app/?page=bis|smn|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51007,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41773,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "smn-bis-248-savage-weapon",
+  "name": "BiS 2.48 Savage weapon",
+  "job": "SMN",
+  "sourceUrl": "https://xivgear.app/?page=bis|smn|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49665,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "smn-bis-248-dmu-weapon",
+  "name": "BiS 2.48 DMU weapon",
+  "job": "SMN",
+  "sourceUrl": "https://xivgear.app/?page=bis|smn|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52306,
+     "materia": [
+      41772,
+      41772,
+      41773
+     ]
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "smn-bis-247",
+  "name": "BiS 2.47 relic",
+  "job": "SMN",
+  "sourceUrl": "https://xivgear.app/?page=bis|smn|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51007,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41782
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "smn-bis-246",
+  "name": "BiS 2.46 relic",
+  "job": "SMN",
+  "sourceUrl": "https://xivgear.app/?page=bis|smn|current",
+  "build": {
+   "clan": "Midlander",
+   "food": 49244,
+   "items": {
+    "weapon": {
+     "id": 51007,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "ringLeft": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "blm-bis-214",
+  "name": "BiS 2.14 relic",
+  "job": "BLM",
+  "sourceUrl": "https://xivgear.app/?page=sl|5fd7900b-7950-4f3b-a5af-2d5af9cea891",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49243,
+   "items": {
+    "weapon": {
+     "id": 51006,
+     "materia": [],
+     "relic": {
+      "directHit": 108,
+      "skillSpeed": 447,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49633,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "body": {
+     "id": 49634,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "hands": {
+     "id": 49635,
+     "materia": [
+      41771,
+      41782
+     ]
+    },
+    "legs": {
+     "id": 49713,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "feet": {
+     "id": 49714,
+     "materia": [
+      41771,
+      41782
+     ]
+    },
+    "ears": {
+     "id": 49642,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49724,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49729,
+     "materia": [
+      41773,
+      41782
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41782,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "blm-bis-232",
+  "name": "BiS 2.32 relic",
+  "job": "BLM",
+  "sourceUrl": "https://xivgear.app/?page=sl|36373602-51ae-4ade-b708-d504fd75ad66",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49244,
+   "items": {
+    "weapon": {
+     "id": 51006,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "skillSpeed": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49714,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "neck": {
+     "id": 49724,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41782
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41782,
+      41782
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41772,
+      41782
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "blm-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "BLM",
+  "sourceUrl": "https://xivgear.app/?page=sl|36373602-51ae-4ade-b708-d504fd75ad66",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51006,
+     "materia": [],
+     "relic": {
+      "directHit": 447,
+      "crit": 447,
+      "determination": 108
+     }
+    },
+    "head": {
+     "id": 49710,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "body": {
+     "id": 49711,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "hands": {
+     "id": 49712,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49636,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "feet": {
+     "id": 49637,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ears": {
+     "id": 49719,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49647,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49652,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49657,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49734,
+     "materia": [
+      41773,
+      41772
+     ]
+    }
+   }
+  }
+ }
+]

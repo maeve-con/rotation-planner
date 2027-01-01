@@ -18,13 +18,19 @@ export const PRESETS = {
     SAM: [["FRU 7.5 | 2.14 relic", "2.14 relic"], ["FRU 7.5 | 2.17 relic", "2.17 relic"], ["FRU 7.4 | 2.14 fru weapon", "2.14 FRU weapon"], ["FRU 7.4 | 2.17 fru weapon", "2.17 FRU weapon"]],
     NIN: [["Relic", "2.12 relic"], ["FRU Weapon", "2.12 FRU weapon"]],
     VPR: [["2.12 7.55 Relic", "2.12 relic"], ["2.10 7.55 Relic", "2.10 relic"], ["2.12 FRU Weapon", "2.12 FRU weapon"], ["2.10 FRU Weapon", "2.10 FRU weapon"], ["2.12 Savage Weapon", "2.12 Savage weapon"]],
+    MCH: [["Relic Weapon (795) - FRU BIS", "2.50 relic"], ["Ultimate Weapon (735) - FRU BIS", "2.50 FRU weapon"]],
+    DNC: [["Relic (795) Weapon - FRU BiS", "2.50 relic"], ["Ultimate Weapon - FRU BiS", "2.50 FRU weapon"], ["Savage Weapon - FRU BiS", "2.50 Savage weapon"]],
+    BRD: [["FRU BiS - Relic Bow", "2.49 relic"], ["FRU BiS - FRU bow", "2.49 FRU weapon"], ["FRU BiS - Dark Horse Bow", "2.49 Savage weapon"]],
+    RDM: [["2.50 Relic Weapon", "2.50 relic"], ["2.50 FRU Weapon", "2.50 FRU weapon"], ["2.50 Savage Weapon", "2.50 Savage weapon"], ["2.49 Relic Weapon", "2.49 relic"], ["2.48 Relic Weapon", "2.48 relic"]],
+    PCT: [["2.50 Relic Weapon", "2.50 relic"], ["2.50 FRU Weapon", "2.50 FRU weapon"], ["2.50 Savage Weapon", "2.50 Savage weapon"], ["2.49 Relic Weapon", "2.49 relic"], ["2.48 Relic Weapon", "2.48 relic"]],
+    SMN: [["7.55 – 2.48 - Relic Weapon", "2.48 relic"], ["7.05 – 2.48 - FRU Weapon", "2.48 FRU weapon"], ["7.05 – 2.48 - Savage Weapon", "2.48 Savage weapon"], ["7.55 – 2.47 - Relic Weapon", "2.47 relic"], ["7.55 – 2.46 - Relic Weapon", "2.46 relic"]],
     RPR: [["2.49 FRU BiS - i795 Relic", "2.49 relic"], ["2.49 FRU Weapon", "2.49 FRU weapon"], ["2.49 FRU BiS - Savage Weapon", "2.49 Savage weapon"]],
   },
 };
 /** Xivgear writes some clans differently. */
 const CLANS = { "Seekers of the Sun": "Seeker of the Sun", "Keepers of the Moon": "Keeper of the Moon", Helion: "Helions" };
 const SLOTS = { Weapon: "weapon", OffHand: "offhand", Head: "head", Body: "body", Hand: "hands", Legs: "legs", Feet: "feet", Ears: "ears", Neck: "neck", Wrist: "wrists", RingLeft: "ringLeft", RingRight: "ringRight" };
-const STATS = { crit: "crit", dhit: "directHit", determination: "determination", skillspeed: "skillSpeed", tenacity: "tenacity" };
+const STATS = { crit: "crit", dhit: "directHit", determination: "determination", skillspeed: "skillSpeed", spellspeed: "skillSpeed", tenacity: "tenacity" };
 
 export function convert(sheet, fight, job, wanted, lib, itemLevel) {
   if (sheet.job !== job || sheet.ilvlSync !== itemLevel) throw new Error(`${job} ${fight}: the list is for ${sheet.job} at item level ${sheet.ilvlSync}, not ${itemLevel}`);
@@ -37,7 +43,7 @@ export function convert(sheet, fight, job, wanted, lib, itemLevel) {
     return {
       id: `${job.toLowerCase()}-${fight}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: `${fight.toUpperCase()} ${name}`, job, fight, sourceUrl: `https://xivgear.app/?page=bis|${job.toLowerCase()}|ultimate|${fight}`,
       build: {
-        clan: CLANS[sheet.race] ?? sheet.race ?? (job === "NIN" || job === "VPR" ? "Rava" : "The Lost"), food: s.food,
+        clan: CLANS[sheet.race] ?? sheet.race ?? (["NIN", "VPR", "MCH", "BRD", "DNC"].includes(job) ? "Rava" : ["RDM", "PCT", "SMN", "BLM"].includes(job) ? "Midlander" : "The Lost"), food: s.food,
         items: Object.fromEntries(Object.entries(s.items).map(([slot, v]) => {
           const relic = Object.fromEntries(Object.entries(v.relicStats ?? {}).filter(([k, n]) => STATS[k] && n > 0).map(([k, n]) => [STATS[k], n]));
           return [SLOTS[slot], { id: v.id, materia: v.materia.map((m) => Math.max(0, m.id)), ...(v.relicStats ? { relic } : {}) }];

@@ -1,0 +1,812 @@
+[
+ {
+  "id": "mch-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "MCH",
+  "sourceUrl": "https://xivgear.app/?page=bis|mch|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51011,
+     "materia": [],
+     "relic": {
+      "directHit": 108,
+      "crit": 447,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "mch-bis-250-savage-weapon",
+  "name": "BiS 2.50 Savage weapon",
+  "job": "MCH",
+  "sourceUrl": "https://xivgear.app/?page=bis|mch|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49669,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41771,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49640,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "mch-bis-250-dmu-weapon",
+  "name": "BiS 2.50 DMU weapon",
+  "job": "MCH",
+  "sourceUrl": "https://xivgear.app/?page=bis|mch|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52310,
+     "materia": [
+      41772,
+      41772,
+      41771
+     ]
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49640,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "dnc-bis-250",
+  "name": "BiS 2.50 relic",
+  "job": "DNC",
+  "sourceUrl": "https://xivgear.app/?page=bis|dnc|current",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51016,
+     "materia": [],
+     "relic": {
+      "crit": 447,
+      "directHit": 108,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "dnc-bis-250-savage-weapon",
+  "name": "BiS 2.50 Savage weapon",
+  "job": "DNC",
+  "sourceUrl": "https://xivgear.app/?page=bis|dnc|current",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49674,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49640,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "dnc-bis-250-dmu-weapon",
+  "name": "BiS 2.50 DMU weapon",
+  "job": "DNC",
+  "sourceUrl": "https://xivgear.app/?page=bis|dnc|current",
+  "build": {
+   "clan": "Seeker of the Sun",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52315,
+     "materia": [
+      41772,
+      41772,
+      41771
+     ]
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "ears": {
+     "id": 49640,
+     "materia": [
+      41773,
+      41772
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "brd-bis-249",
+  "name": "BiS 2.49 relic",
+  "job": "BRD",
+  "sourceUrl": "https://xivgear.app/?page=bis|brd|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 51004,
+     "materia": [],
+     "relic": {
+      "directHit": 108,
+      "crit": 447,
+      "determination": 447
+     }
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41773,
+      41781
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ears": {
+     "id": 49717,
+     "materia": [
+      41771,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41773
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "brd-bis-249-savage-weapon",
+  "name": "BiS 2.49 Savage weapon",
+  "job": "BRD",
+  "sourceUrl": "https://xivgear.app/?page=bis|brd|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 49662,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41773,
+      41781
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ears": {
+     "id": 49640,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "brd-bis-249-dmu-weapon",
+  "name": "BiS 2.49 DMU weapon",
+  "job": "BRD",
+  "sourceUrl": "https://xivgear.app/?page=bis|brd|current",
+  "build": {
+   "clan": "Rava",
+   "food": 49240,
+   "items": {
+    "weapon": {
+     "id": 52303,
+     "materia": [
+      41772,
+      41772,
+      41781
+     ]
+    },
+    "head": {
+     "id": 49618,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "body": {
+     "id": 49696,
+     "materia": [
+      41772,
+      41772
+     ]
+    },
+    "hands": {
+     "id": 49697,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "legs": {
+     "id": 49621,
+     "materia": [
+      41773,
+      41771
+     ]
+    },
+    "feet": {
+     "id": 49622,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "ears": {
+     "id": 49640,
+     "materia": [
+      41772,
+      41773
+     ]
+    },
+    "neck": {
+     "id": 49722,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "wrists": {
+     "id": 49650,
+     "materia": [
+      41773,
+      41773
+     ]
+    },
+    "ringLeft": {
+     "id": 49655,
+     "materia": [
+      41772,
+      41771
+     ]
+    },
+    "ringRight": {
+     "id": 49732,
+     "materia": [
+      41773,
+      41771
+     ]
+    }
+   }
+  }
+ }
+]

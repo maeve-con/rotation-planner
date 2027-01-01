@@ -11,7 +11,9 @@ if (!jobs) throw new Error(`Gear classes: ${Object.keys(GEAR_CLASS).join(", ")}`
 
 /** The main stat of the class, as the game numbers it. */
 const MAIN = { fending: ["1", "Strength"], maiming: ["1", "Strength"], striking: ["1", "Strength"], scouting: ["2", "Dexterity"], aiming: ["2", "Dexterity"], casting: ["4", "Intelligence"], healing: ["5", "Mind"] }[kind];
-const STATS = { [MAIN[0]]: "main", 27: "crit", 44: "determination", 22: "directHit", 45: "skillSpeed", 19: "tenacity" };
+/** Spell speed is kept under the same name as skill speed, because no job uses both. */
+const MAGIC = kind === "casting" || kind === "healing", SPEED = MAGIC ? "46" : "45";
+const STATS = { [MAIN[0]]: "main", 27: "crit", 44: "determination", 22: "directHit", [SPEED]: "skillSpeed", 19: "tenacity" };
 const SLOTS = { 1: "weapon", 13: "weapon", 2: "offhand", 3: "head", 4: "body", 5: "hands", 7: "legs", 8: "feet", 9: "ears", 10: "neck", 11: "wrists", 12: "ring" };
 /** Which column of BaseParam says how big a stat can be in a slot. */
 const CAP_COLUMN = { 1: "OneHandWeaponPercent", 13: "TwoHandWeaponPercent", 2: "OffHandPercent", 3: "HeadPercent", 4: "ChestPercent", 5: "HandsPercent", 7: "LegsPercent", 8: "FeetPercent", 9: "EarringPercent", 10: "NecklacePercent", 11: "BraceletPercent", 12: "RingPercent" };
@@ -20,7 +22,7 @@ const CAP_COLUMN = { 1: "OneHandWeaponPercent", 13: "TwoHandWeaponPercent", 2: "
  *  The small value isn't in the game's tables. Sources are in docs/formulas.md. */
 const RELIC_SMALL = { 795: { 13: 108, 1: 76, 2: 32 } };
 /** Critical Hit and Determination are always offered. The other two depend on the role. */
-const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], striking: ["crit", "determination", "directHit", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"], scouting: ["crit", "determination", "directHit", "skillSpeed"] };
+const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], striking: ["crit", "determination", "directHit", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"], scouting: ["crit", "determination", "directHit", "skillSpeed"], aiming: ["crit", "determination", "directHit", "skillSpeed"], casting: ["crit", "determination", "directHit", "skillSpeed"] };
 
 const [items, categories, levels, params, materia, actions, foods] = await Promise.all(["Item", "ClassJobCategory", "ItemLevel", "BaseParam", "Materia", "ItemAction", "ItemFood"].map(table));
 /** Which of these jobs can use each category of item. */
@@ -36,7 +38,7 @@ const byId = new Map(items.map((x) => [x("#"), x]));
 const fights = await Promise.all((await readdir(new URL("../data/fights/", import.meta.url))).filter((f) => f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(new URL(`../data/fights/${f}`, import.meta.url), "utf8"))));
 const SYNC_LEVELS = [...new Set(fights.map((f) => f.itemLevelSync).filter((l) => l >= +lowest))];
 const byParam = new Map(params.map((p) => [p("#"), p]));
-const PARAM_LEVEL = { main: MAIN, crit: ["27", "CriticalHit"], determination: ["44", "Determination"], directHit: ["22", "DirectHitRate"], skillSpeed: ["45", "SkillSpeed"], tenacity: ["19", "Tenacity"] };
+const PARAM_LEVEL = { main: MAIN, crit: ["27", "CriticalHit"], determination: ["44", "Determination"], directHit: ["22", "DirectHitRate"], skillSpeed: MAGIC ? ["46", "SpellSpeed"] : ["45", "SkillSpeed"], tenacity: ["19", "Tenacity"] };
 const capAt = (level, stat, category) => { const [id, column] = PARAM_LEVEL[stat]; return Math.round(Math.floor((+levelRow.get(`${level}`)(column) * +byParam.get(id)(CAP_COLUMN[category])) / 100) / 10); };
 const sync = {};
 for (const level of SYNC_LEVELS) {
@@ -48,7 +50,7 @@ for (const level of SYNC_LEVELS) {
     if (subs.size !== 1) throw new Error(`Item level ${level}: substats have different limits, which PPDP doesn't expect`);
     caps[category === "1" ? "oneHanded" : SLOTS[category]] = [cap("main"), [...subs][0]];
   }
-  sync[level] = { weaponDamage: Math.round(+levelRow.get(`${level}`)("PhysicalDamage")), caps };
+  sync[level] = { weaponDamage: Math.round(+levelRow.get(`${level}`)(MAGIC ? "MagicalDamage" : "PhysicalDamage")), caps };
 }
 
 const gear = [];
@@ -56,17 +58,17 @@ for (const x of items) {
   const ilvl = +x("LevelItem"), category = x("EquipSlotCategory"), slot = SLOTS[category];
   if (!slot || ilvl < +lowest || !usable.get(x("ClassJobCategory"))?.length || x("IsPvP") === "True") continue;
   const stats = {};
-  let wd = +x("DamagePhys");
+  let wd = +x(MAGIC ? "DamageMag" : "DamagePhys");
   for (let i = 0; i < 6; i++) if (STATS[x(`BaseParam[${i}]`)]) stats[STATS[x(`BaseParam[${i}]`)]] = +x(`BaseParamValue[${i}]`);
   // Crafted gear is always used as high quality, which adds to the normal values.
   const hq = x("CanBeHq") === "True" && x("ItemSpecialBonus") === "1";
   if (hq) for (let i = 0; i < 6; i++) {
     const param = x(`BaseParamSpecial[${i}]`), add = +x(`BaseParamValueSpecial[${i}]`);
-    if (param === "12") wd += add; else if (STATS[param]) stats[STATS[param]] = (stats[STATS[param]] ?? 0) + add;
+    if (param === (MAGIC ? "13" : "12")) wd += add; else if (STATS[param]) stats[STATS[param]] = (stats[STATS[param]] ?? 0) + add;
   }
   if (!stats.main) continue;
   const made = x("BaseParamModifier");
-  if ([MAIN[0], "27", "44", "22", "45", "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100")) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
+  if ([MAIN[0], "27", "44", "22", SPEED, "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100")) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
   // Substats all share one limit per item.
   const cap = Math.round((+levelRow.get(x("LevelItem"))("CriticalHit") * +critParam(CAP_COLUMN[category])) / 1000);
   const chosen = (slot === "weapon" || slot === "offhand") && Object.keys(stats).length === 1;

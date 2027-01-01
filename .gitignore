@@ -9,6 +9,9 @@ src-tauri/gen/
 .env.*
 *.local
 
+# Reports from your own logs. They name the log they came from
+data/logs/*.json
+
 # Personal notes
 TODO.md
 
