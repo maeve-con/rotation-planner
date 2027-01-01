@@ -18,6 +18,8 @@ Last updated: 1 January 2027. Version 0.1.0, first prototype.
 - MP and Blood graph, buff windows, and Living Shadow's actions on every row
 - Cast bars on the timeline: how long you cast and when it ends. When you can move is in the details
 - Combos fill themselves in, and can only be broken on purpose
+- The next step of a combo and skills with a proc are outlined, like in the game
+- Cooldown drift and unused buffs: on the timeline, and as a list for each row. Click **drift** under a row's DPS
 - The first GCD starts before the pull, so its damage lands at 0:00.10, or anywhere from 0 to 0.2s
 - Cleave windows from the log, with "Enemies hit" capped to match
 - Real UMAD timings at full length, with kill times for the phases that end on a kill
@@ -154,3 +156,5 @@ See [to-verify.md](to-verify.md).
 | 1 Jan 2027 | Importing a log keeps every supported job's pull (`pulls`, next to `fights`), without player names |
 | 1 Jan 2027 | An import doesn't change the plan's fight while there's unsaved work. It offers to |
 | 1 Jan 2027 | The Blackest Night has a time for when its shield breaks. Logs fill it in, plans start at 4s |
+| 1 Jan 2027 | Skills are outlined by the game's own list of procs. Where it says nothing, PPDP outlines what helps most |
+| 1 Jan 2027 | Drift only counts waits of 2.5s or more, when the skill could have been used |

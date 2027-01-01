@@ -12,6 +12,7 @@ The logs settled the timings, the damage formulas and most rules about what can 
 
 - [ ] **My stats in FRU,** see [Gear](#gear). Every damage number there depends on it.
 - [ ] **Dragoon and Summoner animation locks:** press the jump, then mash another oGCD, about 5 times each. High Jump, Dragonfire Dive, Elusive Jump, Stardiver and Crimson Cyclone.
+- [ ] **Which skills get the dotted outline,** see [Outlined skills](#outlined-skills). Easy to check on a dummy.
 - [ ] The rest marked **HIGH**, job by job
 - [ ] Later, for levels below 100: **Reaper tooltips while synced to 70 and 80.** Any duty at those levels works. No other source has these potencies, and TEA, UWU and UCoB need them.
   - At both 70 and 80: Slice, Waxing Slice, Shadow of Death, Harpe, Spinning Scythe, Infernal Slice, Whorl of Death, Nightmare Scythe, Blood Stalk, Grim Swathe, Soul Slice, Soul Scythe, Gibbet, Gallows, Unveiled Gibbet, Unveiled Gallows, Guillotine
@@ -395,6 +396,17 @@ Every kill time is from one log. A second log for each would settle most of this
 - [~] **UWU: Ifrit leaves 2:45 in.** *Log.* Cactbot doesn't have it. Icy Veins says 2:45, and another guide's times fit within a few seconds.
 - [ ] **UWU: Ultima's enrage.** *Log.* It depends on the Ultima Aether gauge, not a timer. PPDP assumes it starts when she comes back after the third primal, plus 51s. The primals' order is random, and PPDP uses the log's.
 - [ ] **UWU P4: the Magitek Bits can be hit for 12s.** *Log.* From cactbot. A caster limit break usually kills them sooner.
+
+## Outlined skills
+
+PPDP outlines a skill when the game would: the next step of a combo, or a proc.
+
+- [x] **Procs that one buff lights up,** such as Disesteem from Scorn. The game's own table (`ActionProcStatus`) lists them, and `npm run check-jobs` compares every job with it.
+- [x] **Monk's skills light up by form.** The Balance's [basic guide](https://www.thebalanceffxiv.com/jobs/melee/monk/basic-guide/) says so.
+- [ ] **Procs the table leaves out.** *Game.* Do these get the outline? Dark Arts on Edge and Flood, Inner Release on Fell Cleave, Hawk's Eye on Refulgent Arrow, Silken and Flourishing buffs, Overheated on Blazing Shot, Kassatsu on Hyosho Ranryu, Dualcast on Verthunder III and Veraero III, Magicked Swordplay on Enchanted Riposte, Divine Might on Holy Spirit, and Summoner's Rites.
+- [ ] **Viper's second step.** *Game.* PPDP only outlines the one that leads to the finisher my venom makes stronger. The game might outline both.
+- [ ] **Monk's pairs.** *Game.* PPDP outlines Leaping Opo with Opo-opo's Fury and Dragon Kick without it, and the same for the other forms. The game might outline both. During Perfect Balance PPDP outlines neither.
+- [ ] **Midare Setsugekka with 3 Sen, and Communio on the last Lemure Shroud.** *Game.* Both are my guess.
 
 ## Icons
 

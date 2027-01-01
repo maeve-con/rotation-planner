@@ -65,6 +65,9 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 - **Pets** (`summon` on the action) work through a fixed list on their own timer. They start, and carry on after downtime or a phase change, once one of your hits lands. Waiting pushes the rest back, and anything not started when they leave is lost. Past the end of the plan, it's assumed you keep attacking. They carry through a phase change. Their bar shows each action as an icon at the moment it's used. Each AoE action has its own "Enemies hit", set in the details bar (the user's rule: only the player knows if a pet will reach both bosses).
 - **Ready buffs** that let you use a skill (`readyFor` on the status) show as a filled label in the details bar, such as "Dark Arts: Ready". Dark Arts is violet `#7a35d6`, Scorn crimson `#b8325f`.
 - **Joined skills** in the bottom panel are combos, in order.
+- **Outlined skills** in the bottom panel get the game's gold dashes: the next step of a combo, or a proc. It shows what works where the next skill would go, so it follows the line on the timeline. Hover one to see why, and how long is left. Of two to pick from, only the stronger one is outlined. Worked out in `src/engine/hints.ts`.
+- **Drift:** a skill used late shows how late on its icon, in amber. Select it to see every stretch where it sat ready. Waits under 2.5s, downtime, time before the first use, and time when it couldn't be paid for don't count. Mitigation, movement, Swiftcast and potions are left out. Worked out in `src/engine/waste.ts`.
+- **Unused buffs** have an amber end, and say if they were never used or how many stacks were left. Only buffs that unlock, pay for or strengthen a skill count.
 - **Type:** Encode Sans Semi Condensed, stored in `src/assets/fonts` so it works offline. Figures are fixed width so totals don't jump.
 - All colours are variables at the top of `src/ui/styles.css`.
 
@@ -113,6 +116,7 @@ Job data terms worth knowing:
 - `effects[].at`: whether an effect happens on `press` or `impact`. Gauges always use `press`.
 - `effects[].fromPress`: this buff's time starts at the press, not when the skill lands.
 - `costs[].freeWith`: a buff that pays the cost instead, such as Dark Arts.
+- `litBy`, `litAt`: buffs, or an exact amount of a gauge or stacks, that outline a skill. Combos and Monk's forms don't need it.
 - `combo`: the skill that must come right before. Finish one, or let its 30s run out, before starting another, unless the step has `breaksCombo`. A focused section can start mid-combo (`initialState.combos`).
 - `preservesCombo`: true means it fits in the middle of the main combo, such as Bloodspiller.
 - `comboTrack`: keeps Scarlet Delirium's chain apart from the main combo.
