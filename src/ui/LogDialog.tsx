@@ -26,7 +26,7 @@ export function ForgetKeyDialog({ onForgotten, onClose }: { onForgotten: () => v
 }
 
 /** hasKey is null while that's being checked. */
-export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onClose }: { job: string; /** What FF Logs calls every job PPDP supports. */ jobs: string[]; hasKey: boolean | null; onKeySaved: () => void; onImported: (r: LogImport) => Promise<void>; onClose: () => void }) {
+export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onRow, onClose }: { job: string; /** What FF Logs calls every job PPDP supports. */ jobs: string[]; hasKey: boolean | null; onKeySaved: () => void; onImported: (r: LogImport) => Promise<void>; /** Draws the pull as a row, and says how that went. */ onRow: (r: LogImport) => string; onClose: () => void }) {
   const [id, setId] = useState("");
   const [secret, setSecret] = useState("");
   const [link, setLink] = useState("");
@@ -35,6 +35,8 @@ export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onClose }
   const [list, setList] = useState<{ code: string; fights: ReportFight[] } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [done, setDone] = useState<LogImport | null>(null);
+  const [row, setRow] = useState<string | null>(null);
+  const addRow = (r: LogImport) => { setError(null); try { setRow(onRow(r)); } catch (e) { setError(errorText(e)); } };
 
   const work = async (text: string, job: () => Promise<void>) => {
     setBusy(text); setError(null);
@@ -77,12 +79,14 @@ export function LogDialog({ job, jobs, hasKey, onKeySaved, onImported, onClose }
         <>
           <p>Imported <b>{done.fight.name}</b>. It's now the fight for this plan.</p>
           {done.notes.length > 0 && <ul className="log-notes">{done.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+          {row && <p role="status">{row}</p>}
           <p className="note">The timing report has measured hit delays, and your job's casts, hits and buffs. It has no player names.</p>
           <footer>
             {error ? <span className="bad" role="alert">{error}</span> : saved && <span role="status">{saved}</span>}
             <button disabled={!!busy} onClick={() => void work("Saving", async () => setSaved(`Saved ${await putReport(done, [done.report])}.`))}>Save timing report</button>
-            <button onClick={() => { setDone(null); setLink(""); setSaved(null); }}>Import another</button>
-            <button className="primary" onClick={onClose}>Done</button>
+            <button onClick={() => { setDone(null); setRow(null); setError(null); setLink(""); setSaved(null); }}>Import another</button>
+            {done.report.job === job && !row && <button className="primary" onClick={() => addRow(done)}>Add this pull as a row</button>}
+            <button className={done.report.job === job && !row ? undefined : "primary"} onClick={onClose}>Done</button>
           </footer>
         </>
       ) : hasKey && list ? (

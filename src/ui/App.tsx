@@ -6,8 +6,10 @@ import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
-import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, reducer, removeRow, removeSteps, rollProcs } from "../state";
-import { canUseLogs, hasKey } from "../fflogs";
+import { recastWithSpeed } from "../engine/damage";
+import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, reducer, removeRow, removeSteps, rollProcs } from "../state";
+import { canUseLogs, hasKey, type LogImport } from "../fflogs";
+import { gcdFromLog, playLog } from "../logRow";
 import { download, loadAll, readImport, remove, save } from "../storage";
 import { FocusDialog } from "./FocusDialog";
 import { CreditsDialog } from "./CreditsDialog";
@@ -118,7 +120,7 @@ export function App() {
   const syncTo = syncLevel(GEAR_LIBRARY[JOB.job]!, fight);
   const inFight = useCallback((g: GearSet) => syncedSet(GEAR_LIBRARY[JOB.job]!, JOB, g, syncTo), [JOB, syncTo]);
   const inputOf = useCallback((r: Row): SimInput => ({
-    job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings, procs: plan.procRates,
+    job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings, procs: plan.procRates, happened: !!r.log,
   }), [JOB, fight, gearOf, inFight, plan.focus, plan.procRates, settings]);
   const sims = useMemo(() => plan.rows.map((r) => simulate(inputOf(r))), [plan.rows, inputOf]);
   // Every row is measured up to the same moment: the end of the longest one.
@@ -147,11 +149,34 @@ export function App() {
   // ── Edits ──
   // Any edit clears the message, so its button can't act on a row that has changed since.
   const edit = (change: (p: Plan) => Plan) => { setToast(null); dispatch({ do: "edit", change }); };
+  const full = plan.rows.length >= MAX_ROWS;
+  const duplicate = (r: Row) => {
+    if (full) return say(`A plan can have ${MAX_ROWS} rows`);
+    const sim = sims[plan.rows.findIndex((x) => x.id === r.id)]!;
+    edit(r.log ? (p) => ({ ...p, rows: [...p.rows, planFromLog(r, sim, (steps) => simulate({ ...inputOf(r), steps, happened: false }))] }) : addRow(r));
+  };
+  /** A row from a log shows what really happened, so it can't be changed. */
+  const fromLog = (r: Row) => {
+    if (r.log) say("This row is a real pull, so it can't be changed", "info", full ? undefined : { label: "Make a copy I can edit", run: () => duplicate(r) });
+    return !!r.log;
+  };
+  /** Draws an imported pull as a row. Returns what's worth knowing about it. */
+  const addLogRow = (r: LogImport): string => {
+    if (r.report.job !== JOB.logName) throw new Error(`This plan is for ${JOB.name}, and that isn't the job in the log`);
+    if (full) throw new Error(`A plan can have ${MAX_ROWS} rows. Remove one first`);
+    const gear = inFight(gearOf(null)), { log } = playLog({ job: JOB, fight: r.fight, gear, settings, procs: plan.procRates }, r.report), gcd = gcdFromLog(JOB, r.report), mine = recastWithSpeed(2500, gear.stats.skillSpeed);
+    if (!log.steps.length) throw new Error("That log has no skills PPDP knows");
+    const added: Row = { ...newRow("Real pull", log.steps), prepullMs: Math.min(30_000, Math.ceil(Math.max(0, -log.steps[0]!.atMs!) / 500) * 500), log: true };
+    edit((p) => ({ ...p, fightId: r.fight.id, rows: [...p.rows, added] }));
+    setSel({ rowId: added.id, ids: new Set(), caret: 0 });
+    return [`Added ${log.steps.length} skills as a row.`, log.before.length ? `Logs start at the pull, so PPDP worked out what came before it: ${log.before.join(", ")}.` : "", gcd && !JOB.haste && Math.abs(gcd - mine) > 25 ? `Your GCD was about ${(gcd / 1000).toFixed(2)}s, and this plan's gear gives ${(mine / 1000).toFixed(2)}s.` : ""].filter(Boolean).join(" ");
+  };
   /**
    * Makes a change to a row if it works. Refuses when a changed action can't be used there, or
    * when it leaves a later use of the same skill on cooldown. Other later problems only get a warning.
    */
   const attempt = (r: Row, steps: Step[], changed: Set<string>, opts: { select: Set<string>; anyway?: string; fix?: (() => Toast["action"]) | undefined; reorder?: boolean }) => {
+    if (fromLog(r)) return;
     const before = simulate(inputOf(r)), after = simulate(inputOf({ ...r, steps }));
     const { own, tooSoon, broken } = effectsOf(JOB, before, after, changed);
     const commit = () => {
@@ -173,6 +198,7 @@ export function App() {
     else setToast(null);
   };
   const place = (target: Row, index: number, a: ActionDef, waitMs = 0, breakCombo = false) => {
+    if (fromLog(target)) return;
     const step: Step = { id: newId(), actionId: a.id, ...(waitMs ? { waitMs } : {}) };
     const r = tryPlace(inputOf(target), index, step, undefined, breakCombo);
     if (r.problem) {
@@ -199,6 +225,7 @@ export function App() {
   const floorOf = (r: Row) => plan.focus?.startMs ?? -r.prepullMs;
   /** Drops a skill from the panel at a time, unsnapped. A later combo skill brings the ones before it. */
   const placeFree = (target: Row, a: ActionDef, ms: number, breakCombo = false) => {
+    if (fromLog(target)) return;
     const input = inputOf(target), sim = simulate(input);
     const at = Math.max(floorOf(target), Math.round(ms)), index = indexAtTime(target.steps, sim, at);
     const alone: Step = { id: newId(), actionId: a.id, atMs: at };
@@ -211,13 +238,14 @@ export function App() {
       { select: new Set([alone.id]), fix: offerBreak ?? offerNearest(target, a, new Set(), at, (t) => placeFree(target, a, t, breakCombo)) });
   };
   const deleteSelected = () => {
-    if (!sel.ids.size) return;
+    if (!sel.ids.size || fromLog(row)) return;
     const first = row.steps.findIndex((s) => sel.ids.has(s.id));
     edit(removeSteps(row.id, sel.ids, sims[rowIndex]!));
     setSel({ rowId: row.id, ids: new Set(), caret: Math.max(0, first) });
   };
   /** Puts the chosen actions at a time. If the ones before run into it, its time becomes the first one that works. */
   const putAt = (r: Row, ids: Set<string>, ms: number) => {
+    if (fromLog(r)) return;
     const sim = sims[plan.rows.findIndex((y) => y.id === r.id)]!;
     const lead = r.steps.find((s) => ids.has(s.id));
     if (!lead) return;
@@ -392,14 +420,14 @@ export function App() {
             onSpread={(r) => setDialog({ kind: "spread", rowId: r.id })}
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
-            onDuplicate={(r) => (plan.rows.length < MAX_ROWS ? edit(addRow(r)) : say(`A plan can have ${MAX_ROWS} rows`))}
+            onDuplicate={duplicate}
             onRemoveRow={(r) => edit(removeRow(r.id))}
             onAddRow={() => edit(addRow())}
           />
           <Inspector
             job={JOB} step={picked >= 0 ? row.steps[picked]! : null} result={picked >= 0 ? sims[rowIndex]!.steps[picked]! : null}
             hits={sims[rowIndex]!.hits} pet={picked >= 0 ? sims[rowIndex]!.pets.find((x) => x.stepId === row.steps[picked]!.id) : undefined} last={sims[rowIndex]!.steps[caret - 1] ?? null} count={sel.ids.size}
-            onChange={(patch) => picked >= 0 && edit(editStep(row.id, row.steps[picked]!.id, patch))} onDelete={deleteSelected}
+            onChange={(patch) => picked >= 0 && !fromLog(row) && edit(editStep(row.id, row.steps[picked]!.id, patch))} onDelete={deleteSelected}
             unsnapped={lead?.atMs !== undefined} onTime={(ms) => putAt(row, sel.ids, ms)}
             onUnsnap={toggleSnap} onSnap={toggleSnap}
           />
@@ -439,7 +467,7 @@ export function App() {
           {toast.action && <button onClick={() => { setToast(null); toast.action!.run(); }}>{toast.action.label}</button>}
         </div>
       )}
-      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} onImported={(r) => addFight(r.fight)} onRow={addLogRow} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}

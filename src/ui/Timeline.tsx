@@ -266,6 +266,7 @@ export function Timeline(p: Props) {
               </div>
               <div className="sub-stats"><span><b>{sum.pps.toFixed(1)}</b> PPS</span><span><b>{Math.round(sum.potency).toLocaleString()}</b> potency</span></div>
               <div className="flags">
+                {r.log && <span title="A real pull from a log. Duplicate it to get a copy you can edit">From a log{((n) => n > 0 && `, ${n} PPDP wouldn't allow`)(sim.steps.filter((s) => s.disagrees).length)}</span>}
                 {sum.ghosted > 0 && <span className="ghost">{sum.ghosted} ghosted</span>}
                 {sum.lostTicks > 0 && <span className="ghost">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</span>}
                 {sum.lostPetHits > 0 && <span className="ghost" title="The pet had nothing to hit, or left before getting to them">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</span>}
@@ -357,7 +358,7 @@ export function Timeline(p: Props) {
                     {icon && w >= 9 && <img src={icon} alt="" draggable={false} />}
                     {icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}
                     {s.castMs > 0 && !s.problem && <i className="cast" style={{ width: (s.castMs / 1000) * zoom }} />}
-                    {r.steps[n]?.atMs !== undefined && <i className="unlocked"><LockIcon open /></i>}
+                    {!r.log && r.steps[n]?.atMs !== undefined && <i className="unlocked"><LockIcon open /></i>}
                     {s.clipMs > 0 && <i className="clip" style={{ width: (s.clipMs / 1000) * zoom }} />}
                   </button>
                 );

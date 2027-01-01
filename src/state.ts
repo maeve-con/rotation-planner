@@ -75,6 +75,40 @@ export const addRow = (from?: Row) => (p: Plan): Plan => {
   return { ...p, rows: [...p.rows, newRow(`Rotation ${letter}`, from?.steps, from)] };
 };
 
+/**
+ * A copy of a row from a log that you can edit. Skills follow each other as usual, and only
+ * ones after a real pause keep their time. `run`: simulates the copy. In a log a skill can look
+ * a little too early for its cooldown, so in the copy those wait for it.
+ */
+export const planFromLog = (row: Row, sim: SimResult, run: (steps: Step[]) => SimResult): Row => {
+  // Attacks at a boss that was already gone did nothing. In a plan they'd wait for the next one.
+  const useless = new Set(sim.hits.map((h) => h.stepId));
+  for (const h of sim.hits) if (!h.ghosted) useless.delete(h.stepId);
+  const kept = row.steps.map((s, i) => ({ s, r: sim.steps[i]! })).filter((x) => !useless.has(x.s.id));
+  let ready = -Infinity;
+  const steps = kept.map(({ s: { instant: _, ...s }, r }): Step => {
+    const gap = r.pressMs - ready;
+    ready = Math.max(r.freeMs, r.recastMs ? r.pressMs + r.recastMs : ready);
+    return { ...s, atMs: gap > LOG_PAUSE_MS ? s.atMs : undefined, ...(r.warnings.some((w) => w.startsWith("Breaks the combo")) ? { breaksCombo: true } : {}) };
+  });
+  for (let n = 0, from = 0; n < 3 * steps.length; n++) {
+    const all = run(steps).steps, real = (k: number) => kept[k]?.s.atMs;
+    const i = all.findIndex((s, k) => k >= from && (s.problem || (steps[k]!.atMs === undefined && real(k)! - s.pressMs > LOG_DRIFT_MS)));
+    if (i < 0) break;
+    const s = all[i]!, step = steps[i]!, wait = s.problem?.code === "cooldown" ? Math.ceil(s.problem.readyAtMs - s.pressMs) : 0;
+    if (!s.problem) steps[i] = { ...step, waitMs: undefined, atMs: real(i) };
+    else if (wait && wait <= LOG_WAIT_MS) { steps[i] = step.atMs === undefined ? { ...step, waitMs: (step.waitMs ?? 0) + wait } : { ...step, atMs: s.pressMs + wait }; from = i; continue; }
+    // Some buffs start or end between the two times.
+    else if (step.atMs === undefined && real(i)! > s.pressMs) { steps[i] = { ...step, waitMs: undefined, atMs: real(i) }; from = i; continue; }
+    else if (s.problem.code === "combo" && s.problem.canBreak && !step.breaksCombo) { steps[i] = { ...step, breaksCombo: true }; from = i; continue; }
+    // This one doesn't work. What comes after it still happens when it did.
+    else if (steps[i + 1] && steps[i + 1]!.atMs === undefined) steps[i + 1] = { ...steps[i + 1]!, waitMs: undefined, atMs: real(i + 1) };
+    from = i + 1;
+  }
+  return { ...newRow(`${row.label} (copy)`.slice(0, 60), steps, row), log: undefined };
+};
+const LOG_PAUSE_MS = 1000, LOG_WAIT_MS = 5000, LOG_DRIFT_MS = 500;
+
 /** The last row is cleared, not removed. When one is left it's called Rotation A again, unless you gave it your own name. */
 export const removeRow = (rowId: string) => (p: Plan): Plan => {
   if (p.rows.length === 1) return { ...p, rows: [{ ...p.rows[0]!, label: "Rotation A", steps: [] }] };
