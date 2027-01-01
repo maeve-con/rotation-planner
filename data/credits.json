@@ -10,13 +10,13 @@
     { "name": "Thaliak", "url": "https://thaliak.com", "for": "Dancing Mad phases and mechanics" },
     { "name": "NAUR", "url": "https://naurffxiv.com", "for": "Futures Rewritten phase 4 rules" },
     { "name": "dynamis.gg", "url": "https://dynamis.gg", "for": "Futures Rewritten phase 4 rules" },
-    { "name": "Gamer Escape", "url": "https://ffxiv.gamerescape.com", "for": "Dancing Mad details" }
+    { "name": "Gamer Escape", "url": "https://ffxiv.gamerescape.com", "for": "Dancing Mad details, and the strength of Army's Muse" }
   ] },
   { "title": "Jobs and gear", "items": [
     { "name": "The Balance", "url": "https://www.thebalanceffxiv.com", "for": "Job guides, and the best-in-slot sets behind the gear presets" },
     { "name": "Xivgear", "url": "https://xivgear.app", "for": "Gear links, best-in-slot lists, stat formulas and the rules for item level sync" },
     { "name": "Etro", "url": "https://etro.gg", "for": "Gear links and stat checks" },
-    { "name": "Icy Veins", "url": "https://www.icy-veins.com/ffxiv/", "for": "Job guides" },
+    { "name": "Icy Veins", "url": "https://www.icy-veins.com/ffxiv/", "for": "Job guides, and Black Mage's best-in-slot sets" },
     { "name": "Console Games Wiki", "url": "https://ffxiv.consolegameswiki.com", "for": "Relic weapon steps and fight details" }
   ] },
   { "title": "Damage formulas", "items": [

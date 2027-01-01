@@ -55,7 +55,12 @@ Weapon damage and delay match the game's Item table (Phantom Guillotine Occultum
 Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datamining](https://github.com/xivapi/ffxiv-datamining)).
 
 - **Total** = base value for the level (420, or 440 for Determination) + every item + materia, then food.
-- **Main stat** = level 100's 440 × the job's modifier, rounded down (462 for tanks, 484 for Ninja and Viper), + clan bonus + items. Ninja and Viper use Dexterity, everyone else so far Strength.
+- **Main stat** = level 100's 440 × the job's modifier, rounded down (462 for tanks, 484 for Ninja and Viper, 506 for Machinist, Dancer, Bard and the casters), + clan bonus + items. Ninja, Viper and the ranged jobs use Dexterity, casters Intelligence, everyone else so far Strength.
+- **Damage trait:** Machinist, Dancer and Bard do 1.2 times the damage with everything except auto-attacks. The Queen does too. It's applied last, rounded down. Checked against three Queen hits seen in game, from Xivgear's tests. Casters' is 1.3.
+- **Casters** round in another order: see [Damage of one hit](game-formulas.md#damage-of-one-hit). They use the weapon's magic damage, and Spell speed in place of Skill speed. It's saved as `skillSpeed` too, because no job uses both.
+- **Summoner's summons** use the [pet formula](game-formulas.md#pets) with 88% of the main stat, and the 1.3 on top.
+- **Astral Fire and Umbral Ice** multiply a spell's potency, by the stacks when the cast starts. Enochian's 27% is a normal damage buff, so damage over time keeps the one from when it went on.
+- **Auto-attacks:** 90 potency, or 80 for Machinist and Bard. None for casters, because theirs do almost nothing.
 - **Limit per item:** a substat can't go past `ItemLevel × BaseParam ÷ 1000`, rounded, for the item's level and slot. Extra materia is wasted.
 - **Crafted gear** counts as high quality. It takes 5 materia, and the big size only fits up to the first overmeld slot.
 - **Food** adds a percentage of the total, rounded down, up to its limit.
@@ -66,6 +71,8 @@ Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datam
 
 - **Haste:** work out the GCD with skill speed as usual, take off the haste, then round down to 0.01s. Samurai with Fuka and no extra skill speed: 2.50s becomes 2.17s. Matches Xivgear's 2.14 and 2.08 sets.
 - **Two kinds of haste** multiply: Monk's 20% and Riddle of Wind's 50% make auto-attacks 60% shorter. From Xivgear. Monk's GCD matches its 1.94 and 1.93 sets.
+- **Direct hit rate buffs** add to your direct hit chance. A guaranteed direct hit can't use that, so it does (1 + 0.25 × the buff) times the damage instead, rounded down to three places, like critical hits do with their rate.
+- **Procs that unlock a skill** save up: each try adds its chance, and the proc happens once that reaches 100%. The rest carries over. Every kind starts at 0.
 - **Chance-based gauges** count as an average. Monk's chakra go up by the critical hit rate with each weaponskill, and a cost of 5 needs an average of 5.
 - **Potion:** `strength + min(limit, floor(strength × 10%))`, after the party bonus. Pets use their own strength, without the party bonus.
 
@@ -84,13 +91,15 @@ Click a row's DPS to see it. `src/engine/luck.ts` works it out.
 
 | Value | Used | Source |
 |---|---|---|
-| Animation lock | 600ms + 100ms ping | Xivgear's standard value. Ping is a setting |
+| Animation lock | 600ms + 25ms ping | Xivgear's standard value. Ping is a setting. In 13 UMAD pulls, a weave most often took 0.62 to 0.63s on every job |
 | Application delay when unknown | 600ms | Xivgear's standard value |
+| When a cast locks in | 0.5s before it ends | Xivgear and Ama's sim |
+| Lock after a cast | 100ms + ping | Xivgear and Ama's sim, without ping |
 | Combo timeout | 30s | Not checked in game |
 | MP regen | 200 every 3s | The user, and Xivgear |
 | MP tick timing | Exactly 3s, 6s, 9s… after the start | Simplification. In game it depends on the server tick |
 | Salted Earth | 1 tick at once, then 5 every 3s. The first timed one at 1.5s | [The Balance](https://thebalanceffxiv.com/jobs/tanks/dark-knight/skills-overview). It is random in game, so this is the midpoint |
-| Living Shadow | First action about 6.8s, then every 2.18s: Abyssal Drain, Shadowstride (no damage), Shadowbringer, Edge, Bloodspiller, Disesteem. Leaves after 22s | [The Balance](https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/advanced-guide/) |
+| Living Shadow | First action about 7s, then every 2.18s: Abyssal Drain, Shadowstride (no damage), Shadowbringer, Edge, Bloodspiller, Disesteem. Leaves after 22s | [The Balance](https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/advanced-guide/) |
 
 ### Application delays
 

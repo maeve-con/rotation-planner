@@ -23,7 +23,7 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 | [Thaliak](https://thaliak.com) | Dancing Mad phases and mechanics |  |
 | [NAUR](https://naurffxiv.com) | Futures Rewritten phase 4 rules |  |
 | [dynamis.gg](https://dynamis.gg) | Futures Rewritten phase 4 rules |  |
-| [Gamer Escape](https://ffxiv.gamerescape.com) | Dancing Mad details |  |
+| [Gamer Escape](https://ffxiv.gamerescape.com) | Dancing Mad details, and the strength of Army's Muse |  |
 
 ## Jobs and gear
 
@@ -32,7 +32,7 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 | [The Balance](https://www.thebalanceffxiv.com) | Job guides, and the best-in-slot sets behind the gear presets |  |
 | [Xivgear](https://xivgear.app) | Gear links, best-in-slot lists, stat formulas and the rules for item level sync |  |
 | [Etro](https://etro.gg) | Gear links and stat checks |  |
-| [Icy Veins](https://www.icy-veins.com/ffxiv/) | Job guides |  |
+| [Icy Veins](https://www.icy-veins.com/ffxiv/) | Job guides, and Black Mage's best-in-slot sets |  |
 | [Console Games Wiki](https://ffxiv.consolegameswiki.com) | Relic weapon steps and fight details |  |
 
 ## Damage formulas

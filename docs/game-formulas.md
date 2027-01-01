@@ -159,7 +159,7 @@ Every pet has its own rule. Don't use one pet's numbers for another.
 
 ### Living Shadow's actions by level
 
-First at about 6.8s, then one every 2.18s. Not learned until level 80, so it isn't in the level 70 Ultimates.
+First at about 7s, then one every 2.18s, measured in two logs. Not learned until level 80, so it isn't in the level 70 Ultimates.
 
 | Order | Level 80 | Level 90 | Level 100 |
 |---|---|---|---|

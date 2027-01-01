@@ -33,7 +33,7 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 - **Combos fill themselves in.** Placing a combo skill too early also adds the skills before it, as few as needed, as one undo step. Its button shows how many, such as "+2". It never breaks or finishes a combo already under way: that's still refused.
 - **Broken later actions.** If an edit breaks something later in the row, the edit goes through and the broken action turns red and counts as 0.
 - **Fair comparison.** All rows are measured to the same moment: the end of the longest row.
-- **Ping.** 100ms is added to each animation lock by default. This makes double weaves fit and triple weaves clip. It can be changed in the side menu.
+- **Ping.** 25ms is added to each animation lock by default, which is how fast people weave in real logs. At a 2.50s GCD three weaves just fit, and at anything faster they clip. It can be changed in the side menu.
 
 ## Look
 
@@ -41,7 +41,7 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 - **Colour belongs to skills.** Everything else is graphite and bone. The only exceptions are red and amber, for problems, and red for buttons that remove something for good, such as "Forget my key". Don't add accent colours to buttons or headings.
 - **Skill colours:** grey-blue basic combo, red Blood, orange burst, blue-violet MP, teal cooldowns, grey utility. Set by `tone` in the job data.
 - **Procs** have three ways to plan for them. By default they count as an average. The Luck menu, only shown for jobs with procs, changes how often each kind happens (`procRates` on the plan) or rolls them all once. A single skill can also be set to yes or no (`proc` on the step). A roll is saved as those choices, so a plan never changes by itself.
-- **Procs that unlock a skill** save up their chance: at 35%, the third try gives the first one and 5% carries over. Not built yet, because no job in PPDP has one.
+- **Procs that unlock a skill** save up their chance: at 35%, the third try gives the first one and 5% carries over. Songs do the same with Repertoire. Each one can be decided by hand: `proc` on a step, or `rolls` on a song, one character per chance.
 - **Icons:** the game's own, on clips and in the skill panel. If one hasn't been downloaded, the skill's initials show instead.
 - **Tooltips:** like the game's. In the panel they show potency, costs and effects. On the timeline they also show that use's time, potency and damage. The text is built from the job data (`src/ui/describe.ts`), so it can't disagree with the engine.
 - **Graph:** MP and Blood drawn along the top of each row, in the same colours as the skills that spend them.
@@ -88,7 +88,7 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 
 4. Every damaging action has three moments:
    - **Press:** cooldown and costs are spent. Darkside starts.
-   - **Snapshot:** press for instants, end of cast for casts. Buffs lock in.
+   - **Snapshot:** press for instants, half a second before the end for casts. Buffs lock in.
    - **Impact:** snapshot + application delay. MP and Blood arrive. If nothing can be targeted, the hit is ghosted.
 
 ## Data

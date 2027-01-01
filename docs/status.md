@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 31 December 2026. Version 0.1.0, first prototype.
+Last updated: 1 January 2027. Version 0.1.0, first prototype.
 
 ## Works
 
-- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai, Monk, Ninja and Viper at level 100. Every skill matches the game's own data (`npm run check-jobs`). Everything except Ninja and Viper was also checked against XIVAPI, on 30 December 2026, patch 7.58 (`npm run check-xivapi`): 189 skills, 112 traits, 790 items, food, potions and the item level limits
+- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai, Monk, Ninja, Viper, Machinist, Dancer, Bard, Red Mage, Pictomancer, Summoner and Black Mage at level 100. Every skill matches the game's own data (`npm run check-jobs`). Everything up to Monk was also checked against XIVAPI, on 30 December 2026, patch 7.58 (`npm run check-xivapi`): 189 skills, 112 traits, 790 items, food, potions and the item level limits
 - Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB
 - Engine: GCDs, weaving, clipping, cooldowns, charges, combos, MP and Blood, buffs, Living Shadow, Salted Earth, casts, downtime, ghosting
 - Timeline with up to 4 rows, drag and drop, copy and paste, undo, zoom
@@ -14,8 +14,9 @@ Last updated: 31 December 2026. Version 0.1.0, first prototype.
 - Focus on a time range or phase, starting with any resources
 - Job, skill, gear and food icons, and tooltips with potency, damage and timing
 - DPS spread: click a row's DPS for a graph of lucky and unlucky pulls, with σ marks, a line to drag, and how often one row beats another
-- Luck menu for jobs with procs (Monk so far): change how often they happen, or roll them once like a real pull
+- Luck menu for jobs with procs (Monk, Dancer, Bard and Red Mage): change how often they happen, or roll them once like a real pull
 - MP and Blood graph, buff windows, and Living Shadow's actions on every row
+- Cast bars on the timeline: how long you cast and when it ends. When you can move is in the details
 - Combos fill themselves in, and can only be broken on purpose
 - The first GCD starts before the pull, so its damage lands at 0:00.10, or anywhere from 0 to 0.2s
 - Cleave windows from the log, with "Enemies hit" capped to match
@@ -24,7 +25,7 @@ Last updated: 31 December 2026. Version 0.1.0, first prototype.
 - Drag to select, and paste by right-click, including into another row or later in the fight
 - Folders for fights and saved plans. Right-click a plan to rename, export or delete it
 - Save, autosave, export and import
-- Import from FF Logs inside the app, with the key saved once. Works with a real UMAD log
+- Import from FF Logs inside the app, with the key saved once. Works with a real UMAD log. Or only save timing reports: hit delays, casts, hits and buffs, for checking a job, straight into `data/logs/` when the app runs from the project. A link to a whole report lists its fights, to search and save many at once
 
 ## To check in game or in a log
 
@@ -41,7 +42,8 @@ See [to-verify.md](to-verify.md).
 - Rows in a plan share one job
 - Paladin's Requiescat, Divine Might and MP matter, but Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
-- The gear library only has level 100 tank, Dragoon, Reaper, Monk, Samurai, Ninja and Viper gear from item level 730 up
+- The gear library only has level 100 tank, Dragoon, Reaper, Monk, Samurai, Ninja, Viper, Machinist, Dancer, Bard and caster gear from item level 730 up
+- Lucid Dreaming, Addle and MP aren't included for casters, except Black Mage's MP. For Red Mage, neither are Magick Barrier, Verraise and the melee skills without mana. For Pictomancer, neither are Smudge and the Tempera shields. For Summoner, neither are Radiant Aegis, Rekindle, Lux Solaris, Physick and Resurrection. For Black Mage, neither are Scathe, Fire and Blizzard, Manaward, and the skills that move you or your Ley Lines
 - Item level sync works in FRU only. Older Ultimates need lower-level skills first. Sets with typed stats can't be lowered
 - Gear links were tested with stand-in replies, not from the desktop app itself
 
@@ -118,3 +120,17 @@ See [to-verify.md](to-verify.md).
 | 31 Dec 2026 | A ninjutsu is one step with its mudra included, so a plan can't have a wrong mudra in it |
 | 31 Dec 2026 | Gear stores the main stat as `main` instead of `strength`. Older saved sets are converted when they load |
 | 31 Dec 2026 | The first GCD of a fight is timed so its damage lands at 0.1s. One setting for every plan, from 0 to 0.2s |
+| 31 Dec 2026 | Machinist's Heat and Battery arrive at the press, because the usual opener calls the Queen right after Excavator |
+| 31 Dec 2026 | The Queen keeps to fixed times after the press, unlike Living Shadow, which waits for your hits |
+| 31 Dec 2026 | Procs that unlock a skill save up their chance, and every kind starts at 0. So a plan never counts on a lucky first try |
+| 31 Dec 2026 | Dancer's steps are part of Standard Step and Technical Step, like mudra in a ninjutsu |
+| 31 Dec 2026 | Party buffs only count for what they add to your own damage |
+| 31 Dec 2026 | Casts lock in half a second before they end, for every job. Their hits land that much earlier than before |
+| 31 Dec 2026 | Casters have no auto-attacks. Only Black Mage's MP is counted |
+| 31 Dec 2026 | Losing Mana Stacks counts as breaking a combo, so it's refused unless you choose it |
+| 31 Dec 2026 | Pictomancer starts a fight with Pom, Hammer and Starry Sky painted |
+| 31 Dec 2026 | Summoner's summons use the buffs from when they hit. A demi-summon's four attacks keep to fixed times |
+| 31 Dec 2026 | A new summon takes away what's left of the last one, with a warning. It isn't refused, because it can be worth it |
+| 1 Jan 2027 | Damage over time starts when the skill lands, with the buffs from the press. Measured in two UMAD logs |
+| 1 Jan 2027 | Default ping is 25ms, not 100ms, from how fast people weave in logs |
+| 1 Jan 2027 | No healers. Their damage is two GCDs and little else, so there's nothing to plan. Every other job except Blue Mage is in |

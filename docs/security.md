@@ -5,7 +5,7 @@
 1. **Nothing from outside is trusted.** Plans, fights and gear are checked against `src/engine/types.ts` before use, with limits on size and length. Bad files are refused.
 2. **Never build HTML from text.** React escapes text by default. Don't use `dangerouslySetInnerHTML`.
 3. **Strict content policy** in `src-tauri/tauri.conf.json`: only the app's own files can load. No inline scripts and no network from the page. Don't loosen it to make something work.
-4. **Small desktop surface.** The page can only list, save and delete its own items (`src-tauri/src/lib.rs`), and use the FF Logs commands and one gear download command. It can't read other files. IDs become file names, so only `a-z 0-9 - _` are allowed.
+4. **Small desktop surface.** The page can only list, save and delete its own items (`src-tauri/src/lib.rs`), and use the FF Logs commands and one gear download command. It can't read other files. It can also add a timing report to `data/logs/`, but only when the app runs from this project, with a plain file name and 150 MB at most. IDs become file names, so only `a-z 0-9 - _` are allowed.
 5. **Safe saves.** Files are written to a temporary file, then swapped in. Save errors are always shown.
 6. **The FF Logs key never reaches the page.** See below. The `fetch-fight` script asks for the key each time and never saves it.
 7. **No other players' names** in saved fights or reports.

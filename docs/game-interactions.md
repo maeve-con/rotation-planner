@@ -8,7 +8,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 
 - **Your damage keeps the buffs and debuffs from when you used the skill.** What starts or ends later doesn't change it. The boss works the same way. *User*
 - **This includes every tick of a DoT.** Put one on during your buffs, a potion or a debuff on the boss, and all its ticks keep that bonus, even if the buffs end a second later. Your other skills lose the bonus as soon as the buffs end. *Confirmed: the user, and The Balance's [Paladin guide](https://www.thebalanceffxiv.com/jobs/tanks/paladin/skills-overview/) says the same of Goring Blade's old DoT*
-- **Skills with a cast** snapshot when the cast finishes. *Assumed*
+- **Skills with a cast** snapshot half a second before the cast bar ends. From then on you can move without losing the cast, and the hit delay counts from there too. *Xivgear and Ama's sim*
 - **Pets are the exception.** Their buffs are checked at each of their own hits, not when you summon them. See [Pets](game-formulas.md#pets). *Confirmed*
 
 ## The pull
@@ -48,6 +48,8 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 
 - **Positionals always hit.** No True North, and no missed ones.
 - **Combo skills are never used out of order,** even though most still do reduced damage in game.
+- **Caster auto-attacks.** They use Strength, which casters have next to none of, and you can't use them while casting.
+- **MP for Red Mage, Pictomancer and Summoner.** Red Mage and Summoner slowly run out without Lucid Dreaming. PPDP assumes you press it in time, so leave a weave slot for it. Black Mage's MP is counted.
 - **Party buffs you give only count for you,** such as Battle Litany. Buffs from others aren't included.
 - **No random numbers.** Crits, direct hits and the 5% damage spread are averages.
 
@@ -75,6 +77,88 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **The blitz** depends on the three chakra: all the same is Elixir Burst, all different is Rising Phoenix, two kinds is Celestial Revolution. With both Nadi open it's always Phantom Rush. *Game text*
 - **Chakra** open on every critical hit with a weaponskill, except Six-sided Star. Forbidden Meditation gives 5 before the pull and 1 in combat. *Game text*
 - **Brotherhood** also gives a chakra for each of your weaponskills, and raises the limit to 10. *Game text*
+
+## Machinist
+
+- **Reassemble** makes the next weaponskill a critical direct hit. It doesn't help damage over time, and Full Metal Field doesn't use it up. *Game text*
+- **Hypercharge** costs 50 Heat, or nothing after Barrel Stabilizer. It gives 5 uses of Blazing Shot or Auto Crossbow, which have a 1.5s GCD that speed doesn't change. *Game text, 1.5s from both simulators*
+- **Blazing Shot** takes 15s off both Double Check and Checkmate. *Game text*
+- **Wildfire** counts the weaponskills that land in its 10s, up to 6, and does 240 potency for each. It can't be a critical or direct hit. Detonator sets it off early. If the boss is gone when it goes off, it's lost. *Game text. No luck: both simulators*
+- **Automaton Queen** uses all your Battery, at least 50. Every attack grows with it, so 100 hits exactly twice as hard as 50. *Game text*
+- **Queen Overdrive** makes her skip to Pile Bunker and Crowned Collider. The Arm Punches she hadn't used are lost. *Game text*
+- **Flamethrower** goes on until your next action, and stops auto-attacks. Use "Extra wait" on the next action to keep it going. *Game text*
+
+## Dancer
+
+- **The steps are part of Standard Step and Technical Step.** You place the step and the finish, and PPDP assumes every step is right. The finish can wait up to 15s, such as before the pull. *PPDP's rule*
+- **While dancing,** nothing else works except a potion. *Game text, potion assumed*
+- **Flourish** turns the next Standard Step into Finishing Move. They share one 30s cooldown. *Game text*
+- **Procs:** Cascade, Fountain and their AoE versions have a 50% chance of a Silken proc. Using one has a 50% chance of a feather, and each feather a 50% chance of Threefold Fan Dance. *Game text*
+- **Esprit** comes from your own GCDs, and from your partner (Standard Finish) or the whole party (Technical Finish). Saber Dance and Dance of the Dawn cost 50. *Game text*
+- **Your partner's damage isn't counted,** and neither is what your buffs do for the party. So the plan with the most DPS here isn't always the best one for the group. *PPDP's rule*
+
+## Bard
+
+- **Songs** last 45s, and a new one ends the old one. Every 3s there's an 80% chance of Repertoire, which also gives 5 Soul Voice. *Game text*
+  - **The Wanderer's Minuet:** up to 3 stacks for Pitch Perfect
+  - **Mage's Ballad:** 7.5s off Heartbreak Shot and Rain of Death
+  - **Army's Paeon:** GCDs and auto-attacks 4% shorter for each, up to 16%. The next song then starts with Army's Muse
+- **Empyreal Arrow** always gives Repertoire during a song. *Game text*
+- **Apex Arrow** uses all your Soul Voice. From 80 it also gives Blast Arrow. *Game text*
+- **Coda:** each song gives its own. Radiant Finale uses them, and is 2, 4 or 6% for 1, 2 or 3. Radiant Encore goes by the same number. *Game text*
+- **Iron Jaws** starts Caustic Bite and Stormbite again with the buffs you have then, if they're still on. *Game text*
+- **Only what your songs and buffs do for you is counted.** *PPDP's rule*
+
+## Red Mage
+
+- **Dualcast:** any spell you really cast makes the next one instant, for 15s. An instant spell doesn't give it. *Game text*
+- **Which instant buff goes first:** Acceleration, then Dualcast, then Swiftcast. Only one is used, and the others stay. A spell Acceleration can't help uses Dualcast, and Acceleration stays. *User, and the [Console Games Wiki](https://ffxiv.consolegameswiki.com/wiki/Dualcast)*
+- **What loses Dualcast:** weaponskills, all four finishers and potions. Abilities don't, and Grand Impact doesn't either. *User*
+- **Mana balance:** when one kind is more than 30 behind the other, you only get half of it, rounded down. *Console Games Wiki, Icy Veins*
+- **Mana Stacks:** each Enchanted melee skill gives one, except Reprise, which only keeps the ones you have. With 3, Verthunder and Veraero turn into Verflare and Verholy. Any other spell loses them, so PPDP treats them like a combo: it refuses, unless you choose to break it. *Game text, and the user for keeping and losing them*
+- **Procs:** Verthunder III and Veraero III have a 50% chance, and it's sure with Acceleration. Verflare and Verholy have 20%, and it's sure if their own mana is the lower one. Acceleration does nothing for them, and isn't used up. *Game text and user*
+- **Magicked Swordplay:** one stack pays for both kinds of mana. *Game text*
+- **Manafication** ends any combo, so not between Verflare and Resolution. *Game text*
+- **Jolt III and Impact are Grand Impact** while it's ready. *Game text*
+- **Embolden** is 10% for you, and only for magic. Fleche, Contre Sixte, Engagement, Displacement and Corps-a-corps are physical. *Game data*
+- **Spell speed** makes spells and casts faster, but not the melee combo. *Players, in older guides*
+
+## Pictomancer
+
+- **Colours:** Aetherhues lasts 30s, so anything can go in between. Subtractive Palette can start in the middle, and the rest carries on afterwards. *Game text, and [The Balance](https://www.thebalanceffxiv.com/jobs/casters/pictomancer/basic-guide/)*
+- **Paint:** PPDP counts white and black together, up to 5. Monochrome Tones turns one black. Until you use Comet in Black, Holy in White doesn't work. *Game text, and The Balance*
+- **Creatures** always go Pom, Wing, Claw, Maw. Winged Muse gives Mog of the Ages and Fanged Muse gives Retribution of the Madeen. Only one portrait fits, so a new one replaces it. *Game text, and The Balance for replacing it*
+- **Motifs** take a 3s cast and a 4s GCD, which speed never changes. Before combat they're instant. PPDP starts the fight with Pom, Hammer and Starry Sky painted. *Game text. The start is PPDP's rule*
+- **Hammers** are always critical direct hits. Other spells can go in between. A new hammer can't be painted until they're used or run out. *Game text*
+- **Hyperphantasia:** the next 5 colour spells, Holy, Comet or Star Prism are 25% faster. Hammers, motifs and Rainbow Drip aren't, and don't use it. The fifth gives Rainbow Bright. PPDP assumes you stay in the circle. *Game text*
+- **Rainbow Bright** makes Rainbow Drip instant, with a 2.5s GCD instead of 6s. Spell speed still shortens it. If Swiftcast is up too, Rainbow Bright is used and Swiftcast stays. *User, Xivgear and Ama's sim*
+
+## Summoner
+
+- **Demi-summons** always go Solar Bahamut, Bahamut, Solar Bahamut, Phoenix, and start over after a wipe. They share one 60s cooldown, which spell speed shortens. *Order: user and Icy Veins. Cooldown: [Icy Veins](https://www.icy-veins.com/ffxiv/summoner-pve-dps-melding-stat-priority-consumables)*
+- **While one is out** (15s), Ruin III and Tri-disaster turn into its own spells. The primals don't work until it leaves. Ruin IV does. *Game text and user*
+- **It attacks four times by itself,** about 4.2, 6.8, 9.4 and 12.6s after you call it. The first can come anywhere from 3.2 to 5.2s. *A UMAD log*
+- **Each demi-summon gives one use of Ifrit, Titan and Garuda,** in any order. *Game text*
+- **Attunement:** 2 Ruby Rites, 4 Topaz Rites or 4 Emerald Rites, within 30s. The next summon takes away what's left, and the favor too. PPDP warns you. *User*
+- **Titan's Favor:** each Topaz Rite gives one Mountain Buster. The next Topaz Rite overwrites it. *User and The Balance*
+- **The favors have no time limit.** Crimson Cyclone, Slipstream and Mountain Buster still work after the 30s, until the next summon. *User*
+- **Emerald Rite** has a 1.5s GCD that speed doesn't change. *User and Ama's sim*
+- **Summons do their own damage,** with the pet formula and the buffs up when they hit. *Ama's sim*
+- **Carbuncle** is always out. *PPDP's rule*
+
+## Black Mage
+
+- **Astral Fire** makes fire 40, 60 or 80% stronger with 1, 2 or 3 stacks, and ice 10, 20 or 30% weaker. **Umbral Ice** makes fire 10, 20 or 30% weaker, and free. Ice does normal damage in it. Neither runs out. *Icy Veins*
+- **Enochian:** everything does 27% more in either one. *Game text*
+- **Swapping at 3 stacks** halves the cast of the opposite spell. *Icy Veins*
+- **MP:** fire costs double in Astral Fire, unless an Umbral Heart pays. Flare with any hearts uses them all, and costs 66% of your MP instead of all of it. Despair takes everything. Both need at least 800. *Game text, and the user for Flare*
+- **Getting MP back:** each ice spell that lands while you're in Umbral Ice gives 2,500, 5,000 or 10,000, for the stacks you had when you cast it. Blizzard III from Astral Fire gives none. *User, Icy Veins and the Console Games Wiki*
+- **Paradox** is ready after leaving Astral Fire with 3 stacks, or Umbral Ice with 3 stacks and 3 hearts, and after Manafont. In Astral Fire it gives Firestarter. *Game text*
+- **Firestarter** makes the next Fire III instant and free, and stays when you swap. *Game text, and The Balance*
+- **Thunderhead** comes each time you go into Astral Fire or Umbral Ice from the other one or from nothing, and from Manafont. High Thunder and High Thunder II replace each other. *Game text, and The Balance*
+- **Astral Soul:** one for each Fire IV, three for each Flare. 6 make Flare Star ready. Leaving Astral Fire loses them. *Game text*
+- **Polyglot** comes every 30s from your first Astral Fire or Umbral Ice, up to 3. *Game text*
+- **Ley Lines:** PPDP assumes you stay in them for the full 20s. *PPDP's rule*
 
 ## Viper
 
