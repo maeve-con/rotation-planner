@@ -14,32 +14,36 @@ The logs settled the timings, the damage formulas and most rules about what can 
 - [ ] **Dragoon and Summoner animation locks:** press the jump, then mash another oGCD, about 5 times each. High Jump, Dragonfire Dive, Elusive Jump, Stardiver and Crimson Cyclone.
 - [ ] **Which skills get the dotted outline,** see [Outlined skills](#outlined-skills). Easy to check on a dummy.
 - [ ] The rest marked **HIGH**, job by job
-- [ ] **Anything that looks wrong below level 100,** see [Levels 70, 80 and 90](#levels-70-80-and-90). A pull of each old fight would check most of it at once.
+- [ ] **Anything that looks wrong below level 100,** see [Levels 70, 80 and 90](#levels-70-80-and-90). Most of it is checked with logs now.
 
 ## Levels 70, 80 and 90
 
 Every skill's name, level, potency, cooldown, charges, combo and gauge at 90, 80 and 70 matches the game's own text (`npm run check-jobs`, 2 January 2027). The Korean text has every level, is from patch 7.58, and has the same potencies as the English text at level 100. What the text doesn't say:
 
-- [ ] **HIGH:** **A log of each old fight.** *Log.* Import one each of TOP, DSR, TEA, UWU and UCoB, ideally with different jobs. `npm run check-logs` then plays them through the rules of their own level. None has been checked yet, because every log so far is from level 100.
-- [ ] **HIGH: MCH, Rook Autoturret (70): three Volley Fires and a Rook Overload.** *Log.* The game gives the potencies and the 9s, but not how many shots. Icy Veins says 800 potency for a full gauge in Shadowbringers, which is five shots over the 15s it lasted then, so one every 3s. PPDP guesses the times: 3s, 6s, 9s, then the Overload.
-- [ ] **HIGH: MCH, Automaton Queen at 80 ends with Pile Bunker.** *Log.* Crowned Collider comes at 86. PPDP keeps the times of her other attacks.
-- [ ] **HIGH: DRK, MP from Bloodspiller (200) and Quietus (500) during Delirium,** below 96. *Log.* The game only says "restores MP". The same as Scarlet Delirium and Impalement.
-- [ ] **HIGH: VPR, Reawakened ends after Fourth Generation,** below 96. *Game.* The text gives four Anguine Tributes and no Ouroboros, but not when it ends.
-- [ ] **HIGH: PCT, painting a pom again right after Winged Muse,** below 96. *Game.* There's no claw or maw yet, so the creatures start over.
-- [ ] **HIGH: SMN, Phoenix then Bahamut in turns at 80 and 90,** starting with Bahamut. *Game.*
+- [x] **A log of each old fight.** Nine kills, 2 January 2027: two or more of TOP and TEA, one each of DSR, UWU, UCoB and FRU. Every job is in at least one. 54 pulls and 24,384 skills, and 132 refused. See [Rules played against logs](#rules-played-against-logs). Logs of UWU and UCoB were read as level 100 before this, because FF Logs calls them "The Ultima Weapon" and "Bahamut Prime". One TEA log was called "living liquid / liquid hand / ...". PPDP knows all of these now.
+- [x] **MCH, Rook Autoturret (70): five Volley Fires and a Rook Overload.** They land 3.27s, 4.87s, 6.48s, 8.09s and 9.70s after the press, then the Overload at 10.27s. UCoB log, 2 January 2027. PPDP had guessed three shots.
+- [x] **MCH, Automaton Queen at 80 ends with Pile Bunker,** with the same times as at 100. TEA log, 2 January 2027, 10 Queens.
+- [x] **DRK, MP from Bloodspiller (200) during Delirium,** below 96. Measured in five TOP, DSR and TEA logs with the real MP, 2 January 2027: 200 on its own, 800 with Blood Weapon.
+- [ ] **HIGH: DRK, MP from Quietus (500) during Delirium,** below 96. *Log.* Nobody used it there. The same as Impalement.
+- [x] **VPR, Reawakened ends with Fourth Generation,** below 96. TOP log, 2 January 2027: the buff goes away at that press every time.
+- [x] **PCT, painting a pom again right after Winged Muse,** below 96. DSR log, 2 January 2027, 10 times.
+- [x] **SMN, Bahamut and Phoenix in turns at 80 and 90,** starting with Bahamut. TEA and TOP logs, 2 January 2027, 29 summons.
 - [ ] **HIGH: BLM, Fire adds one Astral Fire,** and removes Umbral Ice without giving any. *Game.* PPDP gives one. It's only in the list at 70 and 80, where it can give Firestarter.
-- [ ] **HIGH: MNK, Brotherhood below 88** counts you as one more party member with a 20% chance. *Log.*
-- [ ] **Hit delays of skills that only exist below 100,** such as Trick Attack, Jolt II and Full Thrust. *Log.* PPDP uses the ones of the skill they turn into.
-- [ ] **Living Shadow's Flood of Shadow (80)** hits everyone for full damage. *Log.*
+- [ ] **HIGH: MNK, Brotherhood below 88** counts you as one more party member with a 20% chance. *Game.* A UWU and a DSR log fit, but the rest of the party gives too much Chakra to be sure.
+- [x] **Hit delays of skills that only exist below 100.** Measured in the logs, 2 January 2027. 17 were off, some by a second: Chaos Thrust lands after 1.65s (not 0.45s), Tornado Kick 1.69s, Bootshine 1.11s, Full Thrust 1.11s, Spirits Within 0.89s, Trick Attack 0.80s (not 1.29s). Others already matched.
+- [ ] **Hit delays nobody showed yet below 100:** Wide Volley, Displacement and Thunder IV were each seen once (1.12s, 0.62s and 1.30s). *Log.*
+- [x] **Living Shadow's Flood of Shadow (80)** hits everyone for full damage. TEA log, 2 January 2027.
 - [ ] **Summoner's pets below 100** get 88% of your main stat too. *Docs.* One source, for level 100.
 
 ## Rules played against logs
 
-`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 2 January 2027: 108 pulls, all 17 jobs, 50,881 skills, and 98 refused. Wrong rules it found are fixed. What's left:
+`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 2 January 2027: 162 pulls, all 17 jobs, 75,265 skills, and 230 refused (98 in UMAD, 132 in the six older fights). Wrong rules it found are fixed. What's left:
 
-- **Luck from the party:** chakra and Esprit are averages in PPDP, so they're sometimes a bit short (about 50 of the 98).
+- **Luck from the party:** chakra and Esprit are averages in PPDP, so they're sometimes a bit short (about half).
 - **Before the pull:** logs start at the pull. PPDP works out most of what came before, but not Red Mage's Acceleration trick (9), or how long a Ninja held the mudras for the first Suiton (4).
-- **Gear:** the check uses PPDP's default sets. A faster GCD brings Double Down back sooner (2).
+- **A raise from a healer's limit break** gives all your MP back. In both TOP logs with a Dark Knight, they died to Magic Number twice, which explains 17 Edges of Shadow. Everyone who stayed alive kept the MP they had, so it's only the raise.
+- **Mistakes:** people do press a combo skill too late or waste a Meikyo stack (5).
+- **Gear:** the check uses PPDP's default sets, and more speed if a pull is clearly faster, like the three Black Mages with about 2.2s. A faster GCD brings Double Down back sooner (2).
 - **Deaths and raises:** Red Mage's raise (Verraise) isn't in PPDP, so the cast after it looks wrong. Lucid Dreaming and its MP aren't either.
 - [x] **Dark Knight's MP.** Real MP in two UMAD logs, 1 January 2027: PPDP now refuses nothing in either, and its MP matches at nearly all 1,331 casts, apart from when the 3s tick falls (200). Three more pulls the same day: nothing refused either, and the same match. Two things were wrong: when MP arrives, and when Dark Arts does. So The Balance's MP amounts are right too.
 - [ ] **Two older logs are still short of MP,** once in one and 6 times in the other. *Log.* They don't have the real MP. Five other pulls do, and have no such problem, so I'm leaving these.
@@ -392,16 +396,17 @@ These are the totals for the main FRU preset of each job, with food and without 
 
 - [~] **Kill times.** *Log.* From one log, or a bit slower: Twintania 2:10, Nael 1:54, adds 1:32.
 - [x] **Twintania leaves at 3:00.** Clees' guide and Materia Raiding agree. Cactbot doesn't have it.
+- [~] **Nael can't die during the dives.** *Log.* If she isn't dead 1:56 into her phase, the dives start, and nothing hurts her anymore once her HP runs out. In the second log that was from 1:58, and she died at 2:23. PPDP lets you pick a time in between, and says so in the fight's note.
 - [~] **Nael leaves at 3:11.9 into her phase.** *Log.* From cactbot. Needs a pull that got that far.
 - [~] **The adds enrage 2:20 in.** *Log.* Cactbot marks it "???".
 - [~] **Golden Bahamut can be killed until the last enrage hit,** 10s after the first. *Log.*
 
 ### FRU, TOP, DSR, TEA and UWU
 
-Every kill time is from one log. A second log for each would settle most of this.
+Every kill time is from one log. Another kill of each, and three of TOP and two of TEA, were compared on 2 January 2027: every time away, and every gap between phases that isn't named below, matches within 2s.
 
 - [x] **Every boss's times away and every enrage in FRU, TOP and UWU.** Checked against Thaliak, 2 January 2027. They match within 1s, apart from the two UWU fixes below and TOP P5, where one exit is 2s apart. TOP P1's enrage is 2s apart too. PPDP keeps cactbot's for both.
-- [ ] **DSR, TEA and UCoB** aren't on Thaliak yet. *Log.* They match cactbot, and the few times guides give: Thordan leaving at 0:32, Twintania's 3:00 and all nine of Golden Bahamut's stacks and busters.
+- [x] **DSR, TEA and UCoB** aren't on Thaliak yet, but a second log of each agrees, 2 January 2027. They also match cactbot, and the few times guides give: Thordan leaving at 0:32, Twintania's 3:00 and all nine of Golden Bahamut's stacks and busters.
 
 - [ ] **Guessing kill times from a report** needs FF Logs to name the phases like PPDP does. *Log.* Tested with UMAD only. UWU's P5 and DSR from the checkpoint are the likeliest to have gaps.
 
@@ -410,14 +415,17 @@ Every kill time is from one log. A second log for each would settle most of this
 - [~] **TOP P2: Packet Filter ends when Limitless Synergy finishes, and one boss turns invincible 5s later** (Optimized Passage of Arms). *Log.* From experience it's about two GCDs of cleave, and those two casts in cactbot are 5.0s apart. After that it counts as one target until both are dead. DoTs and debuffs on the first boss aren't taken off when it dies.
 - [ ] **TOP P6: the comets aren't included.** *Log.* Too few hits in the log to be picked up. Cactbot has them appearing 3:05 into the phase.
 - [~] **DSR P4: the eyes leave 1:14 in.** *Log.* From cactbot, which has the enrage landing 12s later.
-- [~] **DSR P5: the meteors last 8.7s.** *Log.* From the log. Cactbot has them landing after 14.7s, so a slower group gets the boss back up to 6s later.
+- [~] **DSR P5: the meteors last 8.7s.** *Log.* The second log has 12.2s. Cactbot has them landing after 14.7s, so a slower group gets the boss back up to 6s later.
+- [x] **DSR P5 and TEA P3 can end after the enrage starts.** Two logs killed the boss 2.6s and 5.6s later than PPDP allowed, so both now go that far. 2 January 2027.
+- [~] **DSR P3 to P4 takes 17.4s or 20.2s.** *Log.* The two logs differ. PPDP uses the longer one.
+- [ ] **TEA: Temporal Stasis freezes your buffs for 9s** (about 18s into the intermission). Sprint, Fuka, a potion and Black Mage's Polyglot timer all lasted 9.0s longer in the log, and a second one shows the same with Viper. *Not included.* It matters for about one GCD after it, and Polyglot comes 9s later than PPDP shows.
 - [~] **DSR P7: a kill counts until the third hit of Morn Afah's Edge.** *Docs.* A guide has it killing three players per hit.
 - [~] **TEA P3: the last adds stay as long as they can** (Cruise Chaser 25s, Brute Justice 49s). *Log.* They probably die sooner in a real pull, so there's less cleave than shown.
 - [~] **TEA P4: a kill counts until the last player is locked away.** *Log.* From cactbot.
 - [x] **UWU P1: Garuda leaves at 2:53.9.** Thaliak has 2:53. Cactbot's 2:56.5 is when Feather Rain lands, and that's 2.6s after she leaves everywhere else in the fight. PPDP had 2:56.5.
 - [x] **UWU P2: Ifrit leaves 2:35 after he can be hit.** Thaliak. Icy Veins' 2:45 counts from Garuda's exit. PPDP had counted it from when he can be hit, 10s too late.
 - [~] **UWU: Ultima enrages 6:34 after she can be hit.** *Log.* PPDP and Thaliak agree within 1s. It depends on the Ultima Aether gauge, so a pull could still differ. The primals' order is random, and PPDP uses the log's.
-- [ ] **UWU P4: the Magitek Bits can be hit for 12s, and Lahabrea for 13s.** *Log.* Cactbot and Thaliak agree. Limit breaks usually kill both sooner. Lahabrea wasn't in PPDP before.
+- [ ] **UWU P4: the Magitek Bits can be hit for 12s, and Lahabrea for 13s.** *Log.* Cactbot and Thaliak agree. Limit breaks usually kill both sooner, and then Ultima comes sooner too: 2.4s in the second log. Lahabrea wasn't in PPDP before.
 
 ## Limit breaks
 

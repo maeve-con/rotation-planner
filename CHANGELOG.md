@@ -2,6 +2,15 @@
 
 The part about the newest version is shown in the app when it offers an update.
 
+## 0.2.2
+
+- Checked against nine real kills of the older Ultimates
+- Samurai: Gekko and Kasha on the last Meikyo Shisui stack now give Fugetsu and Fuka, at every level
+- Logs of The Weapon's Refrain and The Unending Coil of Bahamut now use level 70 skills and gear, and kill times can be estimated from their reports. Before, they were read as level 100. The Epic of Alexander had the same problem in some logs. This also fixes logs you already imported
+- Machinist at level 70: the Rook Autoturret fires five shots, not three
+- 17 skills you only have below level 100 now land when they really do, such as Chaos Thrust, Bootshine, Full Thrust and Trick Attack
+- The Epic of Alexander P3 and Dragonsong's Reprise P5 can end a few seconds later, during the enrage
+
 ## 0.2.1
 
 - Shadowbringers relics (Blade's and Augmented Law's Order) and Manderville relics (Mandervillous and Majestic), for every job that has one. You choose their stats like in the game, and Shadowbringers ones have points to spread
