@@ -23,6 +23,10 @@ It runs the tests, downloads the icons, builds and signs the installer, and publ
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
 | `DOWNLOADS_TOKEN` | A fine-grained token. Only the `PuPu-Damage-Planner` repo, only **Contents: read and write**. It runs out, so note the date |
 
+## Bringing back a backup
+
+Close PPDP, then open `%APPDATA%\com.ppdp.rotation-planner`. In `backups\before-<version>`, copy the folders you want (`plans`, `fights`, `gear`, `pulls`, `draft`) over the ones next to `backups`.
+
 ## Good to know
 
 - Don't share installers built on your own PC. They can contain folder paths, and those have your Windows user name in them.

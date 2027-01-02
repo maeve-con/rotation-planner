@@ -40,6 +40,7 @@ PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still 
 - If there are logs in `data/logs/`, run `npm run check-logs` after changing a rule. A new refusal means the rule is wrong.
 - Never edit `data/gear/library-*.json` by hand. Run `npm run build-gear`. The same goes for `data/gear/bis-*.json` and `npm run build-bis`.
 - Credit every new source or tool in `data/credits.json` and `CREDITS.md`. Add the licence text to `src/assets/licenses.txt` if its work ships inside the app. For Rust libraries, run `npm run licences`.
+- Updates must never lose what people saved. New fields in `types.ts` are optional, and old ones are converted, never dropped. `tests/saved/` holds files from older versions that have to keep opening. Never change those to make a test pass.
 - Add what testers will notice to the top of `CHANGELOG.md`. Releasing is in `docs/releasing.md`.
 - The user asks for "polished". Check UI changes by looking at them.
 - `damage-recap-app` (the mit planner) is a separate repo and read-only, except for the security fix the user approved on 28 December 2026.

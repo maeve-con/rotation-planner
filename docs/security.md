@@ -30,6 +30,8 @@ The app itself only contacts fflogs.com, xivgear.app or etro.gg when you paste a
 
 - An installed copy asks one fixed GitHub address whether there's a newer version, when it starts or when asked. Nothing about the user is sent.
 - It only installs after a click, and only if the file was signed with PPDP's private key. The public key is in `tauri.conf.json`, so the page can't change it.
+- An update never touches saved items. They're in `%APPDATA%\com.ppdp.rotation-planner`, away from the program itself. The first start of a new version also copies them to `backups` in that folder, and the last two copies are kept.
+- Nobody's plans or logs are in an update. It's built on GitHub from what's in git, and `data/logs/*.json` isn't.
 - The private key is a GitHub secret. Whoever has it and the downloads page can put software on every tester's PC, so it never goes in the repo, a chat or a file that's shared.
 
 ## Gear links
