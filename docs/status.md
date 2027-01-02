@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2 January 2027. Version 0.2.0.
+Last updated: 2 January 2027. Version 0.2.1.
 
 ## Works
 
@@ -64,9 +64,9 @@ See [to-verify.md](to-verify.md).
 - Rows in a plan share one job
 - Paladin's Requiescat and Divine Might matter, but MP, Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
-- The gear library only has level 100 tank, Dragoon, Reaper, Monk, Samurai, Ninja, Viper, Machinist, Dancer, Bard and caster gear from item level 730 up
+- The gear library has gear from item level 730 up, gear that was current in each older fight, and the Shadowbringers and Manderville relics
 - Lucid Dreaming, Addle and MP aren't included for casters, except Black Mage's MP. For Red Mage, neither are Magick Barrier, Verraise and the melee skills without mana. For Pictomancer, neither are Smudge and the Tempera shields. For Summoner, neither are Radiant Aegis, Rekindle, Lux Solaris, Physick and Resurrection. For Black Mage, neither are Scathe, Fire and Blizzard, Manaward, and the skills that move you or your Ley Lines
-- Item level sync works in FRU only. Older Ultimates need lower-level skills first. Sets with typed stats can't be lowered
+- Gear sets with typed stats can't be lowered to a fight's item level, because they have no items
 - Gear links were tested with stand-in replies, not from the desktop app itself
 
 ## Decision log
@@ -179,4 +179,6 @@ See [to-verify.md](to-verify.md).
 | 2 Jan 2027 | Numbers at lower levels come from the Korean tables, the only official and current source that has them |
 | 2 Jan 2027 | PPDP works out its own gear sets for the old fights, because the published lists use made-up items to stand for synced gear. They were as good or better than 42 of the 46 published sets that could be compared, and within 0.1% of the rest |
 | 2 Jan 2027 | Old gear is only offered in the fights it was current in |
+| 2 Jan 2027 | Shadowbringers and Manderville relics whose stats you choose are offered in every fight that lowers them. Their earlier steps and older relics have fixed stats, so they're no better than other weapons and are left out |
+| 2 Jan 2027 | Each old fight has up to three sets per job: the newest relic, the best older relic the job has for it, and no relic. The strongest comes first |
 | 2 Jan 2027 | UWU: Garuda leaves 2.6s sooner, Ifrit 10s sooner, and Lahabrea can be hit. From Thaliak |

@@ -34,7 +34,7 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 | [The Balance](https://www.thebalanceffxiv.com) | Job guides, and the best-in-slot sets behind the gear presets |  |
 | [Xivgear](https://xivgear.app) | Gear links, best-in-slot lists, stat formulas and the rules for item level sync |  |
 | [Etro](https://etro.gg) | Gear links and stat checks |  |
-| [Icy Veins](https://www.icy-veins.com/ffxiv/) | Job guides, and Black Mage's best-in-slot sets |  |
+| [Icy Veins](https://www.icy-veins.com/ffxiv/) | Job guides, relic weapon stats, and Black Mage's best-in-slot sets |  |
 | [Console Games Wiki](https://ffxiv.consolegameswiki.com) | Relic weapon steps, fight details and limit break timings |  |
 | [XIV Analysis](https://xivanalysis.com) | The idea of showing uses out of how many would have fit |  |
 

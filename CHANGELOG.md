@@ -2,6 +2,12 @@
 
 The part about the newest version is shown in the app when it offers an update.
 
+## 0.2.1
+
+- Shadowbringers relics (Blade's and Augmented Law's Order) and Manderville relics (Mandervillous and Majestic), for every job that has one. You choose their stats like in the game, and Shadowbringers ones have points to spread
+- New gear sets with those relics for the older fights. Blade's weapons are now the default in The Weapon's Refrain and The Unending Coil of Bahamut, because they're the strongest there
+- Switching between relics keeps the stats you picked
+
 ## 0.2.0
 
 - Every Ultimate now uses the skills, potencies and stats of its own level: 90 in The Omega Protocol and Dragonsong's Reprise, 80 in The Epic of Alexander, and 70 in The Weapon's Refrain and The Unending Coil of Bahamut. This works for all 17 jobs

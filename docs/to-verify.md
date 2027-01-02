@@ -319,6 +319,8 @@ Ignore direct hits, which are 25% higher again.
 
 - [~] **Phantom Occultum stats: Critical hit, Determination, Tenacity and Skill speed for tanks.** *Game.* Two at 447 and one at 108: confirmed by the Console Games Wiki and Xivgear. I remembered about 107, and Direct hit instead of Tenacity. Xivgear's code doesn't offer Direct hit to tanks. I'll check the four rows at Brigid in Phantom Village.
 - [ ] **What happens to the small stat when a full one goes to 0.** *Game.* PPDP leaves it at 108 until it's raised.
+- [ ] **Mandervillous and Majestic Falchion and Shield: the small stat is 51 and 21.** *Game.* The 72 of other weapons is split 100 to 40. Xivgear rounds it the same way, but for the Phantom ones that was off by one.
+- [ ] **Augmented Law's Order: the most in one stat is 201.** *Game.* That's what the game's tables give, and Icy Veins says 202. It changes nothing in any fight, because they all lower it to 184 or less.
 - [ ] **An imported set matches my character sheet.** *Game.* Compare all six stats with food up, out of a party. The calculator matches one Xivgear set and two Etro sets exactly.
 - [ ] **HIGH:** **My stats in FRU match PPDP's.** *Game.* How PPDP lowers gear to item level 735 comes from Xivgear, and every damage number in FRU depends on it. The rules are in [game-formulas.md](game-formulas.md#item-level-sync).
   1. In PPDP, build the set I'm really wearing, with my clan and food.

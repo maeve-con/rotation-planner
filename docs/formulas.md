@@ -65,6 +65,9 @@ Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datam
 - **Crafted gear** counts as high quality. It takes 5 materia, and the big size only fits up to the first overmeld slot.
 - **Food** adds a percentage of the total, rounded down, up to its limit.
 - **Relic weapon (item level 795):** two stats at 447, the item's normal limit, and one at 108. From the [Console Games Wiki](https://ffxiv.consolegameswiki.com/wiki/Phantom_Weapons_Occultum/Quest) and Xivgear's code. Tanks pick from Critical hit, Determination, Tenacity and Skill speed; other roles need their own list in `tools/build-gear.mjs`.
+- **Manderville relics (645 and 665):** the same, with two stats at 293 or 306 and one at 72. From the [Console Games Wiki](https://ffxiv.consolegameswiki.com/wiki/Manderville_Weapons), [Icy Veins](https://www.icy-veins.com/ffxiv/manderville-relic-weapons) and Xivgear's code.
+- **Shadowbringers relics (515 and 535):** 462 or 468 points, spread freely over the four stats, up to the item's limit in each (201 and 210). From [Icy Veins](https://www.icy-veins.com/ffxiv/blades-relic-weapons) and Xivgear's code. Synced to level 70, three stats fit at the fight's limit and points are left over, so these beat the newer relics there.
+- **Paladin** splits the same points over sword and shield: 334 and 134 for item level 535, 330 and 132 for 515. Icy Veins' Paladin sets add up to the first pair.
 - **Checked against:** the default Xivgear set, and two crafted sets on Etro ([2.50](https://etro.gg/gearset/85b68c0c-1447-463e-a353-4733f3133b76), [2.46](https://etro.gg/gearset/f2f1ca8b-c427-47d7-b9ef-4ca52d418590)). Every stat matches. Etro shows strength with the 5% party bonus.
 
 ## Haste and potions
