@@ -4,57 +4,57 @@
  "name": "The Weapon's Refrain",
  "source": "preset",
  "category": "ultimate",
- "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early. Ifrit's and Ultima's latest times are estimates.",
+ "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early.",
  "levelSync": 70,
  "itemLevelSync": 375,
- "durationMs": 1023017,
+ "durationMs": 1010311,
  "phases": [
   {
    "id": "p1",
    "name": "P1: Garuda",
    "startMs": 0,
-   "endMs": 190010,
-   "latestKillMs": 176500,
+   "endMs": 187410,
+   "latestKillMs": 173900,
    "usualKillMs": 133179
   },
   {
    "id": "p2",
    "name": "P2: Ifrit",
-   "startMs": 190010,
-   "endMs": 362694,
-   "latestKillMs": 355116,
-   "usualKillMs": 279548
+   "startMs": 187410,
+   "endMs": 349988,
+   "latestKillMs": 342410,
+   "usualKillMs": 276948
   },
   {
    "id": "p3",
    "name": "P3: Titan",
-   "startMs": 362694,
-   "endMs": 541714,
-   "latestKillMs": 530228,
-   "usualKillMs": 483056
+   "startMs": 349988,
+   "endMs": 529008,
+   "latestKillMs": 517522,
+   "usualKillMs": 470350
   },
   {
    "id": "p4",
    "name": "P4: Lahabrea",
-   "startMs": 541714,
-   "endMs": 628704
+   "startMs": 529008,
+   "endMs": 615998
   },
   {
    "id": "p5",
    "name": "P5: Ultima, until Suppression",
-   "startMs": 628704,
-   "endMs": 828586,
-   "latestKillMs": 828586,
-   "usualKillMs": 793110
+   "startMs": 615998,
+   "endMs": 815880,
+   "latestKillMs": 815880,
+   "usualKillMs": 780404
   },
   {
    "id": "p5b",
    "name": "P5: Ultima, after Suppression",
-   "startMs": 828586,
-   "endMs": 1023017,
+   "startMs": 815880,
+   "endMs": 1010311,
    "sameBoss": true,
-   "latestKillMs": 1023017,
-   "usualKillMs": 997226
+   "latestKillMs": 1010311,
+   "usualKillMs": 984520
   }
  ],
  "targets": [
@@ -72,7 +72,7 @@
     },
     {
      "startMs": 73946,
-     "endMs": 176500
+     "endMs": 173900
     }
    ]
   },
@@ -95,16 +95,16 @@
    "name": "Ifrit",
    "targetable": [
     {
-     "startMs": 190010,
-     "endMs": 248709
+     "startMs": 187410,
+     "endMs": 246109
     },
     {
-     "startMs": 252992,
-     "endMs": 296616
+     "startMs": 250392,
+     "endMs": 294016
     },
     {
-     "startMs": 312516,
-     "endMs": 355116
+     "startMs": 309916,
+     "endMs": 342410
     }
    ]
   },
@@ -113,16 +113,16 @@
    "name": "Titan",
    "targetable": [
     {
-     "startMs": 362694,
-     "endMs": 385198
+     "startMs": 349988,
+     "endMs": 372492
     },
     {
-     "startMs": 392776,
-     "endMs": 439530
+     "startMs": 380070,
+     "endMs": 426824
     },
     {
-     "startMs": 447108,
-     "endMs": 530228
+     "startMs": 434402,
+     "endMs": 517522
     }
    ]
   },
@@ -131,8 +131,18 @@
    "name": "Magitek Bit",
    "targetable": [
     {
-     "startMs": 541714,
-     "endMs": 553606
+     "startMs": 529008,
+     "endMs": 540900
+    }
+   ]
+  },
+  {
+   "id": "lahabrea",
+   "name": "Lahabrea",
+   "targetable": [
+    {
+     "startMs": 550108,
+     "endMs": 563108
     }
    ]
   },
@@ -141,28 +151,28 @@
    "name": "The Ultima Weapon",
    "targetable": [
     {
-     "startMs": 628704,
-     "endMs": 656885
+     "startMs": 615998,
+     "endMs": 644179
     },
     {
-     "startMs": 676598,
-     "endMs": 735268
+     "startMs": 663892,
+     "endMs": 722562
     },
     {
-     "startMs": 739579,
-     "endMs": 772068
+     "startMs": 726873,
+     "endMs": 759362
     },
     {
-     "startMs": 776340,
-     "endMs": 828586
+     "startMs": 763634,
+     "endMs": 815880
     },
     {
-     "startMs": 868834,
-     "endMs": 967817
+     "startMs": 856128,
+     "endMs": 955111
     },
     {
-     "startMs": 972134,
-     "endMs": 1023017
+     "startMs": 959428,
+     "endMs": 1010311
     }
    ]
   }
@@ -266,13 +276,13 @@
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 182831,
-   "endMs": 185818
+   "startMs": 180231,
+   "endMs": 183218
   },
   {
    "name": "Radiant Plume",
-   "startMs": 182876,
-   "endMs": 186844
+   "startMs": 180276,
+   "endMs": 184244
   },
   {
    "name": "Slipstream",
@@ -291,573 +301,573 @@
   },
   {
    "name": "Hellfire",
-   "startMs": 190099,
-   "endMs": 193083
+   "startMs": 187499,
+   "endMs": 190483
   },
   {
    "name": "Inferno Howl",
-   "startMs": 223706,
-   "endMs": 225668
+   "startMs": 221106,
+   "endMs": 223068
   },
   {
    "name": "Eruption",
-   "startMs": 228834,
-   "endMs": 231326
+   "startMs": 226234,
+   "endMs": 228726
   },
   {
    "name": "Eruption",
-   "startMs": 230792,
-   "endMs": 231816
+   "startMs": 228192,
+   "endMs": 229216
   },
   {
    "name": "Eruption",
-   "startMs": 232795,
-   "endMs": 233777
+   "startMs": 230195,
+   "endMs": 231177
   },
   {
    "name": "Eruption",
-   "startMs": 234803,
-   "endMs": 235782
+   "startMs": 232203,
+   "endMs": 233182
   },
   {
    "name": "Hellfire",
-   "startMs": 253080,
-   "endMs": 256063
+   "startMs": 250480,
+   "endMs": 253463
   },
   {
    "name": "Inferno Howl",
-   "startMs": 262485,
-   "endMs": 264486
+   "startMs": 259885,
+   "endMs": 261886
   },
   {
    "name": "Eruption",
-   "startMs": 267646,
-   "endMs": 270145
+   "startMs": 265046,
+   "endMs": 267545
   },
   {
    "name": "Eruption",
-   "startMs": 269609,
-   "endMs": 270635
+   "startMs": 267009,
+   "endMs": 268035
   },
   {
    "name": "Eruption",
-   "startMs": 271614,
-   "endMs": 272598
+   "startMs": 269014,
+   "endMs": 269998
   },
   {
    "name": "Eruption",
-   "startMs": 273624,
-   "endMs": 274602
+   "startMs": 271024,
+   "endMs": 272002
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 274691,
-   "endMs": 277674
+   "startMs": 272091,
+   "endMs": 275074
   },
   {
    "name": "Geocrush",
-   "startMs": 357343,
-   "endMs": 360329
+   "startMs": 344637,
+   "endMs": 347623
   },
   {
    "name": "Inferno Howl",
-   "startMs": 280254,
-   "endMs": 282216
+   "startMs": 277654,
+   "endMs": 279616
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 301133,
-   "endMs": 304116
+   "startMs": 298533,
+   "endMs": 301516
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 302533,
-   "endMs": 305516
+   "startMs": 299933,
+   "endMs": 302916
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 304033,
-   "endMs": 307016
+   "startMs": 301433,
+   "endMs": 304416
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 305433,
-   "endMs": 308416
+   "startMs": 302833,
+   "endMs": 305816
   },
   {
    "name": "Eruption",
-   "startMs": 328996,
-   "endMs": 330016
+   "startMs": 326396,
+   "endMs": 327416
   },
   {
    "name": "Eruption",
-   "startMs": 330996,
-   "endMs": 332016
+   "startMs": 328396,
+   "endMs": 329416
   },
   {
    "name": "Eruption",
-   "startMs": 332996,
-   "endMs": 334016
+   "startMs": 330396,
+   "endMs": 331416
   },
   {
    "name": "Eruption",
-   "startMs": 334996,
-   "endMs": 336016
+   "startMs": 332396,
+   "endMs": 333416
   },
   {
    "name": "Earthen Fury",
-   "startMs": 362783,
-   "endMs": 365772
+   "startMs": 350077,
+   "endMs": 353066
   },
   {
    "name": "Weight of the Land",
-   "startMs": 379185,
-   "endMs": 381678
+   "startMs": 366479,
+   "endMs": 368972
   },
   {
    "name": "Geocrush",
-   "startMs": 387430,
-   "endMs": 390419
+   "startMs": 374724,
+   "endMs": 377713
   },
   {
    "name": "Upheaval",
-   "startMs": 394959,
-   "endMs": 398924
+   "startMs": 382253,
+   "endMs": 386218
   },
   {
    "name": "Landslide",
-   "startMs": 403243,
-   "endMs": 405428
+   "startMs": 390537,
+   "endMs": 392722
   },
   {
    "name": "Landslide",
-   "startMs": 407700,
-   "endMs": 409884
+   "startMs": 394994,
+   "endMs": 397178
   },
   {
    "name": "Weight of the Land",
-   "startMs": 424951,
-   "endMs": 427446
+   "startMs": 412245,
+   "endMs": 414740
   },
   {
    "name": "Weight of the Land",
-   "startMs": 427979,
-   "endMs": 430963
+   "startMs": 415273,
+   "endMs": 418257
   },
   {
    "name": "Landslide",
-   "startMs": 430785,
-   "endMs": 432968
+   "startMs": 418079,
+   "endMs": 420262
   },
   {
    "name": "Landslide",
-   "startMs": 433014,
-   "endMs": 434978
+   "startMs": 420308,
+   "endMs": 422272
   },
   {
    "name": "Geocrush",
-   "startMs": 441758,
-   "endMs": 444745
+   "startMs": 429052,
+   "endMs": 432039
   },
   {
    "name": "Landslide",
-   "startMs": 459582,
-   "endMs": 461764
+   "startMs": 446876,
+   "endMs": 449058
   },
   {
    "name": "Landslide",
-   "startMs": 461808,
-   "endMs": 463774
+   "startMs": 449102,
+   "endMs": 451068
   },
   {
    "name": "Weight of the Land",
-   "startMs": 482923,
-   "endMs": 485907
+   "startMs": 470217,
+   "endMs": 473201
   },
   {
    "name": "Weight of the Land",
-   "startMs": 481833,
-   "endMs": 484328
+   "startMs": 469127,
+   "endMs": 471622
   },
   {
    "name": "Weight of the Land",
-   "startMs": 484833,
-   "endMs": 487328
+   "startMs": 472127,
+   "endMs": 474622
   },
   {
    "name": "Landslide",
-   "startMs": 487449,
-   "endMs": 489628
+   "startMs": 474743,
+   "endMs": 476922
   },
   {
    "name": "Weight of the Land",
-   "startMs": 487933,
-   "endMs": 490428
+   "startMs": 475227,
+   "endMs": 477722
   },
   {
    "name": "Landslide",
-   "startMs": 489449,
-   "endMs": 491628
+   "startMs": 476743,
+   "endMs": 478922
   },
   {
    "name": "Weight of the Land",
-   "startMs": 504333,
-   "endMs": 506828
+   "startMs": 491627,
+   "endMs": 494122
   },
   {
    "name": "Weight of the Land",
-   "startMs": 507333,
-   "endMs": 509828
+   "startMs": 494627,
+   "endMs": 497122
   },
   {
    "name": "Weight of the Land",
-   "startMs": 510333,
-   "endMs": 512828
+   "startMs": 497627,
+   "endMs": 500122
   },
   {
    "name": "Ultima",
-   "startMs": 584015,
-   "endMs": 589006
+   "startMs": 571309,
+   "endMs": 576300
   },
   {
    "name": "Tank Purge",
-   "startMs": 628793,
-   "endMs": 632756
+   "startMs": 616087,
+   "endMs": 620050
   },
   {
    "name": "Homing Lasers",
-   "startMs": 638275,
-   "endMs": 641261
+   "startMs": 625569,
+   "endMs": 628555
   },
   {
    "name": "Ultimate Predation",
-   "startMs": 649451,
-   "endMs": 652434
+   "startMs": 636745,
+   "endMs": 639728
   },
   {
    "name": "Landslide",
-   "startMs": 665080,
-   "endMs": 667264
+   "startMs": 652374,
+   "endMs": 654558
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 664278,
-   "endMs": 667264
+   "startMs": 651572,
+   "endMs": 654558
   },
   {
    "name": "Wicked Wheel",
-   "startMs": 664278,
-   "endMs": 667264
+   "startMs": 651572,
+   "endMs": 654558
   },
   {
    "name": "Landslide",
-   "startMs": 667308,
-   "endMs": 669273
+   "startMs": 654602,
+   "endMs": 656567
   },
   {
    "name": "Feather Rain",
-   "startMs": 673651,
-   "endMs": 674633
+   "startMs": 660945,
+   "endMs": 661927
   },
   {
    "name": "Eruption",
-   "startMs": 686007,
-   "endMs": 688497
+   "startMs": 673301,
+   "endMs": 675791
   },
   {
    "name": "Eruption",
-   "startMs": 687966,
-   "endMs": 688986
+   "startMs": 675260,
+   "endMs": 676280
   },
   {
    "name": "Eruption",
-   "startMs": 689964,
-   "endMs": 690944
+   "startMs": 677258,
+   "endMs": 678238
   },
   {
    "name": "Eruption",
-   "startMs": 691967,
-   "endMs": 692945
+   "startMs": 679261,
+   "endMs": 680239
   },
   {
    "name": "Radiant Plume",
-   "startMs": 696059,
-   "endMs": 699259
+   "startMs": 683353,
+   "endMs": 686553
   },
   {
    "name": "Landslide",
-   "startMs": 701393,
-   "endMs": 703572
+   "startMs": 688687,
+   "endMs": 690866
   },
   {
    "name": "Landslide",
-   "startMs": 702015,
-   "endMs": 704194
+   "startMs": 689309,
+   "endMs": 691488
   },
   {
    "name": "Landslide",
-   "startMs": 703617,
-   "endMs": 705575
+   "startMs": 690911,
+   "endMs": 692869
   },
   {
    "name": "Wicked Wheel",
-   "startMs": 713589,
-   "endMs": 716574
+   "startMs": 700883,
+   "endMs": 703868
   },
   {
    "name": "Mistral Shriek",
-   "startMs": 715596,
-   "endMs": 718576
+   "startMs": 702890,
+   "endMs": 705870
   },
   {
    "name": "Feather Rain",
-   "startMs": 720938,
-   "endMs": 721917
+   "startMs": 708232,
+   "endMs": 709211
   },
   {
    "name": "Homing Lasers",
-   "startMs": 720670,
-   "endMs": 723652
+   "startMs": 707964,
+   "endMs": 710946
   },
   {
    "name": "Feather Rain",
-   "startMs": 724453,
-   "endMs": 725431
+   "startMs": 711747,
+   "endMs": 712725
   },
   {
    "name": "Ultimate Annihilation",
-   "startMs": 727836,
-   "endMs": 730818
+   "startMs": 715130,
+   "endMs": 718112
   },
   {
    "name": "Weight of the Land",
-   "startMs": 739668,
-   "endMs": 742160
+   "startMs": 726962,
+   "endMs": 729454
   },
   {
    "name": "Inferno Howl",
-   "startMs": 746783,
-   "endMs": 748745
+   "startMs": 734077,
+   "endMs": 736039
   },
   {
    "name": "Feather Rain",
-   "startMs": 751460,
-   "endMs": 752443
+   "startMs": 738754,
+   "endMs": 739737
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 754001,
-   "endMs": 756983
+   "startMs": 741295,
+   "endMs": 744277
   },
   {
    "name": "Landslide",
-   "startMs": 755601,
-   "endMs": 757786
+   "startMs": 742895,
+   "endMs": 745080
   },
   {
    "name": "Landslide",
-   "startMs": 757830,
-   "endMs": 759792
+   "startMs": 745124,
+   "endMs": 747086
   },
   {
    "name": "Eye of the Storm",
-   "startMs": 759836,
-   "endMs": 762818
+   "startMs": 747130,
+   "endMs": 750112
   },
   {
    "name": "Tank Purge",
-   "startMs": 764064,
-   "endMs": 768022
+   "startMs": 751358,
+   "endMs": 755316
   },
   {
    "name": "Feather Rain",
-   "startMs": 768910,
-   "endMs": 769889
+   "startMs": 756204,
+   "endMs": 757183
   },
   {
    "name": "Eye of the Storm",
-   "startMs": 776874,
-   "endMs": 779858
+   "startMs": 764168,
+   "endMs": 767152
   },
   {
    "name": "Homing Lasers",
-   "startMs": 780526,
-   "endMs": 783505
+   "startMs": 767820,
+   "endMs": 770799
   },
   {
    "name": "Ultimate Suppression",
-   "startMs": 785682,
-   "endMs": 788663
+   "startMs": 772976,
+   "endMs": 775957
   },
   {
    "name": "Radiant Plume",
-   "startMs": 789618,
-   "endMs": 793586
+   "startMs": 776912,
+   "endMs": 780880
   },
   {
    "name": "Eye of the Storm",
-   "startMs": 799802,
-   "endMs": 802786
+   "startMs": 787096,
+   "endMs": 790080
   },
   {
    "name": "Homing Lasers",
-   "startMs": 805404,
-   "endMs": 808386
+   "startMs": 792698,
+   "endMs": 795680
   },
   {
    "name": "Eye of the Storm",
-   "startMs": 811702,
-   "endMs": 814686
+   "startMs": 798996,
+   "endMs": 801980
   },
   {
    "name": "Ultimate Suppression",
-   "startMs": 821186,
-   "endMs": 824186
+   "startMs": 808480,
+   "endMs": 811480
   },
   {
    "name": "Eruption",
-   "startMs": 832945,
-   "endMs": 835435
+   "startMs": 820239,
+   "endMs": 822729
   },
   {
    "name": "Eruption",
-   "startMs": 834901,
-   "endMs": 835927
+   "startMs": 822195,
+   "endMs": 823221
   },
   {
    "name": "Eruption",
-   "startMs": 836905,
-   "endMs": 837886
+   "startMs": 824199,
+   "endMs": 825180
   },
   {
    "name": "Eruption",
-   "startMs": 838908,
-   "endMs": 839884
+   "startMs": 826202,
+   "endMs": 827178
   },
   {
    "name": "Light Pillar",
-   "startMs": 838952,
-   "endMs": 840951
+   "startMs": 826246,
+   "endMs": 828245
   },
   {
    "name": "Mistral Song",
-   "startMs": 839219,
-   "endMs": 841220
+   "startMs": 826513,
+   "endMs": 828514
   },
   {
    "name": "Feather Rain",
-   "startMs": 842690,
-   "endMs": 843669
+   "startMs": 829984,
+   "endMs": 830963
   },
   {
    "name": "Light Pillar",
-   "startMs": 843090,
-   "endMs": 844071
+   "startMs": 830384,
+   "endMs": 831365
   },
   {
    "name": "Feather Rain",
-   "startMs": 844603,
-   "endMs": 845581
+   "startMs": 831897,
+   "endMs": 832875
   },
   {
    "name": "Aetherochemical Laser",
-   "startMs": 843090,
-   "endMs": 846071
+   "startMs": 830384,
+   "endMs": 833365
   },
   {
    "name": "Light Pillar",
-   "startMs": 848116,
-   "endMs": 849091
+   "startMs": 835410,
+   "endMs": 836385
   },
   {
    "name": "Aetherochemical Laser",
-   "startMs": 847226,
-   "endMs": 850203
+   "startMs": 834520,
+   "endMs": 837497
   },
   {
    "name": "Landslide",
-   "startMs": 851406,
-   "endMs": 853582
+   "startMs": 838700,
+   "endMs": 840876
   },
   {
    "name": "Aetherochemical Laser",
-   "startMs": 851361,
-   "endMs": 854338
+   "startMs": 838655,
+   "endMs": 841632
   },
   {
    "name": "Landslide",
-   "startMs": 853626,
-   "endMs": 855583
+   "startMs": 840920,
+   "endMs": 842877
   },
   {
    "name": "Feather Rain",
-   "startMs": 861050,
-   "endMs": 862029
+   "startMs": 848344,
+   "endMs": 849323
   },
   {
    "name": "Tank Purge",
-   "startMs": 858516,
-   "endMs": 862517
+   "startMs": 845810,
+   "endMs": 849811
   },
   {
    "name": "Ultima",
-   "startMs": 868923,
-   "endMs": 873908
+   "startMs": 856217,
+   "endMs": 861202
   },
   {
    "name": "Aetheric Boom",
-   "startMs": 880134,
-   "endMs": 884093
+   "startMs": 867428,
+   "endMs": 871387
   },
   {
    "name": "Weight of the Land",
-   "startMs": 911586,
-   "endMs": 914565
+   "startMs": 898880,
+   "endMs": 901859
   },
   {
    "name": "Weight of the Land",
-   "startMs": 917594,
-   "endMs": 917595
+   "startMs": 904888,
+   "endMs": 904889
   },
   {
    "name": "Earthen Fury",
-   "startMs": 920755,
-   "endMs": 923733
+   "startMs": 908049,
+   "endMs": 911027
   },
   {
    "name": "Eruption",
-   "startMs": 933873,
-   "endMs": 936364
+   "startMs": 921167,
+   "endMs": 923658
   },
   {
    "name": "Crimson Cyclone",
-   "startMs": 933828,
-   "endMs": 936809
+   "startMs": 921122,
+   "endMs": 924103
   },
   {
    "name": "Hellfire",
-   "startMs": 941837,
-   "endMs": 944817
+   "startMs": 929131,
+   "endMs": 932111
   },
   {
    "name": "Wicked Wheel",
-   "startMs": 954018,
-   "endMs": 957000
+   "startMs": 941312,
+   "endMs": 944294
   },
   {
    "name": "Aerial Blast",
-   "startMs": 960876,
-   "endMs": 963855
+   "startMs": 948170,
+   "endMs": 951149
   },
   {
    "name": "Feather Rain",
-   "startMs": 970533,
-   "endMs": 971510
+   "startMs": 957827,
+   "endMs": 958804
   },
   {
    "name": "Citadel Siege",
-   "startMs": 997017,
-   "endMs": 1023017
+   "startMs": 984311,
+   "endMs": 1010311
   }
  ]
 }

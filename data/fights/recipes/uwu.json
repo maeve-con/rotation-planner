@@ -2,7 +2,7 @@
  "id": "uwu",
  "name": "The Weapon's Refrain",
  "category": "ultimate",
- "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early. Ifrit's and Ultima's latest times are estimates.",
+ "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early.",
  "levelSync": 70,
  "itemLevelSync": 375,
  "timeline": "04-sb/ultimate/ultima_weapon_ultimate.txt",
@@ -11,7 +11,7 @@
    "id": "p1",
    "name": "P1: Garuda",
    "from": 0,
-   "to": 176.5,
+   "to": 173.9,
    "endsOnKill": true,
    "usualKill": "log",
    "windows": "log",
@@ -26,7 +26,7 @@
    "id": "p2",
    "name": "P2: Ifrit",
    "from": 307.1,
-   "to": 472.1,
+   "to": 462.1,
    "endsOnKill": true,
    "usualKill": "log",
    "windows": "log",
@@ -57,6 +57,11 @@
      "name": "Magitek Bit",
      "from": 803.1,
      "to": 815
+    },
+    {
+     "name": "Lahabrea",
+     "from": 824.2,
+     "to": 837.2
     }
    ]
   },
