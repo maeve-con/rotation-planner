@@ -3,6 +3,7 @@ dist/
 .cache/
 src-tauri/target/
 src-tauri/gen/
+release/
 
 # Never commit keys
 .env

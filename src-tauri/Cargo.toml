@@ -17,6 +17,8 @@ serde_json = "1"
 # The FF Logs key lives in the system's credential store, never in the page
 keyring = { version = "3", features = ["windows-native", "apple-native"] }
 reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json", "form"] }
+# Updates from the public downloads page
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "zip"] }
 
 [profile.release]
 panic = "abort"

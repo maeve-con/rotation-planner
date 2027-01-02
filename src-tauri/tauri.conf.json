@@ -29,6 +29,13 @@
       "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1420"
     }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/maeve-con/PuPu-Damage-Planner/releases/latest/download/latest.json"],
+      "pubkey": "PASTE-THE-PUBLIC-KEY-HERE",
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],

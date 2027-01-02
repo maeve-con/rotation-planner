@@ -17,7 +17,7 @@ export function CreditsDialog({ onClose }: { onClose: () => void }) {
           <dl>{g.items.map((c) => <div key={c.name}><dt>{c.name}<small>{c.url.replace(/^https:\/\/(www\.)?|\/$/g, "")}</small></dt><dd>{c.for}{c.licence && <small>{c.licence}</small>}</dd></div>)}</dl>
         </section>
       ))}
-      {licences ? <pre className="licences" tabIndex={0} aria-label="Full licences">{licences}</pre> : <button onClick={() => void import("../assets/licenses.txt?raw").then((m) => setLicences(m.default))}>Show the full licences</button>}
+      {licences ? <pre className="licences" tabIndex={0} aria-label="Full licences">{licences}</pre> : <button onClick={() => void Promise.all([import("../assets/licenses.txt?raw"), import("../assets/licenses-rust.txt?raw")]).then((all) => setLicences(all.map((m) => m.default).join("\n\n")))}>Show the full licences</button>}
     </Dialog>
   );
 }

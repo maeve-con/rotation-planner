@@ -344,3 +344,4 @@ dialog { background: var(--bar); color: var(--bone); border: 0; border-radius: 8
 .waste-table tbody th { white-space: nowrap; font-weight: 600; } .waste-table img { width: 24px; height: 24px; margin-right: 8px; vertical-align: -7px; border-radius: 3px; } .waste-table td small { display: block; color: var(--warn); }
 .waste-table tbody tr { border-top: 1px solid var(--line); } .waste-table button { margin: 0 5px 5px 0; padding: 2px 8px; font-size: 13px; } .waste-table + .waste-table { margin-top: 18px; } .waste-table td { white-space: nowrap; } .waste-table td:last-child { white-space: normal; } .waste-table .short b { color: var(--warn); } .waste-table .quiet { color: var(--muted); }
 .waste-table th small { margin-left: 8px; font-weight: 400; color: var(--muted); } .waste-table thead th { white-space: nowrap; }
+.update-notes { white-space: pre-line; max-height: 40vh; overflow-y: auto; }

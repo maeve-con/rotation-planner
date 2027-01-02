@@ -1,8 +1,10 @@
 //! Desktop shell. The page can only reach the store commands below, and the FF Logs
-//! ones in fflogs.rs. It has no other network access and no general file access.
+//! ones in fflogs.rs, the gear links in gear.rs and the update in update.rs. It has no
+//! other network access and no general file access.
 
 mod fflogs;
 mod gear;
+mod update;
 
 use std::{fs, io::Write, path::{Path, PathBuf}, sync::Once};
 use tauri::{AppHandle, Manager};
@@ -194,8 +196,22 @@ fn report_save(name: String, body: String) -> Result<bool, String> {
     write(&dir.join(file), &body).map(|_| true)
 }
 
+/// The window only ever shows PPDP's own page. Anything else, such as a web link dropped on it, is refused.
+fn own_page(url: &tauri::Url) -> bool {
+    // Exported files have an address like blob:http://tauri.localhost/…
+    let inner = url.as_str().strip_prefix("blob:").and_then(|u| tauri::Url::parse(u).ok());
+    let url = inner.as_ref().unwrap_or(url);
+    match (url.scheme(), url.host_str(), url.port()) {
+        ("tauri", Some("localhost"), None) | ("http" | "https", Some("tauri.localhost"), None) => true,
+        ("http", Some("localhost"), Some(1420)) => cfg!(debug_assertions),
+        _ => false,
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri::plugin::Builder::<_, ()>::new("own-page").on_navigation(|_, url| own_page(url)).build())
         .manage(fflogs::TokenCache::default())
         .setup(|app| {
             root(app.handle())?;
@@ -204,7 +220,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             store_list, store_read, store_save, store_delete, report_save,
             fflogs::fflogs_has_key, fflogs::fflogs_save_key, fflogs::fflogs_forget_key, fflogs::fflogs_query,
-            gear::gear_fetch
+            gear::gear_fetch,
+            update::update_check, update::update_install
         ])
         .run(tauri::generate_context!())
         .expect("error while running PPDP");
@@ -249,6 +266,17 @@ mod tests {
         assert_eq!(read(&old, "plans", "b").as_deref(), Some("old b"));
         assert_eq!(read(&other, "plans", "x").as_deref(), Some("x"));
         fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn stays_on_its_own_page() {
+        let ok = |u: &str| own_page(&tauri::Url::parse(u).unwrap());
+        for u in ["http://tauri.localhost/", "tauri://localhost/index.html", "blob:http://tauri.localhost/1b9d6bcd", "http://localhost:1420/"] {
+            assert!(ok(u), "{u}");
+        }
+        for u in ["https://example.com/", "http://tauri.localhost.example.com/", "http://tauri.localhost:8080/", "http://localhost:3000/", "file:///C:/x.html", "data:text/html,x", "blob:https://example.com/1", "javascript:alert(1)"] {
+            assert!(!ok(u), "{u}");
+        }
     }
 
     #[test]

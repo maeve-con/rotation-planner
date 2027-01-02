@@ -17,7 +17,7 @@ export function SideMenu(p: {
   open: boolean;
   fights: Fight[]; fight: Fight; plans: Plan[]; planId: string; settings: Settings; onSettings: (s: Settings) => void;
   onFight: (id: string) => void; onDeleteLog: (f: Fight) => void; /** Copies an imported log's link. */ onCopyLink: (link: string) => void; /** Opens another job's pull from an imported log. `job`: what FF Logs calls it. */ onLoadAs: (f: Fight, job: string) => void; onOpen: (p: Plan) => void; onNew: () => void; onSaveCopy: () => void;
-  onExport: (p: Plan) => void; onImport: (f: File) => void; onLog: () => void; hasKey: boolean; onForgetKey: () => void; onCredits: () => void; gear: GearSet; syncTo?: number; onDelete: (p: Plan) => void; onRename: (p: Plan, name: string) => void;
+  onExport: (p: Plan) => void; onImport: (f: File) => void; onLog: () => void; hasKey: boolean; onForgetKey: () => void; onCredits: () => void; /** null in a browser. */ version: string | null; onUpdate: () => void; gear: GearSet; syncTo?: number; onDelete: (p: Plan) => void; onRename: (p: Plan, name: string) => void;
 }) {
   const [menu, setMenu] = useState<{ x: number; y: number; plan: Plan } | null>(null);
   /** The right-click menu of an imported log, and then the jobs in it. */
@@ -102,6 +102,7 @@ export function SideMenu(p: {
         </>
       )}
       <p className="note legal">FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved. PPDP (PuPu Damage Planner) is an unofficial fan tool.</p>
+      {p.version && <button className="wide" onClick={p.onUpdate} title="Look for a newer version">PPDP {p.version}: check for updates</button>}
       <button className="wide" onClick={p.onCredits}>Credits</button>
       </div>
       {logMenu && !logMenu.pick && (

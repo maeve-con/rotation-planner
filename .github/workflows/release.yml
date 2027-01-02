@@ -1,0 +1,57 @@
+# Builds the Windows installer and puts it on the public downloads page, where every installed
+# copy looks for updates. Start it by hand: Actions > Release > Run workflow.
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: release
+
+env:
+  DOWNLOADS: maeve-con/PuPu-Damage-Planner
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+
+  release:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Check that everything is ready
+        run: node tools/release.mjs check
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          GH_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}
+      - run: rustup update stable --no-self-update
+      - run: npm ci
+      # The icons aren't in git. A saved copy means XIVAPI is only asked for new ones.
+      - uses: actions/cache@v4
+        with:
+          path: src/assets/icons
+          key: icons-${{ github.run_id }}
+          restore-keys: icons-
+      - run: npm run fetch-icons
+      - name: Build and sign
+        run: npm run tauri build -- --config src-tauri/release.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - run: node tools/release.mjs files
+      - name: Publish
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          gh release create "v$v" release/*.exe release/latest.json --repo "$DOWNLOADS" --target main --title "PPDP $v" --notes-file release/notes.md
+        env:
+          GH_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}

@@ -19,6 +19,8 @@ import { CreditsDialog } from "./CreditsDialog";
 import { JobPicker } from "./JobPicker";
 import { GearDialog } from "./GearDialog";
 import { DeletePlanDialog } from "./DeletePlanDialog";
+import { appVersion, findUpdate, installUpdate, type Update } from "../updates";
+import { UpdateDialog } from "./UpdateDialog";
 import { ForgetKeyDialog, LogDialog } from "./LogDialog";
 import { Inspector } from "./Inspector";
 import { Icon } from "./Icon";
@@ -37,7 +39,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "lost"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-log"; fight: Fight } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "lost"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "update" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-log"; fight: Fight } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -87,6 +89,20 @@ export function App() {
   useEffect(() => {
     if (canUseLogs) hasKey().then(setLogKey, (e) => { setLogKey(false); say(`Couldn't check for a saved FF Logs key: ${errorText(e)}`, "bad"); });
   }, [say]);
+
+  const [update, setUpdate] = useState<Update | null>(null), [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    void appVersion().then(setVersion, () => {});
+    // Being offline is no reason to bother anyone. The button in the side menu does say what went wrong.
+    void findUpdate().then(setUpdate, () => {});
+  }, []);
+  const lookForUpdate = async () => {
+    try {
+      const found = await findUpdate();
+      setUpdate(found);
+      if (found) setDialog({ kind: "update" }); else say("You have the newest version");
+    } catch (e) { say(`Couldn't look for updates: ${errorText(e)}`, "bad"); }
+  };
 
   // ── Load once, then keep a draft so a crash never loses work ──
   useEffect(() => {
@@ -462,6 +478,7 @@ export function App() {
         <input className="plan-name" aria-label="Plan name" value={plan.name} maxLength={120}
           onChange={(e) => edit((p) => ({ ...p, name: e.target.value || " " }))} />
         <button className={dirty ? "primary" : ""} onClick={() => void savePlan(false)} title="Save (Ctrl+S)">{dirty ? "Save" : "Saved"}</button>
+        {update && <button className="primary" onClick={() => setDialog({ kind: "update" })}>Update to {update.version}</button>}
         <span className="grow" />
         <JobPicker job={JOB} onPick={switchJob} />
         <button className="gear-name" onClick={() => setDialog({ kind: "gear", rowId: null })} title="Gear used by every row that follows the plan"><small className="roomy">Gear</small>{gearOf(null).name}</button>
@@ -514,7 +531,7 @@ export function App() {
         <SideMenu onLog={() => setDialog({ kind: "log" })} hasKey={logKey === true} onForgetKey={() => setDialog({ kind: "forget-key" })}
           open={menuOpen}
           fights={fights} fight={fullFight} plans={plans} planId={plan.id} settings={settings} onSettings={setSettings}
-          onFight={switchFight} onDeleteLog={(f) => setDialog({ kind: "delete-log", fight: f })} onCopyLink={(link) => void navigator.clipboard.writeText(link).then(() => say("Copied the log's link"), () => say(`Couldn't copy the link. Here it is: ${link}`, "bad"))} onLoadAs={(f, job) => void loadAs(f, job)} gear={gearOf(null)} syncTo={syncTo} onCredits={() => setDialog({ kind: "credits" })}
+          onFight={switchFight} onDeleteLog={(f) => setDialog({ kind: "delete-log", fight: f })} onCopyLink={(link) => void navigator.clipboard.writeText(link).then(() => say("Copied the log's link"), () => say(`Couldn't copy the link. Here it is: ${link}`, "bad"))} onLoadAs={(f, job) => void loadAs(f, job)} gear={gearOf(null)} syncTo={syncTo} version={version} onUpdate={() => void lookForUpdate()} onCredits={() => setDialog({ kind: "credits" })}
           onOpen={(p) => { if (p.id === plan.id && !dirty) return; if (!fights.some((f) => f.id === p.fightId)) { say(`"${p.name}" needs a log that was deleted. Import the log again to open it`, "bad"); return; } guard({ title: `Open "${p.name}"?`, note: p.id === plan.id ? "This goes back to how you last saved it." : "It opens in place of this plan.", go: "Open", noSave: p.id === plan.id }, () => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }); }}
           onNew={() => guard({ title: "Start a new plan?", note: "It opens in place of this one.", go: "Start" }, () => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch, plan.job), true))}
           onSaveCopy={() => void savePlan(true)}
@@ -558,6 +575,7 @@ export function App() {
       })()}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}
+      {dialog?.kind === "update" && update && <UpdateDialog update={update} onClose={() => setDialog(null)} onInstall={async () => { await save("draft", { ...plan, id: "current" }); await installUpdate(); }} />}
       {dialog?.kind === "delete-log" && <DeleteLogDialog fight={dialog.fight} open={dialog.fight.id === plan.fightId} plans={plans.filter((x) => x.fightId === dialog.fight.id)} onClose={() => setDialog(null)} onDelete={() => void deleteLog(dialog.fight)} />}
       {dialog?.kind === "delete-plan" && <DeletePlanDialog plan={dialog.plan} open={dialog.plan.id === plan.id} onClose={() => setDialog(null)} onDelete={() => void deletePlan(dialog.plan)} />}
       {dialog?.kind === "delete-row" && <DeleteRowDialog row={dialog.row} last={plan.rows.length === 1} onClose={() => setDialog(null)} onDelete={() => { edit(removeRow(dialog.row.id)); setDialog(null); }} />}

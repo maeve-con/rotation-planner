@@ -18,6 +18,8 @@
     "check-jobs": "node tools/check-jobs.mjs",
     "check-logs": "node tools/check-logs.mjs",
     "check-xivapi": "node tools/check-xivapi.mjs",
+    "licences": "node tools/licences.mjs",
+    "set-version": "node tools/set-version.mjs",
     "sync": "node tools/sync.mjs"
   },
   "dependencies": {
