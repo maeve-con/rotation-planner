@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import credits from "../data/credits.json";
-import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "../src/data";
-import { gearTotals, itemTotals, socketsOf, syncedSet, syncLevel } from "../src/engine/gear";
+import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, jobAt, JOBS, PRESET_FIGHTS } from "../src/data";
+import { damageModel } from "../src/engine/damage";
+import { allowed, gearTotals, isOffered, itemTotals, socketsOf, syncedSet, syncLevel } from "../src/engine/gear";
 import { convert } from "../tools/build-bis.mjs";
 
 const fru = PRESET_FIGHTS.find((f) => f.id === "fru")!, umad = PRESET_FIGHTS.find((f) => f.id === "umad")!, dsr = PRESET_FIGHTS.find((f) => f.id === "dsr")!;
@@ -20,9 +21,9 @@ describe("item level sync", () => {
     }
     expect(checked).toBeGreaterThan(50);
   });
-  it("only applies where the level is right too", () => {
+  it("applies in every fight that has an item level", () => {
     const lib = GEAR_LIBRARY.DRK!;
-    expect([syncLevel(lib, fru), syncLevel(lib, umad), syncLevel(lib, dsr), syncLevel(lib, { levelSync: 100 })]).toEqual([735, 795, undefined, undefined]);
+    expect([syncLevel(lib, fru), syncLevel(lib, umad), syncLevel(lib, dsr), syncLevel(lib, {})]).toEqual([735, 795, 605, undefined]);
   });
   it("drops materia and cuts stats on newer gear, and leaves the rest alone", () => {
     const lib = GEAR_LIBRARY.DRK!, set = DEFAULT_GEAR.find((g) => g.id === defaultGear("DRK", "umad"))!;
@@ -45,8 +46,8 @@ describe("fight presets", () => {
   it("every job has one for FRU, with every slot and used materia socket filled", () => {
     for (const job of Object.keys(JOBS)) {
       const lib = GEAR_LIBRARY[job]!, mine = DEFAULT_GEAR.filter((g) => g.job === job && g.fight === "fru");
-      // Nobody has published one for Black Mage, so it starts with its usual set, synced.
-      if (job === "BLM") { expect([mine.length, defaultGear(job, "fru")]).toEqual([0, "blm-bis-250"]); continue; }
+      // Nobody has published one for Black Mage, so PPDP works it out.
+      if (job === "BLM") expect(defaultGear(job, "fru")).toBe("blm-fru-best");
       expect(mine.length, job).toBeGreaterThan(0);
       expect(defaultGear(job, "fru")).toBe(mine[0]!.id);
       expect(DEFAULT_GEAR.find((g) => g.id === defaultGear(job, "umad"))!.fight).toBeUndefined();
@@ -56,6 +57,25 @@ describe("fight presets", () => {
       }
     }
     expect(new Set(DEFAULT_GEAR.map((g) => g.id)).size).toBe(DEFAULT_GEAR.length);
+  });
+  it("every job has the best set for each older fight, and it beats its usual set there", () => {
+    for (const fight of PRESET_FIGHTS.filter((f) => f.levelSync < 100)) for (const code of Object.keys(JOBS)) {
+      const lib = GEAR_LIBRARY[code]!, job = jobAt(code, fight.levelSync), to = syncLevel(lib, fight)!, at = (id: string) => syncedSet(lib, job, DEFAULT_GEAR.find((g) => g.id === id)!, to);
+      const best = defaultGear(code, fight.id), damage = (id: string) => damageModel(at(id), job, 5).hit(1000, "direct");
+      expect(best).toBe(`${code.toLowerCase()}-${fight.id}-best`);
+      expect(gearTotals(lib, job, at(best).build!, to)).toMatchObject({ empty: [], ilvl: expect.any(Number) });
+      expect(gearTotals(lib, job, at(best).build!, to).ilvl).toBeLessThanOrEqual(to);
+      expect(damage(best), best).toBeGreaterThan(damage(defaultGear(code, "umad")));
+      expect(damage(best), best).toBeGreaterThan(damage(`${code.toLowerCase()}-${fight.id}-no-relic`));
+      // Only materia the game lets you put there.
+      for (const b of Object.values(at(best).build!.items)) { const x = lib.items.find((i) => i.id === b.id)!; b.materia.forEach((id, i) => { if (id) expect([x.name, i, allowed(x, i, lib.materia.find((m) => m.id === id)!)]).toEqual([x.name, i, true]); }); }
+      const { ringLeft, ringRight } = at(best).build!.items;
+      if (ringLeft!.id === ringRight!.id) expect(lib.items.find((x) => x.id === ringLeft!.id)!.unique, best).toBeFalsy();
+    }
+  });
+  it("offers older gear only in the fights it was current in", () => {
+    const lib = GEAR_LIBRARY.DRK!, old = lib.items.find((x) => x.ilvl === 630)!;
+    expect([isOffered(old), isOffered(old, 735), isOffered(old, 635), isOffered(old, 605), isOffered(lib.items[0]!, 375)]).toEqual([false, false, true, false, true]);
   });
   it("stops when a list changes", () => {
     const sheet = { job: "DRK", ilvlSync: 735, sets: [{ name: "New", items: {}, food: 1 }] };

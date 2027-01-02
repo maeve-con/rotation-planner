@@ -1,0 +1,254 @@
+{
+ "job": "DRK",
+ "levels": {
+  "90": {
+   "actions": {
+    "hard_slash": {
+     "potency": {
+      "base": 180
+     }
+    },
+    "syphon_strike": {
+     "potency": {
+      "base": 120,
+      "combo": 260
+     }
+    },
+    "souleater": {
+     "potency": {
+      "base": 140,
+      "combo": 360
+     }
+    },
+    "bloodspiller": {
+     "potency": {
+      "base": 500
+     },
+     "costs": [
+      {
+       "type": "gauge",
+       "gauge": "blood",
+       "amount": 50,
+       "freeWith": "delirium"
+      }
+     ],
+     "blockedBy": null,
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "mp",
+       "amount": 200,
+       "at": "press",
+       "whileAny": [
+        "delirium"
+       ]
+      }
+     ]
+    },
+    "carve_and_spit": {
+     "potency": {
+      "base": 510
+     }
+    },
+    "stalwart_soul": {
+     "potency": {
+      "base": 100,
+      "combo": 140
+     }
+    },
+    "quietus": {
+     "potency": {
+      "base": 200
+     },
+     "costs": [
+      {
+       "type": "gauge",
+       "gauge": "blood",
+       "amount": 50,
+       "freeWith": "delirium"
+      }
+     ],
+     "blockedBy": null,
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "mp",
+       "amount": 500,
+       "at": "press",
+       "whileAny": [
+        "delirium"
+       ]
+      }
+     ]
+    },
+    "living_shadow": {
+     "summon": {
+      "durationMs": 22000,
+      "firstActionMs": 7000,
+      "intervalMs": 2180,
+      "color": "#4f8fd0",
+      "ignoresStatuses": [
+       "darkside"
+      ],
+      "actions": [
+       {
+        "name": "Abyssal Drain",
+        "gameId": 17904,
+        "delayMs": 982,
+        "iconId": 3064,
+        "potency": 420,
+        "aoe": true
+       },
+       {
+        "name": "Shadowstride",
+        "gameId": 38512,
+        "iconId": 3093,
+        "potency": 0
+       },
+       {
+        "name": "Shadowbringer",
+        "gameId": 25881,
+        "delayMs": 669,
+        "iconId": 3091,
+        "potency": 570,
+        "aoe": true,
+        "falloff": 0.25
+       },
+       {
+        "name": "Edge of Shadow",
+        "gameId": 17908,
+        "delayMs": 625,
+        "iconId": 3086,
+        "potency": 420
+       },
+       {
+        "name": "Bloodspiller",
+        "gameId": 17909,
+        "delayMs": 803,
+        "iconId": 3080,
+        "potency": 420
+       },
+       {
+        "name": "Carve and Spit",
+        "gameId": 17915,
+        "iconId": 3058,
+        "potency": 420
+       }
+      ]
+     }
+    }
+   }
+  },
+  "80": {
+   "actions": {
+    "hard_slash": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "syphon_strike": {
+     "potency": {
+      "base": 100,
+      "combo": 240
+     }
+    },
+    "souleater": {
+     "potency": {
+      "base": 100,
+      "combo": 320
+     }
+    },
+    "living_shadow": {
+     "summon": {
+      "durationMs": 22000,
+      "firstActionMs": 7000,
+      "intervalMs": 2180,
+      "color": "#4f8fd0",
+      "ignoresStatuses": [
+       "darkside"
+      ],
+      "actions": [
+       {
+        "name": "Abyssal Drain",
+        "gameId": 17904,
+        "delayMs": 982,
+        "iconId": 3064,
+        "potency": 340,
+        "aoe": true
+       },
+       {
+        "name": "Shadowstride",
+        "gameId": 38512,
+        "iconId": 3093,
+        "potency": 0
+       },
+       {
+        "name": "Flood of Shadow",
+        "gameId": 17907,
+        "iconId": 3085,
+        "potency": 340,
+        "aoe": true
+       },
+       {
+        "name": "Edge of Shadow",
+        "gameId": 17908,
+        "delayMs": 625,
+        "iconId": 3086,
+        "potency": 340
+       },
+       {
+        "name": "Bloodspiller",
+        "gameId": 17909,
+        "delayMs": 803,
+        "iconId": 3080,
+        "potency": 340
+       },
+       {
+        "name": "Carve and Spit",
+        "gameId": 17915,
+        "iconId": 3058,
+        "potency": 340
+       }
+      ]
+     }
+    }
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "edge_of_darkness",
+     "like": "edge_of_shadow",
+     "gameId": 16467,
+     "iconId": 3083,
+     "name": "Edge of Darkness",
+     "short": "EoD",
+     "learnedAt": 40,
+     "potency": {
+      "base": 300
+     }
+    },
+    {
+     "id": "flood_of_darkness",
+     "like": "flood_of_shadow",
+     "gameId": 16466,
+     "iconId": 3082,
+     "name": "Flood of Darkness",
+     "short": "FoD",
+     "learnedAt": 30,
+     "potency": {
+      "base": 100
+     }
+    }
+   ],
+   "statuses": {
+    "dark_arts": {
+     "readyFor": [
+      "edge_of_darkness",
+      "flood_of_darkness"
+     ]
+    }
+   }
+  }
+ }
+}

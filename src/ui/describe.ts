@@ -75,6 +75,7 @@ export function lines(a: ActionDef, job: JobData): string[] {
   if (a.form) {
     const own = statusLabel(a.form.in);
     if (a.form.must) out.push(`Needs ${own}`);
+    if (a.form.potency) out.push(`${a.potency!.base + a.form.potency} potency in ${own}`);
     if (a.form.sureCrit) out.push(`Always a critical hit in ${own}`);
     out.push(`Changes you to ${statusLabel(a.form.next)}`, `Opens ${/^A/.test(gaugeLabel(a.form.chakra)) || /^O/.test(gaugeLabel(a.form.chakra)) ? "an" : "a"} ${gaugeLabel(a.form.chakra)} during ${statusLabel(job.forms!.balance)}`);
   }
@@ -83,7 +84,7 @@ export function lines(a: ActionDef, job: JobData): string[] {
   if (a.blitz) out.push(`Needs 3 Beast Chakra${a.blitz === "nadi" ? " and both Nadi" : a.blitz === 1 ? " of the same kind" : `, ${a.blitz === 3 ? "all different" : "of 2 kinds"}`}`);
   if (a.needsEmpty) out.push(`Can't be used while you have ${a.needsEmpty.name}`);
   if (a.onlyBelow) out.push(`Needs less than ${a.onlyBelow.amount} ${gaugeLabel(a.onlyBelow.gauge)}`);
-  if (job.critGauge && a.potency && a.category === "weaponskill") out.push(a.noCritGauge ? `Critical hits don't give ${gaugeLabel(job.critGauge.gauge)}` : `Critical hits give 1 ${gaugeLabel(job.critGauge.gauge)}. PPDP counts the average`);
+  if (job.critGauge && a.potency && a.category === "weaponskill") out.push(a.noCritGauge ? `Critical hits don't give ${gaugeLabel(job.critGauge.gauge)}` : `Critical hits give 1 ${gaugeLabel(job.critGauge.gauge)}${job.critGauge.percent ? ` ${job.critGauge.percent}% of the time` : ""}. PPDP counts the average`);
   if (a.uses) out.push(!a.uses.count && !a.uses.gives ? `Uses all your ${a.uses.name}, at least 1. Each different song gives one` : a.uses.gives ? `Turns each ${a.uses.name} into ${a.uses.gives.each} ${gaugeLabel(a.uses.gives.gauge)}` : `Needs exactly ${a.uses.count} ${a.uses.name}, and uses all of it`);
   if (a.channel) out.push(`Gives ${Object.entries(a.channel.gauges).map(([g, n]) => `${n} ${gaugeLabel(g)}`).join(" and ")} every ${s(a.channel.everyMs)}, up to ${a.channel.count} times. Your next action ends it`);
   if (a.sureHit) out.push(`Always a critical direct hit${a.sureHit === true ? "" : ` during ${statusLabel(a.sureHit.during)}`}`);
@@ -104,8 +105,9 @@ export function lines(a: ActionDef, job: JobData): string[] {
       const song = job.songs?.each[e.status];
       if (song) {
         const own = def?.critRate ? `+${Math.round(def.critRate * 100)}% critical hit rate` : def?.directRate ? `+${Math.round(def.directRate * 100)}% direct hit rate` : `+${Math.round((def!.damageMultiplier! - 1) * 100)}% damage`;
-        out.push(`Sing for ${s(job.songs!.durationMs)}: ${own}, and an ${job.chances!.find((c) => c.id === job.songs!.chance)!.percent}% chance of Repertoire every ${s(job.songs!.everyMs)}`, `Each Repertoire gives ${job.songs!.voice.amount} ${gaugeLabel(job.songs!.voice.gauge)}, and ${song.cuts ? `takes ${s(song.cuts.ms)} off ${name(song.cuts.action)}'s cooldown` : song.haste ? `makes GCDs and auto-attacks ${song.haste}% shorter, up to ${song.haste * song.max!}%` : `a stack for Pitch Perfect, up to ${song.max}`}`, "Ends the song you were singing");
-        if (song.haste) out.push(`The next song starts with ${statusLabel(job.songs!.muse.status)}: GCDs and auto-attacks are ${job.songs!.muse.haste.join(", ")}% shorter for ${s(job.songs!.muse.durationMs)}, for 1, 2, 3 or 4 stacks`);
+        out.push(`Sing for ${s(job.songs!.durationMs)}: ${own}, and an ${job.chances!.find((c) => c.id === job.songs!.chance)!.percent}% chance of Repertoire every ${s(job.songs!.everyMs)}`, `Each Repertoire ${job.songs!.voice ? `gives ${job.songs!.voice.amount} ${gaugeLabel(job.songs!.voice.gauge)}, and ` : ""}${song.cuts ? `takes ${s(song.cuts.ms)} off ${name(song.cuts.action)}'s cooldown` : song.haste ? `makes GCDs and auto-attacks ${song.haste}% shorter, up to ${song.haste * song.max!}%` : `${job.songs!.voice ? "" : "gives "}a stack for Pitch Perfect, up to ${song.max}`}`, "Ends the song you were singing");
+        const muse = job.songs!.muse;
+        if (song.haste && muse) out.push(`The next song starts with ${statusLabel(muse.status)}: GCDs and auto-attacks are ${muse.haste.join(", ")}% shorter for ${s(muse.durationMs)}, for 1, 2, 3 or 4 stacks`);
         return;
       }
       if (def?.onlyAllows) { out.push(`The steps are included, and you get them all right. Only ${def.onlyAllows.map(name).join(" or ")} works until you finish, within ${s(e.durationMs!)}`); return; }
@@ -120,7 +122,7 @@ export function lines(a: ActionDef, job: JobData): string[] {
       if (def?.id === job.ninjutsu?.free) { out.push(`Your next ninjutsu costs no charge and does 30% more damage, for ${s(e.durationMs!)}`); return; }
       if (def?.onHit?.pet) out.push(`Your next ${e.stacks} weaponskills also make your shadow attack for ${def.onHit.pet.potency}, or ${def.onHit.pet.aoe} with AoE, and give ${Object.entries(def.onHit.gauges).map(([g, n]) => `${n} ${gaugeLabel(g)}`).join(" and ")} each`);
       if (e.stacksTo) { out.push(`Adds a stack of ${statusLabel(e.status)}, up to ${e.stacksTo}, for ${s(e.durationMs!)}`); return; }
-      if (def?.speeds) { out.push(`Your next ${e.stacks} colour spells, Holy in White, Comet in Black or Star Prism are ${def.speeds.percent}% faster, for ${s(e.durationMs!)}. The last one gives ${statusLabel(def.speeds.then.status)}. PPDP assumes you stay in the circle`); return; }
+      if (def?.speeds) { const others = job.actions.filter((x) => def.speeds!.actions.includes(x.id) && !x.castMs).map((x) => x.name); out.push(`Your next ${e.stacks} colour spells, ${others.join(", ").replace(/, ([^,]*)$/, " or $1")} are ${def.speeds.percent}% faster, for ${s(e.durationMs!)}.${def.speeds.then ? ` The last one gives ${statusLabel(def.speeds.then.status)}.` : ""} PPDP assumes you stay in the circle`); return; }
       if (def?.startsUp) { out.push(`Paints it. PPDP starts the fight with it ready`); return; }
       if (def?.makesInstant) { out.push(e.stacks ? `Your next ${e.stacks} spells with a cast time are instant, for ${s(e.durationMs!)}` : `Your next ${def.makesInstant === true ? "spell" : def.makesInstant.map(name).join(", ").replace(/, (?=[^,]*$)/, " or ")} is instant, for ${s(e.durationMs!)}`); return; }
       const buff = crit || !def?.damageMultiplier ? crit : ` (+${Math.round((def.damageMultiplier - 1) * 100)}% ${def.magicOnly ? "magic " : ""}damage)`;

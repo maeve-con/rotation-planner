@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { critRate } from "../engine/damage";
+import { critRate, levelOf } from "../engine/damage";
 import { procOdds } from "../engine/luck";
 import type { SimResult } from "../engine/simulate";
 import type { JobData, Row } from "../engine/types";
@@ -16,7 +16,7 @@ export function Luck({ job, rates, sim, row, crit, onRate, onRoll }: { job: JobD
     <TopPanel name="Luck" value={changed || decided ? "Changed" : "Average"} on={changed || decided} title="How lucky to plan for with procs">
       {saved && <p className="note">On average, chances are saved up. At 50%, every second try works, and at 35% about every third.</p>}
       {kinds.map((k) => {
-        const usual = k.percent ?? critRate(crit) * 100, odds = procOdds(sim.chances.filter((c) => c.id === k.id));
+        const usual = k.percent ?? critRate(crit, levelOf(job)) * 100, odds = procOdds(sim.chances.filter((c) => c.id === k.id));
         return (
           <Rate key={k.id} name={k.name} value={rates[k.id]} usual={usual} usualText={`Usually ${+usual.toFixed(1)}%${k.percent === undefined ? ", your critical hit rate" : ""}`} onSet={(v) => onRate(k.id, v)}>
             {odds && <p>{row.label} counts on {odds.got.toFixed(1)}. The average is {odds.expected.toFixed(1)}.{Math.abs(odds.got - odds.expected) >= 0.05 && ` ${percent(odds.share)} of pulls get this many or ${odds.more ? "more" : "fewer"}.`}</p>}

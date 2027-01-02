@@ -1,0 +1,216 @@
+{
+ "job": "MNK",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "bootshine",
+     "like": "leaping_opo",
+     "gameId": 53,
+     "iconId": 208,
+     "name": "Bootshine",
+     "short": "Boot",
+     "learnedAt": 1,
+     "potency": {
+      "base": 220
+     }
+    },
+    {
+     "id": "true_strike",
+     "like": "rising_raptor",
+     "gameId": 54,
+     "iconId": 209,
+     "name": "True Strike",
+     "short": "TrS",
+     "learnedAt": 4,
+     "potency": {
+      "base": 300
+     }
+    },
+    {
+     "id": "snap_punch",
+     "like": "pouncing_coeurl",
+     "gameId": 56,
+     "iconId": 210,
+     "name": "Snap Punch",
+     "short": "SnP",
+     "learnedAt": 6,
+     "potency": {
+      "base": 330
+     }
+    },
+    {
+     "id": "elixir_field",
+     "like": "elixir_burst",
+     "gameId": 3545,
+     "iconId": 2533,
+     "name": "Elixir Field",
+     "short": "EF",
+     "learnedAt": 60,
+     "potency": {
+      "base": 800
+     }
+    }
+   ],
+   "actions": {
+    "dragon_kick": {
+     "potency": {
+      "base": 280
+     }
+    },
+    "twin_snakes": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "demolish": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "phantom_rush": {
+     "potency": {
+      "base": 1400
+     }
+    },
+    "six_sided_star": {
+     "potency": {
+      "base": 710
+     }
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "flint_strike",
+     "like": "rising_phoenix",
+     "gameId": 25882,
+     "iconId": 2548,
+     "name": "Flint Strike",
+     "short": "FS",
+     "learnedAt": 60,
+     "potency": {
+      "base": 800
+     }
+    },
+    {
+     "id": "tornado_kick",
+     "like": "phantom_rush",
+     "gameId": 3543,
+     "iconId": 2531,
+     "name": "Tornado Kick",
+     "short": "TK",
+     "learnedAt": 60,
+     "potency": {
+      "base": 1200
+     },
+     "preservesCombo": true
+    },
+    {
+     "id": "arm_of_the_destroyer",
+     "like": "shadow_of_the_destroyer",
+     "gameId": 62,
+     "iconId": 215,
+     "name": "Arm of the Destroyer",
+     "short": "AotD",
+     "learnedAt": 26,
+     "potency": {
+      "base": 110
+     },
+     "form": {
+      "in": "opo_opo_form",
+      "next": "raptor_form",
+      "chakra": "opo_opo_chakra",
+      "potency": 10
+     }
+    }
+   ],
+   "actions": {
+    "dragon_kick": {
+     "potency": {
+      "base": 240
+     }
+    },
+    "twin_snakes": {
+     "potency": {
+      "base": 340
+     }
+    },
+    "demolish": {
+     "potency": {
+      "base": 340
+     }
+    },
+    "forbidden_chakra": {
+     "potency": {
+      "base": 310
+     }
+    },
+    "bootshine": {
+     "potency": {
+      "base": 180
+     }
+    },
+    "true_strike": {
+     "potency": {
+      "base": 260
+     }
+    },
+    "snap_punch": {
+     "potency": {
+      "base": 290
+     }
+    }
+   },
+   "statuses": {
+    "brotherhood": {
+     "onHit": null,
+     "partyGauge": {
+      "gauge": "chakra",
+      "chance": "party_chakra",
+      "triesPerSecond": 3.2
+     }
+    }
+   },
+   "job": {
+    "chances": [
+     {
+      "id": "crit_chakra",
+      "name": "Chakra from your own critical hits",
+      "on": "Opens a chakra"
+     },
+     {
+      "id": "party_chakra",
+      "name": "Chakra from you and your party in Brotherhood",
+      "percent": 20
+     }
+    ]
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "howling_fist",
+     "like": "enlightenment",
+     "gameId": 25763,
+     "iconId": 207,
+     "name": "Howling Fist",
+     "short": "HF",
+     "learnedAt": 40,
+     "potency": {
+      "base": 100
+     }
+    }
+   ],
+   "job": {
+    "haste": 15,
+    "critGauge": {
+     "gauge": "chakra",
+     "chance": "crit_chakra",
+     "percent": 80
+    }
+   }
+  }
+ }
+}

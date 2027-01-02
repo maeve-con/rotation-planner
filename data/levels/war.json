@@ -1,0 +1,108 @@
+{
+ "job": "WAR",
+ "levels": {
+  "90": {
+   "actions": {
+    "heavy_swing": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "maim": {
+     "potency": {
+      "base": 150,
+      "combo": 300
+     }
+    },
+    "storms_path": {
+     "potency": {
+      "base": 160,
+      "combo": 440
+     }
+    },
+    "storms_eye": {
+     "potency": {
+      "base": 160,
+      "combo": 440
+     }
+    },
+    "fell_cleave": {
+     "potency": {
+      "base": 520
+     },
+     "effects": [
+      {
+       "type": "reduceCooldown",
+       "action": "infuriate",
+       "ms": 5000,
+       "at": "press"
+      }
+     ]
+    },
+    "upheaval": {
+     "potency": {
+      "base": 400
+     }
+    },
+    "decimate": {
+     "effects": [
+      {
+       "type": "reduceCooldown",
+       "action": "infuriate",
+       "ms": 5000,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "burgeoning_fury": null
+   }
+  },
+  "80": {
+   "actions": {
+    "heavy_swing": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "maim": {
+     "potency": {
+      "base": 100,
+      "combo": 250
+     }
+    },
+    "storms_path": {
+     "potency": {
+      "base": 100,
+      "combo": 380
+     }
+    },
+    "storms_eye": {
+     "potency": {
+      "base": 100,
+      "combo": 380
+     }
+    },
+    "onslaught": {
+     "charges": 2
+    }
+   }
+  },
+  "70": {
+   "actions": {
+    "mythril_tempest": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "surging_tempest",
+       "at": "press",
+       "durationMs": 30000,
+       "extendToMaxMs": 60000
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { checkAll } from "./check-jobs.mjs";
 import { GEAR_CLASS } from "./gear-class.mjs";
 import { PRESETS } from "./build-bis.mjs";
+import { LEVEL_TEXT } from "./level-text.mjs";
 import { bisSource, download, hash, keep, root, saved, tableSource, timelineSource, versions } from "./sources.mjs";
 
 const apply = process.argv.includes("--apply");
@@ -17,6 +18,7 @@ const recipes = await Promise.all((await readdir(join(root, "data", "fights", "r
 const sources = [
   ...recipes.map((r) => ({ ...timelineSource(r.timeline), title: `cactbot timeline for ${r.name}`, fight: r.id })),
   ...["Action", "ActionProcStatus", "ActionTransient", "Trait", "TraitTransient", "Status", "Item", "ItemLevel", "ItemFood", "ItemAction", "Materia", "BaseParam", "ClassJobCategory"].map((t) => ({ ...tableSource(t), title: `Game data: ${t}` })),
+  ...LEVEL_TEXT.filter((s) => !s.fixed).map((s) => ({ ...s, title: "Skill numbers at every level" })),
   ...Object.entries(PRESETS).flatMap(([fight, jobs]) => Object.keys(jobs).map((job) => ({ ...bisSource(job, fight), title: `${job} gear for ${fight.toUpperCase()}` }))),
 ];
 
@@ -45,9 +47,9 @@ if (apply && changed.some((s) => s.id.startsWith("table/"))) {
 }
 if (apply && changed.some((s) => s.id.startsWith("table/"))) { console.log("\nPotions:"); run("tools/build-potions.mjs"); }
 if (apply && changed.some((s) => s.id.startsWith("bis/") || s.id.startsWith("table/"))) { console.log("\nGear presets:"); run("tools/build-bis.mjs"); }
-if (apply || !changed.some((s) => /Action/.test(s.id))) {
+if (apply || !changed.some((s) => /Action|level-text/.test(s.id))) {
   console.log("\nSkills compared with the game's data:");
-  for (const { job, count, problems } of await checkAll()) console.log(problems.length ? `  ${job}:\n    ${problems.join("\n    ")}` : `  ${job}: all ${count} match`);
+  for (const { job, level, count, problems } of await checkAll()) console.log(problems.length ? `  ${job} at level ${level}:\n    ${problems.join("\n    ")}` : `  ${job} at level ${level}: all ${count} match`);
 }
 const fights = changed.filter((s) => s.fight);
 if (fights.length) console.log(`\nFights to rebuild with npm run build-fight, if the change matters: ${fights.map((s) => s.fight).join(", ")}`);

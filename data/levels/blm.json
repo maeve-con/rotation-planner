@@ -1,0 +1,229 @@
+{
+ "job": "BLM",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "thunder_iii",
+     "like": "high_thunder",
+     "gameId": 153,
+     "iconId": 459,
+     "name": "Thunder III",
+     "short": "T3",
+     "learnedAt": 45,
+     "potency": {
+      "base": 120
+     },
+     "ticks": {
+      "potency": 50,
+      "immediate": false,
+      "count": 9,
+      "intervalMs": 3000,
+      "family": "thunder"
+     }
+    },
+    {
+     "id": "thunder_iv",
+     "like": "high_thunder_ii",
+     "gameId": 7420,
+     "iconId": 2662,
+     "name": "Thunder IV",
+     "short": "T4",
+     "learnedAt": 64,
+     "potency": {
+      "base": 80
+     },
+     "ticks": {
+      "potency": 35,
+      "immediate": false,
+      "count": 7,
+      "intervalMs": 3000,
+      "family": "thunder"
+     }
+    }
+   ],
+   "actions": {
+    "despair": {
+     "castMs": 2000
+    },
+    "swiftcast": {
+     "recastMs": 60000
+    },
+    "fire_iv": {
+     "effects": []
+    },
+    "flare": {
+     "effects": []
+    }
+   },
+   "statuses": {
+    "thunderhead": {
+     "readyFor": [
+      "thunder_iii",
+      "thunder_iv"
+     ]
+    },
+    "astral_fire": {
+     "damageMultiplier": 1.22
+    },
+    "umbral_ice": {
+     "damageMultiplier": 1.22
+    }
+   },
+   "gauges": {
+    "astral_soul": null,
+    "polyglot": {
+     "max": 2
+    }
+   },
+   "job": {
+    "aspects": {
+     "fire": "astral_fire",
+     "ice": "umbral_ice",
+     "mp": "mp",
+     "hearts": "umbral_hearts",
+     "thunder": "thunderhead",
+     "paradox": "paradox",
+     "own": [
+      1.4,
+      1.6,
+      1.8
+     ],
+     "other": [
+      0.9,
+      0.8,
+      0.7
+     ],
+     "restores": [
+      2500,
+      5000,
+      10000
+     ]
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "fire_ii",
+     "like": "high_fire_ii",
+     "gameId": 147,
+     "iconId": 452,
+     "name": "Fire II",
+     "short": "F2",
+     "learnedAt": 18,
+     "potency": {
+      "base": 80
+     }
+    },
+    {
+     "id": "blizzard_ii",
+     "like": "high_blizzard_ii",
+     "gameId": 25793,
+     "iconId": 2668,
+     "name": "Blizzard II",
+     "short": "B2",
+     "learnedAt": 12,
+     "potency": {
+      "base": 80
+     }
+    },
+    {
+     "id": "fire",
+     "like": "fire_iii",
+     "gameId": 141,
+     "iconId": 451,
+     "name": "Fire",
+     "short": "F1",
+     "learnedAt": 2,
+     "castMs": 2000,
+     "potency": {
+      "base": 180
+     },
+     "variants": null,
+     "litBy": null,
+     "mpCost": 800,
+     "shifts": {
+      "to": "fire",
+      "stacks": "more"
+     },
+     "panel": "situational",
+     "panelOrder": 20,
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "firestarter",
+       "at": "press",
+       "chance": "firestarter"
+      }
+     ]
+    }
+   ],
+   "actions": {
+    "manafont": {
+     "recastMs": 120000
+    }
+   },
+   "statuses": {
+    "astral_fire": {
+     "damageMultiplier": 1.15
+    },
+    "umbral_ice": {
+     "damageMultiplier": 1.15
+    }
+   },
+   "job": {
+    "aspects": {
+     "fire": "astral_fire",
+     "ice": "umbral_ice",
+     "mp": "mp",
+     "hearts": "umbral_hearts",
+     "thunder": "thunderhead",
+     "own": [
+      1.4,
+      1.6,
+      1.8
+     ],
+     "other": [
+      0.9,
+      0.8,
+      0.7
+     ],
+     "restores": [
+      2500,
+      5000,
+      10000
+     ]
+    },
+    "chances": [
+     {
+      "id": "firestarter",
+      "name": "Firestarter from Fire",
+      "percent": 40,
+      "on": "Grants Firestarter"
+     }
+    ]
+   }
+  },
+  "70": {
+   "actions": {
+    "foul": {
+     "castMs": 2000
+    }
+   },
+   "statuses": {
+    "astral_fire": {
+     "damageMultiplier": 1.1
+    },
+    "umbral_ice": {
+     "damageMultiplier": 1.1
+    }
+   },
+   "gauges": {
+    "polyglot": {
+     "max": 1
+    }
+   }
+  }
+ }
+}

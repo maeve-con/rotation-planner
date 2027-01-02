@@ -1,0 +1,531 @@
+{
+ "job": "SMN",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "fester",
+     "like": "necrotize",
+     "gameId": 181,
+     "iconId": 2676,
+     "name": "Fester",
+     "short": "Fest",
+     "learnedAt": 10,
+     "potency": {
+      "base": 340
+     }
+    }
+   ],
+   "actions": {
+    "astral_impulse": {
+     "potency": {
+      "base": 440
+     }
+    },
+    "fountain_of_fire": {
+     "potency": {
+      "base": 540
+     }
+    },
+    "summon_ifrit_ii": {
+     "potency": {
+      "base": 750
+     }
+    },
+    "summon_titan_ii": {
+     "potency": {
+      "base": 750
+     }
+    },
+    "summon_garuda_ii": {
+     "potency": {
+      "base": 750
+     }
+    },
+    "ruby_rite": {
+     "potency": {
+      "base": 510
+     }
+    },
+    "topaz_rite": {
+     "potency": {
+      "base": 330
+     }
+    },
+    "emerald_rite": {
+     "potency": {
+      "base": 230
+     }
+    },
+    "crimson_cyclone": {
+     "potency": {
+      "base": 430
+     }
+    },
+    "crimson_strike": {
+     "potency": {
+      "base": 430
+     }
+    },
+    "slipstream": {
+     "potency": {
+      "base": 430
+     }
+    },
+    "ruin_iv": {
+     "potency": {
+      "base": 430
+     }
+    },
+    "ruin_iii": {
+     "potency": {
+      "base": 310
+     }
+    },
+    "mountain_buster": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "swiftcast": {
+     "recastMs": 60000
+    },
+    "summon_bahamut": {
+     "onlyAt": {
+      "gauge": "demi",
+      "amount": 0,
+      "after": "summon_phoenix"
+     }
+    },
+    "summon_phoenix": {
+     "onlyAt": {
+      "gauge": "demi",
+      "amount": 1,
+      "after": "summon_bahamut"
+     },
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "firebird_trance",
+       "at": "press",
+       "durationMs": 15000
+      },
+      {
+       "type": "grantStatus",
+       "status": "ruby_arcanum",
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "topaz_arcanum",
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "emerald_arcanum",
+       "at": "press"
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "demi",
+       "amount": -1,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "fire_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_phoenix",
+      "summon_ifrit_ii",
+      "summon_titan_ii",
+      "summon_garuda_ii"
+     ]
+    },
+    "earth_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_phoenix",
+      "summon_ifrit_ii",
+      "summon_titan_ii",
+      "summon_garuda_ii"
+     ]
+    },
+    "wind_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_phoenix",
+      "summon_ifrit_ii",
+      "summon_titan_ii",
+      "summon_garuda_ii"
+     ]
+    }
+   },
+   "gauges": {
+    "demi": {
+     "max": 1
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "summon_ifrit",
+     "like": "summon_ifrit_ii",
+     "gameId": 25805,
+     "iconId": 2680,
+     "name": "Summon Ifrit",
+     "short": "Ifr",
+     "learnedAt": 30,
+     "potency": {
+      "base": 600
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "ruby_arcanum",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "fire_attunement",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 2
+      }
+     ]
+    },
+    {
+     "id": "summon_titan",
+     "like": "summon_titan_ii",
+     "gameId": 25806,
+     "iconId": 2755,
+     "name": "Summon Titan",
+     "short": "Tit",
+     "learnedAt": 35,
+     "potency": {
+      "base": 600
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "topaz_arcanum",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "earth_attunement",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 4
+      }
+     ]
+    },
+    {
+     "id": "summon_garuda",
+     "like": "summon_garuda_ii",
+     "gameId": 25807,
+     "iconId": 2756,
+     "name": "Summon Garuda",
+     "short": "Gar",
+     "learnedAt": 45,
+     "potency": {
+      "base": 600
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "emerald_arcanum",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "wind_attunement",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 4
+      }
+     ]
+    },
+    {
+     "id": "ruby_disaster",
+     "like": "ruby_catastrophe",
+     "gameId": 25827,
+     "iconId": 2763,
+     "name": "Ruby Disaster",
+     "short": "RD",
+     "learnedAt": 74,
+     "potency": {
+      "base": 190
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "fire_attunement",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    },
+    {
+     "id": "topaz_disaster",
+     "like": "topaz_catastrophe",
+     "gameId": 25828,
+     "iconId": 2763,
+     "name": "Topaz Disaster",
+     "short": "TD",
+     "learnedAt": 74,
+     "potency": {
+      "base": 130
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "earth_attunement",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    },
+    {
+     "id": "emerald_disaster",
+     "like": "emerald_catastrophe",
+     "gameId": 25829,
+     "iconId": 2763,
+     "name": "Emerald Disaster",
+     "short": "ED",
+     "learnedAt": 74,
+     "potency": {
+      "base": 90
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "wind_attunement",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    }
+   ],
+   "actions": {
+    "ruby_rite": {
+     "potency": {
+      "base": 480
+     }
+    },
+    "topaz_rite": {
+     "potency": {
+      "base": 320
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "earth_attunement",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    },
+    "emerald_rite": {
+     "potency": {
+      "base": 220
+     }
+    },
+    "ruin_iii": {
+     "potency": {
+      "base": 300
+     }
+    }
+   },
+   "statuses": {
+    "fire_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_phoenix",
+      "summon_ifrit",
+      "summon_titan",
+      "summon_garuda"
+     ]
+    },
+    "earth_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_phoenix",
+      "summon_ifrit",
+      "summon_titan",
+      "summon_garuda"
+     ]
+    },
+    "wind_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_phoenix",
+      "summon_ifrit",
+      "summon_titan",
+      "summon_garuda"
+     ]
+    }
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "ruby_outburst",
+     "like": "ruby_disaster",
+     "gameId": 25814,
+     "iconId": 2698,
+     "name": "Ruby Outburst",
+     "short": "RO",
+     "learnedAt": 26,
+     "potency": {
+      "base": 160
+     }
+    },
+    {
+     "id": "topaz_outburst",
+     "like": "topaz_disaster",
+     "gameId": 25815,
+     "iconId": 2698,
+     "name": "Topaz Outburst",
+     "short": "TO",
+     "learnedAt": 26,
+     "potency": {
+      "base": 110
+     }
+    },
+    {
+     "id": "emerald_outburst",
+     "like": "emerald_disaster",
+     "gameId": 25816,
+     "iconId": 2698,
+     "name": "Emerald Outburst",
+     "short": "EO",
+     "learnedAt": 26,
+     "potency": {
+      "base": 70
+     }
+    },
+    {
+     "id": "ruby_ruin_iii",
+     "like": "ruby_rite",
+     "gameId": 25817,
+     "iconId": 2682,
+     "name": "Ruby Ruin III",
+     "short": "RR3",
+     "learnedAt": 54,
+     "potency": {
+      "base": 410
+     }
+    },
+    {
+     "id": "topaz_ruin_iii",
+     "like": "topaz_rite",
+     "gameId": 25818,
+     "iconId": 2682,
+     "name": "Topaz Ruin III",
+     "short": "TR3",
+     "learnedAt": 54,
+     "potency": {
+      "base": 300
+     }
+    },
+    {
+     "id": "emerald_ruin_iii",
+     "like": "emerald_rite",
+     "gameId": 25819,
+     "iconId": 2682,
+     "name": "Emerald Ruin III",
+     "short": "ER3",
+     "learnedAt": 54,
+     "potency": {
+      "base": 180
+     }
+    },
+    {
+     "id": "outburst",
+     "like": "tri_disaster",
+     "gameId": 16511,
+     "iconId": 2698,
+     "name": "Outburst",
+     "short": "Out",
+     "learnedAt": 26,
+     "potency": {
+      "base": 100
+     }
+    }
+   ],
+   "actions": {
+    "summon_bahamut": {
+     "onlyAt": null,
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "dreadwyrm_trance",
+       "at": "press",
+       "durationMs": 15000
+      },
+      {
+       "type": "grantStatus",
+       "status": "ruby_arcanum",
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "topaz_arcanum",
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "emerald_arcanum",
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "fire_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_ifrit",
+      "summon_titan",
+      "summon_garuda"
+     ],
+     "readyFor": [
+      "ruby_ruin_iii"
+     ]
+    },
+    "earth_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_ifrit",
+      "summon_titan",
+      "summon_garuda"
+     ],
+     "readyFor": [
+      "topaz_ruin_iii"
+     ]
+    },
+    "wind_attunement": {
+     "endsOn": [
+      "summon_bahamut",
+      "summon_ifrit",
+      "summon_titan",
+      "summon_garuda"
+     ],
+     "readyFor": [
+      "emerald_ruin_iii"
+     ]
+    }
+   },
+   "gauges": {
+    "demi": null
+   }
+  }
+ }
+}

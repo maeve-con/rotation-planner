@@ -1,0 +1,349 @@
+{
+ "job": "MCH",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "gauss_round",
+     "like": "double_check",
+     "gameId": 2874,
+     "iconId": 3005,
+     "name": "Gauss Round",
+     "short": "GR",
+     "learnedAt": 15,
+     "potency": {
+      "base": 130
+     },
+     "falloff": null,
+     "shape": "single",
+     "radiusYalms": 0
+    },
+    {
+     "id": "ricochet",
+     "like": "checkmate",
+     "gameId": 2890,
+     "iconId": 3017,
+     "name": "Ricochet",
+     "short": "Ric",
+     "learnedAt": 50,
+     "potency": {
+      "base": 130
+     }
+    }
+   ],
+   "actions": {
+    "heated_split_shot": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "heated_slug_shot": {
+     "potency": {
+      "base": 120,
+      "combo": 300
+     }
+    },
+    "heated_clean_shot": {
+     "potency": {
+      "base": 120,
+      "combo": 380
+     }
+    },
+    "drill": {
+     "charges": 1,
+     "potency": {
+      "base": 620
+     }
+    },
+    "air_anchor": {
+     "potency": {
+      "base": 620
+     }
+    },
+    "chain_saw": {
+     "potency": {
+      "base": 620
+     }
+    },
+    "blazing_shot": {
+     "potency": {
+      "base": 220
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "overheated",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "reduceCooldown",
+       "action": "gauss_round",
+       "ms": 15000,
+       "at": "press"
+      },
+      {
+       "type": "reduceCooldown",
+       "action": "ricochet",
+       "ms": 15000,
+       "at": "press"
+      }
+     ]
+    },
+    "bioblaster": {
+     "charges": 1
+    },
+    "auto_crossbow": {
+     "potency": {
+      "base": 140
+     }
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "spread_shot",
+     "like": "scattergun",
+     "gameId": 2870,
+     "iconId": 3014,
+     "name": "Spread Shot",
+     "short": "SpS",
+     "learnedAt": 18,
+     "potency": {
+      "base": 110
+     },
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "heat",
+       "amount": 5,
+       "at": "press"
+      }
+     ]
+    }
+   ],
+   "actions": {
+    "heated_split_shot": {
+     "potency": {
+      "base": 180
+     }
+    },
+    "heated_slug_shot": {
+     "potency": {
+      "base": 100,
+      "combo": 280
+     }
+    },
+    "heated_clean_shot": {
+     "potency": {
+      "base": 100,
+      "combo": 360
+     }
+    },
+    "reassemble": {
+     "charges": 1
+    },
+    "automaton_queen": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "automaton_queen",
+       "at": "press",
+       "durationMs": 13410
+      }
+     ],
+     "summon": {
+      "durationMs": 17500,
+      "firstActionMs": 5570,
+      "intervalMs": 1500,
+      "color": "#3f8fc4",
+      "ignoresStatuses": [],
+      "atMs": [
+       5570,
+       8730,
+       10290,
+       11850,
+       13410
+      ],
+      "grows": "battery",
+      "finish": 4,
+      "actions": [
+       {
+        "name": "Roller Dash",
+        "gameId": 17206,
+        "iconId": 3505,
+        "potency": 240,
+        "delayMs": 892
+       },
+       {
+        "name": "Arm Punch",
+        "gameId": 16504,
+        "iconId": 3504,
+        "potency": 120,
+        "delayMs": 758
+       },
+       {
+        "name": "Arm Punch",
+        "gameId": 16504,
+        "iconId": 3504,
+        "potency": 120,
+        "delayMs": 758
+       },
+       {
+        "name": "Arm Punch",
+        "gameId": 16504,
+        "iconId": 3504,
+        "potency": 120,
+        "delayMs": 758
+       },
+       {
+        "name": "Pile Bunker",
+        "gameId": 16503,
+        "iconId": 3503,
+        "potency": 340,
+        "delayMs": 1292
+       }
+      ]
+     }
+    }
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "hot_shot",
+     "like": "air_anchor",
+     "gameId": 2872,
+     "iconId": 3003,
+     "name": "Hot Shot",
+     "short": "HS",
+     "learnedAt": 4,
+     "potency": {
+      "base": 240
+     }
+    },
+    {
+     "id": "rook_autoturret",
+     "like": "automaton_queen",
+     "gameId": 2864,
+     "iconId": 3026,
+     "name": "Rook Autoturret",
+     "short": "Rook",
+     "learnedAt": 40,
+     "blockedBy": [
+      "rook_autoturret"
+     ],
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "rook_autoturret",
+       "at": "press",
+       "durationMs": 9000
+      }
+     ],
+     "summon": {
+      "durationMs": 11000,
+      "firstActionMs": 3000,
+      "intervalMs": 3000,
+      "color": "#3f8fc4",
+      "ignoresStatuses": [],
+      "atMs": [
+       3000,
+       6000,
+       9000,
+       9000
+      ],
+      "grows": "battery",
+      "finish": 3,
+      "actions": [
+       {
+        "name": "Volley Fire",
+        "gameId": 2891,
+        "iconId": 3026,
+        "potency": 35,
+        "delayMs": 700
+       },
+       {
+        "name": "Volley Fire",
+        "gameId": 2891,
+        "iconId": 3026,
+        "potency": 35,
+        "delayMs": 700
+       },
+       {
+        "name": "Volley Fire",
+        "gameId": 2891,
+        "iconId": 3026,
+        "potency": 35,
+        "delayMs": 700
+       },
+       {
+        "name": "Rook Overload",
+        "gameId": 7416,
+        "iconId": 3036,
+        "potency": 160,
+        "delayMs": 1000
+       }
+      ]
+     },
+     "unverified": [
+      "animationLockMs",
+      "summon"
+     ]
+    },
+    {
+     "id": "rook_overdrive",
+     "like": "queen_overdrive",
+     "gameId": 7415,
+     "iconId": 3035,
+     "name": "Rook Overdrive",
+     "short": "RO",
+     "learnedAt": 40,
+     "rangeYalms": 25,
+     "requires": [
+      {
+       "type": "status",
+       "status": "rook_autoturret"
+      }
+     ],
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "rook_autoturret",
+       "stacks": 1,
+       "at": "press"
+      }
+     ],
+     "replaces": "rook_autoturret",
+     "finishesPet": {
+      "action": "rook_autoturret",
+      "delayMs": 1000
+     }
+    }
+   ],
+   "newStatuses": [
+    {
+     "id": "rook_autoturret",
+     "quiet": true
+    }
+   ],
+   "actions": {
+    "wildfire": {
+     "countsHits": {
+      "status": "wildfire",
+      "potency": 100,
+      "max": 6,
+      "durationMs": 10000
+     }
+    },
+    "gauss_round": {
+     "charges": 2
+    },
+    "ricochet": {
+     "charges": 2
+    }
+   }
+  }
+ }
+}

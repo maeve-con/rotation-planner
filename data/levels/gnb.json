@@ -1,0 +1,145 @@
+{
+ "job": "GNB",
+ "levels": {
+  "90": {
+   "actions": {
+    "keen_edge": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "brutal_shell": {
+     "potency": {
+      "base": 160,
+      "combo": 300
+     }
+    },
+    "solid_barrel": {
+     "potency": {
+      "base": 140,
+      "combo": 360
+     }
+    },
+    "burst_strike": {
+     "potency": {
+      "base": 340
+     }
+    },
+    "gnashing_fang": {
+     "potency": {
+      "base": 330
+     }
+    },
+    "savage_claw": {
+     "potency": {
+      "base": 410
+     }
+    },
+    "wicked_talon": {
+     "potency": {
+      "base": 490
+     }
+    },
+    "jugular_rip": {
+     "potency": {
+      "base": 180
+     }
+    },
+    "abdomen_tear": {
+     "potency": {
+      "base": 220
+     }
+    },
+    "eye_gouge": {
+     "potency": {
+      "base": 260
+     }
+    },
+    "hypervelocity": {
+     "potency": {
+      "base": 140
+     }
+    },
+    "blasting_zone": {
+     "potency": {
+      "base": 720
+     }
+    }
+   }
+  },
+  "80": {
+   "actions": {
+    "keen_edge": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "brutal_shell": {
+     "potency": {
+      "base": 100,
+      "combo": 240
+     }
+    },
+    "solid_barrel": {
+     "potency": {
+      "base": 100,
+      "combo": 320
+     }
+    },
+    "bloodfest": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "bloodfest",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "cartridges",
+       "amount": 2,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "bloodfest": {
+     "raisesMax": {
+      "cartridges": 4
+     }
+    }
+   },
+   "gauges": {
+    "cartridges": {
+     "max": 2,
+     "highest": 4
+    }
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "danger_zone",
+     "like": "blasting_zone",
+     "gameId": 16144,
+     "iconId": 3408,
+     "name": "Danger Zone",
+     "short": "DZ",
+     "learnedAt": 18,
+     "potency": {
+      "base": 250
+     }
+    }
+   ],
+   "statuses": {
+    "bloodfest": null
+   },
+   "gauges": {
+    "cartridges": {
+     "highest": null
+    }
+   }
+  }
+ }
+}

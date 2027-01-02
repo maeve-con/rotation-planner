@@ -1,0 +1,287 @@
+{
+ "job": "BRD",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "bloodletter",
+     "like": "heartbreak_shot",
+     "gameId": 110,
+     "iconId": 361,
+     "name": "Bloodletter",
+     "short": "BL",
+     "learnedAt": 12,
+     "potency": {
+      "base": 130
+     }
+    }
+   ],
+   "actions": {
+    "burst_shot": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "refulgent_arrow": {
+     "potency": {
+      "base": 260
+     }
+    },
+    "apex_arrow": {
+     "potency": {
+      "base": 100
+     }
+    },
+    "empyreal_arrow": {
+     "potency": {
+      "base": 240
+     }
+    },
+    "sidewinder": {
+     "potency": {
+      "base": 320
+     }
+    }
+   },
+   "job": {
+    "songs": {
+     "gauge": "repertoire",
+     "chance": "repertoire",
+     "everyMs": 3000,
+     "count": 14,
+     "durationMs": 45000,
+     "voice": {
+      "gauge": "soul_voice",
+      "amount": 5
+     },
+     "each": {
+      "the_wanderers_minuet": {
+       "max": 3
+      },
+      "mages_ballad": {
+       "cuts": {
+        "action": "bloodletter",
+        "ms": 7500
+       }
+      },
+      "armys_paeon": {
+       "max": 4,
+       "haste": 4
+      }
+     },
+     "muse": {
+      "status": "armys_muse",
+      "haste": [
+       1,
+       2,
+       4,
+       12
+      ],
+      "durationMs": 10000,
+      "keepsMs": 30000
+     }
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "quick_nock",
+     "like": "ladonsbite",
+     "gameId": 106,
+     "iconId": 360,
+     "name": "Quick Nock",
+     "short": "QN",
+     "learnedAt": 18,
+     "potency": {
+      "base": 110
+     },
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "hawks_eye",
+       "at": "press",
+       "durationMs": 30000,
+       "chance": "hawks_eye_aoe"
+      }
+     ]
+    }
+   ],
+   "actions": {
+    "rain_of_death": {
+     "charges": 2
+    },
+    "bloodletter": {
+     "charges": 2
+    },
+    "the_wanderers_minuet": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "the_wanderers_minuet",
+       "at": "press",
+       "durationMs": 45000
+      }
+     ]
+    },
+    "mages_ballad": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "mages_ballad",
+       "at": "press",
+       "durationMs": 45000
+      }
+     ]
+    },
+    "armys_paeon": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "armys_paeon",
+       "at": "press",
+       "durationMs": 45000
+      }
+     ]
+    }
+   },
+   "gauges": {
+    "wanderers_coda": null,
+    "mages_coda": null,
+    "armys_coda": null
+   },
+   "job": {
+    "chances": [
+     {
+      "id": "repertoire",
+      "name": "Repertoire from songs",
+      "percent": 80
+     },
+     {
+      "id": "hawks_eye",
+      "name": "Hawk's Eye",
+      "percent": 35,
+      "on": "Grants Hawk's Eye"
+     },
+     {
+      "id": "hawks_eye_aoe",
+      "name": "Hawk's Eye from Quick Nock",
+      "percent": 20,
+      "on": "Grants Hawk's Eye"
+     }
+    ]
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "heavy_shot",
+     "like": "burst_shot",
+     "gameId": 97,
+     "iconId": 358,
+     "name": "Heavy Shot",
+     "short": "HS",
+     "learnedAt": 1,
+     "potency": {
+      "base": 160
+     }
+    },
+    {
+     "id": "wide_volley",
+     "like": "shadowbite",
+     "gameId": 36974,
+     "iconId": 357,
+     "name": "Wide Volley",
+     "short": "WV",
+     "learnedAt": 25,
+     "potency": {
+      "base": 140
+     },
+     "variants": [
+      {
+       "status": "barrage",
+       "potency": 220
+      }
+     ]
+    }
+   ],
+   "actions": {
+    "quick_nock": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "hawks_eye",
+       "at": "press",
+       "durationMs": 30000,
+       "chance": "hawks_eye"
+      }
+     ]
+    },
+    "caustic_bite": {
+     "effects": []
+    },
+    "stormbite": {
+     "effects": []
+    },
+    "iron_jaws": {
+     "effects": []
+    }
+   },
+   "statuses": {
+    "hawks_eye": {
+     "readyFor": [
+      "refulgent_arrow",
+      "wide_volley"
+     ]
+    },
+    "barrage": {
+     "readyFor": [
+      "refulgent_arrow",
+      "wide_volley"
+     ]
+    },
+    "armys_muse": null
+   },
+   "gauges": {
+    "soul_voice": null
+   },
+   "job": {
+    "chances": [
+     {
+      "id": "repertoire",
+      "name": "Repertoire from songs",
+      "percent": 80
+     },
+     {
+      "id": "hawks_eye",
+      "name": "Hawk's Eye",
+      "percent": 20,
+      "on": "Grants Hawk's Eye"
+     }
+    ],
+    "songs": {
+     "gauge": "repertoire",
+     "chance": "repertoire",
+     "everyMs": 3000,
+     "count": 14,
+     "durationMs": 45000,
+     "each": {
+      "the_wanderers_minuet": {
+       "max": 3
+      },
+      "mages_ballad": {
+       "cuts": {
+        "action": "bloodletter",
+        "ms": 7500
+       }
+      },
+      "armys_paeon": {
+       "max": 4,
+       "haste": 4
+      }
+     }
+    }
+   }
+  }
+ }
+}

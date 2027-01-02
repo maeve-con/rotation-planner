@@ -35,7 +35,7 @@ describe("damage", () => {
     expect(m.roll(1000, "auto")).toEqual(without.roll(1000, "auto"));
   });
   it("the default sets have no speed", () => {
-    expect(DEFAULT_GEAR.filter((g) => g.job === "MCH").map((g) => usualGcdMs(job, g.stats.skillSpeed))).toEqual([2500, 2500, 2500, 2500, 2500]);
+    expect(DEFAULT_GEAR.filter((g) => g.job === "MCH" && (!g.fight || g.fight === "fru")).map((g) => usualGcdMs(job, g.stats.skillSpeed))).toEqual([2500, 2500, 2500, 2500, 2500]);
   });
 });
 describe("combo and tools", () => {

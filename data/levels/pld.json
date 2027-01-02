@@ -1,0 +1,198 @@
+{
+ "job": "PLD",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "requiescat",
+     "like": "imperator",
+     "gameId": 7383,
+     "iconId": 2513,
+     "name": "Requiescat",
+     "short": "Req",
+     "learnedAt": 68,
+     "potency": {
+      "base": 320
+     },
+     "falloff": null,
+     "shape": "single",
+     "rangeYalms": 3,
+     "radiusYalms": 0
+    }
+   ],
+   "actions": {
+    "fast_blade": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "riot_blade": {
+     "potency": {
+      "base": 140,
+      "combo": 300
+     }
+    },
+    "royal_authority": {
+     "potency": {
+      "base": 140,
+      "combo": 400
+     }
+    },
+    "atonement": {
+     "potency": {
+      "base": 400
+     }
+    },
+    "supplication": {
+     "potency": {
+      "base": 420
+     }
+    },
+    "sepulchre": {
+     "potency": {
+      "base": 440
+     }
+    },
+    "holy_spirit": {
+     "potency": {
+      "base": 350
+     },
+     "variants": [
+      {
+       "status": "divine_might",
+       "potency": 450,
+       "instant": true
+      },
+      {
+       "status": "requiescat",
+       "potency": 650,
+       "instant": true
+      }
+     ]
+    },
+    "confiteor": {
+     "potency": {
+      "base": 420
+     },
+     "variants": [
+      {
+       "status": "requiescat",
+       "potency": 920
+      }
+     ]
+    },
+    "blade_of_faith": {
+     "potency": {
+      "base": 220
+     },
+     "variants": [
+      {
+       "status": "requiescat",
+       "potency": 720
+      }
+     ]
+    },
+    "blade_of_truth": {
+     "potency": {
+      "base": 320
+     },
+     "variants": [
+      {
+       "status": "requiescat",
+       "potency": 820
+      }
+     ]
+    },
+    "blade_of_valor": {
+     "potency": {
+      "base": 420
+     },
+     "variants": [
+      {
+       "status": "requiescat",
+       "potency": 920
+      }
+     ]
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "spirits_within",
+     "like": "expiacion",
+     "gameId": 29,
+     "iconId": 2503,
+     "name": "Spirits Within",
+     "short": "SW",
+     "learnedAt": 30,
+     "potency": {
+      "base": 270
+     },
+     "falloff": null,
+     "shape": "single",
+     "rangeYalms": 3,
+     "radiusYalms": 0
+    }
+   ],
+   "actions": {
+    "fast_blade": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "riot_blade": {
+     "potency": {
+      "base": 100,
+      "combo": 260
+     }
+    },
+    "royal_authority": {
+     "potency": {
+      "base": 100,
+      "combo": 360
+     }
+    },
+    "atonement": {
+     "potency": {
+      "base": 360
+     }
+    },
+    "supplication": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "sepulchre": {
+     "potency": {
+      "base": 400
+     }
+    },
+    "holy_spirit": {
+     "potency": {
+      "base": 300
+     },
+     "variants": [
+      {
+       "status": "divine_might",
+       "potency": 400,
+       "instant": true
+      },
+      {
+       "status": "requiescat",
+       "potency": 600,
+       "instant": true
+      }
+     ]
+    }
+   }
+  },
+  "70": {
+   "actions": {
+    "prominence": {
+     "effects": []
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,225 @@
+{
+ "job": "SAM",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "hakaze",
+     "like": "gyofu",
+     "gameId": 7477,
+     "iconId": 3151,
+     "name": "Hakaze",
+     "short": "Hak",
+     "learnedAt": 1,
+     "potency": {
+      "base": 200
+     }
+    }
+   ],
+   "actions": {
+    "jinpu": {
+     "potency": {
+      "base": 120,
+      "combo": 280
+     },
+     "combo": "hakaze"
+    },
+    "gekko": {
+     "potency": {
+      "base": 160,
+      "combo": 370
+     }
+    },
+    "shifu": {
+     "potency": {
+      "base": 120,
+      "combo": 280
+     },
+     "combo": "hakaze"
+    },
+    "kasha": {
+     "potency": {
+      "base": 160,
+      "combo": 370
+     }
+    },
+    "yukikaze": {
+     "potency": {
+      "base": 110,
+      "combo": 290
+     },
+     "combo": "hakaze"
+    },
+    "higanbana": {
+     "ticks": {
+      "potency": 45,
+      "immediate": false,
+      "count": 20,
+      "intervalMs": 3000
+     }
+    },
+    "midare_setsugekka": {
+     "potency": {
+      "base": 620
+     }
+    },
+    "ogi_namikiri": {
+     "potency": {
+      "base": 860
+     }
+    },
+    "shoha": {
+     "potency": {
+      "base": 560
+     }
+    },
+    "enpi": {
+     "variants": [
+      {
+       "status": "enhanced_enpi",
+       "potency": 260
+      }
+     ]
+    },
+    "kaeshi_setsugekka": {
+     "potency": {
+      "base": 620
+     }
+    },
+    "kaeshi_namikiri": {
+     "potency": {
+      "base": 860
+     }
+    },
+    "hissatsu_senei": {
+     "recastMs": 120000
+    },
+    "hissatsu_guren": {
+     "recastMs": 120000
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "fuga",
+     "like": "fuko",
+     "gameId": 7483,
+     "iconId": 3157,
+     "name": "Fuga",
+     "short": "Fuga",
+     "learnedAt": 26,
+     "potency": {
+      "base": 90
+     },
+     "rangeYalms": 8,
+     "radiusYalms": 8,
+     "needsTarget": true,
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "kenki",
+       "amount": 5,
+       "at": "press"
+      }
+     ]
+    },
+    {
+     "id": "third_eye",
+     "like": "tengentsu",
+     "gameId": 7498,
+     "iconId": 3153,
+     "name": "Third Eye",
+     "short": "TE",
+     "learnedAt": 6
+    }
+   ],
+   "actions": {
+    "gekko": {
+     "potency": {
+      "base": 150,
+      "combo": 360
+     }
+    },
+    "kasha": {
+     "potency": {
+      "base": 150,
+      "combo": 360
+     }
+    },
+    "yukikaze": {
+     "potency": {
+      "base": 100,
+      "combo": 280
+     }
+    },
+    "mangetsu": {
+     "combo": "fuga"
+    },
+    "oka": {
+     "combo": "fuga"
+    }
+   }
+  },
+  "70": {
+   "actions": {
+    "higanbana": {
+     "castMs": 1800,
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "higanbana",
+       "at": "press",
+       "durationMs": 60000
+      }
+     ]
+    },
+    "midare_setsugekka": {
+     "castMs": 1800,
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "kaeshi_setsugekka_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "meikyo_shisui": {
+     "charges": 1
+    },
+    "tenka_goken": {
+     "castMs": 1800,
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "kaeshi_goken_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "meditate": {
+     "channel": {
+      "everyMs": 3000,
+      "count": 5,
+      "gauges": {
+       "kenki": 10
+      }
+     }
+    }
+   },
+   "statuses": {
+    "fugetsu": {
+     "damageMultiplier": 1.1
+    },
+    "fuka": {
+     "haste": 10
+    }
+   },
+   "gauges": {
+    "meditation": null
+   }
+  }
+ }
+}

@@ -1,0 +1,370 @@
+{
+ "job": "PCT",
+ "levels": {
+  "90": {
+   "actions": {
+    "fire_in_red": {
+     "potency": {
+      "base": 420
+     }
+    },
+    "aero_in_green": {
+     "potency": {
+      "base": 460
+     }
+    },
+    "water_in_blue": {
+     "potency": {
+      "base": 500
+     }
+    },
+    "blizzard_in_cyan": {
+     "potency": {
+      "base": 750
+     }
+    },
+    "stone_in_yellow": {
+     "potency": {
+      "base": 790
+     }
+    },
+    "thunder_in_magenta": {
+     "potency": {
+      "base": 830
+     }
+    },
+    "holy_in_white": {
+     "potency": {
+      "base": 500
+     }
+    },
+    "comet_in_black": {
+     "potency": {
+      "base": 830
+     }
+    },
+    "hammer_stamp": {
+     "potency": {
+      "base": 540
+     }
+    },
+    "hammer_brush": {
+     "potency": {
+      "base": 560
+     }
+    },
+    "polishing_hammer": {
+     "potency": {
+      "base": 580
+     }
+    },
+    "pom_muse": {
+     "charges": 2
+    },
+    "winged_muse": {
+     "charges": 2,
+     "costs": [
+      {
+       "type": "gauge",
+       "gauge": "depictions",
+       "amount": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "wing_motif",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "moogle_portrait",
+       "at": "press"
+      }
+     ]
+    },
+    "swiftcast": {
+     "recastMs": 60000
+    },
+    "fire_ii_in_red": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "aero_ii_in_green": {
+     "potency": {
+      "base": 170
+     }
+    },
+    "water_ii_in_blue": {
+     "potency": {
+      "base": 190
+     }
+    },
+    "blizzard_ii_in_cyan": {
+     "potency": {
+      "base": 330
+     }
+    },
+    "stone_ii_in_yellow": {
+     "potency": {
+      "base": 350
+     }
+    },
+    "thunder_ii_in_magenta": {
+     "potency": {
+      "base": 370
+     }
+    },
+    "pom_motif": {
+     "onlyAt": {
+      "gauge": "depictions",
+      "amount": 0,
+      "after": "winged_muse"
+     }
+    }
+   },
+   "statuses": {
+    "hyperphantasia": {
+     "speeds": {
+      "actions": [
+       "fire_in_red",
+       "aero_in_green",
+       "water_in_blue",
+       "fire_ii_in_red",
+       "aero_ii_in_green",
+       "water_ii_in_blue",
+       "blizzard_in_cyan",
+       "stone_in_yellow",
+       "thunder_in_magenta",
+       "blizzard_ii_in_cyan",
+       "stone_ii_in_yellow",
+       "thunder_ii_in_magenta",
+       "holy_in_white",
+       "comet_in_black"
+      ],
+      "percent": 25
+     }
+    }
+   },
+   "gauges": {
+    "depictions": {
+     "max": 1
+    }
+   }
+  },
+  "80": {
+   "actions": {
+    "fire_in_red": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "aero_in_green": {
+     "potency": {
+      "base": 420
+     }
+    },
+    "water_in_blue": {
+     "potency": {
+      "base": 460
+     }
+    },
+    "blizzard_in_cyan": {
+     "potency": {
+      "base": 680
+     }
+    },
+    "stone_in_yellow": {
+     "potency": {
+      "base": 720
+     }
+    },
+    "thunder_in_magenta": {
+     "potency": {
+      "base": 760
+     }
+    },
+    "holy_in_white": {
+     "potency": {
+      "base": 460
+     }
+    },
+    "hammer_stamp": {
+     "potency": {
+      "base": 500
+     }
+    },
+    "pom_muse": {
+     "potency": {
+      "base": 700
+     }
+    },
+    "winged_muse": {
+     "potency": {
+      "base": 700
+     }
+    },
+    "mog_of_the_ages": {
+     "potency": {
+      "base": 800
+     }
+    },
+    "striking_muse": {
+     "charges": 1
+    },
+    "starry_muse": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "starry_sky_motif",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "starry_muse",
+       "at": "press",
+       "durationMs": 20000
+      },
+      {
+       "type": "grantStatus",
+       "status": "subtractive_spectrum",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    }
+   }
+  },
+  "70": {
+   "actions": {
+    "fire_in_red": {
+     "potency": {
+      "base": 310
+     }
+    },
+    "aero_in_green": {
+     "potency": {
+      "base": 350
+     }
+    },
+    "water_in_blue": {
+     "potency": {
+      "base": 390
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "aetherhues_ii",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "palette",
+       "amount": 25,
+       "at": "press"
+      }
+     ]
+    },
+    "blizzard_in_cyan": {
+     "potency": {
+      "base": 560
+     }
+    },
+    "stone_in_yellow": {
+     "potency": {
+      "base": 600
+     }
+    },
+    "thunder_in_magenta": {
+     "potency": {
+      "base": 640
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "subtractive_palette",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "consumeStatus",
+       "status": "aetherhues_ii",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    },
+    "hammer_stamp": {
+     "potency": {
+      "base": 420
+     }
+    },
+    "fire_ii_in_red": {
+     "potency": {
+      "base": 120
+     }
+    },
+    "aero_ii_in_green": {
+     "potency": {
+      "base": 140
+     }
+    },
+    "water_ii_in_blue": {
+     "potency": {
+      "base": 170
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "aetherhues_ii",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "palette",
+       "amount": 25,
+       "at": "press"
+      }
+     ]
+    },
+    "blizzard_ii_in_cyan": {
+     "potency": {
+      "base": 270
+     }
+    },
+    "stone_ii_in_yellow": {
+     "potency": {
+      "base": 290
+     }
+    },
+    "thunder_ii_in_magenta": {
+     "potency": {
+      "base": 310
+     },
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "subtractive_palette",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "consumeStatus",
+       "status": "aetherhues_ii",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "gauges": {
+    "paint": null
+   }
+  }
+ }
+}

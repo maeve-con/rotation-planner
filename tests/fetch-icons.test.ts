@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { JOBS } from "../src/data";
+import { JOB_LEVELS, jobAt, JOBS } from "../src/data";
 import fending from "../data/gear/library-fending.json";
 import potions from "../data/potions.json";
 import striking from "../data/gear/library-striking.json";
@@ -22,9 +22,11 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   const dir = await mkdtemp(join(tmpdir(), "rp-icons-"));
   const run = () => new Promise<{ code: number; text: string }>((done) => execFile("node", ["tools/fetch-icons.mjs"],
     { env: { ...process.env, XIVAPI_TEST_HOST: `http://127.0.0.1:${(server.address() as { port: number }).port}`, XIVAPI_TEST_OUT: dir } }, (e, o, s) => done({ code: e ? 1 : 0, text: o + s })));
-  const items = [...fending.items, ...maiming.items, ...striking.items, ...scouting.items, ...aiming.items, ...casting.items], of = (j: keyof typeof JOBS) => { const x = JOBS[j]!; return new Set([x, ...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])].filter((y) => !("kind" in y && y.kind === "item") && !("mainStat" in y)).map((y) => y.iconId).filter(Boolean)).size; };
+  /** Everything with an icon, at every level. */
+  const parts = (j: string) => JOB_LEVELS.flatMap((lv) => { const x = jobAt(j, lv); return [x, ...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])]; });
+  const items = [...fending.items, ...maiming.items, ...striking.items, ...scouting.items, ...aiming.items, ...casting.items], of = (j: keyof typeof JOBS) => new Set(parts(j).filter((y) => !("kind" in y && y.kind === "item") && !("mainStat" in y)).map((y) => y.iconId).filter(Boolean)).size;
   const count = (weapons: boolean, list: { slot: string; iconId: number }[] = items) => new Set(list.filter((x) => (x.slot === "weapon" || x.slot === "offhand") === weapons).map((x) => x.iconId)).size;
-  const weapons = count(true), armour = count(false, fending.items), food = [fending, maiming, striking, scouting, aiming, casting].flatMap((l) => l.food), all = new Set([...items, ...food, ...Object.values(potions.potions), ...Object.values(JOBS).flatMap((x) => [x, ...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])])].map((x) => x.iconId).filter(Boolean)).size;
+  const weapons = count(true), armour = count(false, fending.items), food = [fending, maiming, striking, scouting, aiming, casting].flatMap((l) => l.food), all = new Set([...items, ...food, ...Object.values(potions.potions), ...Object.keys(JOBS).flatMap(parts)].map((x) => x.iconId).filter(Boolean)).size;
   // Two from before there were folders, and one we don't know.
   await writeFile(join(dir, "3054.png"), png);
   await writeFile(join(dir, `${items[0]!.iconId}.png`), png);

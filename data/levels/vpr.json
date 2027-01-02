@@ -1,0 +1,480 @@
+{
+ "job": "VPR",
+ "levels": {
+  "90": {
+   "actions": {
+    "uncoiled_fury": {
+     "effects": []
+    },
+    "reawaken": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "reawakened",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "tribute",
+       "amount": 4,
+       "at": "press"
+      }
+     ]
+    },
+    "first_generation": {
+     "effects": []
+    },
+    "second_generation": {
+     "effects": []
+    },
+    "third_generation": {
+     "effects": []
+    },
+    "fourth_generation": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "reawakened",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "reawakened": {
+     "raisesMax": {
+      "tribute": 4
+     }
+    }
+   },
+   "gauges": {
+    "tribute": {
+     "highest": 4
+    }
+   }
+  },
+  "80": {
+   "actions": {
+    "flanksting_strike": {
+     "potency": {
+      "base": 380
+     },
+     "variants": [
+      {
+       "status": "flankstung_venom",
+       "potency": 480
+      }
+     ],
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "hindstung_venom",
+       "at": "press",
+       "durationMs": 60000
+      },
+      {
+       "type": "grantStatus",
+       "status": "death_rattle_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "flanksbane_fang": {
+     "potency": {
+      "base": 380
+     },
+     "variants": [
+      {
+       "status": "flanksbane_venom",
+       "potency": 480
+      }
+     ],
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "hindsbane_venom",
+       "at": "press",
+       "durationMs": 60000
+      },
+      {
+       "type": "grantStatus",
+       "status": "death_rattle_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "hindsting_strike": {
+     "potency": {
+      "base": 380
+     },
+     "variants": [
+      {
+       "status": "hindstung_venom",
+       "potency": 480
+      }
+     ],
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "flanksbane_venom",
+       "at": "press",
+       "durationMs": 60000
+      },
+      {
+       "type": "grantStatus",
+       "status": "death_rattle_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "hindsbane_fang": {
+     "potency": {
+      "base": 380
+     },
+     "variants": [
+      {
+       "status": "hindsbane_venom",
+       "potency": 480
+      }
+     ],
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "flankstung_venom",
+       "at": "press",
+       "durationMs": 60000
+      },
+      {
+       "type": "grantStatus",
+       "status": "death_rattle_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "hunters_coil": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "hunters_coil_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "hunters_instinct",
+       "at": "press",
+       "durationMs": 40000
+      },
+      {
+       "type": "grantStatus",
+       "status": "hunters_venom",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "grantStatus",
+       "status": "after_hunters_coil",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 2
+      }
+     ]
+    },
+    "swiftskins_coil": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "swiftskins_coil_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftscaled",
+       "at": "press",
+       "durationMs": 40000
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftskins_venom",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "grantStatus",
+       "status": "after_swiftskins_coil",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 2
+      }
+     ]
+    },
+    "jagged_maw": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "grimskins_venom",
+       "at": "press",
+       "durationMs": 60000
+      },
+      {
+       "type": "grantStatus",
+       "status": "last_lash_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "bloodied_maw": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "grimhunters_venom",
+       "at": "press",
+       "durationMs": 60000
+      },
+      {
+       "type": "grantStatus",
+       "status": "last_lash_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "hunters_den": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "hunters_den_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "hunters_instinct",
+       "at": "press",
+       "durationMs": 40000
+      },
+      {
+       "type": "grantStatus",
+       "status": "fellhunters_venom",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "grantStatus",
+       "status": "after_hunters_den",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 2
+      }
+     ]
+    },
+    "swiftskins_den": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "swiftskins_den_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftscaled",
+       "at": "press",
+       "durationMs": 40000
+      },
+      {
+       "type": "grantStatus",
+       "status": "fellskins_venom",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "grantStatus",
+       "status": "after_swiftskins_den",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 2
+      }
+     ]
+    },
+    "vicewinder": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "hunters_coil_ready",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftskins_coil_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "vicepit": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "hunters_den_ready",
+       "at": "press",
+       "durationMs": 30000
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftskins_den_ready",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    }
+   },
+   "gauges": {
+    "offerings": null,
+    "coils": null,
+    "tribute": null
+   }
+  },
+  "70": {
+   "actions": {
+    "steel_fangs": {
+     "potency": {
+      "base": 180
+     },
+     "variants": [
+      {
+       "status": "honed_steel",
+       "potency": 280
+      }
+     ]
+    },
+    "reaving_fangs": {
+     "potency": {
+      "base": 180
+     },
+     "variants": [
+      {
+       "status": "honed_reavers",
+       "potency": 280
+      }
+     ]
+    },
+    "hunters_sting": {
+     "potency": {
+      "base": 280
+     }
+    },
+    "swiftskins_sting": {
+     "potency": {
+      "base": 280
+     }
+    },
+    "flanksting_strike": {
+     "variants": [
+      {
+       "status": "flankstung_venom",
+       "potency": 480
+      }
+     ]
+    },
+    "flanksbane_fang": {
+     "variants": [
+      {
+       "status": "flanksbane_venom",
+       "potency": 480
+      }
+     ]
+    },
+    "hindsting_strike": {
+     "variants": [
+      {
+       "status": "hindstung_venom",
+       "potency": 480
+      }
+     ]
+    },
+    "hindsbane_fang": {
+     "variants": [
+      {
+       "status": "hindsbane_venom",
+       "potency": 480
+      }
+     ]
+    },
+    "hunters_coil": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "hunters_coil_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "hunters_instinct",
+       "at": "press",
+       "durationMs": 40000
+      }
+     ]
+    },
+    "swiftskins_coil": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "swiftskins_coil_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftscaled",
+       "at": "press",
+       "durationMs": 40000
+      }
+     ]
+    },
+    "hunters_den": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "hunters_den_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "hunters_instinct",
+       "at": "press",
+       "durationMs": 40000
+      }
+     ]
+    },
+    "swiftskins_den": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "swiftskins_den_ready",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "swiftscaled",
+       "at": "press",
+       "durationMs": 40000
+      }
+     ]
+    }
+   }
+  }
+ }
+}

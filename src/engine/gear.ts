@@ -1,7 +1,7 @@
 // Turns a list of items, materia and food into the stats the damage formulas need.
 // The numbers come from the game's own tables (data/gear/library-*.json, written by
 // `npm run build-gear`). How the stats add up is in docs/game-formulas.md.
-import { fl, LEVEL } from "./damage";
+import { fl, levelOf } from "./damage";
 import type { Build, BuildItem, GearSet, JobData } from "./types";
 
 export const SLOTS = ["weapon", "offhand", "head", "body", "hands", "legs", "feet", "ears", "neck", "wrists", "ringLeft", "ringRight"] as const;
@@ -31,10 +31,15 @@ export interface GearItem {
   relic?: { stats: Substat[]; large: number; small: number };
   weaponDamage?: number; delayMs?: number;
 }
-export interface Materia { id: number; name: string; stat: Substat; value: number; /** Doesn't fit in the later overmeld slots. */ big: boolean }
+export interface Materia { id: number; name: string; stat: Substat; value: number; /** Doesn't fit in the later overmeld slots. */ big: boolean; /** The item levels this grade is the best for. Missing = any. */ from?: number; to?: number }
 /** Best first inside each item level. With the same damage, more materia slots win. */
-export const bestFirst = <T extends { ilvl: number; name: string }>(list: T[], damage: (x: T) => number, sockets: (x: T) => number = () => 0): T[] =>
-  list.map((x) => ({ x, d: damage(x), n: sockets(x) })).sort((a, b) => b.x.ilvl - a.x.ilvl || b.d - a.d || b.n - a.n || a.x.name.localeCompare(b.x.name)).map((r) => r.x);
+export const bestFirst = <T extends { ilvl: number; name: string }>(list: T[], damage: (x: T) => number, sockets: (x: T) => number = () => 0, anyLevel = false): T[] =>
+  list.map((x) => ({ x, d: damage(x), n: sockets(x) })).sort((a, b) => (anyLevel ? 0 : b.x.ilvl - a.x.ilvl) || b.d - a.d || b.n - a.n || a.x.name.localeCompare(b.x.name)).map((r) => r.x);
+
+/** Gear below this is only in the library for the fights it was current in. */
+export const CURRENT_FROM = 730;
+/** Is it worth offering here? Older gear only is in a fight that syncs to its item level, where it keeps its materia. */
+export const isOffered = (x: GearItem, syncTo?: number) => x.ilvl >= CURRENT_FROM || (syncTo !== undefined && syncTo < CURRENT_FROM && x.ilvl <= syncTo && x.ilvl >= syncTo - 25);
 
 /** effect is the game's number for what the food does. Etro uses it instead of the item number. */
 export interface Food { id: number; iconId: number; effect: number; name: string; ilvl: number; bonus: { stat: Substat; percent: number; max: number }[] }
@@ -77,7 +82,7 @@ export const slotsOf = (lib: GearLibrary) => SLOTS.filter((s) => s !== "offhand"
 export const fits = (item: GearItem, slot: Slot) => item.slot === (slot.startsWith("ring") ? "ring" : slot);
 export const socketsOf = (item: GearItem) => (item.overmeld ? 5 : item.sockets);
 /** The big materia only fits in the normal slots and the first overmeld slot. */
-export const allowed = (item: GearItem, socket: number, m: Materia) => socket < socketsOf(item) && (!m.big || socket <= item.sockets - (item.overmeld ? 0 : 1));
+export const allowed = (item: GearItem, socket: number, m: Materia) => socket < socketsOf(item) && item.ilvl >= (m.from ?? 0) && item.ilvl <= (m.to ?? Infinity) && (!m.big || socket <= item.sockets - (item.overmeld ? 0 : 1));
 
 export interface ItemTotals { item: GearItem; stats: Partial<Stats>; /** Stat points lost to the item's limit. */ wasted: number; /** Set when its item level is lowered. Materia then does nothing. */ synced?: SyncCaps }
 /** `syncTo`: the fight's item level. Gear above it loses its materia, and every stat is cut to a limit. */
@@ -127,8 +132,8 @@ export interface GearTotals {
   ilvl: number; wasted: number; empty: Slot[];
 }
 export function gearTotals(lib: GearLibrary, job: JobData, build: Build, syncTo?: number): GearTotals {
-  const racialBonus = clanBonus(build.clan, job);
-  const stats: Stats = { main: fl((LEVEL.main * job.stats.mainStatModifier) / 100) + racialBonus, crit: LEVEL.sub, determination: LEVEL.main, directHit: LEVEL.sub, skillSpeed: LEVEL.sub, tenacity: LEVEL.sub };
+  const racialBonus = clanBonus(build.clan, job), lv = levelOf(job);
+  const stats: Stats = { main: fl((lv.main * job.stats.mainStatModifier) / 100) + racialBonus, crit: lv.sub, determination: lv.main, directHit: lv.sub, skillSpeed: lv.sub, tenacity: lv.sub };
   let weaponDamage = 0, weaponDelayMs = 3000, levels = 0, wasted = 0;
   const empty: Slot[] = [];
   const slots = slotsOf(lib), twoHanded = !slots.includes("offhand");
@@ -154,8 +159,8 @@ export function withTotals(lib: GearLibrary, job: JobData, set: GearSet, build: 
 
 /** The set as it is inside a fight. Sets typed in by hand have no items, so they can't be synced. */
 export const syncedSet = (lib: GearLibrary, job: JobData, set: GearSet, syncTo?: number): GearSet => (set.build && syncTo !== undefined && lib.sync[syncTo] ? withTotals(lib, job, set, set.build, syncTo) : set);
-/** The item level a fight lowers gear to, if PPDP can do it. Fights below level 100 need more than this. */
-export const syncLevel = (lib: GearLibrary, fight: { levelSync: number; itemLevelSync?: number }) => (fight.levelSync === lib.level && fight.itemLevelSync && lib.sync[fight.itemLevelSync] ? fight.itemLevelSync : undefined);
+/** The item level a fight lowers gear to, if PPDP can do it. */
+export const syncLevel = (lib: GearLibrary, fight: { itemLevelSync?: number }) => (fight.itemLevelSync && lib.sync[fight.itemLevelSync] ? fight.itemLevelSync : undefined);
 
 /** Swaps an item. Materia that still fits stays. */
 export function wear(lib: GearLibrary, build: Build, slot: Slot, item: GearItem | null): Build {

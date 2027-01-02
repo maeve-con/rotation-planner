@@ -1,9 +1,13 @@
 // Compares data/jobs with the game's own tables: IDs, icons, levels, recasts, charges, combos, range,
 // and what each skill's description says about potency, buffs, durations and gauges. Prints every
 // difference, and what the game doesn't say, so it's clear what still rests on another source.
+// Does the same for levels 90, 80 and 70, with the descriptions the game shows at those levels.
 //   npm run check-jobs
+//   npm run check-jobs -- DRK 90   one job at one level
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createServer } from "vite";
+import { levelTexts } from "./level-text.mjs";
 import { root, table } from "./sources.mjs";
 
 /** Known and on purpose, so they don't hide new ones. Say why. */
@@ -33,6 +37,8 @@ const EXPECTED = {
   "7395": ["riddle of fire duration"], "25766": ["riddle of wind duration"],
   // The Queen: the game says 12s. Her last hit lands about 16s after the press, in both simulators.
   "16501": ["automaton queen duration"],
+  // Volley Fire's own text is an old one. The turret's says 35, or 70 with a full gauge.
+  "2864": ["Volley Fire potency", "Volley Fire potency with 100"],
   "24405": ["bloodsown circle duration", "immortal sacrifice duration"],
 };
 const plain = (s) => (s ?? "").replace(/\*\*/g, "").replace(/(\d),(\d{3})/g, "$1$2");
@@ -98,7 +104,11 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
       if (a.potency.combo || combo) say("combo potency", a.potency.combo ?? "none", combo ?? "none");
       const less = /(\d+)% less for all/.exec(text)?.[1];
       if (less || a.falloff) say("less for other enemies", Math.round((a.falloff ?? 0) * 100), less ?? 0);
-    } else if (words.length && !a.ticks && !/every time you suffer/.test(text)) out.push(`${a.name}: the game gives it a potency of ${words[0]}, we have none`);
+    } else if (words.length && !a.ticks && !a.summon && !/every time you suffer/.test(text)) out.push(`${a.name}: the game gives it a potency of ${words[0]}, we have none`);
+    // Dances: all the steps are right.
+    const danced = [...text.matchAll(/^\d Steps?: (\d+)$/gm)].at(-1)?.[1];
+    if (danced && a.potency) say("potency", a.potency.base, danced);
+    if (a.ticks && !a.potency && words.length) say("potency per hit", a.ticks.potency, words[0]);
     for (const v of a.variants ?? []) if (a.ninjutsu) {
       // Kassatsu's own text has the bonus.
       const more = +/damage for the next ninjutsu action by (\d+)%/.exec(plain(texts.get(String(job.actions.find((x) => x.id === v.status).gameId))))?.[1];
@@ -167,14 +177,14 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
     if (a.hitsWith) say("hits with Barrage", a.hitsWith.hits, { two: 2, three: 3, four: 4 }[new RegExp(`${a.name} will strike the selected target (\\w+) times`).exec(plain(texts.get(String(job.actions.find((x) => x.id === a.hitsWith.status).gameId))))?.[1]]);
     for (const e of a.effects) if (e.chance) {
       const c = job.chances.find((x) => x.id === e.chance), what = e.type === "grantStatus" ? e.status.replaceAll("_", " ") : "a fourfold feather";
-      say(`chance of ${what}`, c.percent, [...text.matchAll(/(\d+)% chance of (?:granting|becoming) ([^\n/]+)/g)].find((m) => same(m[2]).startsWith(same(what)))?.[1]);
+      say(`chance of ${what}`, c.percent, [...text.matchAll(/(\d+)% chance (?:of (?:granting|becoming)|to grant) ([^\n/]+)/g)].find((m) => same(m[2]).startsWith(same(what)))?.[1]);
     } else if (job.songs?.each[e.status]) {
       const song = job.songs.each[e.status];
       say("chance of Repertoire", job.chances.find((x) => x.id === job.songs.chance).percent, /(\d+)% chance to grant Repertoire/.exec(text)?.[1]);
       if (song.max) say("Repertoire stacks", song.max, /stacked up to (\d+) times/.exec(text)?.[1]);
       if (song.haste) say("speed from Repertoire", song.haste, /auto-attack delay by (\d+)%/.exec(text)?.[1]);
       if (song.cuts) say("time off", song.cuts.ms, +/by ([\d.]+)s/.exec(text)?.[1] * 1000);
-      say("Soul Voice from Repertoire", job.songs.voice.amount, traits.map((t) => /Soul Voice Gauge by (\d+) each time Repertoire/.exec(t)?.[1]).find(Boolean));
+      say("Soul Voice from Repertoire", job.songs.voice?.amount, traits.map((t) => /Soul Voice Gauge by (\d+) each time Repertoire/.exec(t)?.[1]).find(Boolean));
       const own = job.statuses.find((x) => x.id === e.status);
       if (own.directRate) say("direct hit rate", Math.round(own.directRate * 100), /direct hit rate by (\d+)%/.exec(text)?.[1]);
     }
@@ -219,6 +229,8 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
   }
   const raised = Math.max(0, ...traits.map((t) => +(/^Increases (?:base )?action damage(?: and [\w ]+?)? by (\d+)%/.exec(t)?.[1] ?? 0)));
   if (Math.round(((job.stats.traitMultiplier ?? 1) - 1) * 100) !== raised) out.push(`Damage from traits is +${Math.round(((job.stats.traitMultiplier ?? 1) - 1) * 100)}%, the game says +${raised}%`);
+  const quick = Math.max(0, ...traits.map((t) => +(/^Reduces weaponskill cast time and recast time, spell cast time and recast time, and auto-attack delay by (\d+)%/.exec(t)?.[1] ?? 0)));
+  if ((job.haste ?? 0) !== quick) out.push(`Speed from traits is ${job.haste ?? 0}%, the game says ${quick}%`);
   if (job.aspects) {
     const most = Math.max(...traits.map((t) => +(/Enochian's magic damage increase to (\d+)%/.exec(t)?.[1] ?? 0)));
     for (const id of [job.aspects.fire, job.aspects.ice]) { const own = Math.round((job.statuses.find((x) => x.id === id).damageMultiplier - 1) * 100); if (own !== most) out.push(`${id}: +${own}% damage, the game says +${most}%`); }
@@ -243,21 +255,33 @@ export function checkLimitBreaks(job, data, actions, texts) {
   return out;
 }
 
-export async function checkAll() {
+export async function checkAll({ only, levels = [100, 90, 80, 70] } = {}) {
   const actions = new Map((await table("Action")).map((r) => [r("#"), r])), texts = new Map((await table("ActionTransient")).map((r) => [r("#"), r("Description")]));
   const statuses = new Map((await table("Status")).map((r) => [r("#"), r])), classes = new Map((await table("ClassJobCategory")).map((r) => [r("#"), r])), traitTexts = new Map((await table("TraitTransient")).map((r) => [r("#"), r("Description")]));
-  const procs = new Map((await table("ActionProcStatus")).map((r) => [r("#"), r("Status")])), traitRows = await table("Trait"), folder = join(root, "data", "jobs");
+  const procs = new Map((await table("ActionProcStatus")).map((r) => [r("#"), r("Status")])), traitRows = await table("Trait"), folder = join(root, "data", "jobs"), changes = join(root, "data", "levels");
   const out = [], limitBreaks = JSON.parse(await readFile(join(root, "data", "limit-breaks.json"), "utf8"));
-  for (const f of (await readdir(folder)).filter((x) => x.endsWith(".json"))) {
-    const job = JSON.parse(await readFile(join(folder, f), "utf8"));
-    const traits = traitRows.filter((r) => +r("Level") > 0 && classes.get(r("ClassJobCategory"))?.(job.job) === "True").map((r) => plain(traitTexts.get(r("#")))), unknown = [];
-    out.push({ job: job.job, count: job.actions.length, problems: [...check(job, actions, texts, { traits, statuses, unknown, procs }), ...checkLimitBreaks(job.job, limitBreaks, actions, texts)], unknown });
-  }
+  const server = await createServer({ root, server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "error", optimizeDeps: { noDiscovery: true } });
+  try {
+    const { atLevel } = await server.ssrLoadModule("/src/levels.ts"), ready = new Set(await readdir(changes));
+    for (const f of (await readdir(folder)).filter((x) => x.endsWith(".json"))) {
+      const top = JSON.parse(await readFile(join(folder, f), "utf8")), file = f.replace(".reborn", "");
+      if (only && top.job !== only) continue;
+      const lower = ready.has(file) ? JSON.parse(await readFile(join(changes, file), "utf8")) : { levels: {} };
+      for (const level of levels) {
+        if (level < 100 && !lower.levels[level]) continue;
+        const job = level < 100 ? atLevel(top, lower, level) : top, unknown = [], off = [];
+        const traits = traitRows.filter((r) => +r("Level") > 0 && +r("Level") <= level && classes.get(r("ClassJobCategory"))?.(job.job) === "True").map((r) => plain(traitTexts.get(r("#"))));
+        const problems = check(job, actions, level < 100 ? await levelTexts(job.job, level, off) : texts, { traits, statuses, unknown, procs });
+        out.push({ job: job.job, level, count: job.actions.length, problems: [...off, ...problems, ...(level === 100 ? checkLimitBreaks(job.job, limitBreaks, actions, texts) : [])], unknown });
+      }
+    }
+  } finally { await server.close(); }
   return out;
 }
 if (process.argv[1]?.endsWith("check-jobs.mjs")) {
-  for (const { job, count, problems, unknown } of await checkAll()) {
-    console.log(problems.length ? `${job}:\n  ${problems.join("\n  ")}` : `${job}: all ${count} skills match the game's data`);
-    if (unknown.length) console.log(`  The game doesn't say:\n    ${unknown.join("\n    ")}`);
+  const [only, level] = process.argv.slice(2);
+  for (const { job, level: at, count, problems, unknown } of await checkAll({ only, ...(level ? { levels: [+level] } : {}) })) {
+    console.log(problems.length ? `${job} at level ${at}:\n  ${problems.join("\n  ")}` : `${job} at level ${at}: all ${count} skills match the game's data`);
+    if (unknown.length && at === 100) console.log(`  The game doesn't say:\n    ${unknown.join("\n    ")}`);
   }
 }

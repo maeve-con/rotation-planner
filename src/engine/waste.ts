@@ -25,7 +25,7 @@ export interface UnusedBuff { id: string; startMs: number; endMs: number; /** St
 
 /** Worth using whenever it's ready: no mitigation, movement or potions. */
 const worth = (a: ActionDef) => a.kind !== "item" && a.tone !== "utility" && a.id !== "swiftcast" && !a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks);
-const counts = (a: ActionDef, skillSpeed: number) => worth(a) && hasCooldown(a) && cooldownMs(a, skillSpeed) >= MIN_COOLDOWN_MS;
+const counts = (job: JobData, a: ActionDef, skillSpeed: number) => worth(a) && hasCooldown(a) && cooldownMs(a, skillSpeed, job) >= MIN_COOLDOWN_MS;
 
 /**
  * A skill that only works in a window another skill opens, such as Stardiver in Life of the Dragon. What counts is
@@ -34,7 +34,7 @@ const counts = (a: ActionDef, skillSpeed: number) => worth(a) && hasCooldown(a) 
 function isGranted(job: JobData, a: ActionDef, skillSpeed: number): boolean {
   return [...a.requires.map((r) => r.status), ...(a.requiresAny ?? [])].some((id) => {
     const from = job.actions.filter((x) => x.effects.some((e) => e.type === "grantStatus" && (e.status === id || e.addsStacks?.becomes === id)));
-    return from.length > 0 && from.every((x) => x.id !== a.id && hasCooldown(x) && cooldownMs(x, skillSpeed) > (hasCooldown(a) ? cooldownMs(a, skillSpeed) : 0) && cooldownMs(x, skillSpeed) >= MIN_COOLDOWN_MS);
+    return from.length > 0 && from.every((x) => x.id !== a.id && hasCooldown(x) && cooldownMs(x, skillSpeed, job) > (hasCooldown(a) ? cooldownMs(a, skillSpeed, job) : 0) && cooldownMs(x, skillSpeed, job) >= MIN_COOLDOWN_MS);
   });
 }
 
@@ -52,9 +52,9 @@ export function cooldownUse(job: JobData, fight: Fight, sim: SimResult, initial?
   const down = downtimes(fight, sim.windowStartMs, sim.windowEndMs);
   const fighting = (from: number, to: number) => Math.max(0, to - from) - down.reduce((n, d) => n + Math.max(0, Math.min(d.endMs, to) - Math.max(d.startMs, from)), 0);
   const groups = new Map<string, ActionDef[]>();
-  for (const a of job.actions) if (counts(a, sim.skillSpeed) && !isGranted(job, a, sim.skillSpeed)) groups.set(cooldownKey(a), [...(groups.get(cooldownKey(a)) ?? []), a]);
+  for (const a of job.actions) if (counts(job, a, sim.skillSpeed) && !isGranted(job, a, sim.skillSpeed)) groups.set(cooldownKey(a), [...(groups.get(cooldownKey(a)) ?? []), a]);
   return [...groups].flatMap(([key, actions]): CooldownUse[] => {
-    const recastMs = cooldownMs(actions[0]!, sim.skillSpeed), max = actions[0]!.charges, cuts = sim.cuts.filter((c) => c.key === key);
+    const recastMs = cooldownMs(actions[0]!, sim.skillSpeed, job), max = actions[0]!.charges, cuts = sim.cuts.filter((c) => c.key === key);
     const held = initial?.cooldowns.find((c) => c.key === key);
     /** As soon as it's ready and there's something to hit, from the first real use. If that came late, from the start. */
     const mostUses = (firstMs: number | null): number => {

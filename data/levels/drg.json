@@ -1,0 +1,222 @@
+{
+ "job": "DRG",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "vorpal_thrust",
+     "like": "lance_barrage",
+     "gameId": 78,
+     "iconId": 312,
+     "name": "Vorpal Thrust",
+     "short": "VT",
+     "learnedAt": 4,
+     "potency": {
+      "base": 130,
+      "combo": 280
+     }
+    },
+    {
+     "id": "disembowel",
+     "like": "spiral_blow",
+     "gameId": 87,
+     "iconId": 317,
+     "name": "Disembowel",
+     "short": "Dis",
+     "learnedAt": 18,
+     "potency": {
+      "base": 140,
+      "combo": 250
+     }
+    }
+   ],
+   "actions": {
+    "raiden_thrust": {
+     "potency": {
+      "base": 280
+     }
+    },
+    "chaotic_spring": {
+     "potency": {
+      "base": 140,
+      "combo": 300
+     },
+     "combo": "disembowel"
+    },
+    "wheeling_thrust": {
+     "potency": {
+      "base": 140,
+      "combo": 300
+     }
+    },
+    "heavens_thrust": {
+     "potency": {
+      "base": 100,
+      "combo": 400
+     },
+     "combo": "vorpal_thrust"
+    },
+    "fang_and_claw": {
+     "potency": {
+      "base": 140,
+      "combo": 300
+     }
+    },
+    "drakesbane": {
+     "potency": {
+      "base": 400
+     }
+    },
+    "stardiver": {
+     "potency": {
+      "base": 720
+     }
+    },
+    "wyrmwind_thrust": {
+     "potency": {
+      "base": 420
+     }
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "full_thrust",
+     "like": "heavens_thrust",
+     "gameId": 84,
+     "iconId": 314,
+     "name": "Full Thrust",
+     "short": "FT",
+     "learnedAt": 26,
+     "potency": {
+      "base": 100,
+      "combo": 380
+     }
+    },
+    {
+     "id": "chaos_thrust",
+     "like": "chaotic_spring",
+     "gameId": 88,
+     "iconId": 308,
+     "name": "Chaos Thrust",
+     "short": "CT",
+     "learnedAt": 50,
+     "potency": {
+      "base": 140,
+      "combo": 260
+     },
+     "ticks": {
+      "potency": 40,
+      "immediate": false,
+      "count": 8,
+      "intervalMs": 3000
+     },
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "chaos_thrust",
+       "at": "press",
+       "durationMs": 24000
+      }
+     ]
+    }
+   ],
+   "newStatuses": [
+    {
+     "id": "chaos_thrust",
+     "debuff": true,
+     "color": "#9b5a8c",
+     "iconId": 210307
+    }
+   ],
+   "actions": {
+    "drakesbane": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "life_surge": {
+     "charges": 1
+    },
+    "geirskogul": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "nastrond": {
+     "potency": {
+      "base": 600
+     }
+    },
+    "winged_glide": {
+     "charges": 1
+    },
+    "wheeling_thrust": {
+     "combo": "chaos_thrust"
+    },
+    "fang_and_claw": {
+     "combo": "full_thrust"
+    },
+    "raiden_thrust": {
+     "effects": []
+    },
+    "coerthan_torment": {
+     "effects": []
+    }
+   },
+   "statuses": {
+    "chaotic_spring": null
+   },
+   "gauges": {
+    "focus": null
+   }
+  },
+  "70": {
+   "newActions": [
+    {
+     "id": "jump",
+     "like": "high_jump",
+     "gameId": 92,
+     "iconId": 2576,
+     "name": "Jump",
+     "short": "Jump",
+     "learnedAt": 30,
+     "potency": {
+      "base": 320
+     }
+    }
+   ],
+   "actions": {
+    "true_thrust": {
+     "potency": {
+      "base": 170
+     }
+    },
+    "piercing_talon": {
+     "potency": {
+      "base": 150
+     },
+     "variants": [
+      {
+       "status": "enhanced_piercing_talon",
+       "potency": 250
+      }
+     ]
+    },
+    "vorpal_thrust": {
+     "potency": {
+      "base": 100,
+      "combo": 250
+     }
+    },
+    "disembowel": {
+     "potency": {
+      "base": 100,
+      "combo": 210
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,219 @@
+{
+ "job": "RDM",
+ "levels": {
+  "90": {
+   "actions": {
+    "verthunder_iii": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "veraero_iii": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "verfire": {
+     "potency": {
+      "base": 340
+     }
+    },
+    "verstone": {
+     "potency": {
+      "base": 340
+     }
+    },
+    "enchanted_riposte": {
+     "potency": {
+      "base": 280
+     }
+    },
+    "enchanted_zwerchhau": {
+     "potency": {
+      "base": 150,
+      "combo": 340
+     }
+    },
+    "enchanted_redoublement": {
+     "potency": {
+      "base": 130,
+      "combo": 500
+     }
+    },
+    "verflare": {
+     "potency": {
+      "base": 600
+     }
+    },
+    "verholy": {
+     "potency": {
+      "base": 600
+     }
+    },
+    "scorch": {
+     "potency": {
+      "base": 680
+     }
+    },
+    "resolution": {
+     "potency": {
+      "base": 750
+     }
+    },
+    "fleche": {
+     "potency": {
+      "base": 460
+     }
+    },
+    "contre_sixte": {
+     "potency": {
+      "base": 380
+     }
+    },
+    "swiftcast": {
+     "recastMs": 60000
+    },
+    "enchanted_reprise": {
+     "potency": {
+      "base": 340
+     }
+    }
+   }
+  },
+  "80": {
+   "newActions": [
+    {
+     "id": "jolt_ii",
+     "like": "jolt_iii",
+     "gameId": 7524,
+     "iconId": 3220,
+     "name": "Jolt II",
+     "short": "J2",
+     "learnedAt": 62,
+     "potency": {
+      "base": 280
+     }
+    },
+    {
+     "id": "verthunder",
+     "like": "verthunder_iii",
+     "gameId": 7505,
+     "iconId": 3203,
+     "name": "Verthunder",
+     "short": "VTh",
+     "learnedAt": 4,
+     "potency": {
+      "base": 360
+     }
+    },
+    {
+     "id": "veraero",
+     "like": "veraero_iii",
+     "gameId": 7507,
+     "iconId": 3205,
+     "name": "Veraero",
+     "short": "VAe",
+     "learnedAt": 10,
+     "potency": {
+      "base": 360
+     }
+    }
+   ],
+   "actions": {
+    "verfire": {
+     "potency": {
+      "base": 300
+     }
+    },
+    "verstone": {
+     "potency": {
+      "base": 300
+     }
+    },
+    "enchanted_riposte": {
+     "potency": {
+      "base": 220
+     }
+    },
+    "enchanted_zwerchhau": {
+     "potency": {
+      "base": 100,
+      "combo": 290
+     }
+    },
+    "enchanted_redoublement": {
+     "potency": {
+      "base": 100,
+      "combo": 470
+     }
+    },
+    "acceleration": {
+     "charges": 1
+    },
+    "impact": {
+     "potency": {
+      "base": 200
+     },
+     "variants": [
+      {
+       "status": "acceleration",
+       "potency": 250,
+       "instant": true
+      }
+     ]
+    },
+    "verthunder_ii": {
+     "potency": {
+      "base": 120
+     }
+    },
+    "veraero_ii": {
+     "potency": {
+      "base": 120
+     }
+    },
+    "enchanted_reprise": {
+     "potency": {
+      "base": 290
+     }
+    }
+   },
+   "statuses": {
+    "acceleration": {
+     "makesInstant": [
+      "verthunder",
+      "veraero",
+      "impact"
+     ]
+    }
+   }
+  },
+  "70": {
+   "actions": {
+    "contre_sixte": {
+     "recastMs": 45000
+    },
+    "engagement": {
+     "potency": {
+      "base": 130
+     }
+    },
+    "verthunder_ii": {
+     "potency": {
+      "base": 100
+     }
+    },
+    "veraero_ii": {
+     "potency": {
+      "base": 100
+     }
+    },
+    "displacement": {
+     "potency": {
+      "base": 130
+     }
+    }
+   }
+  }
+ }
+}

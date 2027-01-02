@@ -8,11 +8,12 @@ const only = process.argv[2]?.toUpperCase(), dir = process.env.LOGS ?? "data/log
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error", optimizeDeps: { noDiscovery: true } });
 try {
   const load = (p) => server.ssrLoadModule(p);
-  const { JOBS, DEFAULT_GEAR, defaultGear } = await load("/src/data.ts"), { playLog } = await load("/src/logRow.ts"), { formatTime } = await load("/src/engine/simulate.ts");
+  const { JOBS, jobAt, withRealLevel, DEFAULT_GEAR, defaultGear, gearFor, GEAR_LIBRARY } = await load("/src/data.ts"), { playLog } = await load("/src/logRow.ts"), { syncedSet, syncLevel } = await load("/src/engine/gear.ts"), { formatTime } = await load("/src/engine/simulate.ts");
   const seen = new Set(), pulls = [];
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) for (const { fight, jobs } of JSON.parse(readFileSync(`${dir}/${f}`, "utf8")).reports ?? []) for (const report of jobs ?? []) {
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) for (const { fight: raw, jobs } of JSON.parse(readFileSync(`${dir}/${f}`, "utf8")).reports ?? []) for (const report of jobs ?? []) {
+    const fight = withRealLevel(raw);
     const job = Object.values(JOBS).find((j) => j.logName === report.job), key = `${fight.id} ${report.job}`;
-    if (!job || seen.has(key) || fight.levelSync < 100 || (only && job.job !== only)) continue;
+    if (!job || seen.has(key) || (only && job.job !== only)) continue;
     seen.add(key); pulls.push({ job, fight, report });
   }
   let uses = 0, refused = 0;
@@ -21,7 +22,9 @@ try {
     if (!mine.length) continue;
     let n = 0;
     for (const { fight, report } of mine) {
-      const { sim, log, gcdMs } = playLog({ job, fight, gear: DEFAULT_GEAR.find((g) => g.id === defaultGear(job.job, "umad")) }, report);
+      // A fight with no item level, such as a dummy, uses the job's usual set.
+      const at = jobAt(job.job, fight.levelSync), lib = GEAR_LIBRARY[job.job], id = fight.levelSync < 100 ? gearFor(job.job, fight) : defaultGear(job.job, "umad");
+      const { sim, log, gcdMs } = playLog({ job: at, fight, gear: fight.levelSync < 100 ? syncedSet(lib, at, DEFAULT_GEAR.find((g) => g.id === id), syncLevel(lib, fight)) : DEFAULT_GEAR.find((g) => g.id === id) }, report);
       n += sim.steps.length;
       if (only) console.log(`\n${fight.id} GCD ${(gcdMs / 1000).toFixed(2)}s. Before the pull: ${log.before.join(", ") || "nothing"}. Left out: ${Object.entries(log.skipped).map(([k, v]) => `${k} x${v}`).join(", ")}`);
       for (const s of sim.steps) {

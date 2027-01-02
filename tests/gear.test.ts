@@ -86,7 +86,8 @@ describe("gear stats", () => {
   it("has sane library data", () => {
     expect(new Set(LIB.items.map((x) => x.id)).size).toBe(LIB.items.length);
     for (const x of LIB.items) { expect(x.cap, x.name).toBeGreaterThan(0); expect(Math.max(...Object.entries(x.stats).filter(([k]) => k !== "main").map(([, v]) => v), 0), x.name).toBeLessThanOrEqual(x.cap); }
-    expect(LIB.materia).toHaveLength(10);
+    expect(LIB.materia.filter((m) => !m.to)).toHaveLength(10);
+    for (const x of LIB.items.filter((i) => i.sockets)) expect(LIB.materia.filter((m) => allowed(x, 0, m)), x.name).toHaveLength(10);
     expect(CLANS).toHaveLength(16);
   });
 });
@@ -129,9 +130,9 @@ describe("gear links", () => {
     expect(r!.build.items.weapon!.relic).toEqual({ crit: 447 });
     expect(r!.notes.join()).toMatch(/relic/);
   });
-  it("refuses other jobs, other levels and nonsense", () => {
+  it("reads sets made for lower levels, and refuses other jobs and nonsense", () => {
     expect(() => readXivgear({ name: "x", job: "WAR", level: 100, items: {} }, LIB, "Raen")).toThrow(/WAR/);
-    expect(() => readXivgear({ name: "x", job: "DRK", level: 90, items: {} }, LIB, "Raen")).toThrow(/level 90/);
+    expect(readXivgear({ name: "x", job: "DRK", level: 90, items: {} }, LIB, "Raen")[0]!.name).toBe("x");
     for (const x of [null, 5, "x", [], {}, { job: "DRK", level: 100, items: 5 }, { job: "DRK", level: 100, sets: [] }]) expect(() => readXivgear(x, LIB, "Raen")).toThrow();
     expect(() => readEtro({ jobAbbrev: "DRK" }, LIB, "Raen")).toThrow();
   });

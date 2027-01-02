@@ -1,6 +1,6 @@
 // Turns an ordered list of steps into times, resources, hits and totals.
 // Pure: same input, same output. No UI, storage or network code belongs here.
-import { bothHastes, critRate as baseCritRate, damageModel, fl, recastWithSpeed, type HitKind, type HitRules, type Roll } from "./damage";
+import { bothHastes, critRate as baseCritRate, damageModel, fl, levelOf, recastWithSpeed, type HitKind, type HitRules, type Roll } from "./damage";
 import { SHIELD_BREAK_MS, type ActionDef, type Fight, type GearSet, type InitialState, type JobData, type StatusDef, type Step } from "./types";
 
 export interface Settings {
@@ -192,9 +192,9 @@ export const comboNext = (job: JobData, id: string) => job.actions.filter((x) =>
 export const leadsOn = (job: JobData, a: ActionDef) => comboNext(job, a.id).length > 0;
 /** GCDs usually have no cooldown of their own. */
 export const hasCooldown = (a: ActionDef) => a.kind !== "gcd" || a.cooldownMs !== undefined;
-export const cooldownMs = (a: ActionDef, skillSpeed: number) => {
+export const cooldownMs = (a: ActionDef, skillSpeed: number, job: JobData) => {
   const ms = a.kind === "gcd" ? a.cooldownMs ?? 0 : a.recastMs;
-  return a.kind === "gcd" && a.recastScalesWithSpeed && !a.fixedCooldown ? recastWithSpeed(ms, skillSpeed) : ms;
+  return a.kind === "gcd" && a.recastScalesWithSpeed && !a.fixedCooldown ? recastWithSpeed(ms, skillSpeed, 0, levelOf(job)) : ms;
 };
 /** Combo potency where there is one, because combos are always followed. */
 export const fullPotency = (a: ActionDef) => a.potency?.combo ?? a.potency?.base ?? 0;
@@ -340,7 +340,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const up = buffLog.filter((b) => t > b.span.startMs && t < upUntil(b.span)).map((b) => statusDefs.get(b.id));
     return bothHastes(Math.max(0, ...tempo.filter((x) => t > x.from && t < x.until).map((x) => x.percent), ...up.map((d) => Math.max(d?.haste ?? 0, (auto && d?.autoHaste) || 0))), job.haste ?? 0);
   };
-  const quicker = (ms: number, t: number, extra = 0) => recastWithSpeed(ms, gear.stats.skillSpeed, bothHastes(hasteAt(t), extra));
+  const quicker = (ms: number, t: number, extra = 0) => recastWithSpeed(ms, gear.stats.skillSpeed, bothHastes(hasteAt(t), extra), levelOf(job));
   const active = (id: string, t: number) => {
     const s = statuses.get(id);
     return s && s.stacks > 0 && t < upUntil(s) ? s : null;
@@ -356,7 +356,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const a = job.actions.find((x) => cooldownKey(x) === c.key);
     if (!a || c.remainingMs <= 0) continue;
     cooldowns.set(c.key, {
-      max: a.charges, recastMs: cooldownMs(a, gear.stats.skillSpeed),
+      max: a.charges, recastMs: cooldownMs(a, gear.stats.skillSpeed, job),
       charges: Math.min(c.charges ?? a.charges - 1, a.charges - 1), rechargeAt: windowStartMs + c.remainingMs,
     });
   }
@@ -422,7 +422,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   };
   const charge = (a: ActionDef, t: number): Cooldown => {
     const key = cooldownKey(a);
-    const c = cooldowns.get(key) ?? { charges: a.charges, max: a.charges, recastMs: cooldownMs(a, gear.stats.skillSpeed), rechargeAt: 0 };
+    const c = cooldowns.get(key) ?? { charges: a.charges, max: a.charges, recastMs: cooldownMs(a, gear.stats.skillSpeed, job), rechargeAt: 0 };
     while (c.charges < c.max && c.rechargeAt <= t) {
       c.charges++;
       c.rechargeAt += c.recastMs;
@@ -577,7 +577,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   const repertoire = (at: number) => {
     if (!song || at >= upUntil(song.span)) return;
     const { voice, gauge } = songs!, { max, haste, cuts: cut } = songs!.each[song.id]!, have = gauges[gauge]!;
-    gain(voice.gauge, voice.amount, song.warnings, at);
+    if (voice) gain(voice.gauge, voice.amount, song.warnings, at);
     if (cut) { const a = actions.get(cut.action)!, c = charge(a, at); if (c.charges < c.max) { c.rechargeAt -= cut.ms; cuts.push({ key: cooldownKey(a), atMs: at, ms: cut.ms }); } }
     if (max && have < max) {
       setGauge(gauge, have + 1, at);
@@ -595,7 +595,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     }
     pending.push({ at: span.endMs, gauge: s.gauge, amount: 0, warnings, run: (now) => {
       if (song !== own) return;
-      if (s.each[id]!.haste && gauges[s.gauge]) ethos = { stacks: gauges[s.gauge]!, until: now + s.muse.keepsMs };
+      if (s.muse && s.each[id]!.haste && gauges[s.gauge]) ethos = { stacks: gauges[s.gauge]!, until: now + s.muse.keepsMs };
       setGauge(s.gauge, 0, now); song = null;
     } });
     return rolls;
@@ -614,7 +614,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     if (was) { was.span.removedMs = Math.min(was.span.removedMs, t); for (const x of tempo) x.until = Math.min(x.until, t); }
     ethos = null;
     setGauge(s.gauge, 0, t);
-    if (stacks && !s.each[id]!.haste) { grant(s.muse.status, t, s.muse.durationMs, 1); tempo.push({ from: t, until: t + s.muse.durationMs, percent: s.muse.haste[stacks - 1]! }); }
+    if (s.muse && stacks && !s.each[id]!.haste) { grant(s.muse.status, t, s.muse.durationMs, 1); tempo.push({ from: t, until: t + s.muse.durationMs, percent: s.muse.haste[stacks - 1]! }); }
     grant(id, t, s.durationMs, 1);
     return sing(id, t, statuses.get(id)!, warnings, t, step);
   };
@@ -677,7 +677,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
       return !input.happened;
     };
     if (!a) {
-      fail(now, { code: "unknown-action", text: `"${step.actionId}" is not in this version of the job data` });
+      fail(now, { code: "unknown-action", text: job.level ? `${statusLabel(step.actionId)} isn't available at level ${job.level}` : `"${step.actionId}" is not in this version of the job data` });
       return;
     }
     const isGcd = a.kind === "gcd";
@@ -858,6 +858,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const aspected = a.aspect === "fire" ? (fire ? job.aspects!.own[fire - 1]! : ice ? job.aspects!.other[ice - 1]! : 1) : a.aspect === "ice" && fire ? job.aspects!.other[fire - 1]! : 1;
     let extraPotency = 0;
     if (a.category === "weaponskill" && a.shape === "single") for (const d of job.statuses) if (d.addsPotency && warm.has(d.id)) extraPotency += d.addsPotency;
+    if (form?.potency && inForm) extraPotency += form.potency;
     if (a.fury && gauges[a.fury.gauge]! >= 1) { extraPotency += a.fury.potency; setGauge(a.fury.gauge, gauges[a.fury.gauge]! - 1, t); }
     if (a.perGauge) { extraPotency += a.perGauge.potency * gauges[a.perGauge.gauge]!; setGauge(a.perGauge.gauge, 0, t); }
     if (a.blitz) {
@@ -889,14 +890,14 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     if (faster) {
       const s = active(faster.id, t)!, { then } = faster.speeds!;
       spend(s, 1, t);
-      if (s.stacks <= 0) grant(then.status, done, then.durationMs, 1);
+      if (s.stacks <= 0 && then) grant(then.status, done, then.durationMs, 1);
     }
     const impactMs = snapshotMs + (a.applicationDelayMs ?? job.defaults.applicationDelayMs);
     if (a.shifts) {
       const x = job.aspects!, to = a.shifts.to === "other" ? (fire ? "ice" : "fire") : a.shifts.to, n = a.shifts.stacks === "more" ? Math.min(3, (to === "fire" ? fire : ice) + 1) : a.shifts.stacks;
       const was = active(to === "fire" ? x.ice : x.fire, t), same = active(x[to], t);
-      if (to === "fire" ? ice === 3 && gauges[x.hearts]! >= 3 : fire === 3) { if (active(x.paradox, t)) warnings.push(`${statusLabel(x.paradox)} was already up, so one is wasted`); grant(x.paradox, done, 7_200_000, 1); }
-      if (to === "ice" && gauges[x.soul]) { warnings.push(`Loses ${gaugeCount(gauges[x.soul]!, x.soul)}`); setGauge(x.soul, 0, t); }
+      if (x.paradox && (to === "fire" ? ice === 3 && gauges[x.hearts]! >= 3 : fire === 3)) { if (active(x.paradox, t)) warnings.push(`${statusLabel(x.paradox)} was already up, so one is wasted`); grant(x.paradox, done, 7_200_000, 1); }
+      if (to === "ice" && x.soul && gauges[x.soul]) { warnings.push(`Loses ${gaugeCount(gauges[x.soul]!, x.soul)}`); setGauge(x.soul, 0, t); }
       if (!same) grant(x.thunder, done, 7_200_000, 1);
       // Ends just after the new one starts, so the damage bonus they share never has a gap.
       if (was) spend(was, was.stacks, done + 1);
@@ -919,8 +920,8 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     // On average: the chance of a critical hit is how much of one you get.
     let chance: StepResult["chance"];
     if (job.critGauge && !a.noCritGauge && a.category === "weaponskill" && a.potency) {
-      const { gauge, chance: id } = job.critGauge, extra = critRateAt(snapshotMs);
-      const p = sure || sureCrit ? 1 : Math.min(1, baseCritRate(gear.stats.crit) + extra), rate = input.procs?.[id];
+      const { gauge, chance: id, percent = 100 } = job.critGauge, extra = critRateAt(snapshotMs), always = sure || sureCrit;
+      const p = ((always ? 1 : Math.min(1, baseCritRate(gear.stats.crit, levelOf(job)) + extra)) * percent) / 100, rate = always ? undefined : input.procs?.[id];
       const amount = p === 1 ? 1 : step.proc !== undefined ? Number(step.proc) : rate !== undefined ? Math.min(1, rate / 100 + extra) : p;
       if (p < 1) { chance = { id, p, got: amount }; chances.push({ id, p, tries: 1, got: amount }); }
       whenDone(() => gain(gauge, amount, warnings, done));

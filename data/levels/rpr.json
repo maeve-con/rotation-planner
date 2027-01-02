@@ -1,0 +1,295 @@
+{
+ "job": "RPR",
+ "levels": {
+  "90": {
+   "actions": {
+    "slice": {
+     "potency": {
+      "base": 320
+     }
+    },
+    "waxing_slice": {
+     "potency": {
+      "base": 160,
+      "combo": 400
+     }
+    },
+    "infernal_slice": {
+     "potency": {
+      "base": 180,
+      "combo": 500
+     }
+    },
+    "soul_slice": {
+     "potency": {
+      "base": 460
+     }
+    },
+    "gibbet": {
+     "potency": {
+      "base": 460
+     },
+     "variants": [
+      {
+       "status": "enhanced_gibbet",
+       "potency": 520
+      }
+     ]
+    },
+    "gallows": {
+     "potency": {
+      "base": 460
+     },
+     "variants": [
+      {
+       "status": "enhanced_gallows",
+       "potency": 520
+      }
+     ]
+    },
+    "void_reaping": {
+     "potency": {
+      "base": 460
+     },
+     "variants": [
+      {
+       "status": "enhanced_void_reaping",
+       "potency": 520
+      }
+     ]
+    },
+    "cross_reaping": {
+     "potency": {
+      "base": 460
+     },
+     "variants": [
+      {
+       "status": "enhanced_cross_reaping",
+       "potency": 520
+      }
+     ]
+    },
+    "harvest_moon": {
+     "potency": {
+      "base": 600
+     }
+    },
+    "unveiled_gibbet": {
+     "potency": {
+      "base": 400
+     }
+    },
+    "unveiled_gallows": {
+     "potency": {
+      "base": 400
+     }
+    },
+    "lemures_slice": {
+     "potency": {
+      "base": 240
+     }
+    },
+    "gluttony": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "soul_reaver",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 2
+      }
+     ]
+    },
+    "plentiful_harvest": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "immortal_sacrifice",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "ideal_host",
+       "at": "press",
+       "durationMs": 30000
+      }
+     ]
+    },
+    "communio": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "enshrouded",
+       "stacks": 5,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "soul_reaver": {
+     "maxStacks": 2
+    },
+    "perfectio_occulta": null
+   }
+  },
+  "80": {
+   "actions": {
+    "slice": {
+     "potency": {
+      "base": 300
+     }
+    },
+    "waxing_slice": {
+     "potency": {
+      "base": 140,
+      "combo": 380
+     }
+    },
+    "infernal_slice": {
+     "potency": {
+      "base": 140,
+      "combo": 460
+     }
+    },
+    "void_reaping": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "enshrouded",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "enhanced_cross_reaping",
+       "at": "press",
+       "durationMs": 30000,
+       "endsWith": "enshrouded"
+      }
+     ]
+    },
+    "cross_reaping": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "enshrouded",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "enhanced_void_reaping",
+       "at": "press",
+       "durationMs": 30000,
+       "endsWith": "enshrouded"
+      }
+     ]
+    },
+    "grim_reaping": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "enshrouded",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    },
+    "arcane_circle": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "arcane_circle",
+       "at": "press",
+       "durationMs": 20000
+      }
+     ],
+     "note": "Also helps the party. Only its effect on you is counted."
+    },
+    "enshroud": {
+     "costs": [
+      {
+       "type": "gauge",
+       "gauge": "shroud",
+       "amount": 50
+      }
+     ],
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "enshrouded",
+       "at": "press",
+       "durationMs": 30000,
+       "stacks": 5
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "enshrouded": {
+     "raisesMax": null
+    }
+   },
+   "gauges": {
+    "void_shroud": null
+   }
+  },
+  "70": {
+   "actions": {
+    "soul_slice": {
+     "charges": 1
+    },
+    "soul_scythe": {
+     "charges": 1
+    },
+    "gibbet": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "soul_reaver",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "enhanced_gallows",
+       "at": "press",
+       "durationMs": 60000
+      }
+     ]
+    },
+    "gallows": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "soul_reaver",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "enhanced_gibbet",
+       "at": "press",
+       "durationMs": 60000
+      }
+     ]
+    },
+    "guillotine": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "soul_reaver",
+       "stacks": 1,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "gauges": {
+    "shroud": null
+   }
+  }
+ }
+}

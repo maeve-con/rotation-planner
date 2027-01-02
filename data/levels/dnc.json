@@ -1,0 +1,279 @@
+{
+ "job": "DNC",
+ "levels": {
+  "90": {
+   "actions": {
+    "cascade": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "fountain": {
+     "potency": {
+      "base": 100,
+      "combo": 260
+     }
+    },
+    "reverse_cascade": {
+     "potency": {
+      "base": 260
+     }
+    },
+    "fountainfall": {
+     "potency": {
+      "base": 320
+     }
+    },
+    "saber_dance": {
+     "potency": {
+      "base": 500
+     }
+    },
+    "fan_dance": {
+     "potency": {
+      "base": 150
+     }
+    },
+    "fan_dance_iii": {
+     "potency": {
+      "base": 200
+     }
+    },
+    "fan_dance_iv": {
+     "potency": {
+      "base": 300
+     }
+    },
+    "standard_finish": {
+     "potency": {
+      "base": 800
+     }
+    },
+    "technical_finish": {
+     "potency": {
+      "base": 1200
+     }
+    }
+   }
+  },
+  "80": {
+   "actions": {
+    "reverse_cascade": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "esprit",
+       "amount": 5,
+       "at": "press",
+       "whileAny": [
+        "standard_finish",
+        "technical_finish"
+       ]
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    },
+    "fountainfall": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "esprit",
+       "amount": 5,
+       "at": "press",
+       "whileAny": [
+        "standard_finish",
+        "technical_finish"
+       ]
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    },
+    "rising_windmill": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "esprit",
+       "amount": 5,
+       "at": "press",
+       "whileAny": [
+        "standard_finish",
+        "technical_finish"
+       ]
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    },
+    "bloodshower": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "esprit",
+       "amount": 5,
+       "at": "press",
+       "whileAny": [
+        "standard_finish",
+        "technical_finish"
+       ]
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    }
+   }
+  },
+  "70": {
+   "actions": {
+    "cascade": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "silken_symmetry",
+       "at": "press",
+       "durationMs": 30000,
+       "chance": "symmetry"
+      }
+     ]
+    },
+    "fountain": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "silken_flow",
+       "at": "press",
+       "durationMs": 30000,
+       "chance": "flow"
+      }
+     ]
+    },
+    "reverse_cascade": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    },
+    "fountainfall": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    },
+    "windmill": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "silken_symmetry",
+       "at": "press",
+       "durationMs": 30000,
+       "chance": "symmetry"
+      }
+     ]
+    },
+    "bladeshower": {
+     "effects": [
+      {
+       "type": "grantStatus",
+       "status": "silken_flow",
+       "at": "press",
+       "durationMs": 30000,
+       "chance": "flow"
+      }
+     ]
+    },
+    "rising_windmill": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    },
+    "bloodshower": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "feathers",
+       "amount": 1,
+       "at": "press",
+       "chance": "feather"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "standard_finish": {
+     "partyGauge": null
+    },
+    "technical_finish": {
+     "partyGauge": null
+    }
+   },
+   "gauges": {
+    "esprit": null
+   },
+   "job": {
+    "chances": [
+     {
+      "id": "symmetry",
+      "name": "Silken Symmetry",
+      "percent": 50,
+      "on": "Grants Silken Symmetry"
+     },
+     {
+      "id": "flow",
+      "name": "Silken Flow",
+      "percent": 50,
+      "on": "Grants Silken Flow"
+     },
+     {
+      "id": "feather",
+      "name": "Feathers",
+      "percent": 50,
+      "on": "Gives a feather"
+     },
+     {
+      "id": "threefold",
+      "name": "Threefold Fan Dance",
+      "percent": 50,
+      "on": "Grants Threefold Fan Dance"
+     }
+    ]
+   }
+  }
+ }
+}

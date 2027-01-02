@@ -1,0 +1,298 @@
+{
+ "job": "NIN",
+ "levels": {
+  "90": {
+   "newActions": [
+    {
+     "id": "trick_attack",
+     "like": "kunais_bane",
+     "gameId": 2258,
+     "iconId": 618,
+     "name": "Trick Attack",
+     "short": "TA",
+     "learnedAt": 18,
+     "potency": {
+      "base": 400
+     },
+     "positional": "rear",
+     "falloff": null,
+     "shape": "single",
+     "rangeYalms": 3,
+     "radiusYalms": 0,
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "shadow_walker",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "grantStatus",
+       "status": "trick_attack",
+       "at": "press",
+       "durationMs": 15000,
+       "fromLanding": true
+      }
+     ]
+    }
+   ],
+   "newStatuses": [
+    {
+     "id": "trick_attack",
+     "damageMultiplier": 1.1,
+     "debuff": true,
+     "color": "#e08a3c",
+     "iconId": 212918
+    }
+   ],
+   "actions": {
+    "spinning_edge": {
+     "potency": {
+      "base": 220
+     }
+    },
+    "gust_slash": {
+     "potency": {
+      "base": 160,
+      "combo": 320
+     }
+    },
+    "aeolian_edge": {
+     "potency": {
+      "base": 200,
+      "combo": 380
+     }
+    },
+    "armor_crush": {
+     "potency": {
+      "base": 200,
+      "combo": 400
+     }
+    },
+    "fleeting_raiju": {
+     "potency": {
+      "base": 560
+     }
+    },
+    "suiton": {
+     "potency": {
+      "base": 500
+     },
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 650
+      }
+     ]
+    },
+    "raiton": {
+     "potency": {
+      "base": 650
+     },
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 845
+      }
+     ]
+    },
+    "fuma_shuriken": {
+     "potency": {
+      "base": 450
+     },
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 585
+      }
+     ]
+    },
+    "bhavacakra": {
+     "potency": {
+      "base": 350
+     },
+     "variants": [
+      {
+       "status": "meisui",
+       "potency": 500
+      }
+     ]
+    },
+    "forked_raiju": {
+     "potency": {
+      "base": 560
+     }
+    }
+   },
+   "statuses": {
+    "kunais_bane": null,
+    "shadow_walker": {
+     "readyFor": [
+      "trick_attack",
+      "meisui"
+     ]
+    }
+   }
+  },
+  "80": {
+   "actions": {
+    "spinning_edge": {
+     "potency": {
+      "base": 180
+     }
+    },
+    "gust_slash": {
+     "potency": {
+      "base": 120,
+      "combo": 280
+     }
+    },
+    "suiton": {
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 650
+      }
+     ]
+    },
+    "raiton": {
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 845
+      }
+     ]
+    },
+    "fuma_shuriken": {
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 585
+      }
+     ]
+    },
+    "throwing_dagger": {
+     "potency": {
+      "base": 120
+     }
+    },
+    "aeolian_edge": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "ninki",
+       "amount": 10,
+       "at": "press",
+       "onCombo": true
+      }
+     ]
+    },
+    "armor_crush": {
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "kazematoi",
+       "amount": 2,
+       "at": "press",
+       "onCombo": true
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "ninki",
+       "amount": 10,
+       "at": "press",
+       "onCombo": true
+      }
+     ]
+    },
+    "bhavacakra": {
+     "variants": null
+    },
+    "meisui": {
+     "effects": [
+      {
+       "type": "consumeStatus",
+       "status": "shadow_walker",
+       "stacks": 1,
+       "at": "press"
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "ninki",
+       "amount": 50,
+       "at": "press"
+      }
+     ]
+    }
+   },
+   "statuses": {
+    "meisui": null
+   }
+  },
+  "70": {
+   "actions": {
+    "gust_slash": {
+     "potency": {
+      "base": 100,
+      "combo": 260
+     }
+    },
+    "aeolian_edge": {
+     "potency": {
+      "base": 160,
+      "combo": 340
+     },
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "ninki",
+       "amount": 5,
+       "at": "press",
+       "onCombo": true
+      }
+     ]
+    },
+    "armor_crush": {
+     "potency": {
+      "base": 160,
+      "combo": 360
+     },
+     "effects": [
+      {
+       "type": "changeGauge",
+       "gauge": "kazematoi",
+       "amount": 2,
+       "at": "press",
+       "onCombo": true
+      },
+      {
+       "type": "changeGauge",
+       "gauge": "ninki",
+       "amount": 5,
+       "at": "press",
+       "onCombo": true
+      }
+     ]
+    },
+    "katon": {
+     "blockedBy": null,
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 455
+      }
+     ]
+    },
+    "hyoton": {
+     "blockedBy": null,
+     "variants": [
+      {
+       "status": "kassatsu",
+       "potency": 455
+      }
+     ]
+    }
+   }
+  }
+ }
+}

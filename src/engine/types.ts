@@ -321,7 +321,7 @@ export interface ActionDef {
    * A Monk skill that belongs to a form. `must`: can't be used outside it. Missing = it only loses its bonus.
    * `next`: the form it leaves you in. `chakra`: what it opens during Perfect Balance. `sureCrit`: always a critical hit in the form.
    */
-  form?: { in: string; must?: boolean; next: string; chakra: string; sureCrit?: boolean };
+  form?: { in: string; must?: boolean; next: string; chakra: string; sureCrit?: boolean; /** Does this much more in the form. */ potency?: number };
   /** One of this gauge makes it stronger, and is used up. */
   fury?: { gauge: string; potency: number };
   /** Uses all of this gauge, and gets this much potency for each. */
@@ -425,7 +425,7 @@ export interface StatusDef {
   /** Makes casts, recasts and auto-attacks this many percent shorter. */
   haste?: number;
   /** Makes only these skills faster, one stack each. The last stack turns into another status, such as Hyperphantasia and Rainbow Bright. */
-  speeds?: { actions: string[]; percent: number; then: { status: string; durationMs: number } };
+  speeds?: { actions: string[]; percent: number; then?: { status: string; durationMs: number } };
   /** The same, for auto-attacks only. */
   autoHaste?: number;
   /** What the rest of a full party gives you while it's up, on average. Only counted with the party stat bonus on. */
@@ -509,6 +509,8 @@ export interface JobData {
   patch: string;
   mode: "reborn" | "evolved";
   validForLevels: [number, number];
+  /** Missing = 100. Set by src/levels.ts, which makes a job for a fight that syncs you down. */
+  level?: number;
   comboTimeoutMs: number;
   /** Ninja. `free`: the next ninjutsu costs no charge. `chain`: three ninjutsu in a row, with one, two, then three mudra, and nothing else in between. */
   ninjutsu?: { free: string; chain: string };
@@ -520,13 +522,13 @@ export interface JobData {
    * Black Mage's Astral Fire and Umbral Ice. `own`: what fire spells do in Astral Fire, by stacks. `other`: spells in the opposite one.
    * `restores`: MP from an ice spell in Umbral Ice, by the stacks you had when you cast it.
    */
-  aspects?: { fire: string; ice: string; mp: string; hearts: string; soul: string; thunder: string; paradox: string; own: number[]; other: number[]; restores: number[] };
+  aspects?: { fire: string; ice: string; mp: string; hearts: string; soul?: string; thunder: string; paradox?: string; own: number[]; other: number[]; restores: number[] };
   /** Any spell that doesn't use this gauge empties it, such as Mana Stacks. Counts as breaking a combo. */
   emptiedBySpells?: string;
   /** Always on, from traits: GCDs, casts and auto-attacks are this many percent shorter. */
   haste?: number;
   /** A critical hit from a weaponskill gives one of this. Counted as an average, so it isn't a whole number. */
-  critGauge?: { gauge: string; chance: string };
+  critGauge?: { gauge: string; chance: string; /** How many of the critical hits do. Missing = all of them. */ percent?: number };
   /** What happens by chance, for the Luck menu. `percent`: how often, from the game's text. Missing = your critical hit rate. `on`: how a skill's own choice reads. */
   chances?: { id: string; name: string; percent?: number; on?: string }[];
   /** Monk. `any` counts as every form, `balance` too, and opens `chakra`, which close when `timer` ends. */
@@ -535,9 +537,9 @@ export interface JobData {
    * `haste` percent for each stack, or time off a cooldown. Singing after the one with haste gives `muse`, by its stacks, even up to `keepsMs` after it ends.
    */
   songs?: {
-    gauge: string; chance: string; everyMs: number; count: number; durationMs: number; voice: { gauge: string; amount: number };
+    gauge: string; chance: string; everyMs: number; count: number; durationMs: number; voice?: { gauge: string; amount: number };
     each: Record<string, { max?: number; haste?: number; cuts?: { action: string; ms: number } }>;
-    muse: { status: string; haste: number[]; durationMs: number; keepsMs: number };
+    muse?: { status: string; haste: number[]; durationMs: number; keepsMs: number };
   };
   forms?: { all: string[]; any: string; balance: string; durationMs: number; chakra: string[]; timer: string; timerMs: number; nadi: string[] };
   defaults: { animationLockMs: number; applicationDelayMs: number };

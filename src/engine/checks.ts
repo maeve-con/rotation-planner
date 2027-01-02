@@ -19,7 +19,7 @@ export interface CooldownCheck {
 /** `ignore`: steps being moved, so they don't clash with themselves. */
 export function cooldownCheck(job: JobData, sim: SimResult, action: ActionDef, ignore: Set<string>, initial?: InitialState): CooldownCheck {
   if (!hasCooldown(action)) return { at: () => null, nearest: (ms) => ms, blocked: [] };
-  const key = cooldownKey(action), max = action.charges, recastMs = cooldownMs(action, sim.skillSpeed);
+  const key = cooldownKey(action), max = action.charges, recastMs = cooldownMs(action, sim.skillSpeed, job);
   const cuts = sim.cuts.filter((c) => c.key === key);
   const same = new Set(job.actions.filter((a) => cooldownKey(a) === key).map((a) => a.id));
   const uses = sim.steps.filter((s) => !s.problem && same.has(s.actionId) && !ignore.has(s.stepId)).map((s) => s.pressMs);
