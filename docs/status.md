@@ -21,7 +21,7 @@ Last updated: 2 January 2027. Version 0.1.0, first prototype.
 - The next step of a combo and skills with a proc are outlined, like in the game
 - Cooldown drift and missed uses, such as 18 of 19: on the timeline, and as a list for each row
 - Ghosted hits, lost ticks and lost pet hits as a list too. Click **ghosted**, **lost**, **drift**, **missed** or **clipped** under a row's DPS, then a time to go there
-- Limit breaks for every job, levels 1 to 3. An imported log shows yours on your row, and everyone's above the timeline by job, with cast time and damage
+- Limit breaks for every job, levels 2 and 3. An imported log shows yours on your row, and everyone's above the timeline by job, with cast time and damage
 - The first GCD starts before the pull, so its damage lands at 0:00.10, or anywhere from 0 to 0.2s
 - Cleave windows from the log, with "Enemies hit" capped to match
 - Real UMAD timings at full length, with kill times for the phases that end on a kill
@@ -45,6 +45,7 @@ See [to-verify.md](to-verify.md).
 
 - Logs imported before 1 January 2027 have to be imported again for **Load as…**
 - Logs imported before 2 January 2027 show your limit break, but not its damage or anyone else's, until they're imported again
+- Level 1 limit breaks are left out. One in an imported log only shows above the timeline
 - A planned limit break has no damage number, and PPDP doesn't check if the limit gauge is full
 - With two of the same job in a log, only the first is kept
 - A real pull only fits the fight from its own log. Copies of one can have a few red skills, mostly where luck differed

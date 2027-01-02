@@ -402,8 +402,8 @@ Every kill time is from one log. A second log for each would settle most of this
 
 ## Limit breaks
 
-- [ ] **How long a tank's level 3 lasts.** *Game.* The game's text says 12s and AkhMorning and the wiki say 8s. PPDP shows 12s. For Stronghold (level 2) the text and AkhMorning say 15s, the wiki 12s.
-- [ ] **How long ranged and caster limit breaks lock you.** *Log.* From AkhMorning and the wiki, which agree: ranged 3.1s, 3.1s and 3.7s, caster 3.1s, 5.1s and 8.1s. Logs match for melee (Bladedance and level 3) and for a tank's level 3.
+- [ ] **How long tank limit breaks last.** *Game.* PPDP uses the [wiki's](https://ffxiv.consolegameswiki.com/wiki/Limit_Break) numbers: 8s, and 12s for level 2. AkhMorning also says 8s. The game's own text says 12s for level 3, and it and AkhMorning say 15s for level 2. PPDP only shows these, so nothing else changes if they're wrong.
+- [ ] **How long ranged and caster limit breaks lock you.** *Log.* From AkhMorning and the wiki, which agree: ranged 3.1s and 3.7s, caster 5.1s and 8.1s (levels 2 and 3). Logs match for both melee levels and for a tank's level 3.
 - [ ] **When the damage lands.** *Log.* Logs imported from now on show it.
 - [ ] **How much a planned limit break would do.** There's no known formula, only how the levels and roles compare. It depends on the party's weapons. Damage from more logs might give a number to use.
 - [ ] **Limit break during a dance, Mudra or Ten Chi Jin.** *Game.* PPDP allows it and keeps the dance or mudra going.
