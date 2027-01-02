@@ -112,7 +112,7 @@ export function GearDialog({ job, lib, fight, syncTo, sets, planSetId, row, rate
           <button type="button" onClick={() => edit(fresh("New set", inUse.build ?? { clan, food: null, items: {} }, "custom"))}>Build a set</button>
         </form>
         {error && <p className="bad" role="alert">{error}</p>}
-        <p className="note">{canUseLinks ? "" : "Links only work in the desktop app. "}Only level 100 gear is included so far.</p>
+        <p className="note">{canUseLinks ? "" : "Links only work in the desktop app. "}Gear from item level 730 up is included, and older gear in the fights it was made for.</p>
       </div>
     </Dialog>
   );

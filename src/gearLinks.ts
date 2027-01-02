@@ -59,9 +59,8 @@ function check<T>(schema: z.ZodType<T>, data: unknown): T {
   if (!r.success) throw new Error("That set isn't in a format PPDP knows");
   return r.data;
 }
-function checkJob(lib: GearLibrary, job: string, level: number) {
+function checkJob(lib: GearLibrary, job: string) {
   if (job !== lib.job) throw new Error(`That set is for ${job}. Switch the plan to that job first, if PPDP has it`);
-  if (level !== lib.level) throw new Error(`That set is for level ${level}. PPDP only has level ${lib.level} so far`);
 }
 
 /** Keeps what the library knows, and says what it left out. */
@@ -87,7 +86,7 @@ function build(lib: GearLibrary, raw: Partial<Record<Slot, BuildItem>>, food: nu
 /** A Xivgear link holds either one set or a sheet with many. */
 export function readXivgear(data: unknown, lib: GearLibrary, fallbackClan: string): FoundSet[] {
   const head = check(Header, data);
-  checkJob(lib, head.job, head.level);
+  checkJob(lib, head.job);
   const sets = "sets" in (data as object) ? check(XivSheet, data).sets : [check(XivSet, data)];
   const found = sets.flatMap((s, index): FoundSet[] => {
     if (s.isSeparator) return [];
@@ -110,7 +109,7 @@ export function readXivgear(data: unknown, lib: GearLibrary, fallbackClan: strin
 const Relic = z.object({ baseItem: z.object({ id: num }) }).loose();
 export function readEtro(data: unknown, lib: GearLibrary, fallbackClan: string, relics: { weapon?: unknown; offHand?: unknown } = {}): FoundSet {
   const s = check(EtroSet, data);
-  checkJob(lib, s.jobAbbrev, s.level);
+  checkJob(lib, s.jobAbbrev);
   const raw: Partial<Record<Slot, BuildItem>> = {};
   for (const [k, slot] of Object.entries(ETRO_SLOTS) as [keyof typeof ETRO_SLOTS, Slot][]) {
     const id = s[k];

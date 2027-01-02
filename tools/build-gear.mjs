@@ -36,7 +36,9 @@ const byId = new Map(items.map((x) => [x("#"), x]));
  * One per slot, because every item of a class counts as made for that class. See docs/game-formulas.md.
  */
 const fights = await Promise.all((await readdir(new URL("../data/fights/", import.meta.url))).filter((f) => f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(new URL(`../data/fights/${f}`, import.meta.url), "utf8"))));
-const SYNC_LEVELS = [...new Set(fights.map((f) => f.itemLevelSync).filter((l) => l >= +lowest))];
+const SYNC_LEVELS = [...new Set(fights.map((f) => f.itemLevelSync).filter(Boolean))].sort((a, b) => a - b);
+/** Older gear that was current for a fight keeps its materia there, so the best of it is included too: from 15 item levels below the limit, or 25 for crafted gear, which takes 5 materia. */
+const isCurrent = (ilvl, crafted) => ilvl >= +lowest || SYNC_LEVELS.some((l) => l < +lowest && ilvl <= l && ilvl >= l - (crafted ? 25 : 15));
 const byParam = new Map(params.map((p) => [p("#"), p]));
 const PARAM_LEVEL = { main: MAIN, crit: ["27", "CriticalHit"], determination: ["44", "Determination"], directHit: ["22", "DirectHitRate"], skillSpeed: MAGIC ? ["46", "SpellSpeed"] : ["45", "SkillSpeed"], tenacity: ["19", "Tenacity"] };
 const capAt = (level, stat, category) => { const [id, column] = PARAM_LEVEL[stat]; return Math.round(Math.floor((+levelRow.get(`${level}`)(column) * +byParam.get(id)(CAP_COLUMN[category])) / 100) / 10); };
@@ -56,7 +58,7 @@ for (const level of SYNC_LEVELS) {
 const gear = [];
 for (const x of items) {
   const ilvl = +x("LevelItem"), category = x("EquipSlotCategory"), slot = SLOTS[category];
-  if (!slot || ilvl < +lowest || !usable.get(x("ClassJobCategory"))?.length || x("IsPvP") === "True") continue;
+  if (!slot || !isCurrent(ilvl, x("IsAdvancedMeldingPermitted") === "True") || !usable.get(x("ClassJobCategory"))?.length || x("IsPvP") === "True") continue;
   const stats = {};
   let wd = +x(MAGIC ? "DamageMag" : "DamagePhys");
   for (let i = 0; i < 6; i++) if (STATS[x(`BaseParam[${i}]`)]) stats[STATS[x(`BaseParam[${i}]`)]] = +x(`BaseParamValue[${i}]`);
@@ -67,8 +69,12 @@ for (const x of items) {
     if (param === (MAGIC ? "13" : "12")) wd += add; else if (STATS[param]) stats[STATS[param]] = (stats[STATS[param]] ?? 0) + add;
   }
   if (!stats.main) continue;
+  // Old gear with fewer than two substats is always worse. Leaving it out keeps the lists short.
+  if (ilvl < +lowest && Object.keys(stats).length < 3) continue;
   const made = x("BaseParamModifier");
-  if ([MAIN[0], "27", "44", "22", SPEED, "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100")) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
+  const odd = [MAIN[0], "27", "44", "22", SPEED, "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100");
+  if (odd && ilvl < +lowest) continue;
+  if (odd) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
   // Substats all share one limit per item.
   const cap = Math.round((+levelRow.get(x("LevelItem"))("CriticalHit") * +critParam(CAP_COLUMN[category])) / 1000);
   const chosen = (slot === "weapon" || slot === "offhand") && Object.keys(stats).length === 1;
@@ -86,9 +92,17 @@ const melds = [];
 for (const m of materia) {
   const stat = STATS[m("BaseParam")];
   if (!stat || stat === "main" || (stat === "tenacity" && kind !== "fending") || m("Item[0]") === "0") continue;
-  const last = Array.from({ length: 16 }, (_, i) => i).filter((i) => m(`Item[${i}]`) !== "0");
-  // The two newest grades. The bigger one doesn't fit in the later overmeld slots.
-  for (const i of last.slice(-2)) melds.push({ id: +m(`Item[${i}]`), name: byId.get(m(`Item[${i}]`))("Name"), stat, value: +m(`Value[${i}]`), big: i === last.at(-1) });
+  const grades = Array.from({ length: 16 }, (_, i) => i).filter((i) => m(`Item[${i}]`) !== "0"), levelAt = (i) => +byId.get(m(`Item[${i}]`))("LevelItem");
+  // Two grades at a time: the bigger one doesn't fit in the later overmeld slots. Older pairs are for older gear,
+  // because each pair only goes into items of its own item level and up.
+  const pairs = [[10, 11], [8, 9], [6, 7], [4, 5]];
+  if (grades.length !== 12) throw new Error("There are new grades of materia. Check which pairs PPDP should use");
+  const oldest = Math.min(...gear.map((g) => g.ilvl));
+  pairs.forEach((pair, n) => {
+    const from = Math.max(...pair.map(levelAt)), to = n ? Math.max(...pairs[n - 1].map(levelAt)) - 1 : undefined;
+    if (to !== undefined && to < oldest) return;
+    for (const i of pair) melds.push({ id: +m(`Item[${i}]`), name: byId.get(m(`Item[${i}]`))("Name"), stat, value: +m(`Value[${i}]`), big: i === pair[1], ...(n ? { from, to } : { from }) });
+  });
 }
 const foodRow = new Map(foods.map((f) => [f("#"), f]));
 const meals = [];

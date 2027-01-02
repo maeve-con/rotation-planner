@@ -4,7 +4,7 @@ import type { Fight, GearSet, Plan } from "../engine/types";
 import { Folder } from "./Folder";
 import { ContextMenu } from "./ContextMenu";
 import { JobIcon } from "./JobPicker";
-import { JOBS } from "../data";
+import { JOB_LEVELS, JOBS } from "../data";
 import { NumberInput } from "./NumberInput";
 
 const FOLDERS = [{ id: "ultimate", name: "Ultimates" }, { id: "savage", name: "Savage" }, { id: "practice", name: "Practice" }, { id: "log", name: "From logs" }] as const;
@@ -62,7 +62,7 @@ export function SideMenu(p: {
           );
         })}
       </ul>
-      {p.fight.levelSync !== 100 && <p className="note warn-text">This fight is synced to level {p.fight.levelSync}. Its timings are right, but skills and damage are still level 100.</p>}
+      {p.fight.levelSync < 100 && (JOB_LEVELS.includes(p.fight.levelSync) ? <p className="note">This fight syncs you to level {p.fight.levelSync}. Skills and potencies are from that level.</p> : <p className="note warn-text">This fight syncs you to level {p.fight.levelSync}, which PPDP doesn't have. Skills and damage are still level 100.</p>)}
       {p.syncTo && !p.gear.build && <p className="note warn-text">This fight lowers gear to item level {p.syncTo}. "{p.gear.name}" only has typed stats, so PPDP uses them as they are.</p>}
       <button className="wide" onClick={p.onLog}>Import from FF Logs</button>
       <button className="wide" onClick={() => file.current!.click()}>Import a file</button>

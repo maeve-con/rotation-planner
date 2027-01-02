@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { damageModel, statEffects } from "../engine/damage";
-import { allowed, bestFirst, clanBonus, CLANS, fits, MAIN_STAT, gearTotals, itemTotals, slotsOf, usesTenacity, socketsOf, SUBSTATS, statNames, syncedSet, wear, withTotals, type Food, type GearItem, type GearLibrary, type Slot, type Substat } from "../engine/gear";
+import { allowed, bestFirst, clanBonus, CLANS, CURRENT_FROM, fits, isOffered, MAIN_STAT, gearTotals, itemTotals, slotsOf, usesTenacity, socketsOf, SUBSTATS, statNames, syncedSet, wear, withTotals, type Food, type GearItem, type GearLibrary, type Slot, type Substat } from "../engine/gear";
 import { GearSetSchema, type Build, type BuildItem, type GearSet, type JobData } from "../engine/types";
 import { Dialog } from "./Dialog";
 import { iconFor } from "./icons";
@@ -66,13 +66,14 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
   const change = (b: BuildItem) => { setBuild({ ...build, items: { ...build.items, [slot]: b } }); setKept({ ...kept, [`${slot} ${b.id}`]: b }); };
   const setMateria = (i: number, id: number) => change({ ...worn!, materia: Array.from({ length: socketsOf(item!) }, (_, n) => (n === i ? id : worn!.materia[n] ?? 0)) });
   const base = damage(shown);
+  const offered = (x: GearItem) => !isFood && fits(x, slot) && (isOffered(x, syncTo) || x.id === worn?.id);
   /** Damage with this instead, keeping the materia that still fits. */
   const instead = useMemo(() => {
     const at = (b: Build) => damage(withTotals(lib, job, start, b, syncTo));
-    return new Map<number, number>(isFood ? lib.food.map((f) => [f.id, at({ ...build, food: f.id })]) : lib.items.filter((x) => fits(x, slot)).map((x) => [x.id, at(put(slot, x))]));
+    return new Map<number, number>(isFood ? lib.food.map((f) => [f.id, at({ ...build, food: f.id })]) : lib.items.filter((x) => offered(x)).map((x) => [x.id, at(put(slot, x))]));
   }, [lib, job, start, build, kept, slot, syncTo]);
   const compared = (id: number) => (base ? (instead.get(id)! / base - 1) * 100 : 0);
-  const list = isFood ? [] : bestFirst(lib.items.filter((x) => fits(x, slot) && matches(x)), (x) => instead.get(x.id)!, socketsOf);
+  const list = bestFirst(lib.items.filter((x) => offered(x) && matches(x)), (x) => instead.get(x.id)!, socketsOf, /* Item level says little where everything is synced. */ syncTo !== undefined && syncTo < CURRENT_FROM);
   const foods = isFood ? bestFirst(lib.food.filter(matches), (f) => instead.get(f.id)!) : [];
   /** Points a materia would lose to the item's limit in this socket. */
   const lost = (i: number, id: number) => {
