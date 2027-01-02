@@ -1,5 +1,6 @@
 // Damage and speed formulas for every level a fight can sync you to. Values and sources are in
 // docs/game-formulas.md, how they're used is in docs/formulas.md. Change both places.
+import { CLANS } from "./gear";
 import type { GearSet, JobData, PetStats } from "./types";
 
 export interface LevelValues { main: number; sub: number; div: number; /** How much each point of main stat is worth. */ attack: { tank: number; other: number } }
@@ -79,11 +80,14 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
   const petMain = (pet.mainStatScale ?? 1) * boosted(s.main - playerBase + fl((lv.main * pet.jobModifier) / 100) + (pet.raceBonus === "yours" ? gear.racialBonus : pet.raceBonus), boost);
 
   const ap = attackPower(main, m.attackPowerModifier, lv);
+  // Nothing a caster wears has Strength on it, so it's only what the job and clan give. At 100 that's too little to do any damage.
+  const str = job.autoAttack.strengthModifier;
+  const autoAp = str === undefined ? ap : Math.max(0, attackPower(fl((fl((lv.main * str) / 100) + (CLANS.find(([n]) => n === gear.build?.clan)?.[1].strength ?? 0)) * (1 + partyBonusPct / 100)), m.attackPowerModifier, lv));
   const petAp = attackPower(petMain, pet.attackPowerModifier, lv);
   const wd = weaponMultiplier(gear.weaponDamage, m.mainStatModifier, lv);
   const petWd = weaponMultiplier(gear.weaponDamage, pet.jobModifier, lv);
   const autoWd =
-    fl(fl((lv.main * m.mainStatModifier) / 1000 + gear.weaponDamage) * (gear.weaponDelayMs / 3000)) / 100;
+    fl(fl((lv.main * (str ?? m.mainStatModifier)) / 1000 + gear.weaponDamage) * (gear.weaponDelayMs / 3000)) / 100;
   const det = determination(s.determination, lv);
   const sureDet = fl((det + sureHitBonus(s.directHit, lv)) * 1000) / 1000;
   const ten = tenacity(s.tenacity, lv);
@@ -104,7 +108,7 @@ export function damageModel(gear: GearSet, job: JobData, partyBonusPct: number, 
   };
   /** Average damage without critical or direct hits. */
   function plain(potency: number, kind: HitKind, how: HitRules) {
-    const power = kind === "pet" ? petAp : ap;
+    const power = kind === "pet" ? petAp : kind === "auto" ? autoAp : ap;
     const weapon = kind === "pet" ? petWd : kind === "auto" ? autoWd : wd;
     const sure = how.sureDirect ? sureDet : det;
     let d = m.magic && kind !== "auto" && kind !== "pet" ? fl(fl(fl(power * sure * 100) / 100 * fl(weapon * potency)) * ten) : fl(fl(fl(fl(potency * power) * sure) * ten) * weapon);

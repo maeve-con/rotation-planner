@@ -1,6 +1,7 @@
 // Turns an ordered list of steps into times, resources, hits and totals.
 // Pure: same input, same output. No UI, storage or network code belongs here.
 import { bothHastes, critRate as baseCritRate, damageModel, fl, levelOf, recastWithSpeed, type HitKind, type HitRules, type Roll } from "./damage";
+import type { PartyWindow } from "./partyBuffs";
 import { SHIELD_BREAK_MS, type ActionDef, type Fight, type GearSet, type InitialState, type JobData, type StatusDef, type Step } from "./types";
 
 export interface Settings {
@@ -9,6 +10,8 @@ export interface Settings {
   partyBonusPct: number;
   /** When the first hit of the fight lands. The first GCD goes off early enough for that. null: it's pressed at 0:00. Left out: the usual. */
   pullHitMs?: number | null;
+  /** Shows the party's buffs and counts them. Off unless you turn it on. */
+  partyBuffs?: boolean;
 }
 export const MAX_PULL_HIT_MS = 200;
 export const DEFAULT_SETTINGS: Settings = { extraLockMs: 25, partyBonusPct: 5, pullHitMs: 100 };
@@ -22,6 +25,8 @@ export interface SimInput {
   /** null = the whole fight. */
   focus: { startMs: number; endMs: number; initialState: InitialState } | null;
   settings: Settings;
+  /** The party's buffs, or nothing while they're turned off. */
+  party?: PartyWindow[];
   /** How often each kind of proc happens, in percent, instead of the usual. */
   procs?: Record<string, number>;
   /**
@@ -103,6 +108,10 @@ export interface Hit {
   /** After combo, extra targets, buffs, potions, and anything that makes critical hits more likely or certain. */
   potency: number;
   damage: number;
+  /** The damage without the party's buffs. */
+  alone: number;
+  /** What made it stronger: the job's own buffs by status, and the party's by buff. */
+  boosts: { own: string[]; party: string[] };
   ghosted: boolean;
   /** What luck can change. `each`: every enemy hit, as a share of the plain damage. They crit separately. */
   roll: Roll & { each: number[] };
@@ -123,6 +132,8 @@ export interface SimResult {
   /** Each use of a pet, with what it does when. */
   pets: PetWindow[];
   skillSpeed: number;
+  /** The party's buffs that were counted. */
+  party: PartyWindow[];
   chances: Chance[];
   /** Times when a skill took time off another cooldown. */
   cuts: { key: string; atMs: number; ms: number }[];
@@ -153,6 +164,10 @@ export interface Totals {
   potency: number;
   pps: number;
   dps: number;
+  /** How much of that comes from the party's buffs. */
+  partyDps: number;
+  /** The same for potency. */
+  partyPotency: number;
   /** Pet hits lost to downtime, or because the pet left first. */
   lostPetHits: number;
   /** Hits that found nothing, not counting DoT ticks and pets. */
@@ -266,6 +281,13 @@ export function nextPhaseChange(fight: Fight, t: number): number {
 
 /** removedMs: when it goes before its timer ends: used up, replaced, or taken off by a phase change. The timer still reads from endMs. */
 interface ActiveStatus { startMs: number; endMs: number; stacks: number; removedMs: number; /** Stacks it started with. */ given: number }
+/** The game's server looks at auto-attacks about 22 times a second, so each one comes a little late. Measured in logs. */
+export const SERVER_STEP_MS = 44.57;
+/** 23 of those. Measured around Ten Chi Jin. */
+const AUTO_RETRY_MS = 1025;
+/** When something that lasts this long ends, if its time stands still while the party is frozen. */
+export const endAfter = (fight: Fight, from: number, lasts: number) => (fight.freezes ?? []).reduce((end, f) => (from < f.endMs && end > f.startMs ? end + f.endMs - Math.max(from, f.startMs) : end), from + lasts);
+const frozenFor = (fight: Fight, from: number, to: number) => (fight.freezes ?? []).reduce((n, f) => n + Math.max(0, Math.min(to, f.endMs) - Math.max(from, f.startMs)), 0);
 const upUntil = (s: ActiveStatus) => Math.min(s.endMs, s.removedMs);
 interface Cooldown { charges: number; max: number; recastMs: number; rechargeAt: number }
 
@@ -317,13 +339,14 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   /** Speed that grows during a song, which one status can't show. */
   const tempo: { from: number; until: number; percent: number }[] = [];
   const grant = (id: string, at: number, durationMs: number, stacks: number, maxMs?: number) => {
-    const old = statuses.get(id);
+    const old = statuses.get(id), def = statusDefs.get(id);
+    // Only what's on you stands still. What's on the boss or the ground doesn't.
+    const ends = (from: number, lasts: number) => (def?.debuff || def?.ground ? from + lasts : endAfter(fight, from, lasts));
     if (old && upUntil(old) > at && maxMs) {
-      old.endMs = Math.min(old.endMs + durationMs, at + maxMs);
+      old.endMs = Math.min(ends(old.endMs, durationMs), ends(at, maxMs));
       return;
     }
-    const def = statusDefs.get(id);
-    const s = { startMs: at, endMs: at + durationMs, stacks, given: stacks, removedMs: def?.debuff && !def.ground ? nextPhaseChange(fight, Math.max(at, windowStartMs)) : Infinity };
+    const s = { startMs: at, endMs: ends(at, durationMs), stacks, given: stacks, removedMs: def?.debuff && !def.ground ? nextPhaseChange(fight, Math.max(at, windowStartMs)) : Infinity };
     statuses.set(id, s);
     if (old) old.removedMs = Math.min(old.removedMs, at);
     if (def?.color) buffLog.push({ id, span: s });
@@ -413,6 +436,8 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
         const at = next;
         if (r.starts) due.push({ at, gauge, amount: 0, warnings: [], regen: false, run: () => { if (gauges[gauge]! >= limit(gauge, at)) latest.push(`${gaugeLabel(gauge)} was already full at ${formatTime(at, 1)}, so one is lost`); else gain(gauge, r.amount, [], at); } });
         else due.push({ at, gauge, amount: r.amount, warnings: [], regen: true });
+        // A timer of your own, such as Polyglot's, stands still too. MP comes with the server's beat.
+        if (r.starts) next = endAfter(fight, next, r.everyMs) - r.everyMs;
       }
       regenAt.set(gauge, next);
     }
@@ -456,10 +481,10 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const mp = fire && !hearts ? 2 * a.mpCost : a.mpCost;
     return { mp, least: mp, hearts: fire && hearts ? 1 : 0 };
   };
-  const castTime = (a: ActionDef, t: number) => (readyBefore(a, t) || instantBuff(a, t) || a.variants?.some((v) => v.instant && active(v.status, t)) ? 0 : a.castMs && a.recastScalesWithSpeed ? quicker(barMs(a, t), t, speedUp(a, t)?.speeds!.percent) : a.castMs);
+  const castTime = (a: ActionDef, t: number) => (readyBefore(a, t) || instantBuff(a, t) || a.variants?.some((v) => v.instant && active(v.status, t)) ? 0 : a.castMs && a.recastScalesWithSpeed && !a.castFixed ? quicker(barMs(a, t), t, speedUp(a, t)?.speeds!.percent) : a.castMs);
   const snapshot = (t: number): StateSnapshot => ({
     gauges: { ...gauges },
-    statuses: [...statuses].filter(([id]) => active(id, t)).map(([id, s]) => ({ id, remainingMs: s.endMs - Math.max(t, s.startMs), stacks: s.stacks })),
+    statuses: [...statuses].filter(([id]) => active(id, t)).map(([id, s]) => ({ id, remainingMs: s.endMs - Math.max(t, s.startMs) - (statusDefs.get(id)?.debuff || statusDefs.get(id)?.ground ? 0 : frozenFor(fight, t, s.endMs)), stacks: s.stacks })),
   });
 
   const hits: Hit[] = [];
@@ -469,6 +494,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     buffLog
       .filter((b) => (statusDefs.get(b.id)?.on ?? on) === on && !(physical && statusDefs.get(b.id)?.magicOnly) && !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span))
       .reduce((m, b) => m * (statusDefs.get(b.id)?.multiplierByStacks?.[b.span.stacks - 1] ?? statusDefs.get(b.id)?.damageMultiplier ?? 1), 1);
+  const partyAt = (t: number, onOther = false) => (input.party ?? []).filter((w) => t > w.startMs && t < w.endMs && !(onOther && w.onBoss));
   const critRateAt = (t: number, ignore: string[] = [], rate: "critRate" | "directRate" = "critRate") =>
     buffLog.filter((b) => !ignore.includes(b.id) && t > b.span.startMs && t < upUntil(b.span)).reduce((n, b) => n + (statusDefs.get(b.id)?.[rate] ?? 0), 0);
   const boostedAt = (t: number) => potted && buffLog.some((b) => b.id === boost!.id && t > b.span.startMs && t < upUntil(b.span));
@@ -477,7 +503,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   const maxTargets = new Map<string, number>();
   /** When you attack something that can be hit. Pets wait for one. */
   const attacks: { press: number; land: number }[] = [];
-  const addHit = (h: { stepId: string | null; name: string; kind: HitKind; snapshotMs: number; impactMs: number; ignore?: string[]; lostFrom?: number; rules?: HitRules; onOther?: boolean; physical?: boolean; dot?: { replacedMs: number } }, potency: number, targets = 1, falloff = 0) => {
+  const addHit = (h: { stepId: string | null; name: string; kind: HitKind; snapshotMs: number; impactMs: number; ignore?: string[]; lostFrom?: number; rules?: HitRules; onOther?: boolean; physical?: boolean; /** Buffs of this press that are already in its potency or rules. */ used?: string[]; dot?: { replacedMs: number } }, potency: number, targets = 1, falloff = 0) => {
     const ghosted = !targetsAt(fight, h.impactMs) || h.impactMs >= (h.lostFrom ?? Infinity);
     const most = Math.max(1, enemiesAt(fight, h.impactMs));
     if (h.kind === "direct" && !ghosted) attacks.push({ press: h.snapshotMs, land: h.impactMs });
@@ -488,12 +514,27 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
       if (h.dot && h.impactMs >= h.dot.replacedMs) return;
       // Every enemy hit, each with its own debuffs.
       const each = [buffsAt(h.snapshotMs, h.ignore, h.onOther ? "others" : "main", h.physical), ...(others ? Array<number>(others).fill((1 - falloff) * buffsAt(h.snapshotMs, h.ignore, "others", h.physical)) : [])];
-      const spread = each.reduce((n, x) => n + x, 0), critRate = critRateAt(h.snapshotMs, h.ignore), directRate = critRateAt(h.snapshotMs, h.ignore, "directRate");
+      const own = { critRate: critRateAt(h.snapshotMs, h.ignore), directRate: critRateAt(h.snapshotMs, h.ignore, "directRate") };
       const plain = model.hit(potency, h.kind), now = boostedAt(h.snapshotMs) ? potted! : model;
-      const damage = critRate || directRate || h.rules || now !== model ? now.hit(potency, h.kind, { ...h.rules, critRate, directRate }) : plain;
+      const hit = (r: { critRate: number; directRate: number }) => (r.critRate || r.directRate || h.rules || now !== model ? now.hit(potency, h.kind, { ...h.rules, ...r }) : plain);
+      const alone = hit(own) * each.reduce((n, x) => n + x, 0);
+      // The party's buffs go on top. A debuff on the boss doesn't help against the others.
+      const withParty = (onOther: boolean) => partyAt(h.snapshotMs, onOther).reduce((r, w) => ({ times: r.times * (1 + w.damage), critRate: r.critRate + w.critRate, directRate: r.directRate + w.directRate }), { times: 1, ...own });
+      const party = input.party?.length ? withParty(!!h.onOther) : null, { critRate, directRate } = party ?? own, damage = hit({ critRate, directRate });
+      if (party) {
+        const rest = withParty(true), less = (rest.times * hit(rest)) / damage;
+        each.forEach((x, i) => { each[i] = x * (i ? less : party.times); });
+      }
+      const spread = each.reduce((n, x) => n + x, 0), lucky = !h.rules?.noLuck, on = h.onOther ? "others" : "main";
+      const helps = buffLog.filter((b) => {
+        const d = statusDefs.get(b.id);
+        if (!d || h.ignore?.includes(b.id) || !(h.snapshotMs > b.span.startMs && h.snapshotMs < upUntil(b.span))) return false;
+        return ((d.damageMultiplier || d.multiplierByStacks) && (d.on ?? on) === on && !(h.physical && d.magicOnly)) || (lucky && (d.critRate || d.directRate)) || (now !== model && b.id === boost!.id);
+      }).map((b) => b.id);
+      const boosts = { own: [...new Set([...(h.used ?? []), ...helps])], party: partyAt(h.snapshotMs, !!h.onOther).filter((w) => w.damage || (lucky && (w.critRate || w.directRate))).map((w) => w.buff.id) };
       hits.push({
         stepId: h.stepId, name: h.name, kind: h.kind, snapshotMs: h.snapshotMs, impactMs: h.impactMs,
-        potency: potency * spread * (damage / plain), damage: damage * spread, ghosted, roll: { ...now.roll(potency, h.kind, { ...h.rules, critRate, directRate }), each },
+        potency: potency * spread * (damage / plain), damage: damage * spread, alone, boosts, ghosted, roll: { ...now.roll(potency, h.kind, { ...h.rules, critRate, directRate }), each },
       });
     });
   };
@@ -590,7 +631,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     ticked.push(rolls.ticks);
     song = own;
     for (let i = 1; i <= s.count; i++) {
-      const at = startMs + i * s.everyMs, mark = step?.rolls?.[i - 1];
+      const at = endAfter(fight, startMs, i * s.everyMs), mark = step?.rolls?.[i - 1];
       if (at > after) pending.push({ at, gauge: s.gauge, amount: 0, warnings, span, run: (now) => { const got = !!draw(s.chance, mark === "1" ? true : mark === "0" ? false : undefined).got; rolls.ticks.push({ ms: now, got }); if (got) repertoire(now); } });
     }
     pending.push({ at: span.endMs, gauge: s.gauge, amount: 0, warnings, run: (now) => {
@@ -702,6 +743,8 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     }
     if (pullHit !== null && attacks && t < pullHit) t = Math.max(t, Math.round(pullPress(t)));
     if (a.needsCombat && combatMs !== null && t < 0) t = Math.max(t, combatMs);
+    const stuck = !input.happened && fight.freezes?.find((f) => t >= f.startMs && t < f.endMs);
+    if (stuck) { base.warnings.push(`Waits until ${formatTime(stuck.endMs, 1)}, because nobody can act during ${stuck.name}`); t = stuck.endMs; }
     let targetWaitMs = 0;
     // Mudra need no target, only the ninjutsu at the end.
     const chain = job.ninjutsu && active(job.ninjutsu.chain, t), prepMs = a.ninjutsu && !chain ? a.ninjutsu.steps * MUDRA_MS : 0;
@@ -902,7 +945,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
       if (!same) grant(x.thunder, done, 7_200_000, 1);
       // Ends just after the new one starts, so the damage bonus they share never has a gap.
       if (was) spend(was, was.stacks, done + 1);
-      else if (!same) for (const g of job.gauges) if (g.passiveRegen?.starts) regenAt.set(g.id, done + g.passiveRegen.everyMs);
+      else if (!same) for (const g of job.gauges) if (g.passiveRegen?.starts) regenAt.set(g.id, endAfter(fight, done, g.passiveRegen.everyMs));
       if (same) same.stacks = n; else grant(x[to], done, 7_200_000, n);
     }
     const fought = combatMs !== null;
@@ -921,7 +964,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     // On average: the chance of a critical hit is how much of one you get.
     let chance: StepResult["chance"];
     if (job.critGauge && !a.noCritGauge && a.category === "weaponskill" && a.potency) {
-      const { gauge, chance: id, percent = 100 } = job.critGauge, extra = critRateAt(snapshotMs), always = sure || sureCrit;
+      const { gauge, chance: id, percent = 100 } = job.critGauge, extra = critRateAt(snapshotMs) + partyAt(snapshotMs).reduce((n, w) => n + w.critRate, 0), always = sure || sureCrit;
       const p = ((always ? 1 : Math.min(1, baseCritRate(gear.stats.crit, levelOf(job)) + extra)) * percent) / 100, rate = always ? undefined : input.procs?.[id];
       const amount = p === 1 ? 1 : step.proc !== undefined ? Number(step.proc) : rate !== undefined ? Math.min(1, rate / 100 + extra) : p;
       if (p < 1) { chance = { id, p, got: amount }; chances.push({ id, p, tries: 1, got: amount }); }
@@ -931,7 +974,8 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const giveMp = (run: (ms: number) => void) => { if (!a.potency) whenDone(() => run(done)); else pending.push({ at: impactMs, gauge: "", amount: 0, warnings, run }); };
     if (job.aspects && ice && (a.aspect === "ice" || a.restoresMp)) { const { mp: g, restores } = job.aspects; giveMp((ms) => setGauge(g, Math.min(limit(g, ms), gauges[g]! + restores[ice - 1]!), ms)); }
     if (a.potency) {
-      for (let i = 0; i < manyHits; i++) addHit({ stepId: step.id, name: a.name, kind: a.petHit ? "pet" : "direct", snapshotMs: a.actsAfterMs !== undefined ? t + a.actsAfterMs : snapshotMs, impactMs, onOther, physical: a.physical, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, aspected * (stacked ?? variant?.potency ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost[Math.min(a.growsWithCost.length, Math.round(share)) - 1]! : fullPotency(a) * (a.growsWithCost ? share : 1))) + extraPotency, step.targets, a.falloff);
+      const used = [sureBuff?.id, surge?.id, a.sureHit && a.sureHit !== true && active(a.sureHit.during, t) ? a.sureHit.during : null, variant?.potency ? variant.status : null, stacked ? a.potencyByStacks!.status : null, manyHits !== (a.hits ?? 1) ? a.hitsWith!.status : null, ...(a.category === "weaponskill" && a.shape === "single" ? warm : []), ...(form && inForm && (form.potency || form.sureCrit) ? [balance ? forms!.balance : anyForm ? forms!.any : form.in] : [])].filter((x) => !!x) as string[];
+      for (let i = 0; i < manyHits; i++) addHit({ stepId: step.id, name: a.name, kind: a.petHit ? "pet" : "direct", snapshotMs: a.actsAfterMs !== undefined ? t + a.actsAfterMs : snapshotMs, impactMs, onOther, physical: a.physical, used, rules: sure ? { sureCrit: true, sureDirect: true } : sureCrit ? { sureCrit: true } : undefined }, aspected * (stacked ?? variant?.potency ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost[Math.min(a.growsWithCost.length, Math.round(share)) - 1]! : fullPotency(a) * (a.growsWithCost ? share : 1))) + extraPotency, step.targets, a.falloff);
     }
     if (a.ticks) {
       // A DoT on the boss: ticks with no boss, or after a phase change, are lost.
@@ -1104,7 +1148,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   }
   if (probes) {
     if (stop! >= input.steps.length) probes.get(stop!)!(attempt);
-    return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs: [], windows: [], pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
+    return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs: [], windows: [], pets, cuts, chances, skillSpeed: gear.stats.skillSpeed, party: input.party ?? [] };
   }
   // Pets last, because they wait for your hits.
   summons.forEach((f) => f());
@@ -1113,12 +1157,27 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
 
   // ── Auto-attacks: swing whenever something can be hit, once the row has any action that works ──
   const fighting = job.autoAttack.potency > 0 && results.some((s) => !s.problem);
+  // The timer stands still during cast bars, until the cast locks in.
+  const still = results.filter((s) => !s.problem && s.castMs > 0).map((s) => ({ startMs: s.pressMs, endMs: s.pressMs + castLocks(s.castMs) + SERVER_STEP_MS })).sort((a, b) => a.startMs - b.startMs);
+  /** When a timer that starts at `from` and runs for `ms` is done. */
+  const waited = (from: number, ms: number) => {
+    let end = from + ms, seen = from;
+    for (const s of still) {
+      if (s.startMs >= end) break;
+      const start = Math.max(s.startMs, seen);
+      if (s.endMs > start) { end += s.endMs - start; seen = s.endMs; }
+    }
+    return Math.round(end);
+  };
   for (let t: number | null = fighting ? nextTargetable(fight, windowStartMs) : null; t !== null && t < windowEndMs; ) {
     const at: number = t;
+    const busy = still.find((s) => at > s.startMs && at < s.endMs);
+    // Some buffs don't stop the timer, only the swing. Once it's due, the game tries again about every second.
     const quiet = buffLog.find((b) => statusDefs.get(b.id)?.stopsAutos && at > b.span.startMs && at < upUntil(b.span));
-    if (quiet) { t = nextTargetable(fight, upUntil(quiet.span)); continue; }
-    addHit({ stepId: null, name: "Auto-attack", kind: "auto", snapshotMs: at, impactMs: at + 600 }, job.autoAttack.potency);
-    t = nextTargetable(fight, at + fl((gear.weaponDelayMs * (100 - hasteAt(at, true))) / 100));
+    if (quiet) { t = nextTargetable(fight, at + AUTO_RETRY_MS); continue; }
+    if (busy) { t = nextTargetable(fight, busy.endMs); continue; }
+    addHit({ stepId: null, name: "Auto-attack", kind: "auto", snapshotMs: at, impactMs: at + 600, physical: true, ignore: job.aspects && [job.aspects.fire, job.aspects.ice] }, job.autoAttack.potency);
+    t = nextTargetable(fight, waited(at, Math.ceil(fl((gear.weaponDelayMs * (100 - hasteAt(at, true))) / 100) / SERVER_STEP_MS) * SERVER_STEP_MS));
   }
   late.forEach((f) => f());
   hits.sort((x, y) => x.impactMs - y.impactMs);
@@ -1129,7 +1188,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     return statusDefs.get(id)?.debuff ? { ...b, away: downtimes(fight, b.startMs, b.endMs) } : b;
   });
   const windows = unseen.map(({ id, span }) => ({ id, startMs: span.startMs, endMs: upUntil(span) }));
-  return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, windows, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
+  return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, windows, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed, party: input.party ?? [] };
 }
 
 const countedHits = (sim: SimResult, end: number) => sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
@@ -1174,6 +1233,8 @@ export function totals(sim: SimResult, fight: Fight, untilMs: number): Totals {
     potency,
     pps: potency / (spanMs / 1000),
     dps: sum(landed, (h) => h.damage) / (spanMs / 1000),
+    partyDps: sum(landed, (h) => h.damage - h.alone) / (spanMs / 1000),
+    partyPotency: sum(planned, (h) => (h.damage ? h.potency * (1 - h.alone / h.damage) : 0)),
     ghosted: ghosts.length,
     lostTicks: ticks.length,
     lostPetHits: pets.reduce((n, p) => n + p.actions.length, 0),

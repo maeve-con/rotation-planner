@@ -82,7 +82,7 @@ describe("primals", () => {
     expect([r.steps[1]!.castMs, r.steps[1]!.instantFrom]).toEqual([0, "swiftcast"]);
   });
   it("hit with the pet formula: 88% of your main stat, and no party bonus", () => {
-    const hit = (bonus: number, id: string) => { const i = input([id], arcana); return simulate({ ...i, settings: { ...i.settings, partyBonusPct: bonus } }).hits[0]!; };
+    const hit = (bonus: number, id: string) => { const i = input([id], arcana); return simulate({ ...i, settings: { ...i.settings, partyBonusPct: bonus } }).hits.find((h) => h.kind !== "auto")!; };
     expect(hit(0, "summon_titan_ii").damage).toBe(hit(5, "summon_titan_ii").damage);
     expect(hit(0, "ruin_iii").damage).toBeLessThan(hit(5, "ruin_iii").damage);
     const ratio = (hit(0, "summon_titan_ii").damage / 800) / (hit(0, "ruin_iii").damage / 400);

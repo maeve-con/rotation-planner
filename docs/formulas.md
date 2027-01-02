@@ -33,6 +33,8 @@ average = d × (1 + crit rate × (crit damage − 1)) × (1 + dh rate × 0.25) �
 - All rows are measured from the start to the end of the longest row.
 - GCD % = time with a GCD rolling / time with something to hit.
 
+**Party buffs** (`src/engine/partyBuffs.ts`): a damage buff multiplies the hit, and critical and direct hit buffs go into its chances (or make a guaranteed one stronger), the same as your own. Every hit also keeps its damage without them. The difference is the "Gained from party buffs" number, in DPS and in potency. Auto-attacks count for the DPS only.
+
 ## Default gear: 2.50 relic set
 
 From [Xivgear](https://xivgear.app/sl/d1f62921-5a1d-4e87-b6eb-5739ae6ffa55), read 28 December 2026. Food included.
@@ -60,7 +62,7 @@ Code: `src/engine/gear.ts`. Item data comes from the game's tables ([ffxiv-datam
 - **Casters** round in another order: see [Damage of one hit](game-formulas.md#damage-of-one-hit). They use the weapon's magic damage, and Spell speed in place of Skill speed. It's saved as `skillSpeed` too, because no job uses both.
 - **Summoner's summons** use the [pet formula](game-formulas.md#pets) with 88% of the main stat, and the 1.3 on top.
 - **Astral Fire and Umbral Ice** multiply a spell's potency, by the stacks when the cast starts. Enochian's 27% is a normal damage buff, so damage over time keeps the one from when it went on.
-- **Auto-attacks:** 90 potency, or 80 for Machinist and Bard. None for casters, because theirs do almost nothing.
+- **Auto-attacks:** 90 potency, or 80 for Machinist and Bard. Casters use Strength: `⌊base main × share⌋ + clan`, then the party bonus, with a share of 45% for Black Mage, 55% Red Mage, 50% Pictomancer and 90% Summoner (the game's ClassJob table). Attack power can't go below 0, so the hit does 1 damage. Time between them: the weapon's delay after haste, rounded up to a multiple of 0.04457s, plus the time in cast bars.
 - **Limit per item:** a substat can't go past `ItemLevel × BaseParam ÷ 1000`, rounded, for the item's level and slot. Extra materia is wasted.
 - **Crafted gear** counts as high quality. It takes 5 materia, and the big size only fits up to the first overmeld slot.
 - **Food** adds a percentage of the total, rounded down, up to its limit.

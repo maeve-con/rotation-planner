@@ -10,7 +10,7 @@ import { FightSchema } from "../src/engine/types";
 import { targetWindows } from "../tools/convert-fight.mjs";
 import { downloadFight, fightLink, listFights, listPulls, parseLink, parseReport } from "../tools/download-fight.mjs";
 
-let server: Server, host: string, sawSecretInUrl = false, withTargetability = true, buffsFail = false, alone = false, noResources = false;
+let server: Server, host: string, sawSecretInUrl = false, withTargetability = true, buffsFail = false, alone = false, noResources = false, partyFails = false;
 const T0 = 1000;
 const hit = (t: number, src: number, tgt: number, ability: number, packetID: number, delay: number) => [
   { type: "calculateddamage", timestamp: T0 + t, sourceID: src, targetID: tgt, abilityGameID: ability, packetID },
@@ -40,12 +40,13 @@ beforeAll(async () => {
       fights: [{ id: 8, name: "Dancing Mad", kill: true, encounterID: 7, startTime: T0, endTime: T0 + 40_000, friendlyPlayers: alone ? [1] : [1, 2], phaseTransitions: [{ id: 1, startTime: T0 }, { id: 2, startTime: T0 + 15_000 }] }],
       masterData: {
         actors: [{ id: 1, name: "Secret Tankname", type: "Player", subType: "DarkKnight" }, { id: 2, name: "Other Person", type: "Player", subType: "Monk" }, { id: 5, name: "Esteem", type: "Pet", petOwner: 1 }, { id: 10, name: "Kefka", type: "NPC" }, { id: 11, name: "Kefka", type: "NPC" }],
-        abilities: [{ gameID: 7392, name: "Bloodspiller" }, { gameID: 3617, name: "Hard Slash" }, { gameID: 17904, name: "Abyssal Drain" }, { gameID: 50, name: "Light of Judgment" }, { gameID: 99, name: "x" }, { gameID: 202, name: "Final Heaven" }, { gameID: 4241, name: "Dark Force" }, { gameID: 1004192, name: "Epic Hero" }, { gameID: 1004194, name: "Fated Hero" }],
+        abilities: [{ gameID: 7392, name: "Bloodspiller" }, { gameID: 3617, name: "Hard Slash" }, { gameID: 17904, name: "Abyssal Drain" }, { gameID: 50, name: "Light of Judgment" }, { gameID: 99, name: "x" }, { gameID: 202, name: "Final Heaven" }, { gameID: 4241, name: "Dark Force" }, { gameID: 1001185, name: "Brotherhood" }, { gameID: 1001221, name: "Chain Stratagem" }, { gameID: 1004192, name: "Epic Hero" }, { gameID: 1004194, name: "Fated Hero" }],
       },
     });
     const page = (data: unknown[], next: number | null = null) => report({ events: { data, nextPageTimestamp: next } });
+    if (query.includes("ability.id in (1001185,1001221)")) return partyFails ? send({ errors: [{ message: "busy" }] }) : page([1, 2].flatMap((targetID) => [{ type: "applybuff", timestamp: T0 + 4000, sourceID: 2, targetID, abilityGameID: 1001185 }, { type: "removebuff", timestamp: T0 + 24_000, sourceID: 2, targetID, abilityGameID: 1001185 }]));
     if (query.includes("dataType:Buffs")) return page([{ type: "applybuff", timestamp: T0 + 100, sourceID: 1, targetID: 1, abilityGameID: 1000001 }, { type: "removebuff", timestamp: T0 + 20_800, sourceID: 1, targetID: 1, abilityGameID: 1000001 }]);
-    if (query.includes("dataType:Debuffs")) return buffsFail ? send({ errors: [{ message: "busy" }] }) : page([{ type: "applydebuff", timestamp: T0 + 50, sourceID: 2, targetID: 10, abilityGameID: 1000002 }, { type: "applydebuff", timestamp: T0 + 60, sourceID: 1, targetID: 10, abilityGameID: 1000002 }]);
+    if (query.includes("dataType:Debuffs")) return buffsFail ? send({ errors: [{ message: "busy" }] }) : page([{ type: "applydebuff", timestamp: T0 + 50, sourceID: 2, targetID: 10, abilityGameID: 1000002 }, { type: "applydebuff", timestamp: T0 + 60, sourceID: 1, targetID: 10, abilityGameID: 1000002 }, { type: "applydebuff", timestamp: T0 + 5000, sourceID: 9, targetID: 10, abilityGameID: 1001221 }]);
     if (query.includes("ability.id in (202,4241)")) return page([{ type: "begincast", timestamp: T0 + 20_000, sourceID: 2, abilityGameID: 202 }, { type: "cast", timestamp: T0 + 24_000, sourceID: 2, abilityGameID: 202 }, { type: "cast", timestamp: T0 + 30_000, sourceID: 1, abilityGameID: 4241 }]);
     if (query.includes("DamageDone")) return variables.from === T0 ? page(damage.slice(0, 5), T0 + 4000) : page(damage.slice(5));
     if (query.includes("targetabilityupdate")) return page(withTargetability && query.includes("hostilityType:Enemies") ? [{ type: "targetabilityupdate", timestamp: T0 + 12_000, sourceID: 10, targetID: 10, targetable: 0 }, { type: "targetabilityupdate", timestamp: T0 + 18_000, sourceID: 11, targetID: 11, targetable: 1 }] : []);
@@ -221,4 +222,14 @@ it("an imported fight keeps a clean link to its log", async () => {
   expect(fight.logLink).toBe("https://www.fflogs.com/reports/MLnkgjXYfQJqmD6x?fight=8");
   expect(FightSchema.safeParse(fight).success).toBe(true);
   expect(FightSchema.safeParse({ ...fight, logLink: "https://example.com/reports/MLnkgjXYfQJqmD6x?fight=8" }).success).toBe(false);
+});
+it("keeps what the party put on each player, healers included, and not their own", async () => {
+  const party = async (job: string) => JSON.parse((await run("s3cret", job)).files.report!).partyBuffs;
+  expect(await party("DarkKnight")).toEqual([{ buff: "brotherhood", t: 4000, lastsMs: 20_000 }, { buff: "chain_stratagem", t: 5000 }]);
+  expect(await party("Monk")).toEqual([{ buff: "chain_stratagem", t: 5000 }]);
+  partyFails = true;
+  const { files, text } = await run();
+  partyFails = false;
+  expect(JSON.parse(files.report!)).not.toHaveProperty("partyBuffs");
+  expect(text).toMatch(/party's buffs/);
 });

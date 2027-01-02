@@ -26,6 +26,8 @@ export const FightSchema = z.object({
   bossCasts: z.array(z.object({ name, startMs: ms, endMs: ms })).max(3000),
   /** Debuffs on the player that let them hurt only one enemy, such as Epic Hero in UMAD phase 3. */
   locks: z.array(z.object({ name, startMs: ms, endMs: ms })).max(100).optional(),
+  /** Times when nobody can act and the time left on your buffs stands still, such as TEA's Temporal Stasis. */
+  freezes: z.array(z.object({ name, startMs: ms, endMs: ms })).max(20).optional(),
   /** From a log: everyone's limit breaks, without names. `amount`: damage, if it did any. */
   limitBreaks: z.array(z.object({ name, job: z.string().max(30).nullable(), startMs: ms, endMs: ms, amount: z.number().min(0).max(1e10).nullable() })).max(50).optional(),
   /** From a log: what FF Logs calls each job whose pull was saved with it. */
@@ -46,6 +48,7 @@ export const PullsSchema = z.object({
     hits: z.array(z.object({ t: logTime, name: logName, amount: z.number(), crit: z.boolean().optional(), tick: z.boolean().optional(), pet: z.boolean().optional() })).max(50_000),
     buffs: z.array(z.object({ t: logTime, type: z.string().max(30), name: logName, on: z.string().max(20) })).max(50_000),
     limitBreaks: z.array(z.object({ t: logTime, gameId: z.number(), amount: z.number(), landedMs: logTime })).max(50).optional(),
+    partyBuffs: z.array(z.object({ buff: z.string().max(40), t: logTime, lastsMs: z.number().int().min(0).max(600_000).optional(), strength: z.number().int().min(0).max(9).optional() })).max(400).optional(),
   })).max(30),
 });
 export type Pulls = z.infer<typeof PullsSchema>;
@@ -122,6 +125,18 @@ export const StepSchema = z.object({
 });
 export type Step = z.infer<typeof StepSchema>;
 
+/** Most party buffs a row can have. A long fight has about 150. */
+export const MAX_PARTY = 400;
+/** One use of another player's buff. `buff`: its id in data/party-buffs.json. */
+export const PartyUseSchema = z.object({
+  id: z.string().max(64), buff: z.string().max(40), atMs: ms,
+  /** Which of the buff's strengths, such as how many Coda Radiant Finale had. Missing = the usual one for that use. */
+  strength: z.number().int().min(0).max(9).optional(),
+  /** From a log: how long it really stayed, such as until you died. Missing = as long as it should. */
+  lastsMs: z.number().int().min(0).max(600_000).optional(),
+});
+export type PartyUse = z.infer<typeof PartyUseSchema>;
+
 export const RowSchema = z.object({
   id: z.string().max(64),
   label: z.string().max(60),
@@ -131,6 +146,8 @@ export const RowSchema = z.object({
   steps: z.array(StepSchema).max(3000),
   /** A real pull from a log. Its skills stay where they happened, and can't be edited. */
   log: z.boolean().optional(),
+  /** Buffs from the rest of the party. Only used while party buffs are turned on. */
+  party: z.array(PartyUseSchema).max(MAX_PARTY).optional(),
 });
 export type Row = z.infer<typeof RowSchema>;
 
@@ -234,6 +251,8 @@ export interface ActionDef {
   category?: "weaponskill" | "spell";
   learnedAt: number;
   castMs: number;
+  /** Always takes this long: speed and haste only change its recast, such as iaijutsu. */
+  castFixed?: boolean;
   /** Physical damage from a job whose buffs only help magic, such as Fleche. */
   physical?: boolean;
   /** Needs no cast time outside combat, such as motifs. */
@@ -544,7 +563,8 @@ export interface JobData {
   forms?: { all: string[]; any: string; balance: string; durationMs: number; chakra: string[]; timer: string; timerMs: number; nadi: string[] };
   defaults: { animationLockMs: number; applicationDelayMs: number };
   /** 0 = left out, because it's next to nothing. */
-  autoAttack: { potency: number };
+  /** strengthModifier: for casters, whose auto-attacks use Strength. Strength at a level is this share of the base. */
+  autoAttack: { potency: number; strengthModifier?: number };
   stats: { mainStatModifier: number; attackPowerModifier: number; /** Casters and healers, whose damage is rounded in another order. */ magic?: boolean; pet?: PetStats; /** From a trait: everything except auto-attacks does this many times the damage. */ traitMultiplier?: number };
   gauges: GaugeDef[];
   statuses: StatusDef[];

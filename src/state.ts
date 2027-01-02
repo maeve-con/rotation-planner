@@ -1,11 +1,12 @@
 // The open plan, its undo history, and the edits that can be made to it.
 import type { SimResult } from "./engine/simulate";
-import { MAX_ROWS, type Plan, type Row, type Step } from "./engine/types";
+import { MAX_PARTY, MAX_ROWS, type PartyUse, type Plan, type Row, type Step } from "./engine/types";
 
 export const newId = () => crypto.randomUUID().slice(0, 13);
 export const newRow = (label: string, steps: Step[] = [], from?: Row): Row => ({
   id: newId(), label, gearSetId: from?.gearSetId ?? null, prepullMs: from?.prepullMs ?? 0,
   steps: steps.map((s) => ({ ...s, id: newId() })),
+  ...(from?.party ? { party: from.party.map((u) => ({ ...u, id: newId() })) } : {}),
 });
 export const newPlan = (fightId: string, gearSetId: string, patch: string, job = "DRK"): Plan => ({
   schemaVersion: 1, id: newId(), name: "Untitled plan", updatedAt: "", job, mode: "reborn", patch,
@@ -15,7 +16,7 @@ export const newPlan = (fightId: string, gearSetId: string, patch: string, job =
 /** An empty plan for another fight, with the same job. `saved`: the old plan is in the saved list, so this one can't take its place there. */
 export const blankFor = (p: Plan, fightId: string, gearSetId: string, saved: boolean): Plan => {
   const next = newPlan(fightId, gearSetId, p.patch, p.job);
-  return saved || p.rows.some((r) => r.steps.length) ? next : { ...next, id: p.id, name: p.name };
+  return saved || p.rows.some((r) => r.steps.length || r.party?.length) ? next : { ...next, id: p.id, name: p.name };
 };
 
 export interface History { past: Plan[]; plan: Plan; future: Plan[]; saved: Plan | null }
@@ -123,10 +124,25 @@ const LOG_PAUSE_MS = 1000, LOG_WAIT_MS = 5000, LOG_DRIFT_MS = 500;
 
 /** The last row is cleared, not removed. When one is left it's called Rotation A again, unless you gave it your own name. */
 export const removeRow = (rowId: string) => (p: Plan): Plan => {
-  if (p.rows.length === 1) return { ...p, rows: [{ ...p.rows[0]!, label: "Rotation A", steps: [] }] };
+  if (p.rows.length === 1) return { ...p, rows: [{ ...p.rows[0]!, label: "Rotation A", steps: [], party: undefined }] };
   const rows = p.rows.filter((r) => r.id !== rowId);
   return { ...p, rows: rows.length === 1 && /^Rotation [A-Z?]$/.test(rows[0]!.label) ? [{ ...rows[0]!, label: "Rotation A" }] : rows };
 };
+
+/** Two uses of one buff this close together are the same one. */
+const SAME_USE_MS = 1000;
+/** Adds party buffs to a row, or moves ones that are already there. One that lands on another use of the same buff takes its place. */
+export const putParty = (rowId: string, uses: PartyUse[]) =>
+  editRow(rowId, (r) => {
+    const near = (u: PartyUse) => uses.some((n) => n.id === u.id || (n.buff === u.buff && Math.abs(n.atMs - u.atMs) < SAME_USE_MS));
+    return { ...r, party: [...(r.party ?? []).filter((u) => !near(u)), ...uses].sort((a, b) => a.atMs - b.atMs).slice(0, MAX_PARTY) };
+  });
+export const dropParty = (rowId: string, out: (u: PartyUse) => boolean) =>
+  editRow(rowId, (r) => { const party = (r.party ?? []).filter((u) => !out(u)); return { ...r, party: party.length ? party : undefined }; });
+
+/** Gives rows these party buffs, at the same times, in place of their own. Rows from a log keep what they had. */
+export const copyParty = (uses: PartyUse[], to: (r: Row) => boolean) => (p: Plan): Plan =>
+  ({ ...p, rows: p.rows.map((r) => (r.log || !to(r) ? r : { ...r, party: uses.length ? uses.map((u) => ({ ...u, id: newId() })) : undefined })) });
 
 /** Decides every chance in a row at random, like one real pull. Without `roll`, they go back to the average. */
 export const rollProcs = (rowId: string, sim: SimResult, roll: (() => number) | null) => {

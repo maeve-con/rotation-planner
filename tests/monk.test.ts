@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { bothHastes, critRate, usualGcdMs } from "../src/engine/damage";
-import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
+import { simulate, tryPlace, type SimInput, SERVER_STEP_MS } from "../src/engine/simulate";
 import type { InitialState } from "../src/engine/types";
 import { FROM_ZERO } from "./settings";
+/** An auto-attack comes at the first of the server's steps after its delay. */
+const swing = (ms: number) => Math.round(Math.ceil(Math.floor(ms) / SERVER_STEP_MS) * SERVER_STEP_MS);
 
 const job = JOBS.MNK!, gear = DEFAULT_GEAR.find((g) => g.job === "MNK")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (ids: string[], state?: Partial<InitialState>, more: Partial<SimInput> = {}): SimInput => ({
@@ -27,8 +29,8 @@ describe("speed", () => {
   it("Riddle of Wind halves auto-attacks on top of that, and nothing else", () => {
     expect([bothHastes(50, 20), bothHastes(0, 20), bothHastes(13, 0)]).toEqual([60, 20, 13]);
     const r = run(["dragon_kick", "riddle_of_wind", "winds_reply"]), autos = r.hits.filter((h) => h.kind === "auto").map((h) => h.snapshotMs);
-    expect(autos[2]! - autos[1]!).toBe(Math.floor(gear.weaponDelayMs * 0.4));
-    expect(autos.at(-1)! - autos.at(-2)!).toBe(Math.floor(gear.weaponDelayMs * 0.8));
+    expect(autos[2]! - autos[1]!).toBe(swing(gear.weaponDelayMs * 0.4));
+    expect(autos.at(-1)! - autos.at(-2)!).toBe(swing(gear.weaponDelayMs * 0.8));
     expect(r.steps[2]!.recastMs).toBe(1940);
   });
   it("Six-sided Star takes twice as long, Forbidden Meditation always 1s", () => {

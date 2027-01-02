@@ -56,10 +56,24 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 
 - **Positionals always hit.** No True North, and no missed ones.
 - **Combo skills are never used out of order,** even though most still do reduced damage in game.
-- **Caster auto-attacks.** They use Strength, which casters have next to none of, and you can't use them while casting.
 - **MP for Red Mage, Pictomancer and Summoner.** Red Mage and Summoner slowly run out without Lucid Dreaming. PPDP assumes you press it in time, so leave a weave slot for it. Black Mage's MP is counted.
-- **Party buffs you give only count for you,** such as Battle Litany. Buffs from others aren't included.
+- **Party buffs you give only count for you,** such as Battle Litany. Buffs from others only count when party buffs are turned on, see [Party buffs](#party-buffs).
 - **No random numbers.** Crits, direct hits and the 5% damage spread are averages.
+
+## Party buffs
+
+Only with the switch on. The numbers are in `data/party-buffs.json`, and match the game's text at levels 100, 90, 80 and 70 (`npm run check-jobs`).
+
+- **They work like your own buffs:** a hit gets what was up when it was pressed, damage buffs multiply, and critical and direct hit chances add up. *Logs: FF Logs' own multipliers add up the same way*
+- **In a real pull** they start and end when the log says, so one that was cut short by a death or a phase change stays short. *Logs*
+- **The same buff twice is one buff.** The later one replaces the earlier one, and Bard songs replace each other. *Confirmed for buffs in general*
+- **Dokumori and Chain Stratagem are on the boss.** They end with the phase, and don't help against a second enemy.
+- **The Balance and The Spear** give 6% to half the roles and 3% to the rest. PPDP picks the right one for your job. *Game text*
+- **Radiant Finale** is 2% on its first use, because only one song was sung by then, and 6% after that. You can change each one. *Logs, UMAD: the first one adds 2%*
+- **Standard Finish and Devilment** assume you're the dance partner. The Esprit part is left out, because it only matters to the Dancer.
+- **Your pets and your shadow get them too.** *Logs, for Summoner and Dark Knight*
+- **Critical hit buffs give Monk more chakra,** as they make critical hits more likely.
+- **Your own job's buffs aren't on the list.** You press those yourself, and two of the same job in a party isn't covered.
 
 ## Debuffs you put on one enemy
 
@@ -190,7 +204,7 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 ## Samurai
 
 - **Hissatsu: Senei and Guren** have a 60s cooldown from level 94, and 120s before that. *Game's trait text, and a UMAD log*
-- **Fuka** makes casts, GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities. *Game text*
+- **Fuka** makes GCDs and auto-attacks 13% shorter. It doesn't touch the cooldown of abilities, and the cast of iaijutsu and Ogi Namikiri is always 1.3s. *Game text, casts from logs*
 - **Iaijutsu** need an exact number of Sen: 1 for Higanbana, 2 for Tenka Goken, 3 for Midare Setsugekka. All of it is used. *Game text*
 - **Meikyo Shisui** makes three combo skills work on their own, and then Gekko also grants Fugetsu and Kasha grants Fuka. Iaijutsu, Ogi Namikiri and Enpi don't spend a stack. *Game text*
 - **Gyofu and Fuko** spend a stack too, though they don't need one. That's never worth it, so PPDP doesn't allow either during Meikyo Shisui. *From the user, not checked in game yet*
@@ -220,10 +234,19 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **UMAD P3 (Epic Hero, Fated Hero)** and **TOP P2 (Packet Filter)** let you hurt only one of the two bosses, so extra targets don't count. *Confirmed*
 - **TOP P2:** Packet Filter falls off after Limitless Synergy. Both bosses can be hit for about two GCDs, then one turns invincible until the other dies. *User*
 
+## Auto-attacks
+
+- **They start with your first action** and go on at your weapon's speed while there's something to hit. PPDP assumes you're always in range, casters too. *PPDP's rule*
+- **A cast bar stops the timer** until the cast locks in. So do limit breaks. *Logs*
+- **Ten Chi Jin and Flamethrower** don't stop the timer, only the swing. Once it's due, the game tries again about every second. *Logs for Ten Chi Jin*
+- **Casters hit with Strength,** which they have next to none of: 1 damage at level 100, except Summoner. At 70 it's up to 1% of a Red Mage's damage if you're always in range. *Logs*
+- **A real pull uses the same rules,** not the swings in the log, so you can compare it with a plan. The log usually has 2 to 9% fewer, because of time out of range. *PPDP's rule*
+
 ## Ghosting and downtime
 
 - **A boss that can't be targeted, or is invincible, takes no damage at all.** Hits already in the air, new hits and DoTs already on it all do nothing. *User*
 - **A skill that goes off counts, even if its hit finds nothing.** It still continues the combo and gives its gauge, MP and stacks. Only the damage is lost. *User*
+- **Temporal Stasis (TEA)** freezes everyone for 9s. Nobody can act, and the time left on your buffs stands still, and so does Polyglot's timer. What's on a boss isn't affected. *Logs*
 - **Pets wait when there's nothing to hit.** They start again after your next hit. *User*
 
 ## Below level 100
@@ -246,4 +269,4 @@ What works differently at 90, 80 and 70, apart from potencies and skills you don
 - **RDM:** Jolt II, Verthunder and Veraero below 82 to 84. The rest stays the same.
 - **PCT:** two creatures and then Mog below 96. No Rainbow Bright at 90, no Hyperphantasia or hammer combo at 80, no White Paint at 70.
 - **SMN:** Bahamut and Phoenix take turns at 80 and 90. At 70 it's always Bahamut. The primals' favours come at 86.
-- **BLM:** no Astral Soul below 100. Two Polyglots at 80 and 90, one at 70. No Paradox below 90. Despair has a cast time below 100, and so does Foul at 70.
+- **BLM:** no Astral Soul below 100. Fire takes away Umbral Ice and gives one Astral Fire. Two Polyglots at 80 and 90, one at 70. No Paradox below 90. Despair has a cast time below 100, and so does Foul at 70.

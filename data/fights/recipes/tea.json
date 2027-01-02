@@ -52,7 +52,14 @@
    "name": "Intermission: Temporal Stasis",
    "from": 485,
    "to": 511.4,
-   "enemies": []
+   "enemies": [],
+   "freezes": [
+    {
+     "name": "Temporal Stasis",
+     "from": 502.1,
+     "to": 511.1
+    }
+   ]
   },
   {
    "id": "p5",

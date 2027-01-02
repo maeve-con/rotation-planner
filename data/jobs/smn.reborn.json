@@ -213,7 +213,8 @@
   "note": "Used wherever an action has null. 600ms is the standard value used by Xivgear's simulator."
  },
  "autoAttack": {
-  "potency": 0
+  "potency": 90,
+  "strengthModifier": 90
  },
  "stats": {
   "mainStatModifier": 115,

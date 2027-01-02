@@ -162,7 +162,8 @@
   }
  ],
  "autoAttack": {
-  "potency": 0
+  "potency": 90,
+  "strengthModifier": 55
  },
  "stats": {
   "mainStatModifier": 115,

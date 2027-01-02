@@ -26,6 +26,7 @@ export function withKillTimes(fight: Fight, killTimes: KillTimes = {}): Fight {
       targets: out.targets.map((t) => ({ ...t, targetable: spans(t.targetable) })),
       bossCasts: spans(out.bossCasts),
       ...(out.locks ? { locks: spans(out.locks) } : {}),
+      ...(out.freezes ? { freezes: spans(out.freezes) } : {}),
     };
   }
   return out;
@@ -48,8 +49,8 @@ export function setKillTime(plan: Plan, fight: Fight, phaseId: string, killMs: n
   const killTimes = usual ? rest : { ...rest, [phaseId]: Math.max(phase.earliestMs, Math.min(phase.longestMs, Math.round(killMs))) };
   const before = withKillTimes(fight, plan.killTimes), after = withKillTimes(fight, killTimes);
   const { killTimes: _old, ...rest2 } = plan;
-  // Unsnapped actions stay at the same place in their phase.
-  const base = { ...rest2, rows: plan.rows.map((r) => ({ ...r, steps: r.steps.map((s) => (s.atMs === undefined ? s : { ...s, atMs: moveWithPhase(s.atMs, before, after) })) })) };
+  // Unsnapped actions and party buffs stay at the same place in their phase.
+  const base = { ...rest2, rows: plan.rows.map((r) => ({ ...r, steps: r.steps.map((s) => (s.atMs === undefined ? s : { ...s, atMs: moveWithPhase(s.atMs, before, after) })), ...(r.party ? { party: r.party.map((u) => ({ ...u, atMs: moveWithPhase(u.atMs, before, after) })) } : {}) })) };
   const next: Plan = Object.keys(killTimes).length ? { ...base, killTimes } : base;
   if (!plan.focus) return next;
   const startMs = moveWithPhase(plan.focus.startMs, before, after), endMs = moveWithPhase(plan.focus.endMs, before, after);

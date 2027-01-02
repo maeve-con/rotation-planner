@@ -255,6 +255,29 @@ export function checkLimitBreaks(job, data, actions, texts) {
   return out;
 }
 
+/** Compares data/party-buffs.json with the game's text at every level. Dances show their own time and strength per step, so those two aren't compared. */
+export async function checkPartyBuffs(levels = [100, 90, 80, 70]) {
+  const { buffs } = JSON.parse(await readFile(join(root, "data", "party-buffs.json"), "utf8")), out = [];
+  const actions = new Map((await table("Action")).map((r) => [r("#"), r])), texts = new Map((await table("ActionTransient")).map((r) => [r("#"), r("Description")])), states = await table("Status");
+  for (const b of buffs) {
+    if (!states.some((r) => r("Name").toLowerCase() === b.name.toLowerCase() && +r("Icon") === b.buffIconId)) out.push(`${b.name}: no buff with that name has icon ${b.buffIconId}`);
+    const a = actions.get(String(b.action)), say = (what, mine, game) => { if (String(mine) !== String(game)) out.push(`${b.name}: ${what} is ${mine}, the game says ${game}`); };
+    const dance = / Finish$/.test(b.name), pc = (n) => Math.round(n * 100);
+    say("name", b.name.toLowerCase(), a("Name").toLowerCase().replace(/^(double|quadruple) /, ""));
+    say("icon", b.iconId, a("Icon")); say("level", b.level, a("ClassJobLevel"));
+    if (!dance && b.cooldownMs !== 55000) say("cooldown", b.cooldownMs / 100, a("Recast100ms"));
+    for (const level of levels.filter((l) => l >= b.level)) {
+      const text = plain((level < 100 ? await levelTexts(b.job, level, []) : texts).get(String(b.action))), at = `at level ${level}`;
+      if (dance) { const most = [...text.matchAll(/Steps?: (\d+)%/g)].map((m) => +m[1]); say(`strength ${at}`, pc(b.damage), most.at(-1)); say(`duration ${at}`, b.durationMs / 1000, /Duration: ?(\d+)s/.exec(text)?.[1]); continue; }
+      say(`duration ${at}`, b.durationMs / 1000, /Duration: ?(\d+)s/.exec(text)?.[1]);
+      const said = [...text.split("Duration")[0].matchAll(/(\d+)%/g)].map((m) => +m[1]), mine = b.strengths ? [] : [b.damage, b.critRate, b.directRate, b.damageOther].filter(Boolean).map(pc);
+      for (const n of mine) if (!said.includes(n)) out.push(`${b.name} ${at}: ${n}% isn't in the game's text (${said.join(", ")})`);
+      if (b.strengths) say(`strengths ${at}`, b.strengths.map((s) => pc(s.damage)).join(), [...text.matchAll(/^\d Coda: (\d+)%/gm)].map((m) => m[1]).reverse().join());
+    }
+  }
+  return { count: buffs.length, problems: out };
+}
+
 export async function checkAll({ only, levels = [100, 90, 80, 70] } = {}) {
   const actions = new Map((await table("Action")).map((r) => [r("#"), r])), texts = new Map((await table("ActionTransient")).map((r) => [r("#"), r("Description")]));
   const statuses = new Map((await table("Status")).map((r) => [r("#"), r])), classes = new Map((await table("ClassJobCategory")).map((r) => [r("#"), r])), traitTexts = new Map((await table("TraitTransient")).map((r) => [r("#"), r("Description")]));
@@ -284,4 +307,5 @@ if (process.argv[1]?.endsWith("check-jobs.mjs")) {
     console.log(problems.length ? `${job} at level ${at}:\n  ${problems.join("\n  ")}` : `${job} at level ${at}: all ${count} skills match the game's data`);
     if (unknown.length && at === 100) console.log(`  The game doesn't say:\n    ${unknown.join("\n    ")}`);
   }
+  if (!only) { const { count, problems } = await checkPartyBuffs(); console.log(problems.length ? `Party buffs:\n  ${problems.join("\n  ")}` : `All ${count} party buffs match the game's data at every level`); }
 }

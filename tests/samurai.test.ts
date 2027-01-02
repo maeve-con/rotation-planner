@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { critMultiplier, critRate, usualGcdMs } from "../src/engine/damage";
-import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
+import { simulate, tryPlace, type SimInput, SERVER_STEP_MS } from "../src/engine/simulate";
 import type { InitialState, Step } from "../src/engine/types";
 import { FROM_ZERO } from "./settings";
+/** An auto-attack comes at the first of the server's steps after its delay. */
+const swing = (ms: number) => Math.round(Math.ceil(Math.floor(ms) / SERVER_STEP_MS) * SERVER_STEP_MS);
 
 const job = JOBS.SAM!, gear = DEFAULT_GEAR.find((g) => g.job === "SAM")!, dummy = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (ids: string[], state?: Partial<InitialState>, patch: Record<number, Partial<Step>> = {}): SimInput => ({
@@ -28,8 +30,14 @@ describe("Fuka", () => {
     expect(r.steps.map((s) => s.recastMs)).toEqual([2470, 2470, 2140, 2140, 2140]);
     expect(r.steps[4]!.pressMs - r.steps[3]!.pressMs).toBe(2140);
     const autos = r.hits.filter((h) => h.kind === "auto").map((h) => h.snapshotMs);
-    expect(autos.at(5)! - autos.at(4)!).toBe(Math.floor(gear.weaponDelayMs * 0.87));
-    expect(autos[1]! - autos[0]!).toBe(gear.weaponDelayMs);
+    expect(autos.at(5)! - autos.at(4)!).toBe(swing(gear.weaponDelayMs * 0.87));
+    expect(autos[1]! - autos[0]!).toBe(swing(gear.weaponDelayMs));
+  });
+  it("a cast bar stops the auto-attack timer until it locks in", () => {
+    const gaps = (r: ReturnType<typeof run>) => { const a = r.hits.filter((h) => h.kind === "auto").map((h) => h.snapshotMs); return a.slice(1).map((x, i) => x - a[i]!); };
+    const r = run(["gyofu", "shifu", "kasha", "higanbana", "gyofu"]), cast = r.steps[3]!.castMs;
+    expect(cast).toBeGreaterThan(1000);
+    expect(Math.max(...gaps(r))).toBeCloseTo(swing(gear.weaponDelayMs * 0.87) + cast - 500 + SERVER_STEP_MS, -1);
   });
   it("a GCD this short has no room for two Shintens", () => {
     const s = { gauges: { kenki: 100 }, statuses: [{ id: "fuka", remainingMs: 40_000 }] };
@@ -90,8 +98,8 @@ describe("Samurai's other rules", () => {
   });
   it("Higanbana: 20 ticks that start half a second before the cast ends, with the buffs from then", () => {
     const r = run(["higanbana"], { gauges: { ka: 1 } }), ticks = r.hits.filter((h) => h.kind === "tick");
-    expect([ticks.length, ticks[0]!.snapshotMs]).toEqual([20, 780]);
-    expect(r.buffs.find((b) => b.id === "higanbana")!.startMs).toBe(780);
+    expect([ticks.length, ticks[0]!.snapshotMs]).toEqual([20, 800]);
+    expect(r.buffs.find((b) => b.id === "higanbana")!.startMs).toBe(800);
   });
   it("Ikishoten opens Ogi Namikiri, its Kaeshi, and Zanshin", () => {
     const r = run(["gyofu", "ikishoten", "ogi_namikiri", "zanshin", "kaeshi_namikiri", "ogi_namikiri"]);

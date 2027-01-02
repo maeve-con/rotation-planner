@@ -2,8 +2,12 @@ import { follows, secondsLeft, type Placement } from "../engine/simulate";
 import type { Hint } from "../engine/hints";
 import type { ActionDef, JobData } from "../engine/types";
 import { iconFor } from "./icons";
+import { buffEffect, type PartyBuff } from "../engine/partyBuffs";
+import { useState } from "react";
+import { Icon } from "./Icon";
+import { PARTY_MIME } from "./PartyBars";
 import { SKILL_MIME, skillType } from "./Timeline";
-import { alsoAdds, type TipContent } from "./Tooltip";
+import { alsoAdds, initials, type PartyTip, type TipContent } from "./Tooltip";
 
 const GROUPS = [
   { id: "main", title: "Single target" },
@@ -22,11 +26,38 @@ function chains(actions: ActionDef[]): ActionDef[][] {
   return out;
 }
 
-export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onPlace }: {
-  job: JobData; rowId: string; rowLabel: string; tip: (c: TipContent) => object; onPlace: (a: ActionDef) => void;
+const OPEN_KEY = "rotation-planner:party-open";
+/** Buffs from other players, to put on the selected row. Closed until you open it. */
+function PartyPanel({ job, buffs, tip, onPlace }: { job: JobData; buffs: PartyBuff[]; tip: (c: PartyTip) => object; onPlace: (b: PartyBuff) => void }) {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(OPEN_KEY) === "1"; } catch { return false; } });
+  const toggle = () => { setOpen(!open); try { localStorage.setItem(OPEN_KEY, open ? "0" : "1"); } catch { /* only a convenience */ } };
+  return (
+    <section className={open ? "skills-party open" : "skills-party"}>
+      <h2><button aria-expanded={open} onClick={toggle}><Icon name="chevron" />Party buffs</button></h2>
+      {open && (
+        <div className="skill-grid">
+          {buffs.map((b) => {
+            const icon = iconFor(b), text = `${b.name} (${b.jobName}): ${buffEffect(b, job)} for ${b.durationMs / 1000}s`;
+            return (
+              <button key={b.id} className="skill party" style={{ "--c": b.color } as React.CSSProperties} draggable aria-label={text} {...tip({ buff: b })} onClick={() => onPlace(b)}
+                onDragStart={(e) => { e.dataTransfer.setData(PARTY_MIME, b.id); e.dataTransfer.effectAllowed = "copy"; }}>
+                {icon ? <img src={icon} alt="" draggable={false} /> : <b>{initials(b.name)}</b>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, party, onPlace, onParty }: {
+  job: JobData; rowId: string; rowLabel: string; tip: (c: TipContent | PartyTip) => object; onPlace: (a: ActionDef) => void;
   availability: Map<string, Placement>;
   /** Skills to outline, as the game does for combos and procs. */
   hints: Map<string, Hint>;
+  /** null while party buffs are turned off. */
+  party: PartyBuff[] | null; onParty: (b: PartyBuff) => void;
 }) {
   return (
     <footer className="skills" aria-label={`Skills, added to ${rowLabel}`}>
@@ -62,6 +93,7 @@ export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onP
           </div>
         </section>
       ))}
+      {party && <PartyPanel tip={tip} job={job} buffs={party} onPlace={onParty} />}
     </footer>
   );
 }

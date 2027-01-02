@@ -3,6 +3,7 @@
 // XIVAPI, which serves them from the game's own files. Icons already downloaded are skipped.
 //
 //   src/assets/icons/job/drk/        job icon, skills and buffs, one folder per job
+//   src/assets/icons/party/          the party's buffs that aren't with a job
 //   src/assets/icons/items/          potions
 //   src/assets/icons/food/           food
 //   src/assets/icons/gear/fending/   armour and accessories, one folder per gear class
@@ -41,6 +42,9 @@ for (const { job, levels } of await readAll(join(root, "data", "levels"))) for (
   for (const a of [...all, ...all.flatMap((a) => a.summon?.actions ?? [])]) want(`job/${job.toLowerCase()}`, a.iconId, a.name ?? a.id);
 }
 want("job", JSON.parse(await readFile(join(root, "data", "limit-breaks.json"), "utf8")).iconId, "Limit Break");
+// Healers' buffs. The others are in their own job's folder already.
+const jobIcons = new Set([...wanted.values()].map((x) => x.id));
+for (const b of JSON.parse(await readFile(join(root, "data", "party-buffs.json"), "utf8")).buffs) for (const id of [b.iconId, b.buffIconId]) if (!jobIcons.has(id)) want("party", id, b.name);
 const potions = JSON.parse(await readFile(join(root, "data", "potions.json"), "utf8"));
 for (const p of Object.values(potions.potions)) want("items", p.iconId, p.name);
 want("items", potions.buffIconId, "Medicated buff");

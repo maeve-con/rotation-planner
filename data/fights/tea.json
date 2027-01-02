@@ -151,6 +151,13 @@
    "endMs": 266716
   }
  ],
+ "freezes": [
+  {
+   "name": "Temporal Stasis",
+   "startMs": 387116,
+   "endMs": 396116
+  }
+ ],
  "bossCasts": [
   {
    "name": "Cascade",

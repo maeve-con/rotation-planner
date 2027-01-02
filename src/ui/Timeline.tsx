@@ -4,13 +4,14 @@ import { type ActionDef, MAX_ROWS, type Fight, type JobData, type Plan, type Row
 import type { Selection } from "./App";
 import { Icon } from "./Icon";
 import { BAR_H, BuffBars, packBars } from "./BuffBars";
+import { PARTY_MIME, PartyBars, packParty, roundParty } from "./PartyBars";
 import { ResourceLegend, ResourceStrip } from "./ResourceStrip";
 import { MAX_ZOOM, MIN_ZOOM } from "./ZoomControl";
 import { cooldownCheck, moveSlot, slotFor, type CooldownCheck } from "../engine/checks";
 import type { Waste } from "../engine/waste";
 import { LockIcon } from "./LockIcon";
 import { iconFor } from "./icons";
-import type { TipContent } from "./Tooltip";
+import type { PartyTip, TipContent } from "./Tooltip";
 import { NumberInput } from "./NumberInput";
 
 export const SKILL_MIME = "application/x-rp-skill";
@@ -28,7 +29,7 @@ const HEAD = 232;
 interface Props {
   job: JobData; plan: Plan; fight: Fight; sims: SimResult[]; sums: Totals[]; waste: Waste[]; untilMs: number; zoom: number; sel: Selection;
   gearName: (r: Row) => string;
-  tip: (c: TipContent) => object;
+  tip: (c: TipContent | PartyTip) => object;
   onZoom: (z: number) => void;
   onSelect: (s: Selection) => void;
   onDropSkill: (r: Row, index: number, actionId: string) => void;
@@ -43,6 +44,9 @@ interface Props {
   onDuplicate: (r: Row) => void;
   onRemoveRow: (r: Row) => void;
   onAddRow: () => void;
+  /** A party buff was dropped on a row, or moved along it. `id`: the use that's moved. */
+  onPartyAt: (r: Row, buff: string, ms: number) => void; onPartyMove: (r: Row, id: string, ms: number) => void; onPartyRemove: (r: Row, id: string) => void;
+  onPartyMenu: (r: Row, id: string, x: number, y: number) => void;
   /** An unsnapped action was dropped at a time. */
   onPutAt: (row: Row, ids: Set<string>, ms: number) => void;
 }
@@ -66,6 +70,7 @@ export function Timeline(p: Props) {
     // Close to the pull means at the pull.
     return (Math.abs(ms) / 1000) * zoom < SNAP_PX ? 0 : ms;
   };
+  const partyMs = (r: Row, clientX: number, lane: Element) => Math.max(plan.focus ? start : -r.prepullMs, Math.min(end - 1000, roundParty(msAt(clientX, lane))));
   /** A skill from the panel joins the chain when it's dropped on or close behind it. In empty time, or with Alt held, it goes where it's dropped. */
   const isFree = (rowIndex: number, ms: number, alt: boolean) => {
     if (alt) return true;
@@ -225,6 +230,9 @@ export function Timeline(p: Props) {
             </div>
           ))}
           {down.map((d) => <div key={d.startMs} className="gone" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }} title={`Nothing to hit: ${formatTime(d.startMs)} to ${formatTime(d.endMs)}`} />)}
+          {fight.freezes?.map((f) => f.endMs > start && f.startMs < end && (
+            <div key={f.startMs} className="boss-cast freeze" style={{ left: x(Math.max(f.startMs, start)), width: ((Math.min(f.endMs, end) - Math.max(f.startMs, start)) / 1000) * zoom }} title={`${f.name}: nobody can act, and the time left on your buffs stands still. ${formatTime(f.startMs, 1)} to ${formatTime(f.endMs, 1)}`}>Frozen</div>
+          ))}
           {cleave.map((c) => ({ ...c, w: ((c.endMs - c.startMs) / 1000) * zoom })).map((c) => (
             <div key={c.startMs} className="cleave" style={{ left: x(c.startMs), width: c.w }} title={`${c.enemies} enemies can be hit: ${formatTime(c.startMs)} to ${formatTime(c.endMs)}`}>{c.w >= 70 && <span>{c.enemies} targets</span>}</div>
           ))}
@@ -250,6 +258,8 @@ export function Timeline(p: Props) {
           e.preventDefault();
           setDropAt(null);
           const index = indexAt(i, e.clientX, e.currentTarget);
+          const buff = e.dataTransfer.getData(PARTY_MIME);
+          if (buff) return p.onPartyAt(r, buff, partyMs(r, e.clientX, e.currentTarget));
           const skill = e.dataTransfer.getData(SKILL_MIME);
           if (skill) return isFree(i, msAt(e.clientX, e.currentTarget), e.altKey) ? p.onDropSkillAt(r, freeMs(r, e.clientX, e.currentTarget), skill) : p.onDropSkill(r, index, skill);
           const moved = e.dataTransfer.getData(STEPS_MIME);
@@ -262,7 +272,7 @@ export function Timeline(p: Props) {
         const lateBy = new Map(cooldowns.flatMap((c) => c.idle.flatMap((d) => (d.stepId ? [[d.stepId, d.lateMs] as const] : []))));
         // The selected skill shows every stretch where it sat ready.
         const picked = active && p.sel.ids.size === 1 ? cooldowns.find((c) => p.job.actions.some((a) => a.id === r.steps.find((s) => p.sel.ids.has(s.id))?.actionId && cooldownKey(a) === c.key)) : undefined;
-        const { hitsOf, petOf, low, bars, lanes } = drawn(p.job, sim);
+        const { hitsOf, petOf, low, bars, lanes, party, partyLanes } = drawn(p.job, sim);
         const caret = dropAt?.rowId === r.id ? (dropAt.free ? null : dropAt.index) : active ? p.sel.caret : null;
         /** What went wrong in the row, one line each. */
         const flags = [
@@ -275,8 +285,9 @@ export function Timeline(p: Props) {
           sum.clipMs > 0 && <button onClick={() => p.onClips(r)} title="GCDs that came late because of weaving. Click for the list">{(sum.clipMs / 1000).toFixed(1)}s clipped</button>,
           r.steps.length > 0 && sum.gcdUptimePct < 99.5 && <span>GCD rolling {sum.gcdUptimePct.toFixed(0)}%</span>,
         ].filter(Boolean);
+        const gained = Math.round(sum.partyDps) > 0;
         return (
-          <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: Math.max(HEAD_H + Math.max(3, flags.length) * FLAG_H, BARS_TOP + lanes * BAR_H + 5) }} aria-label={r.label}>
+          <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: Math.max(HEAD_H + Math.max(3, flags.length + (gained ? 2 : 0)) * FLAG_H, BARS_TOP + (lanes + partyLanes) * BAR_H + 5) }} aria-label={r.label}>
             <div className="row-head">
               <div className="row-title">
                 <input value={r.label} maxLength={60} aria-label="Row name" onChange={(e) => p.onRename(r, e.target.value)} />
@@ -288,6 +299,12 @@ export function Timeline(p: Props) {
                 {delta !== null && <em className={delta >= 0 ? "up" : "down"} title={`Compared with ${plan.rows[0]!.label}`}>{delta >= 0 ? "+" : ""}{delta.toFixed(2)}%</em>}
               </div>
               <div className="sub-stats"><span><b>{sum.pps.toFixed(1)}</b> PPS</span><span><b>{Math.round(sum.potency).toLocaleString()}</b> potency</span></div>
+              {gained && (
+                <div className="from-party" title="How much of the numbers above comes from your party's buffs">
+                  <span>Gained from party buffs</span>
+                  <div className="sub-stats"><span><b>+{Math.round(sum.partyDps).toLocaleString()}</b> DPS</span><span><b>+{Math.round(sum.partyPotency).toLocaleString()}</b> potency</span></div>
+                </div>
+              )}
               {flags.length > 0 && <ul className="flags">{flags.map((f, n) => <li key={n}>{f}</li>)}</ul>}
               <div className="row-foot">
                 {/* The usual case (following the plan) stays quiet. Only a row that differs stands out. */}
@@ -303,15 +320,22 @@ export function Timeline(p: Props) {
               <ResourceLegend job={p.job} />
             </div>
             <div className="lane"
-              onPointerDown={(e) => { boxed.current = false; if (e.button === 0 && !(e.target as Element).closest(".block, .pet-act")) startBox(e, i, r); }}
+              onPointerDown={(e) => { boxed.current = false; if (e.button === 0 && !(e.target as Element).closest(".block, .pet-act, .party-buff")) startBox(e, i, r); }}
               onContextMenu={(e) => {
-                if ((e.target as Element).closest(".block, .pet-act")) return;
+                if ((e.target as Element).closest(".block, .pet-act, .party-buff")) return;
                 e.preventDefault();
                 const ms = Math.max(plan.focus ? start : -r.prepullMs, Math.min(end - 1000, msAt(e.clientX, e.currentTarget)));
                 p.onLaneMenu(r, { index: indexAt(i, e.clientX, e.currentTarget), ms, free: isFree(i, ms, false) }, e.clientX, e.clientY);
               }}
-              onClick={(e) => { if (!boxed.current && !(e.target as Element).closest(".block, .pet-act")) p.onSelect({ rowId: r.id, ids: new Set(), caret: indexAt(i, e.clientX, e.currentTarget) }); }}
+              onClick={(e) => { if (!boxed.current && !(e.target as Element).closest(".block, .pet-act, .party-buff")) p.onSelect({ rowId: r.id, ids: new Set(), caret: indexAt(i, e.clientX, e.currentTarget) }); }}
               onDragOver={(e) => {
+                if (e.dataTransfer.types.includes(PARTY_MIME)) {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "copy";
+                  if (!dropAt?.free || dropAt.rowId !== r.id) { check.current = null; setDropAt({ rowId: r.id, index: 0, free: true }); }
+                  freeAt.current = partyMs(r, e.clientX, e.currentTarget);
+                  return drawFree();
+                }
                 const isSkill = e.dataTransfer.types.includes(SKILL_MIME);
                 if (!isSkill && !e.dataTransfer.types.includes(STEPS_MIME)) return;
                 e.preventDefault();
@@ -338,6 +362,8 @@ export function Timeline(p: Props) {
               {over && <div className="over" style={{ left: x(end) }} />}
               <ResourceStrip job={p.job} sim={sim} x={x} msAt={(px) => from + ((px - PAD_PX) / zoom) * 1000} width={width} />
               <BuffBars job={p.job} bars={bars} unused={unused} endMs={sim.lastActionEndMs} x={x} top={BARS_TOP} onPick={(id) => p.onSelect({ rowId: r.id, ids: new Set([id]), caret: sim.steps.findIndex((s) => s.stepId === id) + 1 })} />
+              <PartyBars job={p.job} party={party} x={x} zoom={zoom} top={BARS_TOP + lanes * BAR_H} startMs={plan.focus ? start : from} endMs={end} locked={!!r.log} tip={p.tip}
+                onMove={(id, ms) => p.onPartyMove(r, id, ms)} onRemove={(id) => p.onPartyRemove(r, id)} onMenu={(id, mx, my) => p.onPartyMenu(r, id, mx, my)} />
               {picked?.idle.map((d) => <i key={d.startMs} className="idle" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }}><span>{picked.action.name} ready</span></i>)}
               {sim.steps.map((s, n) => {
                 const a = actionOf.get(s.actionId);
@@ -430,7 +456,7 @@ const kept = new WeakMap<SimResult, ReturnType<typeof draw>>();
 function draw(job: JobData, sim: SimResult) {
   const hitsOf = new Map<string, SimResult["hits"]>();
   for (const h of sim.hits) if (h.stepId) { const l = hitsOf.get(h.stepId); if (l) l.push(h); else hitsOf.set(h.stepId, [h]); }
-  return { hitsOf, petOf: new Map(sim.pets.map((x) => [x.stepId, x])), low: lowWeaves(sim, job), ...packBars(job, sim) };
+  return { hitsOf, petOf: new Map(sim.pets.map((x) => [x.stepId, x])), low: lowWeaves(sim, job), ...packBars(job, sim), ...packParty(sim.party) };
 }
 function drawn(job: JobData, sim: SimResult) {
   const have = kept.get(sim);
@@ -447,7 +473,7 @@ const spaced = (job: string) => job.replace(/([a-z])([A-Z])/g, "$1 $2");
 const lateText = (ms: number) => (ms < 9950 ? (ms / 1000).toFixed(1) : `${Math.round(ms / 1000)}`);
 
 /** Where the next inserted action would go. */
-function caretTime(sim: SimResult, index: number, from: number): number {
+export function caretTime(sim: SimResult, index: number, from: number): number {
   const next = sim.steps[index];
   if (next) return next.pressMs;
   const last = sim.steps[index - 1];

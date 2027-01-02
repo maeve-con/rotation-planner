@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2 January 2027. Version 0.2.2.
+Last updated: 2 January 2027. Version 0.3.0.
 
 ## Works
 
@@ -11,6 +11,9 @@ Last updated: 2 January 2027. Version 0.2.2.
 - Potency, PPS and DPS per row, compared with the first row
 - Gear per row, with custom sets. Every fight that syncs gear has its own sets for every job, and the ones below level 100 are worked out by PPDP (`npm run build-synced`)
 - Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with what each stat does (critical hit rate and damage, GCD and so on), and the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game. Items and food are listed by item level, then best damage, then most materia slots
+- The details of an action on the timeline show the icon of every buff that makes its damage stronger
+- The job menu marks the jobs in the open log, and offers their real pull, your saved plans for that fight, or a blank plan
+- Party buffs: a switch next to the 5% party stat bonus, off at first. With it on, 19 buffs from other players can be put on a row, moved, repeated and copied (also from a real pull, with the exact times), and they count in every number. They stay in the plan while it's off
 - Focus on a time range or phase, starting with any resources
 - Job, skill, gear and food icons, and tooltips with potency, damage and timing
 - DPS spread: click a row's DPS for a graph of lucky and unlucky pulls, with σ marks, a line to drag, and how often one row beats another
@@ -40,7 +43,7 @@ Last updated: 2 January 2027. Version 0.2.2.
 - Asks before unsaved work would be replaced (another fight, job or plan) and before a row with actions is deleted
 - Looks for updates when it starts, and installs them after a click. See [releasing.md](releasing.md). Not tried with a real release yet
 - The Credits window has the licence of every library inside the app, 257 Rust ones included
-- `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 230 of 75,265 skills on 2 January 2027, in all seven Ultimates
+- `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 221 of 75,265 skills on 2 January 2027, in all seven Ultimates
 
 ## To check in game or in a log
 
@@ -55,12 +58,13 @@ See [to-verify.md](to-verify.md).
 - With two of the same job in a log, only the first is kept
 - A real pull only fits the fight from its own log. Copies of one can have a few red skills, mostly where luck differed
 - A real pull uses the plan's gear, so its DPS is what those skills should do on average, not what the log shows
-- No buffs from other players
+- Logs imported before 0.3.0 only show the party buffs of the other jobs saved with them. Healers' ones, cards and dance partner ones need a new import
+- A row from a log that's already in a saved plan has no party buffs. Load the pull again to get them
+- What your own buffs do for the party isn't counted
 - Positionals always count as hit
 - AoE hits one enemy unless you raise "Enemies hit" on that action
 - "Enemies hit" doesn't know how far apart bosses are, only whether they can be hurt
 - Kill times can only be set on built-in fights, not imported logs
-- TEA's Temporal Stasis freezes your buffs for 9s in the game, but not in PPDP
 - Rows in a plan share one job
 - Paladin's Requiescat and Divine Might matter, but MP, Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
@@ -148,7 +152,7 @@ See [to-verify.md](to-verify.md).
 | 31 Dec 2026 | Dancer's steps are part of Standard Step and Technical Step, like mudra in a ninjutsu |
 | 31 Dec 2026 | Party buffs only count for what they add to your own damage |
 | 31 Dec 2026 | Casts lock in half a second before they end, for every job. Their hits land that much earlier than before |
-| 31 Dec 2026 | Casters have no auto-attacks. Only Black Mage's MP is counted |
+| 31 Dec 2026 | Casters have no auto-attacks (changed on 2 January 2027: they do). Only Black Mage's MP is counted |
 | 31 Dec 2026 | Losing Mana Stacks counts as breaking a combo, so it's refused unless you choose it |
 | 31 Dec 2026 | Pictomancer starts a fight with Pom, Hammer and Starry Sky painted |
 | 31 Dec 2026 | Summoner's summons use the buffs from when they hit. A demi-summon's four attacks keep to fixed times |

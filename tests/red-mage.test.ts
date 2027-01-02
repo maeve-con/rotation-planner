@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
+import { DEFAULT_GEAR, jobAt, JOBS, PRESET_FIGHTS } from "../src/data";
 import { attackPower, damageModel, determination, recastWithSpeed } from "../src/engine/damage";
 import { simulate, type SimInput } from "../src/engine/simulate";
 import type { InitialState, Step } from "../src/engine/types";
@@ -137,7 +137,13 @@ describe("damage", () => {
     const want = Math.floor((Math.floor(power * determination(s.determination) * 100 + 1e-7) / 100) * Math.floor(weapon * 380 + 1e-7) + 1e-7);
     expect(damageModel(gear, job, 0).roll(380, "direct").base).toBe(Math.floor(want * 1.3 + 1e-7));
   });
-  it("no auto-attacks", () => expect(run(["jolt_iii"]).hits.some((h) => h.kind === "auto")).toBe(false));
+  it("auto-attacks use Strength: next to nothing at 100, a little at 70", () => {
+    const auto = (level: number, code = "RDM") => damageModel(DEFAULT_GEAR.find((g) => g.job === code)!, jobAt(code, level), 5).roll(90, "auto").base;
+    expect(auto(100)).toBe(1);
+    expect(auto(70)).toBeGreaterThan(40);
+    expect(auto(70, "BLM")).toBeLessThan(auto(70));
+    expect(run(["jolt_iii"]).hits.some((h) => h.kind === "auto")).toBe(true);
+  });
 });
 
 it("a full opener works", () => {

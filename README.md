@@ -71,7 +71,7 @@ Click a skill to add it at the blue line, or drag it. Click the timeline to move
 
 ## Icons
 
-`npm run fetch-icons` sorts icons into `src/assets/icons/job/<job>/`, `src/assets/icons/gear/<gear class>/`, `src/assets/icons/gear/weapons/`, `src/assets/icons/food/` and `src/assets/icons/items/` (potions).
+`npm run fetch-icons` sorts icons into `src/assets/icons/job/<job>/`, `src/assets/icons/gear/<gear class>/`, `src/assets/icons/gear/weapons/`, `src/assets/icons/food/`, `src/assets/icons/party/` (healers' buffs) and `src/assets/icons/items/` (potions).
 
 The icons belong to Square Enix, so they aren't stored in git. Its licence allows non-commercial use with the copyright notice, which is at the bottom of the side menu. Keep it there, and don't charge for the app.
 

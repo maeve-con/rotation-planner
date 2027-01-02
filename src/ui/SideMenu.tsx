@@ -43,6 +43,7 @@ export function SideMenu(p: {
         <span><NumberInput min={0} max={MAX_PULL_HIT_MS / 1000} step={0.01} value={(p.settings.pullHitMs ?? DEFAULT_SETTINGS.pullHitMs!) / 1000} onChange={(e) => p.onSettings({ ...p.settings, pullHitMs: Math.max(0, Math.min(MAX_PULL_HIT_MS, Math.round(+e.target.value * 1000))) })} />s</span>
       </label>
       <label className="setting"><span><input type="checkbox" checked={p.settings.partyBonusPct > 0} onChange={(e) => p.onSettings({ ...p.settings, partyBonusPct: e.target.checked ? 5 : 0 })} />5% party stat bonus</span></label>
+      <label className="setting" title="Shows other players' buffs on the timeline and counts them in your damage. Pick them under Party buffs at the bottom. Turning this off hides them, but they stay in the plan"><span><input type="checkbox" checked={!!p.settings.partyBuffs} onChange={(e) => p.onSettings({ ...p.settings, partyBuffs: e.target.checked })} />Party buffs</span></label>
 
       <h2>Fights</h2>
       <ul>

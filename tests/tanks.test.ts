@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { cooldownCheck } from "../src/engine/checks";
 import { damageModel, critMultiplier } from "../src/engine/damage";
-import { simulate, type SimInput } from "../src/engine/simulate";
+import { simulate, type SimInput, SERVER_STEP_MS } from "../src/engine/simulate";
 import type { InitialState } from "../src/engine/types";
 import { FROM_ZERO } from "./settings";
+/** An auto-attack comes at the first of the server's steps after its delay. */
+const swing = (ms: number) => Math.round(Math.ceil(Math.floor(ms) / SERVER_STEP_MS) * SERVER_STEP_MS);
 
 const fight = PRESET_FIGHTS.find((f) => f.id === "striking-dummy")!;
 const input = (code: string, ids: string[], state?: Partial<InitialState>): SimInput => ({
@@ -105,6 +107,6 @@ describe("Paladin", () => {
   it("Atonement, Supplication, Sepulchre in order", () => {
     expect(problems(run("PLD", ["fast_blade", "riot_blade", "royal_authority", "atonement", "supplication", "sepulchre", "atonement"]))).toEqual(["atonement: Atonement needs Atonement Ready"]);
   });
-  it("a swing every 2.24s", () => expect(run("PLD", ["fast_blade"]).hits.filter((h) => h.kind === "auto")[1]!.snapshotMs).toBe(2240));
+  it("a swing every 2.24s, at the next step of the server", () => expect(run("PLD", ["fast_blade"]).hits.filter((h) => h.kind === "auto")[1]!.snapshotMs).toBe(swing(2240)));
 });
 

@@ -1,6 +1,8 @@
 // Turns the casts in a log into steps, so a real pull can be drawn and checked like a plan.
 import { simulate, statusLabel, type Problem, type SimInput, type SimResult } from "./engine/simulate";
-import type { JobData, Step } from "./engine/types";
+import type { JobData, PartyUse, Step } from "./engine/types";
+import { PARTY_BUFFS } from "./engine/partyBuffs";
+import { partyUses } from "../tools/party-uses.mjs";
 
 /** What this needs from a timing report. tools/download-fight.mjs makes them. Times are ms from the pull. */
 export interface LogReport {
@@ -10,6 +12,8 @@ export interface LogReport {
   buffs: { t: number; type: string; name: string; on: string }[];
   /** What your limit breaks did. FF Logs files their damage under the party, not you. Missing in logs imported before 2 January 2027. */
   limitBreaks?: { t: number; gameId: number; amount: number; landedMs: number }[] | undefined;
+  /** The party's buffs on you, and when. Missing in logs imported before 0.3.0. */
+  partyBuffs?: { buff: string; t: number; lastsMs?: number | undefined; strength?: number | undefined }[] | undefined;
 }
 export interface LogSteps {
   steps: Step[];
@@ -73,6 +77,16 @@ export function logSteps(job: JobData, log: LogReport): LogSteps {
     steps.push(step);
   });
   return { steps: steps.sort((a, b) => a.atMs - b.atMs), before: [], skipped };
+}
+
+/**
+ * The party's buffs as they were in the pull. Logs imported before PPDP saved them still have what the other
+ * jobs put on themselves, and the party got those at the same time. Healers' buffs, and ones for a single
+ * player, aren't in there. `complete`: nothing is missing.
+ */
+export function partyFromLog(report: LogReport, others: LogReport[]): { party: PartyUse[]; complete: boolean } {
+  const uses = report.partyBuffs ?? others.filter((o) => o !== report).flatMap((o) => partyUses(o.buffs.filter((b) => b.on !== "someone else"))).filter((u) => !PARTY_BUFFS.find((b) => b.id === u.buff)!.onlyYou);
+  return { party: uses.map((u, i) => ({ id: `party-${i}`, buff: u.buff, atMs: u.t, ...(u.lastsMs === undefined ? {} : { lastsMs: u.lastsMs }), ...(u.strength === undefined ? {} : { strength: u.strength }) })), complete: !!report.partyBuffs };
 }
 
 const broken = (sim: SimResult) => sim.steps.reduce((n, s) => n + (s.disagrees?.length ?? 0), 0);

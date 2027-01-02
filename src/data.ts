@@ -79,10 +79,20 @@ export function jobAt(job: string, level: number): JobData {
 }
 export const PRESET_FIGHTS = [umad, fru, top, dsr, tea, uwu, ucob, dummy, ghost].map((f) => FightSchema.parse(f));
 
+/** Logs don't show when the party is frozen. It's always at the same point of a phase, so it comes from the built-in fight. */
+function withFreezes(f: Fight): Fight {
+  const b = f.source === "log" && !f.freezes ? builtIn(f) : undefined;
+  const freezes = (b?.freezes ?? []).flatMap((z) => {
+    const phase = b!.phases.find((p) => z.startMs >= p.startMs && z.startMs < p.endMs), mine = phase && f.phases.find((p) => p.name === phase.name);
+    return mine ? [{ ...z, startMs: z.startMs - phase.startMs + mine.startMs, endMs: z.endMs - phase.startMs + mine.startMs }] : [];
+  });
+  return freezes.length ? { ...f, freezes } : f;
+}
 const LOG_END = /\s*\(log.*$/;
 /** The built-in version of a fight from a log. Logs don't say which level a fight syncs you to, but the built-in one does. */
 const builtIn = (f: Fight) => (f.source === "log" ? PRESET_FIGHTS.find((p) => p.itemLevelSync && isFight(p, f.name.replace(LOG_END, ""))) : f);
-export function withRealLevel(f: Fight): Fight {
+export function withRealLevel(raw: Fight): Fight {
+  const f = withFreezes(raw);
   const b = f.source === "log" && !f.itemLevelSync ? builtIn(f) : undefined;
   // FF Logs has other names for some. This way they all look the same in the menu.
   return b ? { ...f, name: `${b.name}${LOG_END.exec(f.name)?.[0].replace(/^\s*/, " ") ?? ""}`.slice(0, 120), levelSync: b.levelSync, itemLevelSync: b.itemLevelSync } : f;

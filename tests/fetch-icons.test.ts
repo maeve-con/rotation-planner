@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { JOB_LEVELS, jobAt, JOBS } from "../src/data";
+import { PARTY_BUFFS } from "../src/engine/partyBuffs";
 import fending from "../data/gear/library-fending.json";
 import potions from "../data/potions.json";
 import striking from "../data/gear/library-striking.json";
@@ -26,7 +27,7 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   const parts = (j: string) => JOB_LEVELS.flatMap((lv) => { const x = jobAt(j, lv); return [x, ...x.actions, ...x.statuses, ...x.actions.flatMap((a) => a.summon?.actions ?? [])]; });
   const items = [...fending.items, ...maiming.items, ...striking.items, ...scouting.items, ...aiming.items, ...casting.items], of = (j: keyof typeof JOBS) => new Set(parts(j).filter((y) => !("kind" in y && y.kind === "item") && !("mainStat" in y)).map((y) => y.iconId).filter(Boolean)).size;
   const count = (weapons: boolean, list: { slot: string; iconId: number }[] = items) => new Set(list.filter((x) => (x.slot === "weapon" || x.slot === "offhand") === weapons).map((x) => x.iconId)).size;
-  const weapons = count(true), armour = count(false, fending.items), food = [fending, maiming, striking, scouting, aiming, casting].flatMap((l) => l.food), all = new Set([...items, ...food, ...Object.values(potions.potions), ...Object.keys(JOBS).flatMap(parts)].map((x) => x.iconId).filter(Boolean)).size;
+  const weapons = count(true), armour = count(false, fending.items), food = [fending, maiming, striking, scouting, aiming, casting].flatMap((l) => l.food), all = new Set([...items, ...food, ...Object.values(potions.potions), ...Object.keys(JOBS).flatMap(parts), ...PARTY_BUFFS, ...PARTY_BUFFS.map((b) => ({ iconId: b.buffIconId }))].map((x) => x.iconId).filter(Boolean)).size;
   // Two from before there were folders, and one we don't know.
   await writeFile(join(dir, "3054.png"), png);
   await writeFile(join(dir, `${items[0]!.iconId}.png`), png);
@@ -34,7 +35,9 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   const first = await run();
   expect(first).toMatchObject({ code: 1, text: expect.stringMatching(/Hard Slash: not a PNG/) });
   expect(asked).toContain("/api/asset?path=ui/icon/003000/003051_hr1.tex&format=png");
-  expect((await readdir(dir)).sort()).toEqual(["999999.png", "food", "gear", "items", "job"]);
+  expect((await readdir(dir)).sort()).toEqual(["999999.png", "food", "gear", "items", "job", "party"]);
+  // Only the healers' four, each as a skill and as a buff, and Embolden's for others. The rest are with their job.
+  expect(await readdir(join(dir, "party"))).toHaveLength(9);
   // The limit break icon is the same for every job, so it isn't in their own folders.
   expect(await readdir(join(dir, "job"))).toContain("103.png");
   expect(await readdir(join(dir, "food"))).toHaveLength(new Set(food.map((f) => f.iconId)).size);

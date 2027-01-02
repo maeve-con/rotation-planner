@@ -16,11 +16,19 @@ The logs settled the timings, the damage formulas and most rules about what can 
 - [ ] The rest marked **HIGH**, job by job
 - [ ] **Anything that looks wrong below level 100,** see [Levels 70, 80 and 90](#levels-70-80-and-90). Most of it is checked with logs now.
 
+## Party buffs
+
+- [ ] **The Balance and The Spear on the same person add up.** *Game.* PPDP multiplies both. To check: two Astrologians, or one holding a card, and see if both icons stay.
+- [ ] **The Automaton Queen gets party buffs.** *Log.* Her punches get stronger with Battery too, so the logs so far don't settle it. Summoner's pets do: 28% more damage where FF Logs gives 28%, in TOP.
+- [x] **A real pull's party buffs fit its damage.** 14 Dark Knight pulls, 2 January 2027: FF Logs' multiplier on each hit against PPDP's. Nearly everything fits. What's left is 5% during potions, which FF Logs counts as a buff, and 6% from Divination, which those logs don't have yet.
+- [ ] **Party buffs of a new import.** *Log.* Import one again and check that Divination, the cards, Chain Stratagem and the dance partner buffs are there, and that Radiant Finale has the right Coda. PPDP counts the different songs since the last one.
+- [ ] **A buff counts from the moment its bar starts.** *Log.* A real pull has the right moment already. For ones placed by hand: in the game it reaches the party a little after the press, different for each skill. Put the bar where the buff shows up on you, not where they pressed it.
+
 ## Levels 70, 80 and 90
 
 Every skill's name, level, potency, cooldown, charges, combo and gauge at 90, 80 and 70 matches the game's own text (`npm run check-jobs`, 2 January 2027). The Korean text has every level, is from patch 7.58, and has the same potencies as the English text at level 100. What the text doesn't say:
 
-- [x] **A log of each old fight.** Nine kills, 2 January 2027: two or more of TOP and TEA, one each of DSR, UWU, UCoB and FRU. Every job is in at least one. 54 pulls and 24,384 skills, and 132 refused. See [Rules played against logs](#rules-played-against-logs). Logs of UWU and UCoB were read as level 100 before this, because FF Logs calls them "The Ultima Weapon" and "Bahamut Prime". One TEA log was called "living liquid / liquid hand / ...". PPDP knows all of these now.
+- [x] **A log of each old fight.** Nine kills, 2 January 2027: two or more of TOP and TEA, one each of DSR, UWU, UCoB and FRU. Every job is in at least one. 54 pulls and 24,384 skills, and 123 refused. See [Rules played against logs](#rules-played-against-logs). Logs of UWU and UCoB were read as level 100 before this, because FF Logs calls them "The Ultima Weapon" and "Bahamut Prime". One TEA log was called "living liquid / liquid hand / ...". PPDP knows all of these now.
 - [x] **MCH, Rook Autoturret (70): five Volley Fires and a Rook Overload.** They land 3.27s, 4.87s, 6.48s, 8.09s and 9.70s after the press, then the Overload at 10.27s. UCoB log, 2 January 2027. PPDP had guessed three shots.
 - [x] **MCH, Automaton Queen at 80 ends with Pile Bunker,** with the same times as at 100. TEA log, 2 January 2027, 10 Queens.
 - [x] **DRK, MP from Bloodspiller (200) during Delirium,** below 96. Measured in five TOP, DSR and TEA logs with the real MP, 2 January 2027: 200 on its own, 800 with Blood Weapon.
@@ -28,8 +36,8 @@ Every skill's name, level, potency, cooldown, charges, combo and gauge at 90, 80
 - [x] **VPR, Reawakened ends with Fourth Generation,** below 96. TOP log, 2 January 2027: the buff goes away at that press every time.
 - [x] **PCT, painting a pom again right after Winged Muse,** below 96. DSR log, 2 January 2027, 10 times.
 - [x] **SMN, Bahamut and Phoenix in turns at 80 and 90,** starting with Bahamut. TEA and TOP logs, 2 January 2027, 29 summons.
-- [ ] **HIGH: BLM, Fire adds one Astral Fire,** and removes Umbral Ice without giving any. *Game.* PPDP gives one. It's only in the list at 70 and 80, where it can give Firestarter.
-- [ ] **HIGH: MNK, Brotherhood below 88** counts you as one more party member with a 20% chance. *Game.* A UWU and a DSR log fit, but the rest of the party gives too much Chakra to be sure.
+- [x] **BLM, Fire takes away Umbral Ice and gives one Astral Fire.** I confirmed this, 2 January 2027. The game's text says "grants Astral Fire or removes Umbral Ice". It's only in the list at 70 and 80, where it can give Firestarter.
+- [ ] **MNK, Brotherhood below 88** gives everyone a 20% chance, me included. *Game.* I'm pretty sure. A UWU and a DSR log fit, but the rest of the party gives too much Chakra to be certain. To check: alone, synced to 70 to 87, see if weaponskills that don't crit always open one.
 - [x] **Hit delays of skills that only exist below 100.** Measured in the logs, 2 January 2027. 17 were off, some by a second: Chaos Thrust lands after 1.65s (not 0.45s), Tornado Kick 1.69s, Bootshine 1.11s, Full Thrust 1.11s, Spirits Within 0.89s, Trick Attack 0.80s (not 1.29s). Others already matched.
 - [ ] **Hit delays nobody showed yet below 100:** Wide Volley, Displacement and Thunder IV were each seen once (1.12s, 0.62s and 1.30s). *Log.*
 - [x] **Living Shadow's Flood of Shadow (80)** hits everyone for full damage. TEA log, 2 January 2027.
@@ -37,7 +45,7 @@ Every skill's name, level, potency, cooldown, charges, combo and gauge at 90, 80
 
 ## Rules played against logs
 
-`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 2 January 2027: 162 pulls, all 17 jobs, 75,265 skills, and 230 refused (98 in UMAD, 132 in the six older fights). Wrong rules it found are fixed. What's left:
+`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 2 January 2027: 162 pulls, all 17 jobs, 75,265 skills, and 221 refused (98 in UMAD, 123 in the six older fights). Wrong rules it found are fixed. What's left:
 
 - **Luck from the party:** chakra and Esprit are averages in PPDP, so they're sometimes a bit short (about half).
 - **Before the pull:** logs start at the pull. PPDP works out most of what came before, but not Red Mage's Acceleration trick (9), or how long a Ninja held the mudras for the first Suiton (4).
@@ -136,7 +144,7 @@ For when their jobs are added.
 - [ ] **HIGH:** **Meditate's first tick comes after 3s.** *Game.* 10 Kenki and 1 Meditation each tick, up to 5 ticks. In the game the first one may come sooner, because ticks run on the server's own clock.
 - [ ] **HIGH:** **Meditate gives nothing in downtime out of combat.** *Game.* PPDP always counts it, because you stay in combat during an Ultimate.
 - [ ] **HIGH:** **Shifu's own GCD isn't shortened by the Fuka it grants.** *Game.* The next one is. Assumed, because a GCD's length is set when you press it.
-- [~] **Ogi Namikiri's cast is 1.3s.** *Game.* Both simulators say so. The game's table says 1.8s, and the trait that shortens casts only names iaijutsu.
+- [x] **Ogi Namikiri's cast is 1.3s, and nothing makes it or iaijutsu shorter.** Five logs at 80, 90 and 100, 2 January 2027: over 150 casts, and every one took as long as Reaper's 1.3s Communio, with Fuka up. PPDP used to shorten them by Fuka and skill speed.
 
 ## Monk
 
@@ -163,7 +171,7 @@ For when their jobs are added.
 - [x] **Silken Symmetry is used before Flourishing Symmetry** when I have both, and the same for Flow. UMAD logs, 1 January 2027, 5 times out of 5.
 - [ ] **Potions work while dancing.** *Game.* Everything else is locked until the finish.
 - [x] **Technical Finish lasts 20.6s from the press.** UMAD logs, 1 January 2027. The game says 20s, Ama's sim 20.45s.
-- [ ] **Auto-attacks go on while dancing.** *Log.*
+- [x] **Auto-attacks go on while dancing.** Four logs, 2 January 2027: the time between them is no longer around a dance.
 - [x] **Hit delays,** except some AoE. UMAD logs, 1 January 2027.
 
 ## Bard
@@ -257,7 +265,7 @@ For when their jobs are added.
 - [x] **Phantom Kamaitachi Ready lasts 45.74s,** because Bunshin takes 0.74s to land. UMAD logs, 1 January 2027: it ran out at that time 3 times.
 - [~] **HIGH:** **Raiju Ready is lost on any other melee weaponskill,** but not on Throwing Dagger or Phantom Kamaitachi. *Game.* UMAD logs, 1 January 2027: it stayed through 5 Phantom Kamaitachi and 1 Throwing Dagger, and Armor Crush ended it once.
 - [x] **My shadow uses its own stats,** for Bunshin's hits and Phantom Kamaitachi: job modifier 100 instead of 110, no party bonus, and my own clan bonus. UMAD logs, 1 January 2027: 75.4 damage per potency, PPDP gives 74.8.
-- [ ] **HIGH:** **Ten Chi Jin stops auto-attacks,** and only ninjutsu work until it's done. *Log.* In game, moving or pressing anything else ends it, so PPDP doesn't allow anything in between.
+- [ ] **HIGH:** **Only ninjutsu work during Ten Chi Jin,** until it's done. That it stops auto-attacks is confirmed: once one is due, the game tries again every second or so (logs, 2 January 2027). *Game.* In game, moving or pressing anything else ends it, so PPDP doesn't allow anything in between.
 - [x] **Ten Chi Jin's ninjutsu are 1s apart.** Two UMAD logs, 1 January 2027.
 - [ ] **HIGH:** **Doton ticks 6 times, the first 3s after it goes down.** *Log.* The game only says 18s.
 - [ ] **HIGH:** **Hollow Nozuchi** hits once for each Death Blossom, Hakke Mujinsatsu in combo, Katon, Goka Mekkyaku or Phantom Kamaitachi used while Doton is down. *Log.*
@@ -295,6 +303,11 @@ For when their jobs are added.
 - [ ] **Job traits at lower levels.** *Docs.* Xivgear uses ×1.2 and ×1.3 at every level. Not relevant to tanks or melee.
 - [ ] **Salted Earth ticks use skill speed.** *Docs.* Xivgear would treat it as spell speed. No difference at 420 skill speed.
 - [ ] **HIGH:** **The Edge that starts Darkside doesn't get its own 10%.** *Log or game.*
+- [x] **Cast bars delay auto-attacks.** The timer stands still from the start of the cast until it locks in, half a second before the end. Logs, 2 January 2027: Samurai, Reaper, Red Mage, Black Mage, Pictomancer and limit breaks, all within 0.02s.
+- [x] **Auto-attacks come at steps of about 0.0446s,** so a 2.96s weapon really swings every 2.99s. Logs, 2 January 2027, for 15 jobs.
+- [x] **Casters' auto-attacks use Strength,** 90 potency. Logs, 2 January 2027: exactly 1 damage at level 100 for BLM, RDM and PCT, and about 34 (BLM) and 56 (RDM) without a critical hit at 70.
+- [ ] **SMN auto-attacks at 100 do about 220.** *Log.* Summoner has more Strength than the others, and none of my logs has one in melee range.
+- [ ] **Flamethrower stops auto-attacks the same way as Ten Chi Jin.** *Log.*
 - [x] **Auto-attack potency of 90**, and that Darkside affects autos. UMAD logs, 1 January 2027: the average hit is within 2% for Dark Knight and Ninja.
 - [ ] **Party bonus of 5%.** *Game.* Compare Strength in and out of the party.
 - [~] **UMAD item level cap.** *Game.* Two wikis say 795. The copy of the game's data in this repo lists none. The default set is no higher than 795, so its stats shouldn't change. To check, compare my character sheet inside the fight with `docs/formulas.md`.
@@ -418,7 +431,8 @@ Every kill time is from one log. Another kill of each, and three of TOP and two 
 - [~] **DSR P5: the meteors last 8.7s.** *Log.* The second log has 12.2s. Cactbot has them landing after 14.7s, so a slower group gets the boss back up to 6s later.
 - [x] **DSR P5 and TEA P3 can end after the enrage starts.** Two logs killed the boss 2.6s and 5.6s later than PPDP allowed, so both now go that far. 2 January 2027.
 - [~] **DSR P3 to P4 takes 17.4s or 20.2s.** *Log.* The two logs differ. PPDP uses the longer one.
-- [ ] **TEA: Temporal Stasis freezes your buffs for 9s** (about 18s into the intermission). Sprint, Fuka, a potion and Black Mage's Polyglot timer all lasted 9.0s longer in the log, and a second one shows the same with Viper. *Not included.* It matters for about one GCD after it, and Polyglot comes 9s later than PPDP shows.
+- [x] **TEA: Temporal Stasis freezes everyone for 9s,** from 17.1s into the intermission. Nobody can act, and the time left on buffs stands still. So does Polyglot's timer. Two logs, 2 January 2027: between 8.5s and 10s for each player. With it, nine skills PPDP used to refuse in those logs are fine.
+- [ ] **TEA: do cooldowns stand still in Temporal Stasis too?** *Log.* PPDP says no. No log shows a cooldown coming back late, but nobody pressed one close enough to be sure. Songs stand still in PPDP, and that's a guess as well.
 - [~] **DSR P7: a kill counts until the third hit of Morn Afah's Edge.** *Docs.* A guide has it killing three players per hit.
 - [~] **TEA P3: the last adds stay as long as they can** (Cruise Chaser 25s, Brute Justice 49s). *Log.* They probably die sooner in a real pull, so there's less cleave than shown.
 - [~] **TEA P4: a kill counts until the last player is locked away.** *Log.* From cactbot.

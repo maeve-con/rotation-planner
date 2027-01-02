@@ -2,6 +2,7 @@
 // tools/fetch-fight.mjs. It never sees the key: whoever calls it passes `query`,
 // which sends one request and returns FF Logs' reply.
 import { convertFight, LOCK_NAME, measureDelays } from "./convert-fight.mjs";
+import { isPartyBuff, partyUses } from "./party-uses.mjs";
 import LB from "../data/limit-breaks.json" with { type: "json" };
 
 /** Every job's limit breaks, healers' too. */
@@ -139,6 +140,10 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
   converted.fight.logLink = fightLink(code, fightId);
   const at = (e) => Math.round(e.timestamp - fight.startTime), enemyIds = new Set(actors.filter((a) => a.type === "NPC" || a.type === "Boss").map((a) => a.id));
   if (limitBreaks.length) converted.fight.limitBreaks = limitBreaks.map((x) => ({ name: abilityName(x.gameId).slice(0, 120), job: there.find((a) => a.id === x.by)?.subType ?? null, startMs: Math.max(0, Math.round(x.began - fight.startTime)), endMs: Math.max(0, Math.round(x.cast - fight.startTime)), amount: x.amount })).slice(0, 50);
+  // What the rest of the party put on each player. Without it, the import still works.
+  const partyIds = abilities.filter((a) => Number(a.gameID) >= 1_000_000 && isPartyBuff(a.name ?? "")).map((a) => Number(a.gameID)).filter(Number.isInteger);
+  let partyMissing = false;
+  const partyEvents = partyIds.length && measured.length ? await events("Party buffs", `dataType:Buffs,hostilityType:Friendlies,filterExpression:"ability.id in (${partyIds.join(",")})"`).catch(() => { partyMissing = true; return []; }) : [];
   // Only for the timing reports, so a problem with the buffs never stops an import.
   const unlanded = [];
   let debuffs = null, buffsMissing = false;
@@ -151,6 +156,9 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
       buffs = [...(await events(`${who}'s buffs`, `dataType:Buffs,hostilityType:Friendlies,sourceID:${Number(me)}`)), ...debuffs]
         .filter((e) => e.sourceID === me && /^(apply|refresh|remove)(de)?buff(stack)?$/.test(e.type));
     } catch { buffsMissing = true; }
+    // Debuffs on the boss count for everyone. What you put up yourself is a skill of yours.
+    const partyBuffs = me === null || partyMissing || buffsMissing ? null : partyUses([...partyEvents.filter((e) => e.targetID === me), ...(debuffs ?? []).filter((e) => partyIds.includes(Number(e.abilityGameID)))]
+      .filter((e) => e.sourceID !== me).map((e) => ({ t: at(e), type: e.type, name: abilityName(e.abilityGameID) })));
     const castArgs = [`${who}'s casts`, `dataType:Casts,hostilityType:Friendlies,sourceID:${Number(me)}`];
     // MP is only for checking how much a skill gives back, so a log without it still works.
     const myCasts = me === null ? [] : await events(...castArgs, ",includeResources:true").catch(() => events(...castArgs));
@@ -174,6 +182,7 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
       })),
       buffs: buffs.map((e) => ({ t: at(e), type: e.type, name: abilityName(e.abilityGameID), on: e.targetID === me ? "you" : enemyIds.has(e.targetID) ? "enemy" : "someone else", ...(e.stack === undefined ? {} : { stacks: e.stack }) })).sort((a, b) => a.t - b.t),
       limitBreaks: limitBreaks.filter((x) => x.by === me && x.landed !== null).map((x) => ({ t: Math.round(x.cast - fight.startTime), gameId: x.gameId, amount: x.amount, landedMs: Math.round(x.landed - fight.startTime) })),
+      ...(partyBuffs ? { partyBuffs } : {}),
       petHits: mine.filter((e) => pets.includes(e.sourceID) && e.type === "calculateddamage").map((e) => ({ t: Math.round(e.timestamp - fight.startTime), name: abilityName(e.abilityGameID) })),
     };
   };
@@ -190,6 +199,7 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
   }
   notes.push(...unlanded);
   if (buffsMissing) notes.push("FF Logs didn't send the buffs, so the timing report doesn't have them.");
+  if (partyMissing) notes.push("FF Logs didn't send the party's buffs, so healers' ones are missing.");
   if (players.length > 1 && !jobs) notes.push(`There were ${players.length} of that job. This used the first.`);
   for (const l of converted.fight.locks) notes.push(`Tied to one boss (${l.name}): ${(l.startMs / 1000).toFixed(1)}s to ${(l.endMs / 1000).toFixed(1)}s`);
   for (const [t, s] of Object.entries(converted.targetSources)) if (s.startsWith("guessed")) notes.push(`${t}'s downtime was ${s}, so check it.`);

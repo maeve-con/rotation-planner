@@ -58,7 +58,7 @@ function castTimes(casts) {
 
 export function buildTemplate(recipe, timelineText, log) {
   const allLines = parseTimeline(timelineText);
-  const phases = [], targets = new Map(), locks = [], bossCasts = [], report = [];
+  const phases = [], targets = new Map(), locks = [], freezes = [], bossCasts = [], report = [];
   const castTime = castTimes(log.bossCasts);
   let start = 0;
   recipe.phases.forEach((p, i) => {
@@ -109,6 +109,7 @@ export function buildTemplate(recipe, timelineText, log) {
     }
     // Adds stay as long as the log's group took to kill them, unless the recipe gives their times.
     for (const e of p.adds ?? []) add(e.name ?? e, e.to ? [[Math.max(0, at(ms(e.from))), at(ms(e.to))]] : seen(slug(e.name ?? e), false));
+    for (const f of p.freezes ?? []) freezes.push({ name: f.name, startMs: start + at(ms(f.from)), endMs: start + at(ms(f.to)) });
     for (const l of p.oneTarget ?? []) locks.push({ name: l.name, startMs: start + at(ms(l.from)), endMs: start + at(ms(l.to)) });
 
     // Casts between the kill and the next phase move along with the kill.
@@ -134,7 +135,7 @@ export function buildTemplate(recipe, timelineText, log) {
     fight: {
       schemaVersion: 1, id: recipe.id, name: recipe.name, source: "preset", ...(recipe.category ? { category: recipe.category } : {}), note: recipe.note, levelSync: recipe.levelSync,
       ...(recipe.itemLevelSync ? { itemLevelSync: recipe.itemLevelSync } : {}),
-      durationMs: start, phases, targets: [...targets.values()], locks, bossCasts,
+      durationMs: start, phases, targets: [...targets.values()], locks, ...(freezes.length ? { freezes } : {}), bossCasts,
     },
     report,
   };

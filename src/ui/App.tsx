@@ -6,12 +6,12 @@ import { cooldownCheck, effectsOf, indexAtTime, moveSlot, slotFor } from "../eng
 import { hints } from "../engine/hints";
 import { wasteOf } from "../engine/waste";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
-import type { ActionDef, Fight, GearSet, JobData, Plan, Row, Step } from "../engine/types";
+import type { ActionDef, Fight, GearSet, JobData, PartyUse, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
 import { levelOf, recastWithSpeed } from "../engine/damage";
-import { addRow, blankFor, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, reducer, removeRow, removeSteps, rollProcs } from "../state";
+import { addRow, blankFor, copyParty, dropParty, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, putParty, reducer, removeRow, removeSteps, rollProcs } from "../state";
 import { canUseLogs, hasKey, type LogImport } from "../fflogs";
-import { gcdFromLog, playLog, type LogReport } from "../logRow";
+import { gcdFromLog, partyFromLog, playLog, type LogReport } from "../logRow";
 import { download, loadAll, loadPulls, readImport, remove, removePulls, save, savePulls } from "../storage";
 import { DeleteLogDialog, DeleteRowDialog, UnsavedDialog } from "./ConfirmDialogs";
 import { FocusDialog } from "./FocusDialog";
@@ -30,11 +30,12 @@ import { Luck } from "./Luck";
 import { SpreadDialog } from "./SpreadDialog";
 import { ClipsDialog, LostDialog, WasteDialog } from "./WasteDialog";
 import { LockIcon } from "./LockIcon";
-import { SideMenu } from "./SideMenu";
+import { jobsIn, SideMenu } from "./SideMenu";
 import { ZoomControl } from "./ZoomControl";
 import { SkillPanel } from "./SkillPanel";
 import { useTooltip } from "./Tooltip";
-import { Timeline } from "./Timeline";
+import { buffsFor, movedUse, partyWindows, repeats, type PartyBuff } from "../engine/partyBuffs";
+import { caretTime, Timeline } from "./Timeline";
 
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
@@ -48,7 +49,7 @@ function loadSettings(): Settings {
     // 100 was the default before, so a saved 100 from then was never a choice.
     if (!s.v && s.extraLockMs === 100) delete s.extraLockMs;
     const num = (v: unknown, max: number, d: number) => (typeof v === "number" && v >= 0 && v <= max ? v : d);
-    return { extraLockMs: num(s.extraLockMs, 500, DEFAULT_SETTINGS.extraLockMs), partyBonusPct: num(s.partyBonusPct, 5, DEFAULT_SETTINGS.partyBonusPct), pullHitMs: num(s.pullHitMs, MAX_PULL_HIT_MS, DEFAULT_SETTINGS.pullHitMs!) };
+    return { extraLockMs: num(s.extraLockMs, 500, DEFAULT_SETTINGS.extraLockMs), partyBonusPct: num(s.partyBonusPct, 5, DEFAULT_SETTINGS.partyBonusPct), pullHitMs: num(s.pullHitMs, MAX_PULL_HIT_MS, DEFAULT_SETTINGS.pullHitMs!), partyBuffs: s.partyBuffs === true };
   } catch { return DEFAULT_SETTINGS; }
 }
 
@@ -81,7 +82,7 @@ export function App() {
   const say = useCallback((text: string, tone: Toast["tone"] = "info", action?: Toast["action"]) => setToast({ text, tone, action }), []);
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), toast.action ? 8000 : 4500);
+    const t = setTimeout(() => setToast(null), Math.max(toast.action ? 8000 : 4500, toast.text.length * 60));
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -143,12 +144,13 @@ export function App() {
   const inFight = useCallback((g: GearSet) => syncedSet(GEAR_LIBRARY[JOB.job]!, JOB, g, syncTo), [JOB, syncTo]);
   const inputOf = useCallback((r: Row): SimInput => ({
     job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings, procs: plan.procRates, happened: !!r.log,
+    party: settings.partyBuffs ? partyWindows(r.party, JOB, fight) : undefined,
   }), [JOB, fight, gearOf, inFight, plan.focus, plan.procRates, settings]);
   // Each row is only worked out again when it changes, and a change that was tried first is already there.
   const known = useMemo(() => { void inputOf; return new WeakMap<Step[], { row: Row; sim: SimResult }>(); }, [inputOf]);
   const simOf = useCallback((r: Row): SimResult => {
     const was = known.get(r.steps);
-    if (was && was.row.gearSetId === r.gearSetId && was.row.prepullMs === r.prepullMs && !was.row.log === !r.log) return was.sim;
+    if (was && was.row.gearSetId === r.gearSetId && was.row.prepullMs === r.prepullMs && was.row.party === r.party && !was.row.log === !r.log) return was.sim;
     const sim = simulate(inputOf(r));
     known.set(r.steps, { row: r, sim });
     return sim;
@@ -191,25 +193,64 @@ export function App() {
     const sim = sims[plan.rows.findIndex((x) => x.id === r.id)]!;
     edit(r.log ? (p) => ({ ...p, rows: [...p.rows, planFromLog(r, sim, (steps) => simulate({ ...inputOf(r), steps, happened: false }))] }) : addRow(r));
   };
+  // ── Party buffs. A row from a log can have them too: they change its damage, not what you pressed. ──
+  /** Where the right-click menu of a party buff is open. */
+  const [partyMenu, setPartyMenu] = useState<{ x: number; y: number; rowId: string; id: string } | null>(null);
+  const addParty = (r: Row, buff: string, ms: number) => void (fromLog(r) || edit(putParty(r.id, [{ id: newId(), buff, atMs: Math.round(ms) }])));
+  const addPartyHere = (b: PartyBuff) => { const s = sims[rowIndex]!; addParty(row, b.id, Math.min(s.windowEndMs - 1000, caretTime(s, caret, s.windowStartMs))); };
+  const moveParty = (r: Row, id: string, atMs: number) => { const u = r.party?.find((y) => y.id === id); if (u) edit(putParty(r.id, [movedUse(u, atMs)])); };
+  /** Party buffs that were copied, to paste on any row, in this plan or the next one that's opened. */
+  const [copied, setCopied] = useState<PartyUse[]>([]);
+  /** Only the buffs, at exactly the same times. */
+  const copyItems = (r: Row) => {
+    const uses = r.party ?? [], can = plan.rows.filter((y) => y !== r && !y.log);
+    if (!settings.partyBuffs || !uses.length) return [];
+    return [
+      { label: `Copy only the party buffs (${uses.length})`, run: () => { setCopied(uses); say(`Copied ${uses.length} party buffs. Right-click an empty part of another row to paste them`); } },
+      ...can.map((y) => ({ label: `Put only the party buffs on ${y.label}`, run: () => edit(copyParty(uses, (z) => z.id === y.id)) })),
+      ...(can.length > 1 ? [{ label: "Put only the party buffs on every row", run: () => edit(copyParty(uses, (z) => z.id !== r.id)) }] : []),
+    ];
+  };
+  const pasteItems = (r: Row) => (settings.partyBuffs && copied.length && !r.log ? [{ label: `Paste ${copied.length} party buffs${r.party?.length ? " in place of these" : ""}`, run: () => edit(copyParty(copied, (z) => z.id === r.id)) }] : []);
+  const partyItems = () => {
+    const r = plan.rows.find((y) => y.id === partyMenu?.rowId), i = plan.rows.indexOf(r!), w = sims[i]?.party.find((y) => y.id === partyMenu?.id), use = r?.party?.find((y) => y.id === w?.id);
+    if (!r || !w || !use) return [];
+    const times = repeats(w.buff, w.startMs, sims[i]!.windowEndMs), count = r.party!.filter((u) => u.buff === use.buff).length;
+    if (r.log) return copyItems(r);
+    return [
+      ...(w.buff.strengths ?? []).map((s, n) => ({ label: s.label, heading: n ? undefined : w.buff.name, on: w.strength === n, run: () => edit(putParty(r.id, [{ ...use, strength: n }])) })),
+      { label: `Repeat every ${(w.buff.repeatMs ?? w.buff.cooldownMs) / 1000}s until the end`, disabled: !times.length,
+        // Later uses are replaced, so doing it again after moving one doesn't pile them up.
+        run: () => edit((p) => putParty(r.id, times.map((atMs) => ({ id: newId(), buff: use.buff, atMs })))(dropParty(r.id, (u) => u.buff === use.buff && u.atMs > use.atMs)(p))) },
+      ...copyItems(r),
+      { label: "Remove", keys: "Delete", run: () => edit(dropParty(r.id, (u) => u.id === use.id)) },
+      ...(count > 1 ? [{ label: `Remove all ${count} in this row`, run: () => edit(dropParty(r.id, (u) => u.buff === use.buff)) }] : []),
+    ];
+  };
   /** A row from a log shows what really happened, so it can't be changed. */
   const fromLog = (r: Row) => {
     if (r.log) say("This row is a real pull, so it can't be changed", "info", full ? undefined : { label: "Make a copy I can edit", run: () => duplicate(r) });
     return !!r.log;
   };
-  const pullRow = (job: JobData, logFight: Fight, gear: GearSet, report: LogReport) => {
+  const pullRow = (job: JobData, logFight: Fight, gear: GearSet, report: LogReport, others: LogReport[]) => {
     const { log } = playLog({ job, fight: logFight, gear, settings, procs: plan.procRates }, report);
     if (!log.steps.length) throw new Error("That log has no skills PPDP knows");
-    const row: Row = { ...newRow("Real pull", log.steps), prepullMs: Math.min(30_000, Math.ceil(Math.max(0, -log.steps[0]!.atMs!) / 500) * 500), log: true };
-    return { row, log };
+    const { party, complete } = partyFromLog(report, others), can = new Set(buffsFor(job).map((b) => b.id)), got = party.filter((u) => can.has(u.buff)).length;
+    const about = [
+      got && !settings.partyBuffs ? `It has ${got} party buffs. Turn on "Party buffs" under Fights and plans to see and count them.` : "",
+      complete ? "" : "This log was imported before PPDP saved party buffs, so healers' ones, cards and dance partner ones are missing. Import it again to get them.",
+    ].filter(Boolean).join(" ");
+    const row: Row = { ...newRow("Real pull", log.steps), ...(party.length ? { party } : {}), prepullMs: Math.min(30_000, Math.ceil(Math.max(0, -log.steps[0]!.atMs!) / 500) * 500), log: true };
+    return { row, log, about };
   };
   /** Draws an imported pull of the plan's own fight as a row. Returns what's worth knowing about it. */
-  const addLogRow = (imported: Fight, report: LogReport): string => {
+  const addLogRow = (imported: Fight, report: LogReport, others: LogReport[]): string => {
     const logFight = withRealLevel(imported);
     if (full) throw new Error(`A plan can have ${MAX_ROWS} rows. Remove one first`);
-    const job = jobAt(plan.job, logFight.levelSync), lib = GEAR_LIBRARY[plan.job]!, gear = syncedSet(lib, job, gearOf(null), syncLevel(lib, logFight)), { row: added, log } = pullRow(job, logFight, gear, report), gcd = gcdFromLog(job, report), mine = recastWithSpeed(2500, gear.stats.skillSpeed, 0, levelOf(job));
+    const job = jobAt(plan.job, logFight.levelSync), lib = GEAR_LIBRARY[plan.job]!, gear = syncedSet(lib, job, gearOf(null), syncLevel(lib, logFight)), { row: added, log, about } = pullRow(job, logFight, gear, report, others), gcd = gcdFromLog(job, report), mine = recastWithSpeed(2500, gear.stats.skillSpeed, 0, levelOf(job));
     edit((p) => ({ ...p, rows: [...p.rows, added] }));
     setSel({ rowId: added.id, ids: new Set(), caret: 0 });
-    return [`Added ${log.steps.length} skills as a row.`, log.before.length ? `Logs start at the pull, so PPDP worked out what came before it: ${log.before.join(", ")}.` : "", gcd && !job.haste && Math.abs(gcd - mine) > 25 ? `Your GCD was about ${(gcd / 1000).toFixed(2)}s, and this plan's gear gives ${(mine / 1000).toFixed(2)}s.` : ""].filter(Boolean).join(" ");
+    return [`Added ${log.steps.length} skills as a row.`, log.before.length ? `Logs start at the pull, so PPDP worked out what came before it: ${log.before.join(", ")}.` : "", gcd && !job.haste && Math.abs(gcd - mine) > 25 ? `Your GCD was about ${(gcd / 1000).toFixed(2)}s, and this plan's gear gives ${(mine / 1000).toFixed(2)}s.` : "", about].filter(Boolean).join(" ");
   };
   /**
    * Makes a change to a row if it works. Refuses when a changed action can't be used there, or
@@ -333,19 +374,21 @@ export function App() {
     const logFight = withRealLevel(imported);
     const job = jobAt(Object.values(JOBS).find((j) => j.logName === logName)!.job, logFight.levelSync);
     try {
-      const report = (await loadPulls(logFight.id))?.jobs.find((x) => x.job === logName);
+      const pulls = (await loadPulls(logFight.id))?.jobs ?? [], report = pulls.find((x) => x.job === logName);
       if (!report) throw new Error("That pull isn't saved on this PC. Import the log again to get it back");
-      if (job.job === plan.job && logFight.id === plan.fightId && !full && plan.rows.some((r) => r.steps.length) && !plan.rows.some((r) => r.log)) { const text = addLogRow(logFight, report); setDialog(null); say(text); return; }
+      if (job.job === plan.job && logFight.id === plan.fightId && !full && plan.rows.some((r) => r.steps.length) && !plan.rows.some((r) => r.log)) { const text = addLogRow(logFight, report, pulls); setDialog(null); say(text); return; }
       guard({ title: `Load the log as ${job.name}?`, note: "It opens as a new plan, in place of this one.", go: "Load" }, () => {
         try {
           const set = [...DEFAULT_GEAR, ...myGear].find((g) => g.id === gearFor(job.job, logFight))!, lib = GEAR_LIBRARY[job.job]!;
-          const { row } = pullRow(job, logFight, syncedSet(lib, job, set, syncLevel(lib, logFight)), report);
+          const { row, about } = pullRow(job, logFight, syncedSet(lib, job, set, syncLevel(lib, logFight)), report, pulls);
           openPlan({ ...newPlan(logFight.id, set.id, job.patch, job.job), name: `${logFight.name}, ${job.name}`.slice(0, 120), rows: [row] }, true);
           setDialog(null);
+          if (about) say(about);
         } catch (e) { setDialog(null); say(errorText(e), "bad"); }
       });
     } catch (e) { setDialog(null); say(errorText(e), "bad"); }
   };
+  const openSaved = (p: Plan) => { if (p.id === plan.id && !dirty) return; if (!fights.some((f) => f.id === p.fightId)) { say(`"${p.name}" needs a log that was deleted. Import the log again to open it`, "bad"); return; } guard({ title: `Open "${p.name}"?`, note: p.id === plan.id ? "This goes back to how you last saved it." : "It opens in place of this plan.", go: "Open", noSave: p.id === plan.id }, () => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }); };
   /** Skills don't carry over to another job, so a plan with any in it is left alone and a new one starts. */
   const switchJob = (job: string) => guard({ title: `Switch to ${JOBS[job]!.name}?`, note: "Skills don't carry over to another job, so this starts a new plan in place of this one.", go: "Switch" }, () => {
     clipboard.current = [];
@@ -495,7 +538,8 @@ export function App() {
         <button className={dirty ? "primary" : ""} onClick={() => void savePlan(false)} title="Save (Ctrl+S)">{dirty ? "Save" : "Saved"}</button>
         {update && <button className="primary" onClick={() => setDialog({ kind: "update" })}>Update to {update.version}</button>}
         <span className="grow" />
-        <JobPicker job={JOB} onPick={switchJob} />
+        <JobPicker job={JOB} onPick={switchJob} pulls={jobsIn(fullFight).map((j) => j.job)} hasPull={plan.rows.some((r) => r.log)} onPull={(job) => void loadAs(fullFight, JOBS[job]!.logName)}
+          plans={plans.filter((p) => p.fightId === plan.fightId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))} planId={plan.id} onOpen={openSaved} />
         <button className="gear-name" onClick={() => setDialog({ kind: "gear", rowId: null })} title="Gear used by every row that follows the plan"><small className="roomy">Gear</small>{gearOf(null).name}</button>
         <button className={plan.focus ? "on" : ""} onClick={() => setDialog({ kind: "focus" })} title="Plan only part of the fight">
           <small>Showing</small>{plan.focus ? `${formatTime(plan.focus.startMs)} to ${formatTime(plan.focus.endMs)}` : "Whole fight"}
@@ -532,8 +576,9 @@ export function App() {
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={duplicate}
-            onRemoveRow={(r) => (r.steps.length ? setDialog({ kind: "delete-row", row: r }) : edit(removeRow(r.id)))}
+            onRemoveRow={(r) => (r.steps.length || (settings.partyBuffs && r.party?.length) ? setDialog({ kind: "delete-row", row: r }) : edit(removeRow(r.id)))}
             onAddRow={() => edit(addRow())}
+            onPartyAt={addParty} onPartyMove={moveParty} onPartyRemove={(r, id) => edit(dropParty(r.id, (u) => u.id === id))} onPartyMenu={(r, id, x, y) => setPartyMenu({ rowId: r.id, id, x, y })}
           />
           <Inspector
             job={JOB} step={picked >= 0 ? row.steps[picked]! : null} result={picked >= 0 ? sims[rowIndex]!.steps[picked]! : null}
@@ -547,7 +592,7 @@ export function App() {
           open={menuOpen}
           fights={fights} fight={fullFight} plans={plans} planId={plan.id} settings={settings} onSettings={setSettings}
           onFight={switchFight} onDeleteLog={(f) => setDialog({ kind: "delete-log", fight: f })} onCopyLink={(link) => void navigator.clipboard.writeText(link).then(() => say("Copied the log's link"), () => say(`Couldn't copy the link. Here it is: ${link}`, "bad"))} onLoadAs={(f, job) => void loadAs(f, job)} gear={gearOf(null)} syncTo={syncTo} version={version} onUpdate={() => void lookForUpdate()} onCredits={() => setDialog({ kind: "credits" })}
-          onOpen={(p) => { if (p.id === plan.id && !dirty) return; if (!fights.some((f) => f.id === p.fightId)) { say(`"${p.name}" needs a log that was deleted. Import the log again to open it`, "bad"); return; } guard({ title: `Open "${p.name}"?`, note: p.id === plan.id ? "This goes back to how you last saved it." : "It opens in place of this plan.", go: "Open", noSave: p.id === plan.id }, () => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }); }}
+          onOpen={openSaved}
           onNew={() => guard({ title: "Start a new plan?", note: "It opens in place of this one.", go: "Start" }, () => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch, plan.job), true))}
           onSaveCopy={() => void savePlan(true)}
           onExport={(p) => download(p.name, p)}
@@ -556,13 +601,14 @@ export function App() {
           onDelete={(p) => setDialog({ kind: "delete-plan", plan: p })}
         />
       </div>
-      <SkillPanel job={JOB} tip={tip} rowId={row.id} availability={availability} hints={lit} rowLabel={row.label} onPlace={(a) => place(row, caret, a)} />
+      <SkillPanel job={JOB} tip={tip} rowId={row.id} availability={availability} hints={lit} rowLabel={row.label} onPlace={(a) => place(row, caret, a)} party={settings.partyBuffs ? buffsFor(JOB) : null} onParty={addPartyHere} />
       {!menu && tooltip}
+      {partyMenu && <ContextMenu x={partyMenu.x} y={partyMenu.y} onClose={() => setPartyMenu(null)} items={partyItems()} />}
       {menu?.spot && (
         <ContextMenu x={menu.x} y={menu.y} onClose={closeMenu} items={[{
           label: clipboard.current.length ? `Paste ${plural(clipboard.current.length)}${menu.spot.free ? ` at ${formatTime(menu.spot.ms, 1)}` : ""}` : "Nothing to paste", keys: menu.spot.free ? undefined : "Ctrl+V", disabled: !clipboard.current.length,
           run: () => { const { rowId, index, ms, free } = menu.spot!; const r = plan.rows.find((x) => x.id === rowId); if (r) paste(r, index, free ? ms : undefined); },
-        }]} />
+        }, ...((r) => (r ? [...copyItems(r), ...pasteItems(r)] : []))(plan.rows.find((x) => x.id === menu.spot!.rowId))]} />
       )}
       {menu && !menu.spot && lead && (
         <ContextMenu x={menu.x} y={menu.y} onClose={closeMenu} items={[
@@ -578,7 +624,7 @@ export function App() {
           {toast.action && <button onClick={() => { setToast(null); toast.action!.run(); }}>{toast.action.label}</button>}
         </div>
       )}
-      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={(f) => switchFight(f.id)} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={(f) => switchFight(f.id)} onRow={(r) => addLogRow(r.fight, r.report, r.reports)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
       {(dialog?.kind === "waste" || dialog?.kind === "clips" || dialog?.kind === "lost") && (() => {
         const i = plan.rows.findIndex((r) => r.id === dialog.rowId), r = plan.rows[i];

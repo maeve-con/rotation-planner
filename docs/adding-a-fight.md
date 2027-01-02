@@ -36,6 +36,7 @@ In the app, kill phases get a kill time. The fight is shortened when it's shown 
 | `extraCasts` | Optional. Casts that cactbot marks with `?` |
 | `path` | Optional. For timelines that jump about: the parts in order, such as `[[421.1, 537.6], [600, 633.4]]`. `to` and `usualKill` then count on from the first part |
 | `oneTarget` | Optional. Times when each player can only hurt one boss |
+| `freezes` | Optional. Times when nobody can act and buffs on players stand still, such as TEA's Temporal Stasis |
 
    Cactbot jumps ahead between phases, so its times aren't the real fight time. The tool handles that.
 
