@@ -18,9 +18,14 @@ const SLOTS = { 1: "weapon", 13: "weapon", 2: "offhand", 3: "head", 4: "body", 5
 /** Which column of BaseParam says how big a stat can be in a slot. */
 const CAP_COLUMN = { 1: "OneHandWeaponPercent", 13: "TwoHandWeaponPercent", 2: "OffHandPercent", 3: "HeadPercent", 4: "ChestPercent", 5: "HandsPercent", 7: "LegsPercent", 8: "FeetPercent", 9: "EarringPercent", 10: "NecklacePercent", 11: "BraceletPercent", 12: "RingPercent" };
 
-/** Relic weapons whose stats are picked with a meter: two stats at the item's limit and one smaller.
- *  The small value isn't in the game's tables. Sources are in docs/formulas.md. */
-const RELIC_SMALL = { 795: { 13: 108, 1: 76, 2: 32 } };
+/** Relic weapons that let you choose their stats, by item level, for two-handed weapons, swords and shields.
+ *  small: two stats go to the item's limit and a third gets this much. total: points to spread over the stats freely.
+ *  Neither is in the game's tables. Sources are in docs/formulas.md. */
+const RELICS = {
+  795: { small: { 13: 108, 1: 76, 2: 32 } },
+  665: { small: { 13: 72, 1: 51, 2: 21 } }, 645: { small: { 13: 72, 1: 51, 2: 21 } },
+  535: { total: { 13: 468, 1: 334, 2: 134 } }, 515: { total: { 13: 462, 1: 330, 2: 132 } },
+};
 /** Critical Hit and Determination are always offered. The other two depend on the role. */
 const RELIC_STATS = { fending: ["crit", "determination", "tenacity", "skillSpeed"], striking: ["crit", "determination", "directHit", "skillSpeed"], maiming: ["crit", "determination", "directHit", "skillSpeed"], scouting: ["crit", "determination", "directHit", "skillSpeed"], aiming: ["crit", "determination", "directHit", "skillSpeed"], casting: ["crit", "determination", "directHit", "skillSpeed"] };
 
@@ -58,7 +63,7 @@ for (const level of SYNC_LEVELS) {
 const gear = [];
 for (const x of items) {
   const ilvl = +x("LevelItem"), category = x("EquipSlotCategory"), slot = SLOTS[category];
-  if (!slot || !isCurrent(ilvl, x("IsAdvancedMeldingPermitted") === "True") || !usable.get(x("ClassJobCategory"))?.length || x("IsPvP") === "True") continue;
+  if (!slot || !(isCurrent(ilvl, x("IsAdvancedMeldingPermitted") === "True") || (RELICS[ilvl] && (slot === "weapon" || slot === "offhand"))) || !usable.get(x("ClassJobCategory"))?.length || x("IsPvP") === "True") continue;
   const stats = {};
   let wd = +x(MAGIC ? "DamageMag" : "DamagePhys");
   for (let i = 0; i < 6; i++) if (STATS[x(`BaseParam[${i}]`)]) stats[STATS[x(`BaseParam[${i}]`)]] = +x(`BaseParamValue[${i}]`);
@@ -69,20 +74,20 @@ for (const x of items) {
     if (param === (MAGIC ? "13" : "12")) wd += add; else if (STATS[param]) stats[STATS[param]] = (stats[STATS[param]] ?? 0) + add;
   }
   if (!stats.main) continue;
+  const chosen = (slot === "weapon" || slot === "offhand") && Object.keys(stats).length === 1 && RELICS[ilvl];
   // Old gear with fewer than two substats is always worse. Leaving it out keeps the lists short.
-  if (ilvl < +lowest && Object.keys(stats).length < 3) continue;
+  if (ilvl < +lowest && !chosen && (Object.keys(stats).length < 3 || !isCurrent(ilvl, x("IsAdvancedMeldingPermitted") === "True"))) continue;
   const made = x("BaseParamModifier");
   const odd = [MAIN[0], "27", "44", "22", SPEED, "19"].some((p) => byParam.get(p)(`MeldParam[${made}]`) !== "100");
   if (odd && ilvl < +lowest) continue;
   if (odd) throw new Error(`${x("Name")} isn't made for this class, so its limits when synced are different`);
   // Substats all share one limit per item.
   const cap = Math.round((+levelRow.get(x("LevelItem"))("CriticalHit") * +critParam(CAP_COLUMN[category])) / 1000);
-  const chosen = (slot === "weapon" || slot === "offhand") && Object.keys(stats).length === 1;
   const users = usable.get(x("ClassJobCategory"));
   gear.push({
     id: +x("#"), iconId: +x("Icon"), name: x("Name"), ilvl, slot, ...(users.length < jobs.length ? { jobs: users } : {}), ...(category === "1" ? { oneHanded: true } : {}), ...(wd && slot === "weapon" ? { weaponDamage: wd, delayMs: +x("Delayms") } : {}), stats, cap,
     sockets: +x("MateriaSlotCount"), ...(x("IsAdvancedMeldingPermitted") === "True" ? { overmeld: true } : {}), ...(x("IsUnique") === "True" ? { unique: true } : {}),
-    ...(chosen && RELIC_SMALL[ilvl]?.[category] && RELIC_STATS[kind] ? { relic: { stats: RELIC_STATS[kind], large: cap, small: RELIC_SMALL[ilvl][category] } } : {}),
+    ...(chosen && RELIC_STATS[kind] ? { relic: { stats: RELIC_STATS[kind], large: cap, ...(chosen.total ? { total: chosen.total[category] } : { small: chosen.small[category] }) } } : {}),
   });
 }
 const ORDER = [...new Set(Object.values(SLOTS))];
@@ -97,7 +102,7 @@ for (const m of materia) {
   // because each pair only goes into items of its own item level and up.
   const pairs = [[10, 11], [8, 9], [6, 7], [4, 5]];
   if (grades.length !== 12) throw new Error("There are new grades of materia. Check which pairs PPDP should use");
-  const oldest = Math.min(...gear.map((g) => g.ilvl));
+  const oldest = Math.min(...gear.filter((g) => !g.relic).map((g) => g.ilvl));
   pairs.forEach((pair, n) => {
     const from = Math.max(...pair.map(levelAt)), to = n ? Math.max(...pairs[n - 1].map(levelAt)) - 1 : undefined;
     if (to !== undefined && to < oldest) return;

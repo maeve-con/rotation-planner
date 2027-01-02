@@ -18,7 +18,7 @@ try {
 
   function options(lib, slot, syncTo, relics) {
     const seen = new Map(), out = [];
-    for (const item of lib.items.filter((x) => G.fits(x, slot) && (relics || !x.relic)).sort((a, b) => b.ilvl - a.ilvl || b.id - a.id)) {
+    for (const item of lib.items.filter((x) => G.fits(x, slot) && (!x.relic || relics?.includes(x.ilvl)) && (!relics || x.relic || (slot !== "weapon" && slot !== "offhand"))).sort((a, b) => b.ilvl - a.ilvl || b.id - a.id)) {
       if ((slot === "weapon" || slot === "offhand") && !item.relic && Object.keys(item.stats).length === 1) continue;
       const add = (worn) => {
         const t = G.itemTotals(lib, worn, syncTo), v = KEYS.map((k) => t.stats[k] ?? 0), wd = item.weaponDamage ? Math.min(item.weaponDamage, t.synced?.weaponDamage ?? Infinity) : 0, key = `${v} ${wd} ${item.delayMs}`;
@@ -27,7 +27,13 @@ try {
         seen.set(key, (seen.get(key) ?? 0) + 1); out.push({ worn, v, wd, delayMs: item.delayMs, unique: item.unique });
       };
       if (item.relic) {
-        const s = item.relic.stats;
+        const s = item.relic.stats, rule = item.relic;
+        if (rule.total) {
+          // Every way to spread the points that could be the best: as many as fit, none in speed.
+          const [a, b, c] = s.filter((x) => x !== "skillSpeed"), most = G.subLimit(lib, item, syncTo), all = Math.min(rule.total, 3 * most);
+          for (let i = Math.max(0, all - 2 * most); i <= most; i++) for (let j = Math.max(0, all - i - most); j <= Math.min(most, all - i); j++) add({ id: item.id, materia: [], relic: { [a]: i, [b]: j, [c]: all - i - j } });
+          continue;
+        }
         for (const a of s) for (const b of s) if (s.indexOf(a) < s.indexOf(b)) for (const c of s) if (c !== a && c !== b) add({ id: item.id, materia: Array(G.socketsOf(item)).fill(0), relic: { [a]: item.relic.large, [b]: item.relic.large, [c]: item.relic.small } });
       } else if (item.ilvl > syncTo) add({ id: item.id, materia: Array(G.socketsOf(item)).fill(0) });
       else {
@@ -83,9 +89,14 @@ try {
     // Level 100 fights have sets from players. Black Mage has none for some.
     if (fight.levelSync === 100 && (fight.id === "umad" || DEFAULT_GEAR.some((g) => g.job === code && g.fight === fight.id && !g.note?.startsWith("PPDP worked")))) continue;
     const job = jobAt(code, fight.levelSync), { clan } = DEFAULT_GEAR.find((g) => g.id === defaultGear(code, "umad")).build, line = [];
-    for (const relics of [true, false]) {
-      const { build, mark } = best(job, lib, fight.itemLevelSync, clan, relics), t = G.gearTotals(lib, job, build, fight.itemLevelSync), gcd = (usualGcdMs(job, t.stats.skillSpeed) / 1000).toFixed(2), what = relics ? "relic" : "no relic";
-      out.push({ id: `${code.toLowerCase()}-${fight.id}-${relics ? "best" : "no-relic"}`, name: `${fight.id.toUpperCase()} ${gcd} ${what}`, job: code, fight: fight.id, note: "PPDP worked this one out: the most damage per potency in this fight, without chasing speed.", build });
+    // The newest relics, the best older ones this job has for this fight, and a set without one.
+    const own = (levels) => lib.items.some((x) => x.relic && levels.includes(x.ilvl) && x.ilvl > fight.itemLevelSync && G.isOffered(x, fight.itemLevelSync));
+    const old = fight.levelSync < 100 ? [[[535], "Blade's relic", "blade"], [[665], "Manderville relic", "manderville"]].find(([l]) => own(l)) : undefined;
+    const sets = [[[795], "Phantom relic", "phantom"], ...(old ? [old] : [])].map(([levels, what, id]) => ({ what, id, ...best(job, lib, fight.itemLevelSync, clan, levels) })).sort((a, b) => b.mark - a.mark);
+    sets[0].id = "best";
+    for (const { what, id, build, mark } of [...sets, { what: "no relic", id: "no-relic", ...best(job, lib, fight.itemLevelSync, clan, null) }]) {
+      const t = G.gearTotals(lib, job, build, fight.itemLevelSync), gcd = (usualGcdMs(job, t.stats.skillSpeed) / 1000).toFixed(2);
+      out.push({ id: `${code.toLowerCase()}-${fight.id}-${id}`, name: `${fight.id.toUpperCase()} ${gcd} ${what}`, job: code, fight: fight.id, note: "PPDP worked this one out: the most damage per potency in this fight, without chasing speed.", build });
       line.push(`${gcd} ${what} ${Math.round(mark / 10)}`);
     }
     console.log(`${fight.id} ${code}: ${line.join(", ")} damage per 100 potency`);
