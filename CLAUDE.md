@@ -21,7 +21,7 @@ PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still 
 | `src/state.ts` | Open plan, undo history, edits |
 | `src/gearLinks.ts` | Reads gear sets from Xivgear and Etro links |
 | `src/storage.ts` | Saving, loading, import, export |
-| `src-tauri/` | Desktop shell: store commands (`lib.rs`), FF Logs (`fflogs.rs`) and gear links (`gear.rs`), nothing else |
+| `src-tauri/` | Desktop shell: store commands (`lib.rs`), FF Logs (`fflogs.rs`), gear links (`gear.rs`) and updates (`update.rs`), nothing else |
 | `data/` | Job, gear and fight data that ships with the app |
 | `tools/` | FF Logs download and conversion, shared by the app (`src/fflogs.ts`) and the `fetch-fight` script |
 | `tools/sources.mjs`, `sync.mjs` | The only way dev tools read from the internet. Saved copies are in `data/sources/` and `.cache/` |
@@ -35,11 +35,12 @@ PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still 
 - Never put anyone's real name in code, docs, data or commit messages. Write "the user" or "PPDP".
 - Keep the app identifier `com.ppdp.rotation-planner`. It decides where saved plans and the FF Logs key live. If it ever changes, `move_from_older` in `lib.rs` moves them, as long as the new one also starts with `com.` and ends with `.rotation-planner`.
 - Don't save calculated totals or start times in plans.
-- The app must not go online while in use, except for FF Logs and pasted gear links. New data goes into the build through `tools/sources.mjs`.
+- The app must not go online while in use, except for FF Logs, pasted gear links and looking for a newer version. New data goes into the build through `tools/sources.mjs`.
 - Run `npm run check-jobs` after changing anything in `data/jobs`. `npm run check-xivapi` checks the game data itself against XIVAPI. It needs v2.xivapi.com, which Claude's cloud workspace can't reach.
 - If there are logs in `data/logs/`, run `npm run check-logs` after changing a rule. A new refusal means the rule is wrong.
 - Never edit `data/gear/library-*.json` by hand. Run `npm run build-gear`. The same goes for `data/gear/bis-*.json` and `npm run build-bis`.
-- Credit every new source or tool in `data/credits.json` and `CREDITS.md`. Add the licence text to `src/assets/licenses.txt` if its work ships inside the app.
+- Credit every new source or tool in `data/credits.json` and `CREDITS.md`. Add the licence text to `src/assets/licenses.txt` if its work ships inside the app. For Rust libraries, run `npm run licences`.
+- Add what testers will notice to the top of `CHANGELOG.md`. Releasing is in `docs/releasing.md`.
 - The user asks for "polished". Check UI changes by looking at them.
 - `damage-recap-app` (the mit planner) is a separate repo and read-only, except for the security fix the user approved on 28 December 2026.
 - Run `npm test` and `npm run build` before calling something done. Update `docs/status.md` and `TODO.md` when things change.

@@ -13,7 +13,7 @@ Needs Node 20.19+ and Rust 1.97+ (`rustup update stable`).
 | `npm run app` | Opens the desktop app, and reloads as you edit |
 | `npm run fetch-icons` | Downloads the job, skill, buff, gear, food and potion icons. Run it again after adding a job or updating the gear. It skips ones you have |
 | `npm test` | Checks the engine, data and log script |
-| `npm run tauri build` | Makes a Windows installer |
+| `npm run tauri build` | Makes a Windows installer for yourself. To share one, see [docs/releasing.md](docs/releasing.md) |
 | `npm run build-fight -- <recipe> <log fight>` | Builds a built-in fight. See [docs/adding-a-fight.md](docs/adding-a-fight.md) |
 | `npm run build-potions` | Rebuilds the potions from the game's data. `npm run sync -- --apply` does this too |
 | `npm run build-bis` | Rebuilds the gear presets for fights that sync gear, such as FRU |
@@ -28,7 +28,7 @@ This needs `npm run app`. The browser version can't keep a key safely, so it can
 
 ## Keeping up with the game
 
-The app never looks for updates. Everything it needs is built in, and it only goes online when you import a log (FF Logs) or paste a gear link (Xivgear, Etro).
+The installed app looks for a newer version on PPDP's downloads page when it starts. Nothing is installed until you say so. Other than that, it only goes online when you import a log (FF Logs) or paste a gear link (Xivgear, Etro).
 
 These are for whoever works on the app. They use saved copies, so they work offline too:
 
@@ -80,6 +80,7 @@ The icons belong to Square Enix, so they aren't stored in git. Its licence allow
 - [docs/design-spec.md](docs/design-spec.md): decisions and rules
 - [docs/game-interactions.md](docs/game-interactions.md): how snapshots, DoTs, crits and combos work
 - [docs/formulas.md](docs/formulas.md): formulas, stats and timing values
+- [docs/releasing.md](docs/releasing.md): how to put out a new version
 - [docs/security.md](docs/security.md): security rules, and the mit planner fix
 
 ## Credits

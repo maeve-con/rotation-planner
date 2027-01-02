@@ -37,6 +37,8 @@ Last updated: 2 January 2027. Version 0.1.0, first prototype.
 - Load an imported log as any job in it that PPDP supports: right-click it under Fights, then **Load as…**. Importing measures them all at once, so nothing is downloaded again
 - Copy an imported log's link from the same menu, to open it in a browser, or delete the log. Plans that use a deleted log are kept, and open again once it's imported again
 - Asks before unsaved work would be replaced (another fight, job or plan) and before a row with actions is deleted
+- Looks for updates when it starts, and installs them after a click. See [releasing.md](releasing.md). Not tried with a real release yet
+- The Credits window has the licence of every library inside the app, 257 Rust ones included
 - `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 98 of 50,881 skills on 2 January 2027
 
 ## To check in game or in a log
