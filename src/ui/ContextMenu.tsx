@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
-export interface MenuItem { label: ReactNode; keys?: string; disabled?: boolean; /** Shown above this one. */ heading?: string; /** The current choice, in a menu that picks one of several. */ on?: boolean; run: () => void }
+export interface MenuItem { label: ReactNode; keys?: string; disabled?: boolean; /** Red, for what can't easily be taken back. */ danger?: boolean; /** Shown above this one. */ heading?: string; /** The current choice, in a menu that picks one of several. */ on?: boolean; run: () => void }
 
 /** The right-click menu. Closes on a choice, a click elsewhere, or Esc. */
 export function ContextMenu({ x, y, items, label, opener, onClose }: { x: number; y: number; items: MenuItem[]; label?: string; /** The button that toggles it. Clicking that isn't a click elsewhere. */ opener?: Element | null; onClose: () => void }) {
@@ -27,7 +27,7 @@ export function ContextMenu({ x, y, items, label, opener, onClose }: { x: number
   };
   return (
     <div className="context-menu" role="menu" aria-label={label} tabIndex={-1} ref={ref} onKeyDown={onKeyDown} onContextMenu={(e) => e.preventDefault()}>
-      {items.map((it, i) => <Fragment key={i}>{it.heading && <h3 role="presentation">{it.heading}</h3>}<button role={it.on === undefined ? "menuitem" : "menuitemradio"} aria-checked={it.on} disabled={it.disabled} onClick={() => { onClose(); it.run(); }}><span>{it.label}</span>{it.keys && <kbd>{it.keys}</kbd>}</button></Fragment>)}
+      {items.map((it, i) => <Fragment key={i}>{it.heading && <h3 role="presentation">{it.heading}</h3>}<button className={it.danger ? "risky" : undefined} role={it.on === undefined ? "menuitem" : "menuitemradio"} aria-checked={it.on} disabled={it.disabled} onClick={() => { onClose(); it.run(); }}><span>{it.label}</span>{it.keys && <kbd>{it.keys}</kbd>}</button></Fragment>)}
     </div>
   );
 }

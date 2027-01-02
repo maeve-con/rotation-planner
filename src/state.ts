@@ -17,6 +17,8 @@ export type Action =
   | { do: "edit"; change: (p: Plan) => Plan }
   | { do: "load"; plan: Plan; saved: boolean }
   | { do: "saved"; plan: Plan }
+  /** Takes a deleted fight out of everything undo can go back to. `next`: opens if the plan on screen used it. */
+  | { do: "drop-fight"; fightId: string; next: Plan }
   | { do: "undo" } | { do: "redo" };
 
 export function reducer(h: History, a: Action): History {
@@ -27,6 +29,10 @@ export function reducer(h: History, a: Action): History {
     }
     case "load": return { past: [...h.past.slice(-99), h.plan], plan: a.plan, future: [], saved: a.saved ? a.plan : null };
     case "saved": return { ...h, plan: a.plan, saved: a.plan };
+    case "drop-fight": {
+      const kept = (list: Plan[]) => list.filter((p) => p.fightId !== a.fightId), gone = h.plan.fightId === a.fightId;
+      return { past: kept(h.past), future: gone ? [] : kept(h.future), plan: gone ? a.next : h.plan, saved: gone ? a.next : h.saved };
+    }
     case "undo": return h.past.length ? { ...h, past: h.past.slice(0, -1), plan: h.past.at(-1)!, future: [h.plan, ...h.future] } : h;
     case "redo": return h.future.length ? { ...h, past: [...h.past, h.plan], plan: h.future[0]!, future: h.future.slice(1) } : h;
   }

@@ -30,6 +30,8 @@ export const FightSchema = z.object({
   limitBreaks: z.array(z.object({ name, job: z.string().max(30).nullable(), startMs: ms, endMs: ms, amount: z.number().min(0).max(1e10).nullable() })).max(50).optional(),
   /** From a log: what FF Logs calls each job whose pull was saved with it. */
   logJobs: z.array(z.string().max(30)).max(30).optional(),
+  /** From a log: where it is on FF Logs. Missing in logs imported before 2 January 2027. */
+  logLink: z.string().regex(/^https:\/\/www\.fflogs\.com\/reports\/[A-Za-z0-9]{10,40}\?fight=\d{1,6}$/).optional(),
 });
 export type Fight = z.infer<typeof FightSchema>;
 

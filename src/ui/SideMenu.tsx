@@ -16,7 +16,7 @@ export const jobsIn = (f: Fight) => Object.values(JOBS).filter((j) => f.logJobs?
 export function SideMenu(p: {
   open: boolean;
   fights: Fight[]; fight: Fight; plans: Plan[]; planId: string; settings: Settings; onSettings: (s: Settings) => void;
-  onFight: (id: string) => void; /** Opens another job's pull from an imported log. `job`: what FF Logs calls it. */ onLoadAs: (f: Fight, job: string) => void; onOpen: (p: Plan) => void; onNew: () => void; onSaveCopy: () => void;
+  onFight: (id: string) => void; onDeleteLog: (f: Fight) => void; /** Copies an imported log's link. */ onCopyLink: (link: string) => void; /** Opens another job's pull from an imported log. `job`: what FF Logs calls it. */ onLoadAs: (f: Fight, job: string) => void; onOpen: (p: Plan) => void; onNew: () => void; onSaveCopy: () => void;
   onExport: (p: Plan) => void; onImport: (f: File) => void; onLog: () => void; hasKey: boolean; onForgetKey: () => void; onCredits: () => void; gear: GearSet; syncTo?: number; onDelete: (p: Plan) => void; onRename: (p: Plan, name: string) => void;
 }) {
   const [menu, setMenu] = useState<{ x: number; y: number; plan: Plan } | null>(null);
@@ -31,7 +31,7 @@ export function SideMenu(p: {
     if (next && next !== plan.name) p.onRename(plan, next);
   };
   const file = useRef<HTMLInputElement>(null);
-  const fightName = (id: string) => p.fights.find((f) => f.id === id)?.name ?? "Missing fight";
+  const fightName = (id: string) => p.fights.find((f) => f.id === id)?.name ?? (id.startsWith("log-") ? "Deleted log" : "Missing fight");
   return (
     <nav id="menu" className={p.open ? "menu open" : "menu"} aria-label="Fights and plans" inert={!p.open}>
       <div className="menu-inner">
@@ -54,7 +54,7 @@ export function SideMenu(p: {
               {inside.length ? (
                 <ul>
                   {inside.map((f) => (
-                    <li key={f.id}><button className={f.id === p.fight.id ? "item on" : "item"} onClick={() => p.onFight(f.id)} {...(f.source === "log" ? { "aria-haspopup": "menu" as const, title: "Right-click to load it as another job", onContextMenu: (e: MouseEvent<HTMLButtonElement>) => { e.preventDefault(); const box = e.currentTarget.getBoundingClientRect(); setLogMenu({ fight: f, x: e.clientX || box.left + 20, y: e.clientY || box.bottom }); } } : {})}>{f.name}</button></li>
+                    <li key={f.id}><button className={f.id === p.fight.id ? "item on" : "item"} onClick={() => p.onFight(f.id)} {...(f.source === "log" ? { "aria-haspopup": "menu" as const, title: "Right-click to load it as another job, copy its link or delete it", onContextMenu: (e: MouseEvent<HTMLButtonElement>) => { e.preventDefault(); const box = e.currentTarget.getBoundingClientRect(); setLogMenu({ fight: f, x: e.clientX || box.left + 20, y: e.clientY || box.bottom }); } } : {})}>{f.name}</button></li>
                   ))}
                 </ul>
               ) : <p className="note">No fights here yet.</p>}
@@ -107,6 +107,8 @@ export function SideMenu(p: {
       {logMenu && !logMenu.pick && (
         <ContextMenu x={logMenu.x} y={logMenu.y} onClose={() => setLogMenu((m) => (m?.pick ? m : null))} items={[
           jobsIn(logMenu.fight).length ? { label: "Load as…", run: () => setLogMenu({ ...logMenu, pick: true }) } : { label: "Load as… (import the log again first)", disabled: true, run: () => {} },
+          logMenu.fight.logLink ? { label: "Copy log link to clipboard", run: () => p.onCopyLink(logMenu.fight.logLink!) } : { label: "Copy log link (import the log again first)", disabled: true, run: () => {} },
+          { label: "Delete", danger: true, run: () => p.onDeleteLog(logMenu.fight) },
         ]} />
       )}
       {logMenu?.pick && (
@@ -118,7 +120,7 @@ export function SideMenu(p: {
         <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} items={[
           { label: "Rename", run: () => setRenaming(menu.plan.id) },
           { label: "Export", run: () => p.onExport(menu.plan) },
-          { label: "Delete…", run: () => p.onDelete(menu.plan) },
+          { label: "Delete", danger: true, run: () => p.onDelete(menu.plan) },
         ]} />
       )}
     </nav>

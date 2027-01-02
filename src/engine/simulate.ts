@@ -270,7 +270,7 @@ const upUntil = (s: ActiveStatus) => Math.min(s.endMs, s.removedMs);
 interface Cooldown { charges: number; max: number; recastMs: number; rechargeAt: number }
 
 /** Tries some steps at one point of the row, then takes them back. */
-export type Try = (steps: Step[]) => Pick<Insertion, "problem" | "waitMs" | "atMs">;
+export type Try = (steps: Step[]) => Pick<Placement, "problem" | "waitMs" | "atMs" | "charges">;
 
 /** `probes`: called when the row gets to that index. With any, it stops after the last one, so only they are worth reading. */
 export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) => void>): SimResult {
@@ -1089,7 +1089,10 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     steps.forEach(play);
     const bad = results.slice(from).find((r) => r.problem), atMs = results.at(-1)?.pressMs ?? 0;
     back();
-    return { problem: bad?.problem ?? null, atMs, waitMs: bad?.problem?.code === "cooldown" ? bad.problem.readyAtMs - bad.pressMs : 0 };
+    const last = actions.get(steps.at(-1)!.actionId), cd = last && cooldowns.get(cooldownKey(last));
+    let charges = cd?.charges ?? last?.charges ?? 0;
+    for (let at = cd?.rechargeAt ?? 0; cd && charges < cd.max && at <= atMs; at += cd.recastMs) charges++;
+    return { problem: bad?.problem ?? null, atMs, charges, waitMs: bad?.problem?.code === "cooldown" ? bad.problem.readyAtMs - bad.pressMs : 0 };
   };
   const stop = probes && Math.max(...probes.keys());
   for (const [i, step] of input.steps.entries()) {
@@ -1196,7 +1199,7 @@ export function tryInsert(input: SimInput, index: number, added: Step | Step[], 
 }
 
 /** Where a skill would go, and whether it works there. */
-export interface Placement { problem: Problem | null; waitMs: number; atMs: number; /** Combo skills added before it. */ fill: ActionDef[] }
+export interface Placement { problem: Problem | null; waitMs: number; atMs: number; /** Ready when it's pressed there, before it spends one. */ charges: number; /** Combo skills added before it. */ fill: ActionDef[] }
 
 /**
  * Tries many skills at once, each at its own place in the row. The row is only played once, up to there.

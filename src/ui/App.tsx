@@ -12,8 +12,8 @@ import { recastWithSpeed } from "../engine/damage";
 import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, reducer, removeRow, removeSteps, rollProcs } from "../state";
 import { canUseLogs, hasKey, type LogImport } from "../fflogs";
 import { gcdFromLog, playLog, type LogReport } from "../logRow";
-import { download, loadAll, loadPulls, readImport, remove, save, savePulls } from "../storage";
-import { DeleteRowDialog, UnsavedDialog } from "./ConfirmDialogs";
+import { download, loadAll, loadPulls, readImport, remove, removePulls, save, savePulls } from "../storage";
+import { DeleteLogDialog, DeleteRowDialog, UnsavedDialog } from "./ConfirmDialogs";
 import { FocusDialog } from "./FocusDialog";
 import { CreditsDialog } from "./CreditsDialog";
 import { JobPicker } from "./JobPicker";
@@ -37,7 +37,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "lost"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "lost"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-log"; fight: Fight } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -364,6 +364,25 @@ export function App() {
     setPlans((all) => all.filter((x) => x.id !== p.id));
     say(`Deleted "${p.name}"`, "info", { label: "Undo", run: () => { void save("plans", p).then(() => setPlans((all) => [p, ...all]), (e) => say(`Couldn't bring it back: ${errorText(e)}`, "bad")); } });
   };
+  const deleteLog = async (f: Fight) => {
+    setDialog(null);
+    const open = plan.fightId === f.id, was = { plan, saved: h.saved === plan };
+    // Read first, so Undo can bring them back. If they can't be read, there's nothing to bring back.
+    const pulls = await loadPulls(f.id).catch(() => null);
+    try { await remove("fights", f.id); await removePulls(f.id); } catch (e) { return say(`Couldn't delete: ${errorText(e)}`, "bad"); }
+    const home = PRESET_FIGHTS[0]!.id, next = newPlan(home, defaultGear(plan.job, home), JOB.patch, plan.job);
+    dispatch({ do: "drop-fight", fightId: f.id, next });
+    if (open) setSel({ rowId: next.rows[0]!.id, ids: new Set(), caret: 0 });
+    setMyFights((all) => all.filter((x) => x.id !== f.id));
+    say(`Deleted "${f.name}"`, "info", { label: "Undo", run: () => void (async () => {
+      try {
+        if (pulls) await savePulls(pulls);
+        await save("fights", f);
+        setMyFights((all) => [...all.filter((x) => x.id !== f.id), f]);
+        if (open) openPlan(was.plan, was.saved);
+      } catch (e) { say(`Couldn't bring it back: ${errorText(e)}`, "bad"); }
+    })() });
+  };
   /** Uses a fight for this plan. Importing the same one again keeps the section you were working on. */
   const useFight = (f: Fight) => edit((p) => ({ ...p, fightId: f.id, killTimes: undefined, focus: p.fightId === f.id && p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
   /** Saves an imported fight. It only becomes this plan's fight by itself if no unsaved work is in the way. */
@@ -495,8 +514,8 @@ export function App() {
         <SideMenu onLog={() => setDialog({ kind: "log" })} hasKey={logKey === true} onForgetKey={() => setDialog({ kind: "forget-key" })}
           open={menuOpen}
           fights={fights} fight={fullFight} plans={plans} planId={plan.id} settings={settings} onSettings={setSettings}
-          onFight={switchFight} onLoadAs={(f, job) => void loadAs(f, job)} gear={gearOf(null)} syncTo={syncTo} onCredits={() => setDialog({ kind: "credits" })}
-          onOpen={(p) => { if (p.id === plan.id && !dirty) return; guard({ title: `Open "${p.name}"?`, note: p.id === plan.id ? "This goes back to how you last saved it." : "It opens in place of this plan.", go: "Open", noSave: p.id === plan.id }, () => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }); }}
+          onFight={switchFight} onDeleteLog={(f) => setDialog({ kind: "delete-log", fight: f })} onCopyLink={(link) => void navigator.clipboard.writeText(link).then(() => say("Copied the log's link"), () => say(`Couldn't copy the link. Here it is: ${link}`, "bad"))} onLoadAs={(f, job) => void loadAs(f, job)} gear={gearOf(null)} syncTo={syncTo} onCredits={() => setDialog({ kind: "credits" })}
+          onOpen={(p) => { if (p.id === plan.id && !dirty) return; if (!fights.some((f) => f.id === p.fightId)) { say(`"${p.name}" needs a log that was deleted. Import the log again to open it`, "bad"); return; } guard({ title: `Open "${p.name}"?`, note: p.id === plan.id ? "This goes back to how you last saved it." : "It opens in place of this plan.", go: "Open", noSave: p.id === plan.id }, () => { openPlan(p, true); if (dirty) say(`Opened "${p.name}"`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) }); }); }}
           onNew={() => guard({ title: "Start a new plan?", note: "It opens in place of this one.", go: "Start" }, () => openPlan(newPlan(fight.id, plan.gearSetId, JOB.patch, plan.job), true))}
           onSaveCopy={() => void savePlan(true)}
           onExport={(p) => download(p.name, p)}
@@ -539,6 +558,7 @@ export function App() {
       })()}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}
+      {dialog?.kind === "delete-log" && <DeleteLogDialog fight={dialog.fight} open={dialog.fight.id === plan.fightId} plans={plans.filter((x) => x.fightId === dialog.fight.id)} onClose={() => setDialog(null)} onDelete={() => void deleteLog(dialog.fight)} />}
       {dialog?.kind === "delete-plan" && <DeletePlanDialog plan={dialog.plan} open={dialog.plan.id === plan.id} onClose={() => setDialog(null)} onDelete={() => void deletePlan(dialog.plan)} />}
       {dialog?.kind === "delete-row" && <DeleteRowDialog row={dialog.row} last={plan.rows.length === 1} onClose={() => setDialog(null)} onDelete={() => { edit(removeRow(dialog.row.id)); setDialog(null); }} />}
       {dialog?.kind === "unsaved" && <UnsavedDialog plan={plan} title={dialog.title} note={dialog.note} go={dialog.go} onSave={dialog.noSave ? undefined : () => savePlan(false)} onClose={(goOn) => { setDialog(null); if (goOn) dialog.run(); }} />}

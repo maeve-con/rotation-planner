@@ -216,3 +216,9 @@ it("your own limit break comes with its damage", async () => {
   const { files } = await run("s3cret", "Monk");
   expect(JSON.parse(files.report!).limitBreaks).toEqual([{ t: 24_000, gameId: 202, amount: 900_000, landedMs: 26_000 }]);
 });
+it("an imported fight keeps a clean link to its log", async () => {
+  const { files } = await run("s3cret", "Monk"), fight = JSON.parse(files.fight!);
+  expect(fight.logLink).toBe("https://www.fflogs.com/reports/MLnkgjXYfQJqmD6x?fight=8");
+  expect(FightSchema.safeParse(fight).success).toBe(true);
+  expect(FightSchema.safeParse({ ...fight, logLink: "https://example.com/reports/MLnkgjXYfQJqmD6x?fight=8" }).success).toBe(false);
+});

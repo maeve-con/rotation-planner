@@ -19,6 +19,7 @@ const backend = isTauri()
       remove: (kind: Kind, id: string) => invoke<void>("store_delete", { kind, id }),
       pulls: (id: string) => invoke<string | null>("store_read", { kind: "pulls", id }),
       savePulls: (id: string, body: string) => invoke<void>("store_save", { kind: "pulls", id, body }),
+      removePulls: (id: string) => invoke<void>("store_delete", { kind: "pulls", id }),
     }
   : {
       list: async (kind: Kind) => Object.keys(localStorage).filter((k) => k.startsWith(lsPrefix(kind))).map((k) => localStorage.getItem(k)!),
@@ -27,6 +28,7 @@ const backend = isTauri()
       // Too big for localStorage, and the browser can't import logs anyway.
       pulls: async (_id: string): Promise<string | null> => null,
       savePulls: async () => {},
+      removePulls: async () => {},
     };
 
 /** Reads every item of a kind. Files that fail the check are skipped and counted. */
@@ -48,6 +50,7 @@ export async function loadPulls(id: string): Promise<Pulls | null> {
   return text === null ? null : PullsSchema.parse(JSON.parse(text));
 }
 export const savePulls = (pulls: Pulls) => backend.savePulls(pulls.id, JSON.stringify(PullsSchema.parse(pulls)));
+export const removePulls = (id: string) => backend.removePulls(id);
 export const remove = (kind: Kind, id: string) => backend.remove(kind, id);
 
 const MAX_IMPORT_BYTES = 5_000_000;

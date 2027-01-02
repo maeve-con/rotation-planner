@@ -136,6 +136,7 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
   const abilityName = (x) => names.get(x) ?? `Unknown ${x}`;
   const phaseNames = new Map((info.phases ?? []).find((p) => p.encounterID === fight.encounterID)?.phases.map((p) => [p.id, p.name]) ?? []);
   const converted = convertFight({ code, fight, actors, abilities, phaseNames, partyDamage, enemyCasts, targetability, lockEvents, playerId: anyone });
+  converted.fight.logLink = fightLink(code, fightId);
   const at = (e) => Math.round(e.timestamp - fight.startTime), enemyIds = new Set(actors.filter((a) => a.type === "NPC" || a.type === "Boss").map((a) => a.id));
   if (limitBreaks.length) converted.fight.limitBreaks = limitBreaks.map((x) => ({ name: abilityName(x.gameId).slice(0, 120), job: there.find((a) => a.id === x.by)?.subType ?? null, startMs: Math.max(0, Math.round(x.began - fight.startTime)), endMs: Math.max(0, Math.round(x.cast - fight.startTime)), amount: x.amount })).slice(0, 50);
   // Only for the timing reports, so a problem with the buffs never stops an import.

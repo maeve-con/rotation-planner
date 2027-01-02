@@ -37,11 +37,11 @@ export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onP
             {chains(job.actions.filter((a) => a.panel === g.id).sort((a, b) => a.panelOrder - b.panelOrder)).map((chain) => (
               <div key={chain[0]!.id} className="chain">
                 {chain.map((a) => {
-                  const { problem = null, waitMs = 0, fill = [] } = availability.get(a.id) ?? {};
-                  const icon = iconFor(a), hint = hints.get(a.id);
+                  const { problem = null, waitMs = 0, fill = [], charges } = availability.get(a.id) ?? {};
+                  const icon = iconFor(a), hint = hints.get(a.id), left = a.charges > 1 ? charges : undefined;
                   return (
                     <button key={a.id} className={`skill t-${a.tone} ${problem ? "off" : ""} ${hint ? "lit" : ""}`} draggable
-                      aria-label={problem ? `${a.name}. ${problem.text}` : fill.length ? `${a.name}. ${alsoAdds(fill)}` : hint ? `${a.name}. ${hint.text}` : a.name}
+                      aria-label={(problem ? `${a.name}. ${problem.text}` : fill.length ? `${a.name}. ${alsoAdds(fill)}` : hint ? `${a.name}. ${hint.text}` : a.name) + (left === undefined ? "" : `. ${left} of ${a.charges} charges`)}
                       {...tip({ action: a, rowId, problem, fill, hint: hint?.text })}
                       onClick={() => onPlace(a)}
                       onDragStart={(e) => { e.dataTransfer.setData(SKILL_MIME, a.id); e.dataTransfer.setData(skillType(a.id), ""); e.dataTransfer.effectAllowed = "copy"; }}
@@ -49,6 +49,8 @@ export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onP
                       {icon ? <img src={icon} alt="" draggable={false} /> : <b>{a.short}</b>}
                       {problem?.code === "cooldown" && <i>{secondsLeft(waitMs)}</i>}
                       {fill.length > 0 && <em>+{fill.length}</em>}
+                      {/* With none left, the countdown says enough. */}
+                      {left !== undefined && problem?.code !== "cooldown" && <u aria-hidden="true">{left}</u>}
                       {/* Every limit break has the same icon in the game. */}
                       {icon && a.limitBreak && <em>{a.limitBreak.level}</em>}
                       {hint && <s aria-hidden="true" />}
