@@ -4,7 +4,7 @@
  "name": "The Unending Coil of Bahamut",
  "source": "preset",
  "category": "ultimate",
- "note": "The kill times come from one log. Nael's and the adds' order of attacks changes from pull to pull, but not the length.",
+ "note": "The kill times come from one log. Nael's and the adds' order of attacks changes from pull to pull, but not the length. If Nael isn't dead 1:56 into her phase, the dives start and she can't die until about 2:23.",
  "levelSync": 70,
  "itemLevelSync": 345,
  "durationMs": 1167626,

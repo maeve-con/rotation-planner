@@ -58,7 +58,7 @@
    "id": "p5",
    "name": "P3: Alexander Prime",
    "from": 511.4,
-   "to": 771.9,
+   "to": 777.5,
    "endsOnKill": true,
    "usualKill": "log",
    "windows": "log",

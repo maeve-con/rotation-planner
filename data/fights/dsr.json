@@ -7,7 +7,7 @@
  "note": "Starts at the checkpoint, so P1 isn't included. The kill times come from one log, and so does how long P5's meteors last.",
  "levelSync": 90,
  "itemLevelSync": 605,
- "durationMs": 1146264,
+ "durationMs": 1148864,
  "phases": [
   {
    "id": "p2",
@@ -43,25 +43,25 @@
    "id": "p6",
    "name": "P5: King Thordan II",
    "startMs": 503878,
-   "endMs": 683822,
-   "latestKillMs": 673563,
+   "endMs": 686422,
+   "latestKillMs": 676163,
    "usualKillMs": 666167
   },
   {
    "id": "p7",
    "name": "P6: Nidhogg and Hraesvelgr",
-   "startMs": 683822,
-   "endMs": 919318,
-   "latestKillMs": 868524,
-   "usualKillMs": 844727
+   "startMs": 686422,
+   "endMs": 921918,
+   "latestKillMs": 871124,
+   "usualKillMs": 847327
   },
   {
    "id": "p8",
    "name": "P7: Dragon-king Thordan",
-   "startMs": 919318,
-   "endMs": 1146264,
-   "latestKillMs": 1146264,
-   "usualKillMs": 1123907
+   "startMs": 921918,
+   "endMs": 1148864,
+   "latestKillMs": 1148864,
+   "usualKillMs": 1126507
   }
  ],
  "targets": [
@@ -92,24 +92,24 @@
      "endMs": 326249
     },
     {
-     "startMs": 683822,
-     "endMs": 724753
+     "startMs": 686422,
+     "endMs": 727353
     },
     {
-     "startMs": 725951,
-     "endMs": 735113
+     "startMs": 728551,
+     "endMs": 737713
     },
     {
-     "startMs": 738187,
-     "endMs": 827791
+     "startMs": 740787,
+     "endMs": 830391
     },
     {
-     "startMs": 828999,
-     "endMs": 835257
+     "startMs": 831599,
+     "endMs": 837857
     },
     {
-     "startMs": 842367,
-     "endMs": 868524
+     "startMs": 844967,
+     "endMs": 871124
     }
    ]
   },
@@ -157,7 +157,7 @@
     },
     {
      "startMs": 639548,
-     "endMs": 673563
+     "endMs": 676163
     }
    ]
   },
@@ -176,24 +176,24 @@
    "name": "Hraesvelgr",
    "targetable": [
     {
-     "startMs": 683822,
-     "endMs": 749661
+     "startMs": 686422,
+     "endMs": 752261
     },
     {
-     "startMs": 750817,
-     "endMs": 760024
+     "startMs": 753417,
+     "endMs": 762624
     },
     {
-     "startMs": 765237,
-     "endMs": 827791
+     "startMs": 767837,
+     "endMs": 830391
     },
     {
-     "startMs": 828999,
-     "endMs": 835257
+     "startMs": 831599,
+     "endMs": 837857
     },
     {
-     "startMs": 842367,
-     "endMs": 868524
+     "startMs": 844967,
+     "endMs": 871124
     }
    ]
   },
@@ -202,8 +202,8 @@
    "name": "Dragon-king Thordan",
    "targetable": [
     {
-     "startMs": 919318,
-     "endMs": 1146264
+     "startMs": 921918,
+     "endMs": 1148864
     }
    ]
   }
@@ -517,128 +517,128 @@
   },
   {
    "name": "Great Wyrmsbreath",
-   "startMs": 695355,
-   "endMs": 701627
+   "startMs": 697955,
+   "endMs": 704227
   },
   {
    "name": "Dread Wyrmsbreath",
-   "startMs": 695355,
-   "endMs": 701627
+   "startMs": 697955,
+   "endMs": 704227
   },
   {
    "name": "Akh Afah",
-   "startMs": 712753,
-   "endMs": 720711
+   "startMs": 715353,
+   "endMs": 723311
   },
   {
    "name": "Hallowed Wings",
-   "startMs": 726572,
-   "endMs": 734047
+   "startMs": 729172,
+   "endMs": 736647
   },
   {
    "name": "Cauterize",
-   "startMs": 730129,
-   "endMs": 735113
+   "startMs": 732729,
+   "endMs": 737713
   },
   {
    "name": "Wroth Flames",
-   "startMs": 746671,
-   "endMs": 749170
+   "startMs": 749271,
+   "endMs": 751770
   },
   {
    "name": "Akh Morn",
-   "startMs": 751975,
-   "endMs": 759935
+   "startMs": 754575,
+   "endMs": 762535
   },
   {
    "name": "Cauterize",
-   "startMs": 755046,
-   "endMs": 760024
+   "startMs": 757646,
+   "endMs": 762624
   },
   {
    "name": "Hot Wing",
-   "startMs": 766397,
-   "endMs": 771882
+   "startMs": 768997,
+   "endMs": 774482
   },
   {
    "name": "Akh Afah",
-   "startMs": 782006,
-   "endMs": 789964
+   "startMs": 784606,
+   "endMs": 792564
   },
   {
    "name": "Hallowed Wings",
-   "startMs": 794672,
-   "endMs": 802142
+   "startMs": 797272,
+   "endMs": 804742
   },
   {
    "name": "Hot Tail",
-   "startMs": 796672,
-   "endMs": 802142
+   "startMs": 799272,
+   "endMs": 804742
   },
   {
    "name": "Great Wyrmsbreath",
-   "startMs": 815669,
-   "endMs": 821949
+   "startMs": 818269,
+   "endMs": 824549
   },
   {
    "name": "Dread Wyrmsbreath",
-   "startMs": 815669,
-   "endMs": 821949
+   "startMs": 818269,
+   "endMs": 824549
   },
   {
    "name": "Swirling Blizzard",
-   "startMs": 815669,
-   "endMs": 822661
+   "startMs": 818269,
+   "endMs": 825261
   },
   {
    "name": "Cauterize",
-   "startMs": 830295,
-   "endMs": 835257
+   "startMs": 832895,
+   "endMs": 837857
   },
   {
    "name": "Exaflare's Edge",
-   "startMs": 923587,
-   "endMs": 929545
+   "startMs": 926187,
+   "endMs": 932145
   },
   {
    "name": "Akh Morn's Edge",
-   "startMs": 944765,
-   "endMs": 950728
+   "startMs": 947365,
+   "endMs": 953328
   },
   {
    "name": "Gigaflare's Edge",
-   "startMs": 969280,
-   "endMs": 977248
+   "startMs": 971880,
+   "endMs": 979848
   },
   {
    "name": "Exaflare's Edge",
-   "startMs": 1002470,
-   "endMs": 1008464
+   "startMs": 1005070,
+   "endMs": 1011064
   },
   {
    "name": "Akh Morn's Edge",
-   "startMs": 1023696,
-   "endMs": 1029676
+   "startMs": 1026296,
+   "endMs": 1032276
   },
   {
    "name": "Gigaflare's Edge",
-   "startMs": 1049223,
-   "endMs": 1057178
+   "startMs": 1051823,
+   "endMs": 1059778
   },
   {
    "name": "Exaflare's Edge",
-   "startMs": 1082413,
-   "endMs": 1088374
+   "startMs": 1085013,
+   "endMs": 1090974
   },
   {
    "name": "Akh Morn's Edge",
-   "startMs": 1103593,
-   "endMs": 1109591
+   "startMs": 1106193,
+   "endMs": 1112191
   },
   {
    "name": "Morn Afah's Edge",
-   "startMs": 1139264,
-   "endMs": 1146264
+   "startMs": 1141864,
+   "endMs": 1148864
   }
  ]
 }

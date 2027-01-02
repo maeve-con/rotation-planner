@@ -7,7 +7,7 @@
  "note": "The kill times come from one log. P3's time is when Alexander Prime dies.",
  "levelSync": 80,
  "itemLevelSync": 475,
- "durationMs": 1084962,
+ "durationMs": 1090562,
  "phases": [
   {
    "id": "p1",
@@ -41,17 +41,17 @@
    "id": "p5",
    "name": "P3: Alexander Prime",
    "startMs": 396714,
-   "endMs": 728842,
-   "latestKillMs": 657594,
+   "endMs": 734442,
+   "latestKillMs": 663194,
    "usualKillMs": 645533
   },
   {
    "id": "p6",
    "name": "P4: Perfect Alexander",
-   "startMs": 728842,
-   "endMs": 1084962,
-   "latestKillMs": 1084962,
-   "usualKillMs": 1058250
+   "startMs": 734442,
+   "endMs": 1090562,
+   "latestKillMs": 1090562,
+   "usualKillMs": 1063850
   }
  ],
  "targets": [
@@ -121,7 +121,7 @@
     },
     {
      "startMs": 592691,
-     "endMs": 657594
+     "endMs": 663194
     }
    ]
   },
@@ -130,16 +130,16 @@
    "name": "Perfect Alexander",
    "targetable": [
     {
-     "startMs": 728842,
-     "endMs": 820843
+     "startMs": 734442,
+     "endMs": 826443
     },
     {
-     "startMs": 835038,
-     "endMs": 908845
+     "startMs": 840638,
+     "endMs": 914445
     },
     {
-     "startMs": 935028,
-     "endMs": 1084962
+     "startMs": 940628,
+     "endMs": 1090562
     }
    ]
   }
@@ -414,133 +414,133 @@
   },
   {
    "name": "The Final Word",
-   "startMs": 739020,
-   "endMs": 742991
+   "startMs": 744620,
+   "endMs": 748591
   },
   {
    "name": "Ordained Stillness",
-   "startMs": 746162,
-   "endMs": 750131
+   "startMs": 751762,
+   "endMs": 755731
   },
   {
    "name": "Ordained Motion",
-   "startMs": 757311,
-   "endMs": 761283
+   "startMs": 762911,
+   "endMs": 766883
   },
   {
    "name": "Optical Sight",
-   "startMs": 768469,
-   "endMs": 771457
+   "startMs": 774069,
+   "endMs": 777057
   },
   {
    "name": "Optical Sight",
-   "startMs": 774621,
-   "endMs": 777611
+   "startMs": 780221,
+   "endMs": 783211
   },
   {
    "name": "Fate Projection α",
-   "startMs": 787648,
-   "endMs": 792641
+   "startMs": 793248,
+   "endMs": 798241
   },
   {
    "name": "Fate Calibration α",
-   "startMs": 795806,
-   "endMs": 817762
+   "startMs": 801406,
+   "endMs": 823362
   },
   {
    "name": "Ordained Capital Punishment",
-   "startMs": 840308,
-   "endMs": 843297
+   "startMs": 845908,
+   "endMs": 848897
   },
   {
    "name": "Ordained Punishment",
-   "startMs": 847490,
-   "endMs": 852486
+   "startMs": 853090,
+   "endMs": 858086
   },
   {
    "name": "Fate Projection β",
-   "startMs": 862614,
-   "endMs": 867610
+   "startMs": 868214,
+   "endMs": 873210
   },
   {
    "name": "Fate Calibration β",
-   "startMs": 870779,
-   "endMs": 905769
+   "startMs": 876379,
+   "endMs": 911369
   },
   {
    "name": "Ordained Capital Punishment",
-   "startMs": 940340,
-   "endMs": 943331
+   "startMs": 945940,
+   "endMs": 948931
   },
   {
    "name": "Ordained Punishment",
-   "startMs": 947524,
-   "endMs": 952520
+   "startMs": 953124,
+   "endMs": 958120
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 959704,
-   "endMs": 962691
+   "startMs": 965304,
+   "endMs": 968291
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 965815,
-   "endMs": 967288
+   "startMs": 971415,
+   "endMs": 972888
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 967781,
-   "endMs": 969255
+   "startMs": 973381,
+   "endMs": 974855
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 969790,
-   "endMs": 971265
+   "startMs": 975390,
+   "endMs": 976865
   },
   {
    "name": "Irresistible Grace",
-   "startMs": 973897,
-   "endMs": 978854
+   "startMs": 979497,
+   "endMs": 984454
   },
   {
    "name": "Ordained Capital Punishment",
-   "startMs": 986040,
-   "endMs": 989029
+   "startMs": 991640,
+   "endMs": 994629
   },
   {
    "name": "Ordained Punishment",
-   "startMs": 993222,
-   "endMs": 998221
+   "startMs": 998822,
+   "endMs": 1003821
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 1005006,
-   "endMs": 1007994
+   "startMs": 1010606,
+   "endMs": 1013594
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 1011123,
-   "endMs": 1012597
+   "startMs": 1016723,
+   "endMs": 1018197
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 1013088,
-   "endMs": 1014563
+   "startMs": 1018688,
+   "endMs": 1020163
   },
   {
    "name": "Almighty Judgment",
-   "startMs": 1015099,
-   "endMs": 1016573
+   "startMs": 1020699,
+   "endMs": 1022173
   },
   {
    "name": "Irresistible Grace",
-   "startMs": 1019206,
-   "endMs": 1024163
+   "startMs": 1024806,
+   "endMs": 1029763
   },
   {
    "name": "Temporal Interference",
-   "startMs": 1034163,
-   "endMs": 1039118
+   "startMs": 1039763,
+   "endMs": 1044718
   }
  ]
 }

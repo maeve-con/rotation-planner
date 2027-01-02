@@ -4,7 +4,7 @@
  "name": "The Weapon's Refrain",
  "source": "preset",
  "category": "ultimate",
- "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early.",
+ "note": "The kill times come from one log. P5's first time is when Ultima leaves for Ultimate Suppression, which 49.9% HP brings on early. P4 ends up to 3s sooner if Lahabrea is beaten quickly.",
  "levelSync": 70,
  "itemLevelSync": 375,
  "durationMs": 1010311,
