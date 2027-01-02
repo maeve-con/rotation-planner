@@ -207,6 +207,14 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - They count at the moment a hit snapshots, like any other buff on you. A DoT put on during one keeps it. Pets get it as it runs. *[Snapshots](#snapshots)*
 - Item level sync doesn't lower them. *Confirmed by the user*
 
+## Limit breaks
+
+- **They don't use the GCD,** but nothing else works during the cast and for a while after it. A melee level 3 takes 8.2s in total. *Logs*
+- **Nothing makes the cast shorter.** *AkhMorning*
+- **They don't break combos.** *Game data*
+- **The damage comes from the whole party's weapons.** Buffs, your own gear, critical hits and direct hits don't change it. *AkhMorning*
+- **The damage isn't part of anyone's DPS.** FF Logs lists it on its own, and PPDP leaves it out of DPS and potency. *Logs*
+
 ## Debuffs that limit targets
 
 - **UMAD P3 (Epic Hero, Fated Hero)** and **TOP P2 (Packet Filter)** let you hurt only one of the two bosses, so extra targets don't count. *Confirmed*

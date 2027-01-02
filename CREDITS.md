@@ -33,14 +33,14 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 | [Xivgear](https://xivgear.app) | Gear links, best-in-slot lists, stat formulas and the rules for item level sync |  |
 | [Etro](https://etro.gg) | Gear links and stat checks |  |
 | [Icy Veins](https://www.icy-veins.com/ffxiv/) | Job guides, and Black Mage's best-in-slot sets |  |
-| [Console Games Wiki](https://ffxiv.consolegameswiki.com) | Relic weapon steps and fight details |  |
+| [Console Games Wiki](https://ffxiv.consolegameswiki.com) | Relic weapon steps, fight details and limit break timings |  |
 | [XIV Analysis](https://xivanalysis.com) | The idea of showing uses out of how many would have fit |  |
 
 ## Damage formulas
 
 | Who | What for | Licence |
 |---|---|---|
-| [AkhMorning](https://www.akhmorning.com/allagan-studies/) | Stat and damage formulas |  |
+| [AkhMorning](https://www.akhmorning.com/allagan-studies/) | Stat and damage formulas, and limit breaks |  |
 | [Ama's Combat Sim](https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source) | Checking formulas, skills and damage delays, and the idea of showing a spread of DPS | Apache License 2.0 |
 | [Character Panel Refined](https://github.com/Kouzukii/ffxiv-characterstatus-refined) | Checking stat formulas |  |
 | [Final Fantasy Wiki](https://finalfantasy.fandom.com/wiki/Final_Fantasy_XIV_attributes) | Checking stat formulas |  |

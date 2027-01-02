@@ -21,7 +21,7 @@ The logs settled the timings, the damage formulas and most rules about what can 
 
 ## Rules played against logs
 
-`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 1 January 2027: 108 pulls, all 17 jobs, 50,847 skills, and 98 refused. Wrong rules it found are fixed. What's left:
+`npm run check-logs` plays every pull in `data/logs/` through PPDP's rules. Everything in a log really happened, so a skill PPDP refuses means a wrong rule, or something a log can't show. 2 January 2027: 108 pulls, all 17 jobs, 50,881 skills, and 98 refused. Wrong rules it found are fixed. What's left:
 
 - **Luck from the party:** chakra and Esprit are averages in PPDP, so they're sometimes a bit short (about 50 of the 98).
 - **Before the pull:** logs start at the pull. PPDP works out most of what came before, but not Red Mage's Acceleration trick (9), or how long a Ninja held the mudras for the first Suiton (4).
@@ -399,6 +399,14 @@ Every kill time is from one log. A second log for each would settle most of this
 - [~] **UWU: Ifrit leaves 2:45 in.** *Log.* Cactbot doesn't have it. Icy Veins says 2:45, and another guide's times fit within a few seconds.
 - [ ] **UWU: Ultima's enrage.** *Log.* It depends on the Ultima Aether gauge, not a timer. PPDP assumes it starts when she comes back after the third primal, plus 51s. The primals' order is random, and PPDP uses the log's.
 - [ ] **UWU P4: the Magitek Bits can be hit for 12s.** *Log.* From cactbot. A caster limit break usually kills them sooner.
+
+## Limit breaks
+
+- [ ] **How long a tank's level 3 lasts.** *Game.* The game's text says 12s and AkhMorning and the wiki say 8s. PPDP shows 12s. For Stronghold (level 2) the text and AkhMorning say 15s, the wiki 12s.
+- [ ] **How long ranged and caster limit breaks lock you.** *Log.* From AkhMorning and the wiki, which agree: ranged 3.1s, 3.1s and 3.7s, caster 3.1s, 5.1s and 8.1s. Logs match for melee (Bladedance and level 3) and for a tank's level 3.
+- [ ] **When the damage lands.** *Log.* Logs imported from now on show it.
+- [ ] **How much a planned limit break would do.** There's no known formula, only how the levels and roles compare. It depends on the party's weapons. Damage from more logs might give a number to use.
+- [ ] **Limit break during a dance, Mudra or Ten Chi Jin.** *Game.* PPDP allows it and keeps the dance or mudra going.
 
 ## Outlined skills
 

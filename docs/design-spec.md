@@ -72,6 +72,9 @@ The master copy is `docs/design-spec.md` in the `rotation-planner` repo. Exact d
 - **Drift:** a skill used late shows how late on its icon, in amber. Select it to see every stretch where it sat ready. Waits under 2.5s, downtime, time before the first use, and time when it couldn't be paid for don't count. Mitigation, movement, Swiftcast and potions are left out.
 - **Missed uses** have one list with drift, like XIV Analysis does it: how many times each cooldown was used, out of how many would have fit by the end of the row (from the first use, skipping downtime, with 5s to spare for the last). Skills that only work because of another one, such as Stardiver and Disesteem, have no drift. For them, and for procs, it counts how many were given and how many were used, stack by stack. On the timeline, a missed one has an amber end. Worked out in `src/engine/waste.ts`.
 - **Clipped GCDs** have a list too: when, how much, and what was woven before it.
+- **Ghosted hits, lost ticks and lost pet hits** share a list: when the skill was used, when it would have landed, and the potency lost.
+- **Limit breaks** are gold, and as long as they hold you: the cast, then the lock. One button for each job (level 3), and the level is picked in the details. Everyone's limit breaks from a log sit in their own line above the timeline, by job.
+- Nothing is drawn after the end of the fight except skills.
 - **Speed:** to see which skills work at the line, the row is played once up to there, and every skill is tried and taken back (`tryPlaces`). Playing it again for each skill made long Dragoon rows lag. Each row is only worked out again when it changes.
 - **Type:** Encode Sans Semi Condensed, stored in `src/assets/fonts` so it works offline. Figures are fixed width so totals don't jump.
 - All colours are variables at the top of `src/ui/styles.css`.

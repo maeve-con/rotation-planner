@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 1 January 2027. Version 0.1.0, first prototype.
+Last updated: 2 January 2027. Version 0.1.0, first prototype.
 
 ## Works
 
@@ -19,7 +19,9 @@ Last updated: 1 January 2027. Version 0.1.0, first prototype.
 - Cast bars on the timeline: how long you cast and when it ends. When you can move is in the details
 - Combos fill themselves in, and can only be broken on purpose
 - The next step of a combo and skills with a proc are outlined, like in the game
-- Cooldown drift and missed uses, such as 18 of 19: on the timeline, and as a list for each row. Click **drift** or **clipped** under a row's DPS
+- Cooldown drift and missed uses, such as 18 of 19: on the timeline, and as a list for each row
+- Ghosted hits, lost ticks and lost pet hits as a list too. Click **ghosted**, **lost**, **drift**, **missed** or **clipped** under a row's DPS, then a time to go there
+- Limit breaks for every job, levels 1 to 3. An imported log shows yours on your row, and everyone's above the timeline by job, with cast time and damage
 - The first GCD starts before the pull, so its damage lands at 0:00.10, or anywhere from 0 to 0.2s
 - Cleave windows from the log, with "Enemies hit" capped to match
 - Real UMAD timings at full length, with kill times for the phases that end on a kill
@@ -33,7 +35,7 @@ Last updated: 1 January 2027. Version 0.1.0, first prototype.
 - Load a real pull as a row: import a log, then **Add this pull as a row**. Every skill sits where it really happened, with a note if PPDP wouldn't have allowed it, and what was used before the pull is worked out. Duplicate the row to get a copy you can edit
 - Load an imported log as any job in it that PPDP supports: right-click it under Fights, then **Load as…**. Importing measures them all at once, so nothing is downloaded again
 - Asks before unsaved work would be replaced (another fight, job or plan) and before a row with actions is deleted
-- `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 98 of 50,847 skills on 1 January 2027
+- `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 98 of 50,881 skills on 2 January 2027
 
 ## To check in game or in a log
 
@@ -42,6 +44,8 @@ See [to-verify.md](to-verify.md).
 ## Known limits
 
 - Logs imported before 1 January 2027 have to be imported again for **Load as…**
+- Logs imported before 2 January 2027 show your limit break, but not its damage or anyone else's, until they're imported again
+- A planned limit break has no damage number, and PPDP doesn't check if the limit gauge is full
 - With two of the same job in a log, only the first is kept
 - A real pull only fits the fight from its own log. Copies of one can have a few red skills, mostly where luck differed
 - A real pull uses the plan's gear, so its DPS is what those skills should do on average, not what the log shows
