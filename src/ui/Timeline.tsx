@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 import { BAR_H, BuffBars, packBars } from "./BuffBars";
 import { ResourceLegend, ResourceStrip } from "./ResourceStrip";
 import { MAX_ZOOM, MIN_ZOOM } from "./ZoomControl";
-import { cooldownCheck, type CooldownCheck } from "../engine/checks";
+import { cooldownCheck, moveSlot, slotFor, type CooldownCheck } from "../engine/checks";
 import type { CooldownUse, UnusedBuff } from "../engine/waste";
 import { LockIcon } from "./LockIcon";
 import { iconFor } from "./icons";
@@ -52,6 +52,8 @@ export function Timeline(p: Props) {
   const [dropAt, setDropAt] = useState<{ rowId: string; index: number; free?: boolean; blocked?: CooldownCheck["blocked"] } | null>(null);
   /** Set while an unsnapped action is dragged. */
   const freeDrag = useRef<{ rowId: string; ids: Set<string>; action: ActionDef | undefined; grabMs: number; leadMs: number } | null>(null);
+  /** What's being dragged along the chain. */
+  const chainDrag = useRef<Set<string> | null>(null);
   /** The line that follows the pointer is moved directly, because redrawing every row on each move is slow. */
   const freeLine = useRef<HTMLElement>(null);
   const check = useRef<CooldownCheck | null>(null);
@@ -314,7 +316,10 @@ export function Timeline(p: Props) {
                 if (isSkill && isFree(i, msAt(e.clientX, e.currentTarget), e.altKey)) {
                   return showFree(i, r, p.job.actions.find((y) => e.dataTransfer.types.includes(skillType(y.id))), new Set(), e.clientX, e.currentTarget);
                 }
-                const index = indexAt(i, e.clientX, e.currentTarget);
+                // The line shows where it really ends up: a GCD goes after the weaves there.
+                const dragged = isSkill ? p.job.actions.find((y) => e.dataTransfer.types.includes(skillType(y.id)))?.id : undefined;
+                const raw = indexAt(i, e.clientX, e.currentTarget), moving = isSkill ? null : chainDrag.current;
+                const index = moving ? moveSlot(p.job, r.steps, sim, moving, raw) : slotFor(p.job, r.steps, sim, raw, dragged);
                 if (dropAt?.rowId !== r.id || dropAt.index !== index || dropAt.free) setDropAt({ rowId: r.id, index });
               }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropAt(null); }}
@@ -324,7 +329,7 @@ export function Timeline(p: Props) {
               {down.map((d) => <div key={d.startMs} className="gone" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }} />)}
               {cleave.map((c) => <div key={c.startMs} className="cleave" style={{ left: x(c.startMs), width: ((c.endMs - c.startMs) / 1000) * zoom }} />)}
               {over && <div className="over" style={{ left: x(end) }} />}
-              <ResourceStrip job={p.job} sim={sim} x={x} width={width} />
+              <ResourceStrip job={p.job} sim={sim} x={x} msAt={(px) => from + ((px - PAD_PX) / zoom) * 1000} width={width} />
               <BuffBars job={p.job} bars={bars} unused={unused} endMs={sim.lastActionEndMs} x={x} top={BARS_TOP} onPick={(id) => p.onSelect({ rowId: r.id, ids: new Set([id]), caret: sim.steps.findIndex((s) => s.stepId === id) + 1 })} />
               {picked?.idle.map((d) => <i key={d.startMs} className="idle" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }}><span>{picked.action.name} ready</span></i>)}
               {sim.steps.map((s, n) => {
@@ -358,10 +363,11 @@ export function Timeline(p: Props) {
                       e.dataTransfer.effectAllowed = "move";
                       const lead = r.steps.find((y) => ids.includes(y.id));
                       const lane = e.currentTarget.closest(".lane")!;
+                      chainDrag.current = new Set(ids);
                       freeDrag.current = lead?.atMs === undefined ? null : { rowId: r.id, ids: new Set(ids), action: p.job.actions.find((y) => y.id === lead.actionId), grabMs: msAt(e.clientX, lane), leadMs: sim.steps.find((y) => y.stepId === lead.id)!.pressMs };
                     }}
                     onContextMenu={(e) => { e.preventDefault(); p.onMenu(r, s.stepId, e.clientX, e.clientY); }}
-                    onDragEnd={() => { freeDrag.current = null; setDropAt(null); }}
+                    onDragEnd={() => { freeDrag.current = chainDrag.current = null; setDropAt(null); }}
                   >
                     {icon && w >= 9 && <img src={icon} alt="" draggable={false} />}
                     {icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}

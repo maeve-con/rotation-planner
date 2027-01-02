@@ -79,6 +79,26 @@ export function effectsOf(job: JobData, before: SimResult, after: SimResult, cha
   };
 }
 
+/**
+ * Where something goes in the chain. A GCD goes after the weaves that are already there, so they stay with
+ * the GCD they were used after. At the very start of a row, and for anything off the GCD, it's exactly `index`.
+ * An unsnapped weave counts too, if it goes before the next GCD could. One that waits for later doesn't.
+ */
+export function slotFor(job: JobData, steps: Step[], sim: SimResult, index: number, actionId: string | undefined): number {
+  const isGcd = (id: string | undefined) => job.actions.find((a) => a.id === id)?.kind === "gcd";
+  if (!index || !isGcd(actionId)) return index;
+  const nextGcd = Math.max(-Infinity, ...sim.steps.slice(0, index).filter((s) => !s.problem && s.recastMs).map((s) => s.pressMs + s.recastMs));
+  let i = index;
+  while (i < steps.length && !isGcd(steps[i]!.actionId) && (steps[i]!.atMs === undefined || sim.steps[i]!.pressMs < nextGcd)) i++;
+  return i;
+}
+
+/** The same for steps being moved. Dropping them where they already are leaves them there. */
+export function moveSlot(job: JobData, steps: Step[], sim: SimResult, ids: Set<string>, index: number): number {
+  const mine = steps.flatMap((s, i) => (ids.has(s.id) ? [i] : []));
+  return !mine.length || (index >= mine[0]! && index <= mine.at(-1)! + 1) ? index : slotFor(job, steps, sim, index, steps[mine[0]!]!.actionId);
+}
+
 /** Where a new step at this time goes in the row's order. */
 export const indexAtTime = (steps: Step[], sim: SimResult, ms: number) => {
   const i = steps.findIndex((_, n) => (sim.steps[n]?.pressMs ?? 0) >= ms);

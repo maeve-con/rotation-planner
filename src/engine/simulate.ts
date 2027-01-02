@@ -563,6 +563,7 @@ export function simulate(input: SimInput): SimResult {
   // ── Songs ──
   const songs = job.songs;
   let song: { id: string; span: ActiveStatus; warnings: string[] } | null = null, ethos: { stacks: number; until: number } | null = null;
+  const ticked: { ms: number; got: boolean }[][] = [];
   const repertoire = (at: number) => {
     if (!song || at >= upUntil(song.span)) return;
     const { voice, gauge } = songs!, { max, haste, cuts: cut } = songs!.each[song.id]!, have = gauges[gauge]!;
@@ -576,6 +577,7 @@ export function simulate(input: SimInput): SimResult {
   /** `span`: how long it's up. `after`: chances before this have already been. */
   const sing = (id: string, startMs: number, span: ActiveStatus, warnings: string[], after: number, step?: Step): StepResult["rolls"] => {
     const s = songs!, own = { id, span, warnings }, p = job.chances!.find((c) => c.id === s.chance)!.percent! / 100, rolls = { count: s.count, p, ticks: [] as { ms: number; got: boolean }[] };
+    ticked.push(rolls.ticks);
     song = own;
     for (let i = 1; i <= s.count; i++) {
       const at = startMs + i * s.everyMs, mark = step?.rolls?.[i - 1];
@@ -613,6 +615,29 @@ export function simulate(input: SimInput): SimResult {
     if (haste && gauges[songs.gauge]) tempo.push({ from: start - 10_000, until: span.endMs, percent: haste * gauges[songs.gauge]! });
   }
 
+  /**
+   * Remembers everything that changes by itself as time passes. A GCD that turns out to be refused is
+   * looked at later than a weave after it can go, so time has to be taken back again.
+   */
+  const remember = () => {
+    const spans = [...statuses].map(([id, s]) => [id, s, { ...s }] as const), cds = [...cooldowns].map(([key, c]) => [key, c, { ...c }] as const), paces = tempo.map((x) => ({ ...x }));
+    const was = { gauges: { ...gauges }, logs: Object.entries(gaugeLog).map(([g, l]) => [g, l.length] as const), pending, regen: [...regenAt], bank: [...bank], song, ethos, lag, latest, buffs: buffLog.length, chances: chances.length, cuts: cuts.length };
+    const texts = [...new Set([latest, ...(song ? [song.warnings] : []), ...pending.map((p) => p.warnings)])].map((w) => [w, [...w]] as const), ticks = ticked.map((x) => x.length);
+    return () => {
+      Object.assign(gauges, was.gauges);
+      for (const [g, n] of was.logs) gaugeLog[g]!.length = n;
+      statuses.clear(); for (const [id, s, old] of spans) statuses.set(id, Object.assign(s, old));
+      cooldowns.clear(); for (const [key, c, old] of cds) cooldowns.set(key, Object.assign(c, old));
+      tempo.splice(0, tempo.length, ...paces);
+      for (const [g, at] of was.regen) regenAt.set(g, at);
+      bank.clear(); for (const [id, n] of was.bank) bank.set(id, n);
+      for (const [w, old] of texts) w.splice(0, w.length, ...old);
+      ticks.forEach((n, i) => { ticked[i]!.length = n; });
+      ({ pending, song, ethos, lag, latest } = was);
+      buffLog.length = was.buffs; chances.length = was.chances; cuts.length = was.cuts;
+    };
+  };
+
   // ── Steps ──
   const results: StepResult[] = [];
   /** The DoT each skill has on the boss. A new one takes the place of the old one. */
@@ -630,8 +655,11 @@ export function simulate(input: SimInput): SimResult {
   for (const step of input.steps) {
     const a = actions.get(step.actionId);
     const base = { stepId: step.id, actionId: step.actionId, recastMs: 0, castMs: 0, clipMs: 0, targetWaitMs: 0, heldMs: 0, warnings: [] as string[], inCombo: false, maxTargets: 1, earlyMs: undefined as number | undefined };
-    const fail = (t: number, problem: Problem) =>
+    let goBack: (() => void) | null = null;
+    const fail = (t: number, problem: Problem) => {
       results.push({ ...base, pressMs: t, freeMs: t, problem, after: snapshot(t) });
+      goBack?.();
+    };
     const disagrees: Problem[] = [];
     /** True if the step stops here. One from a log goes on, because it really happened. */
     const refuse = (t: number, problem: Problem) => {
@@ -680,6 +708,7 @@ export function simulate(input: SimInput): SimResult {
       targetWaitMs = first - t;
       t = first;
     }
+    if (t > now && !input.happened) goBack = remember();
     advance(t);
     if (t >= windowEndMs) { fail(t, { code: "after-end", text: "This is after the end of the timeline" }); continue; }
 

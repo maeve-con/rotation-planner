@@ -190,6 +190,10 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .caret::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top: 7px solid var(--bone); }
 .hint { position: absolute; left: 200px; top: 57px; margin: 0; color: var(--muted); pointer-events: none; white-space: nowrap; }
 .strip { position: absolute; left: 0; top: 7px; pointer-events: none; }
+.strip-hit { position: absolute; left: 0; top: 2px; height: 41px; }
+.strip-at { stroke: var(--bone); stroke-width: 1; opacity: .7; } .strip-dot { stroke: var(--track-on); stroke-width: 1.5; }
+.strip-tip { position: absolute; top: 44px; z-index: 7; display: flex; gap: 14px; margin-left: 8px; padding: 4px 10px; border-radius: 4px; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgba(0, 0, 0, .45); color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.strip-tip.flip { transform: translateX(calc(-100% - 16px)); } .strip-tip b { color: var(--bone); font-weight: 600; } .strip-tip i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
 .strip .edge { fill: none; stroke-width: 1.75; stroke-linejoin: round; } .strip .fill { opacity: .28; }
 /* Buffs and the windows they open. The strong part is where the skill it unlocks can still be used. */
 .buff { position: absolute; height: 20px; border-radius: 2px; background: color-mix(in srgb, var(--c) 30%, var(--ground)); box-shadow: inset 2px 0 var(--c); font-size: 12px; line-height: 20px; white-space: nowrap; overflow: clip; }

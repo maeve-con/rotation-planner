@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
+import { moveSlot, slotFor } from "../src/engine/checks";
 import { hints } from "../src/engine/hints";
 import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
 import { cooldownUse, unusedBuffs } from "../src/engine/waste";
@@ -13,7 +14,7 @@ const input = (code: string, ids: string[], state?: Partial<InitialState>): SimI
 });
 const lit = (code: string, ids: string[], state?: Partial<InitialState>, index = ids.length) => {
   const i = input(code, ids, state), sim = simulate(i);
-  return [...hints(i.job, sim, index, new Map(i.job.actions.map((a) => [a.id, tryPlace(i, index, { id: "probe", actionId: a.id }, sim)])), i.focus?.initialState).keys()].sort();
+  return [...hints(i.job, sim, () => index, new Map(i.job.actions.map((a) => [a.id, tryPlace(i, index, { id: "probe", actionId: a.id }, sim)])), i.focus?.initialState).keys()].sort();
 };
 
 describe("outlined skills", () => {
@@ -88,5 +89,31 @@ describe("drift and unused buffs", () => {
     expect(go(["delirium@1", "scarlet_delirium@3", "comeuppance", "torcleaver", "hard_slash@30"])).toEqual([]);
     // Still up at the end, so there's time to use it.
     expect(go(["delirium@1", ...filler(2)])).toEqual([]);
+  });
+});
+
+describe("adding in the middle of a row", () => {
+  const row = ["hard_slash", "living_shadow", "delirium", "syphon_strike", "carve_and_spit", "souleater"];
+  const slot = (index: number, id: string, list = row) => { const i = input("DRK", list); return slotFor(i.job, i.steps, simulate(i), index, id); };
+  it("a GCD goes after the weaves that are there, and a weave goes exactly where the line is", () => {
+    expect([slot(1, "unmend"), slot(2, "unmend"), slot(3, "unmend"), slot(4, "unmend")]).toEqual([3, 3, 3, 5]);
+    expect([slot(1, "edge_of_shadow"), slot(2, "edge_of_shadow")]).toEqual([1, 2]);
+  });
+  it("leaves the start of the row and actions with their own time alone", () => {
+    expect(slot(0, "hard_slash", ["living_shadow", "hard_slash"])).toBe(0);
+    expect(slot(1, "unmend", ["hard_slash", "living_shadow@30", "syphon_strike"])).toBe(1);
+  });
+  it("unsnapped weaves stay too, if they come before the next GCD", () => {
+    expect(slot(1, "unmend", ["hard_slash", "living_shadow@0.8", "delirium@1.5", "syphon_strike"])).toBe(3);
+  });
+  it("moving a GCD does the same, except back to where it was", () => {
+    const move = (id: string, index: number) => { const i = input("DRK", row); return moveSlot(i.job, i.steps, simulate(i), new Set([id]), index); };
+    expect([move("5", 1), move("0", 1), move("4", 1)]).toEqual([3, 1, 1]);
+  });
+  it("a refused GCD doesn't give the weave after it what only comes later", () => {
+    // By 11.5s, three MP ticks would pay for Edge. At 0.6s, when it really goes, nothing has.
+    const r = simulate({ ...input("DRK", []), steps: [{ id: "a", actionId: "hard_slash" }, { id: "b", actionId: "souleater", waitMs: 9000 }, { id: "c", actionId: "edge_of_shadow" }], focus: { startMs: 0, endMs: 60_000, initialState: { gauges: { mp: 2500 }, statuses: [], cooldowns: [] } } });
+    expect(r.steps.map((s) => s.problem?.code)).toEqual([undefined, "combo", "resource"]);
+    for (const log of Object.values(r.gaugeLog)) expect(log.map((x) => x.ms)).toEqual(log.map((x) => x.ms).sort((a, b) => a - b));
   });
 });

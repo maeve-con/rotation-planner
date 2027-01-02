@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "../data";
 import { syncedSet, syncLevel } from "../engine/gear";
 import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
-import { cooldownCheck, effectsOf, indexAtTime } from "../engine/checks";
+import { cooldownCheck, effectsOf, indexAtTime, moveSlot, slotFor } from "../engine/checks";
 import { hints } from "../engine/hints";
 import { cooldownUse, unusedBuffs } from "../engine/waste";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
@@ -149,9 +149,9 @@ export function App() {
   const lead = row.steps.find((s) => sel.ids.has(s.id));
   const availability = useMemo(() => {
     const input = inputOf(row);
-    return new Map(JOB.actions.map((a) => [a.id, tryPlace(input, caret, { id: "probe", actionId: a.id }, sims[rowIndex])]));
+    return new Map(JOB.actions.map((a) => [a.id, tryPlace(input, slotFor(JOB, row.steps, sims[rowIndex]!, caret, a.id), { id: "probe", actionId: a.id }, sims[rowIndex])]));
   }, [JOB, inputOf, row, rowIndex, sims, caret]);
-  const lit = useMemo(() => (row.log ? new Map() : hints(JOB, sims[rowIndex]!, caret, availability, plan.focus?.initialState)), [JOB, row.log, sims, rowIndex, caret, availability, plan.focus]);
+  const lit = useMemo(() => (row.log ? new Map() : hints(JOB, sims[rowIndex]!, (a) => slotFor(JOB, row.steps, sims[rowIndex]!, caret, a.id), availability, plan.focus?.initialState)), [JOB, row, sims, rowIndex, caret, availability, plan.focus]);
 
   // ── Edits ──
   // Any edit clears the message, so its button can't act on a row that has changed since.
@@ -207,8 +207,9 @@ export function App() {
     if (bad) say(`${bad} action${bad > 1 ? "s" : ""} no longer work${bad > 1 ? ". They're" : "s. It's"} marked in red.`, "bad", { label: "Undo", run: () => dispatch({ do: "undo" }) });
     else setToast(null);
   };
-  const place = (target: Row, index: number, a: ActionDef, waitMs = 0, breakCombo = false) => {
+  const place = (target: Row, at: number, a: ActionDef, waitMs = 0, breakCombo = false) => {
     if (fromLog(target)) return;
+    const index = slotFor(JOB, target.steps, simulate(inputOf(target)), at, a.id);
     const step: Step = { id: newId(), actionId: a.id, ...(waitMs ? { waitMs } : {}) };
     const r = tryPlace(inputOf(target), index, step, undefined, breakCombo);
     if (r.problem) {
@@ -265,7 +266,7 @@ export function App() {
     const steps = tried.steps.map((s) => (s.id === lead.id ? { ...s, atMs: Math.max(at, real) } : s));
     attempt(r, steps, ids, { select: ids, fix: offerNearest(r, JOB.actions.find((x) => x.id === lead.actionId), ids, at, (t) => putAt(r, ids, t)) });
   };
-  const moveInChain = (r: Row, ids: Set<string>, index: number) => attempt(r, moveSteps(r.id, ids, index)(plan).rows.find((x) => x.id === r.id)!.steps, ids, { select: ids, anyway: "Move it anyway", reorder: true });
+  const moveInChain = (r: Row, ids: Set<string>, index: number) => attempt(r, moveSteps(r.id, ids, moveSlot(JOB, r.steps, simulate(inputOf(r)), ids, index))(plan).rows.find((x) => x.id === r.id)!.steps, ids, { select: ids, anyway: "Move it anyway", reorder: true });
   const toggleSnap = () => {
     if (!lead) return;
     if (lead.atMs === undefined) putAt(row, sel.ids, sims[rowIndex]!.steps.find((s) => s.stepId === lead.id)!.pressMs);
@@ -278,7 +279,7 @@ export function App() {
     if (!copied.length) return say("Nothing copied yet. Select some actions and press Ctrl+C");
     const at = atMs === undefined ? undefined : Math.round(atMs);
     const steps = copied.map(({ step, afterMs }, i): Step => ({ ...step, id: newId(), ...(i ? {} : { waitMs: undefined }), atMs: at === undefined || (i && step.atMs === undefined) ? undefined : at + afterMs }));
-    const where = at === undefined ? index : indexAtTime(target.steps, simulate(inputOf(target)), at);
+    const where = at === undefined ? slotFor(JOB, target.steps, simulate(inputOf(target)), index, steps[0]!.actionId) : indexAtTime(target.steps, simulate(inputOf(target)), at);
     const ids = new Set(steps.map((s) => s.id));
     attempt(target, [...target.steps.slice(0, where), ...steps, ...target.steps.slice(where)], ids, { select: ids, anyway: "Paste anyway", reorder: true });
   };
