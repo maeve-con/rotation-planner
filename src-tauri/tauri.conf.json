@@ -32,7 +32,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://github.com/maeve-con/PuPu-Damage-Planner/releases/latest/download/latest.json"],
-      "pubkey": "PASTE-THE-PUBLIC-KEY-HERE",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY1RTRDRUZDNUFBNUU4NUIKUldSYjZLVmEvTTdrOVhPTHRYTWczVUwvdjR2aHJqSGpxVjJJZjBKUHMvVTYwNWdIb2pEMmhmaDAK",
       "windows": { "installMode": "passive" }
     }
   },
