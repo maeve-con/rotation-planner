@@ -1,4 +1,4 @@
-// Limit breaks: every job's three, how long they hold you, and how a log's become steps.
+// Limit breaks: every job's two, how long they hold you, and how a log's become steps.
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { castText, formatTime, simulate, totals } from "../src/engine/simulate";
@@ -15,11 +15,13 @@ it("times round without ever reading :60", () => {
 });
 
 describe("limit breaks", () => {
-  it("every job has three, and only level 3 is in the panel", () => {
+  it("every job has levels 2 and 3, and no level 1", () => {
     for (const job of Object.values(JOBS)) {
       const own = job.actions.filter((a) => a.limitBreak);
-      expect([job.job, own.map((a) => a.limitBreak!.level), own.map((a) => a.panel)]).toEqual([job.job, [1, 2, 3], ["none", "none", "ogcd"]]);
+      expect([job.job, own.map((a) => a.limitBreak!.level), own.map((a) => a.panel)]).toEqual([job.job, [2, 3], ["ogcd", "ogcd"]]);
     }
+    const tank = JOBS.DRK!.actions.filter((a) => a.limitBreak).map((a) => [a.name, a.limitBreak!.mitigation, a.limitBreak!.durationMs]);
+    expect(tank).toEqual([["Stronghold", 40, 12_000], ["Dark Force", 80, 8000]]);
     const names = Object.values(JOBS).map((j) => j.actions.find((a) => a.limitBreak?.level === 3)!.name);
     expect(new Set(names).size).toBe(names.length);
   });

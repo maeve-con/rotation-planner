@@ -227,7 +227,7 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
   return out;
 }
 
-/** Names, casts, range and tanks' numbers of one job's three limit breaks. The lock after the cast isn't in the game's tables. */
+/** Names, casts, range and tanks' mitigation of one job's limit breaks. The lock after the cast isn't in the game's tables, and tank durations are the wiki's on purpose. */
 export function checkLimitBreaks(job, data, actions, texts) {
   const role = Object.values(data.roles).find((r) => r.jobs.includes(job)), out = [];
   if (!role) return [`${job} has no limit break`];
@@ -238,7 +238,7 @@ export function checkLimitBreaks(job, data, actions, texts) {
     say("name", squash(name), squash(row("Name"))); say("icon", data.iconId, row("Icon")); say("cast", l.castMs, +row("Cast100ms") * 100); say("range", role.rangeYalms ?? 0, row("Range"));
     if (l.radiusYalms) say("radius", l.radiusYalms, row("EffectRange"));
     // Only the first of the four level 3s has a text in the table.
-    if (l.mitigation && text) { say("mitigation", l.mitigation, /by (\d+)%/.exec(text)?.[1]); say("duration", l.durationMs / 1000, /Duration: (\d+)s/.exec(text)?.[1]); }
+    if (l.mitigation && text) { say("mitigation", l.mitigation, /by (\d+)%/.exec(text)?.[1]); }
   }
   return out;
 }

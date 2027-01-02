@@ -357,8 +357,7 @@ export interface ActionDef {
   replaces?: string;
   summon?: Summon;
   ticks?: { potency: number; immediate: boolean; count: number; intervalMs: number; /** Your next action ends it, such as Flamethrower. */ channel?: boolean; /** Skills with the same family replace each other's, such as Thunder spells. */ family?: string };
-  /** "none": not in the panel, such as the lower limit breaks. */
-  panel: "main" | "ogcd" | "situational" | "none";
+  panel: "main" | "ogcd" | "situational";
   /**
    * A limit break. After its cast, animationLockMs is how long nothing else works. Its damage comes from the whole
    * party's weapons, so it has no potency and isn't in your DPS. `times`: how much more than `than` it does.

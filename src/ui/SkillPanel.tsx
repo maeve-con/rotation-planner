@@ -49,6 +49,8 @@ export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onP
                       {icon ? <img src={icon} alt="" draggable={false} /> : <b>{a.short}</b>}
                       {problem?.code === "cooldown" && <i>{secondsLeft(waitMs)}</i>}
                       {fill.length > 0 && <em>+{fill.length}</em>}
+                      {/* Every limit break has the same icon in the game. */}
+                      {icon && a.limitBreak && <em>{a.limitBreak.level}</em>}
                       {hint && <s aria-hidden="true" />}
                     </button>
                   );

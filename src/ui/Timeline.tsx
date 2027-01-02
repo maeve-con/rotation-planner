@@ -263,8 +263,19 @@ export function Timeline(p: Props) {
         const picked = active && p.sel.ids.size === 1 ? cooldowns.find((c) => p.job.actions.some((a) => a.id === r.steps.find((s) => p.sel.ids.has(s.id))?.actionId && cooldownKey(a) === c.key)) : undefined;
         const { hitsOf, petOf, low, bars, lanes } = drawn(p.job, sim);
         const caret = dropAt?.rowId === r.id ? (dropAt.free ? null : dropAt.index) : active ? p.sel.caret : null;
+        /** What went wrong in the row, one line each. */
+        const flags = [
+          r.log && <span title="A real pull from a log. Duplicate it to get a copy you can edit">From a log{((n) => n > 0 && `, ${n} PPDP wouldn't allow`)(sim.steps.filter((s) => s.disagrees).length)}</span>,
+          sum.ghosted > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="Hits that landed on nothing. Click for the list">{sum.ghosted} ghosted</button>,
+          sum.lostTicks > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="Damage over time with nothing to hit. Click for the list">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</button>,
+          sum.lostPetHits > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="The pet had nothing to hit, or left before getting to them. Click for the list">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</button>,
+          driftMs > 0 && <button onClick={() => p.onWaste(r)} title="Cooldowns used late. Click for the list">{Math.round(driftMs / 1000)}s drift</button>,
+          missed > 0 && <button onClick={() => p.onWaste(r)} title="Uses that would have fit, or that you were given. Click for the list">{missed} use{missed > 1 ? "s" : ""} missed</button>,
+          sum.clipMs > 0 && <button onClick={() => p.onClips(r)} title="GCDs that came late because of weaving. Click for the list">{(sum.clipMs / 1000).toFixed(1)}s clipped</button>,
+          r.steps.length > 0 && sum.gcdUptimePct < 99.5 && <span>GCD rolling {sum.gcdUptimePct.toFixed(0)}%</span>,
+        ].filter(Boolean);
         return (
-          <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: Math.max(MIN_ROW_H, BARS_TOP + lanes * BAR_H + 5) }} aria-label={r.label}>
+          <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: Math.max(HEAD_H + Math.max(3, flags.length) * FLAG_H, BARS_TOP + lanes * BAR_H + 5) }} aria-label={r.label}>
             <div className="row-head">
               <div className="row-title">
                 <input value={r.label} maxLength={60} aria-label="Row name" onChange={(e) => p.onRename(r, e.target.value)} />
@@ -276,16 +287,7 @@ export function Timeline(p: Props) {
                 {delta !== null && <em className={delta >= 0 ? "up" : "down"} title={`Compared with ${plan.rows[0]!.label}`}>{delta >= 0 ? "+" : ""}{delta.toFixed(2)}%</em>}
               </div>
               <div className="sub-stats"><span><b>{sum.pps.toFixed(1)}</b> PPS</span><span><b>{Math.round(sum.potency).toLocaleString()}</b> potency</span></div>
-              <div className="flags">
-                {r.log && <span title="A real pull from a log. Duplicate it to get a copy you can edit">From a log{((n) => n > 0 && `, ${n} PPDP wouldn't allow`)(sim.steps.filter((s) => s.disagrees).length)}</span>}
-                {sum.ghosted > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="Hits that landed on nothing. Click for the list">{sum.ghosted} ghosted</button>}
-                {sum.lostTicks > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="Damage over time with nothing to hit. Click for the list">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</button>}
-                {sum.lostPetHits > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="The pet had nothing to hit, or left before getting to them. Click for the list">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</button>}
-                {driftMs > 0 && <button onClick={() => p.onWaste(r)} title="Cooldowns used late. Click for the list">{Math.round(driftMs / 1000)}s drift</button>}
-                {missed > 0 && <button onClick={() => p.onWaste(r)} title="Uses that would have fit, or that you were given. Click for the list">{missed} use{missed > 1 ? "s" : ""} missed</button>}
-                {sum.clipMs > 0 && <button onClick={() => p.onClips(r)} title="GCDs that came late because of weaving. Click for the list">{(sum.clipMs / 1000).toFixed(1)}s clipped</button>}
-                {r.steps.length > 0 && sum.gcdUptimePct < 99.5 && <span>GCD rolling {sum.gcdUptimePct.toFixed(0)}%</span>}
-              </div>
+              {flags.length > 0 && <ul className="flags">{flags.map((f, n) => <li key={n}>{f}</li>)}</ul>}
               <div className="row-foot">
                 {/* The usual case (following the plan) stays quiet. Only a row that differs stands out. */}
                 <button className={r.gearSetId ? "gear own" : "gear"} onClick={() => p.onGear(r)} title={r.gearSetId ? `This row uses its own gear: ${p.gearName(r)}` : `Follows the plan: ${p.gearName(r)}`}>
@@ -408,8 +410,8 @@ const WEAVE_STEP = WEAVE_MAX + 3;
 /** Fixed, so nothing moves up or down when you zoom. */
 const BARS_TOP = WEAVE_TOP + WEAVE_STEP + WEAVE_MAX + 5;
 
-/** Enough for everything the row's heading can say. */
-const MIN_ROW_H = 218;
+/** What the row's heading needs: everything else in it, and each line of the list. Always room for three, so a row doesn't jump with every change. */
+const HEAD_H = 150, FLAG_H = 22;
 
 /** Weaves alternate high and low, starting high after every GCD. */
 export function lowWeaves(sim: SimResult, job: JobData): Set<string> {

@@ -8,7 +8,7 @@ export function stats(a: ActionDef): [string, string][] {
   const out: [string, string][] = [];
   if (a.limitBreak) {
     const { times, than, level } = a.limitBreak;
-    return [...(times ? [["Damage", times === 1 ? "The weakest of the three" : `${times} times ${than}`] as [string, string]] : []), ["Level", `${level} of 3`], ["Cast", a.castMs ? s(a.castMs) : "Instant"], ["Locked after", s(a.animationLockMs!)],
+    return [...(times && times > 1 ? [["Damage", `${times} times ${than}`] as [string, string]] : []), ["Level", `${level}`], ["Cast", a.castMs ? s(a.castMs) : "Instant"], ["Locked after", s(a.animationLockMs!)],
       ...(times ? [["Range", `${a.rangeYalms}y${a.radiusYalms ? `, ${a.radiusYalms}y area` : a.shape === "aoe" ? ", in a line" : ""}`] as [string, string]] : [])];
   }
   const byStack = a.potencyByStacks?.potencies ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost : null);

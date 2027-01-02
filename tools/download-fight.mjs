@@ -5,7 +5,7 @@ import { convertFight, LOCK_NAME, measureDelays } from "./convert-fight.mjs";
 import LB from "../data/limit-breaks.json" with { type: "json" };
 
 /** Every job's limit breaks, healers' too. */
-const LIMIT_BREAKS = new Set([LB.roles, LB.third].flatMap((x) => Object.values(x)).flatMap((x) => x.levels ?? [x]).map((x) => x.gameId).concat(LB.healers).filter(Boolean));
+const LIMIT_BREAKS = new Set([LB.roles, LB.third].flatMap((x) => Object.values(x)).flatMap((x) => x.levels ?? [x]).map((x) => x.gameId).concat(LB.level1, LB.healers).filter(Boolean));
 /** A limit break's damage shows up within this long of its cast. */
 const LB_LANDS_MS = 8000;
 const MAX_REQUESTS = 60; // safety stop, so a bug can't use up the hourly limit
