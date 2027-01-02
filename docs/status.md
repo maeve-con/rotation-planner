@@ -15,7 +15,7 @@ Last updated: 1 January 2027. Version 0.1.0, first prototype.
 - Job, skill, gear and food icons, and tooltips with potency, damage and timing
 - DPS spread: click a row's DPS for a graph of lucky and unlucky pulls, with σ marks, a line to drag, and how often one row beats another
 - Luck menu for jobs with procs (Monk, Dancer, Bard and Red Mage): change how often they happen, or roll them once like a real pull
-- MP and Blood graph, buff windows, and Living Shadow's actions on every row
+- MP and Blood graph with the values when you point at it, buff windows, and Living Shadow's actions on every row
 - Cast bars on the timeline: how long you cast and when it ends. When you can move is in the details
 - Combos fill themselves in, and can only be broken on purpose
 - The next step of a combo and skills with a proc are outlined, like in the game
@@ -158,3 +158,5 @@ See [to-verify.md](to-verify.md).
 | 1 Jan 2027 | The Blackest Night has a time for when its shield breaks. Logs fill it in, plans start at 4s |
 | 1 Jan 2027 | Skills are outlined by the game's own list of procs. Where it says nothing, PPDP outlines what helps most |
 | 1 Jan 2027 | Drift only counts waits of 2.5s or more, when the skill could have been used |
+| 1 Jan 2027 | A GCD added or moved into a row goes after the weaves there, instead of taking them over |
+| 1 Jan 2027 | A refused action no longer moves time forward, so weaves after it don't get MP or procs early |
