@@ -19,6 +19,7 @@ Last updated: 2 January 2027. Version 0.1.0, first prototype.
 - Cast bars on the timeline: how long you cast and when it ends. When you can move is in the details
 - Combos fill themselves in, and can only be broken on purpose
 - The next step of a combo and skills with a proc are outlined, like in the game
+- Skills with charges show how many are left where the next one would go
 - Cooldown drift and missed uses, such as 18 of 19: on the timeline, and as a list for each row
 - Ghosted hits, lost ticks and lost pet hits as a list too. Click **ghosted**, **lost**, **drift**, **missed** or **clipped** under a row's DPS, then a time to go there
 - Limit breaks for every job, levels 2 and 3. An imported log shows yours on your row, and everyone's above the timeline by job, with cast time and damage
@@ -34,6 +35,7 @@ Last updated: 2 January 2027. Version 0.1.0, first prototype.
 
 - Load a real pull as a row: import a log, then **Add this pull as a row**. Every skill sits where it really happened, with a note if PPDP wouldn't have allowed it, and what was used before the pull is worked out. Duplicate the row to get a copy you can edit
 - Load an imported log as any job in it that PPDP supports: right-click it under Fights, then **Load as…**. Importing measures them all at once, so nothing is downloaded again
+- Copy an imported log's link from the same menu, to open it in a browser, or delete the log. Plans that use a deleted log are kept, and open again once it's imported again
 - Asks before unsaved work would be replaced (another fight, job or plan) and before a row with actions is deleted
 - `npm run check-logs` plays every saved pull through the rules and lists what PPDP refuses. 98 of 50,881 skills on 2 January 2027
 
@@ -43,7 +45,7 @@ See [to-verify.md](to-verify.md).
 
 ## Known limits
 
-- Logs imported before 1 January 2027 have to be imported again for **Load as…**
+- Logs imported before 1 January 2027 have to be imported again for **Load as…**, and ones before 2 January 2027 for their link
 - Logs imported before 2 January 2027 show your limit break, but not its damage or anyone else's, until they're imported again
 - Level 1 limit breaks are left out. One in an imported log only shows above the timeline
 - A planned limit break has no damage number, and PPDP doesn't check if the limit gauge is full

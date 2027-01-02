@@ -17,7 +17,7 @@
 - The page can save, use or forget the key, and ask whether there is one. Nothing gives it back.
 - A key is tried with FF Logs before it is saved.
 - Rust sends requests to two fixed fflogs.com addresses, over HTTPS only, and refuses redirects. Only read queries up to 4,000 characters are allowed.
-- A pasted link is never opened. Only the report code and fight number are taken from it, and it must be an fflogs.com link.
+- A pasted link is never opened. Only the report code and fight number are taken from it, and it must be an fflogs.com link. An imported fight keeps a link built from those two, which only goes to the clipboard when asked. Exported plans don't include it.
 - The downloaded fight goes through the same check as an imported file.
 - If friends use the app, each needs their own key, or switch to PKCE sign-in.
 
