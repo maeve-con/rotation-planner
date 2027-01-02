@@ -227,15 +227,31 @@ export function check(job, actions, texts, { traits = [], statuses, unknown = []
   return out;
 }
 
+/** Names, casts, range and tanks' numbers of one job's three limit breaks. The lock after the cast isn't in the game's tables. */
+export function checkLimitBreaks(job, data, actions, texts) {
+  const role = Object.values(data.roles).find((r) => r.jobs.includes(job)), out = [];
+  if (!role) return [`${job} has no limit break`];
+  for (const l of role.levels) {
+    const { gameId, name } = l.gameId ? l : data.third[job], row = actions.get(String(gameId)), text = plain(texts.get(String(gameId)));
+    if (!row) { out.push(`${name}: the game has no action ${gameId}`); continue; }
+    const say = (what, ours, game) => { if (String(ours) !== String(game)) out.push(`${name}: ${what} is ${ours}, the game says ${game}`); };
+    say("name", squash(name), squash(row("Name"))); say("icon", data.iconId, row("Icon")); say("cast", l.castMs, +row("Cast100ms") * 100); say("range", role.rangeYalms ?? 0, row("Range"));
+    if (l.radiusYalms) say("radius", l.radiusYalms, row("EffectRange"));
+    // Only the first of the four level 3s has a text in the table.
+    if (l.mitigation && text) { say("mitigation", l.mitigation, /by (\d+)%/.exec(text)?.[1]); say("duration", l.durationMs / 1000, /Duration: (\d+)s/.exec(text)?.[1]); }
+  }
+  return out;
+}
+
 export async function checkAll() {
   const actions = new Map((await table("Action")).map((r) => [r("#"), r])), texts = new Map((await table("ActionTransient")).map((r) => [r("#"), r("Description")]));
   const statuses = new Map((await table("Status")).map((r) => [r("#"), r])), classes = new Map((await table("ClassJobCategory")).map((r) => [r("#"), r])), traitTexts = new Map((await table("TraitTransient")).map((r) => [r("#"), r("Description")]));
   const procs = new Map((await table("ActionProcStatus")).map((r) => [r("#"), r("Status")])), traitRows = await table("Trait"), folder = join(root, "data", "jobs");
-  const out = [];
+  const out = [], limitBreaks = JSON.parse(await readFile(join(root, "data", "limit-breaks.json"), "utf8"));
   for (const f of (await readdir(folder)).filter((x) => x.endsWith(".json"))) {
     const job = JSON.parse(await readFile(join(folder, f), "utf8"));
     const traits = traitRows.filter((r) => +r("Level") > 0 && classes.get(r("ClassJobCategory"))?.(job.job) === "True").map((r) => plain(traitTexts.get(r("#")))), unknown = [];
-    out.push({ job: job.job, count: job.actions.length, problems: check(job, actions, texts, { traits, statuses, unknown, procs }), unknown });
+    out.push({ job: job.job, count: job.actions.length, problems: [...check(job, actions, texts, { traits, statuses, unknown, procs }), ...checkLimitBreaks(job.job, limitBreaks, actions, texts)], unknown });
   }
   return out;
 }

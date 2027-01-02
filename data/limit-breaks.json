@@ -1,0 +1,29 @@
+{
+ "note": "Names, cast times and durations are the game's. lockMs is how long you can't do anything after the cast, from AkhMorning and the Console Games Wiki. Logs agree for tanks and melee. times: damage compared with level 1 of the same role.",
+ "iconId": 103,
+ "roles": {
+  "tank": { "jobs": ["PLD", "WAR", "DRK", "GNB"], "levels": [
+   { "gameId": 197, "name": "Shield Wall", "castMs": 0, "lockMs": 1930, "mitigation": 20, "durationMs": 10000 },
+   { "gameId": 198, "name": "Stronghold", "castMs": 0, "lockMs": 3860, "mitigation": 40, "durationMs": 15000 },
+   { "castMs": 0, "lockMs": 3860, "mitigation": 80, "durationMs": 12000 } ] },
+  "melee": { "jobs": ["MNK", "DRG", "NIN", "SAM", "RPR", "VPR"], "rangeYalms": 8, "levels": [
+   { "gameId": 200, "name": "Braver", "castMs": 2000, "lockMs": 3860, "times": 1 },
+   { "gameId": 201, "name": "Bladedance", "castMs": 3000, "lockMs": 3860, "times": 2.2 },
+   { "castMs": 4500, "lockMs": 3700, "times": 3.5 } ] },
+  "ranged": { "jobs": ["BRD", "MCH", "DNC"], "rangeYalms": 30, "aoe": true, "levels": [
+   { "gameId": 4238, "name": "Big Shot", "castMs": 2000, "lockMs": 3100, "times": 1 },
+   { "gameId": 4239, "name": "Desperado", "castMs": 3000, "lockMs": 3100, "times": 2.167 },
+   { "castMs": 4500, "lockMs": 3700, "times": 3.5 } ] },
+  "caster": { "jobs": ["BLM", "SMN", "RDM", "PCT"], "rangeYalms": 25, "aoe": true, "levels": [
+   { "gameId": 203, "name": "Skyshard", "castMs": 2000, "lockMs": 3100, "times": 1, "radiusYalms": 8 },
+   { "gameId": 204, "name": "Starstorm", "castMs": 3000, "lockMs": 5100, "times": 2.167, "radiusYalms": 10 },
+   { "castMs": 4500, "lockMs": 8100, "times": 3.5, "radiusYalms": 15 } ] }
+ },
+ "third": {
+  "PLD": { "gameId": 199, "name": "Last Bastion" }, "WAR": { "gameId": 4240, "name": "Land Waker" }, "DRK": { "gameId": 4241, "name": "Dark Force" }, "GNB": { "gameId": 17105, "name": "Gunmetal Soul" },
+  "MNK": { "gameId": 202, "name": "Final Heaven" }, "DRG": { "gameId": 4242, "name": "Dragonsong Dive" }, "NIN": { "gameId": 4243, "name": "Chimatsuri" }, "SAM": { "gameId": 7861, "name": "Doom of the Living" }, "RPR": { "gameId": 24858, "name": "The End" }, "VPR": { "gameId": 34866, "name": "World-swallower" },
+  "BRD": { "gameId": 4244, "name": "Sagittarius Arrow" }, "MCH": { "gameId": 4245, "name": "Satellite Beam" }, "DNC": { "gameId": 17106, "name": "Crimson Lotus" },
+  "BLM": { "gameId": 205, "name": "Meteor" }, "SMN": { "gameId": 4246, "name": "Teraflare" }, "RDM": { "gameId": 7862, "name": "Vermilion Scourge" }, "PCT": { "gameId": 34867, "name": "Chromatic Fantasy" }
+ },
+ "healers": [206, 207, 208, 4247, 4248, 24859]
+}

@@ -36,7 +36,7 @@ interface Props {
   /** Right-click on an empty part of a row. `free`: far enough from other actions to stand alone. */
   onLaneMenu: (r: Row, spot: { index: number; ms: number; free: boolean }, x: number, y: number) => void;
   onMove: (r: Row, ids: Set<string>, index: number) => void;
-  onGear: (r: Row) => void; onSpread: (r: Row) => void; onWaste: (r: Row) => void; onClips: (r: Row) => void;
+  onGear: (r: Row) => void; onSpread: (r: Row) => void; onWaste: (r: Row) => void; onClips: (r: Row) => void; onLost: (r: Row) => void;
   onRename: (r: Row, label: string) => void;
   onPrepull: (r: Row, ms: number) => void;
   onDuplicate: (r: Row) => void;
@@ -212,7 +212,7 @@ export function Timeline(p: Props) {
 
   return (
     <div className="timeline" ref={scroller} onScroll={(e) => { view.current.left = e.currentTarget.scrollLeft; }}>
-      <div className={cleave.length ? "ruler has-cleave" : "ruler"} style={{ width: width + HEAD }}>
+      <div className={["ruler", cleave.length && "has-cleave", fight.limitBreaks?.length && "has-lb"].filter(Boolean).join(" ")} style={{ width: width + HEAD }}>
         <div className="corner">
           <strong>{fight.name}</strong>
           {fight.provisional && <span className="warn-text">Placeholder times</span>}
@@ -229,6 +229,10 @@ export function Timeline(p: Props) {
           ))}
           {fight.bossCasts.map((c, i) => c.startMs >= start && c.startMs < end && (
             <div key={i} className="boss-cast" style={{ left: x(c.startMs), width: Math.max(3, ((c.endMs - c.startMs) / 1000) * zoom) }} title={`${c.name}, ${formatTime(c.startMs, 1)}`}>{c.name}</div>
+          ))}
+          {fight.limitBreaks?.map((l) => l.startMs >= start && l.startMs < end && (
+            <div key={l.startMs} className="party-lb" style={{ left: x(l.startMs), minWidth: Math.max(3, ((l.endMs - l.startMs) / 1000) * zoom) }}
+              title={`Limit break: ${l.name}${l.job ? ` by the ${spaced(l.job)}` : ""}, ${formatTime(l.startMs, 1)}${l.endMs > l.startMs ? ` to ${formatTime(l.endMs, 1)}` : ""}${l.amount ? `, ${Math.round(l.amount).toLocaleString()} damage` : ""}`}>{l.name}{l.job && ` (${spaced(l.job)})`}</div>
           ))}
           {over && <div className="over" style={{ left: x(end) }}><span>End of fight<small>{formatTime(end)}</small></span></div>}
           {ticks.map((t) => (
@@ -260,7 +264,7 @@ export function Timeline(p: Props) {
         const { hitsOf, petOf, low, bars, lanes } = drawn(p.job, sim);
         const caret = dropAt?.rowId === r.id ? (dropAt.free ? null : dropAt.index) : active ? p.sel.caret : null;
         return (
-          <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: BARS_TOP + lanes * BAR_H + 5 }} aria-label={r.label}>
+          <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: Math.max(MIN_ROW_H, BARS_TOP + lanes * BAR_H + 5) }} aria-label={r.label}>
             <div className="row-head">
               <div className="row-title">
                 <input value={r.label} maxLength={60} aria-label="Row name" onChange={(e) => p.onRename(r, e.target.value)} />
@@ -274,10 +278,11 @@ export function Timeline(p: Props) {
               <div className="sub-stats"><span><b>{sum.pps.toFixed(1)}</b> PPS</span><span><b>{Math.round(sum.potency).toLocaleString()}</b> potency</span></div>
               <div className="flags">
                 {r.log && <span title="A real pull from a log. Duplicate it to get a copy you can edit">From a log{((n) => n > 0 && `, ${n} PPDP wouldn't allow`)(sim.steps.filter((s) => s.disagrees).length)}</span>}
-                {sum.ghosted > 0 && <span className="ghost">{sum.ghosted} ghosted</span>}
-                {sum.lostTicks > 0 && <span className="ghost">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</span>}
-                {sum.lostPetHits > 0 && <span className="ghost" title="The pet had nothing to hit, or left before getting to them">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</span>}
-                {(driftMs > 0 || missed > 0) && <button onClick={() => p.onWaste(r)} title="Cooldowns used late, and uses you missed. Click for the list">{[driftMs > 0 && `${Math.round(driftMs / 1000)}s drift`, missed > 0 && `${missed} use${missed > 1 ? "s" : ""} missed`].filter(Boolean).join(", ")}</button>}
+                {sum.ghosted > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="Hits that landed on nothing. Click for the list">{sum.ghosted} ghosted</button>}
+                {sum.lostTicks > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="Damage over time with nothing to hit. Click for the list">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</button>}
+                {sum.lostPetHits > 0 && <button className="ghost" onClick={() => p.onLost(r)} title="The pet had nothing to hit, or left before getting to them. Click for the list">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</button>}
+                {driftMs > 0 && <button onClick={() => p.onWaste(r)} title="Cooldowns used late. Click for the list">{Math.round(driftMs / 1000)}s drift</button>}
+                {missed > 0 && <button onClick={() => p.onWaste(r)} title="Uses that would have fit, or that you were given. Click for the list">{missed} use{missed > 1 ? "s" : ""} missed</button>}
                 {sum.clipMs > 0 && <button onClick={() => p.onClips(r)} title="GCDs that came late because of weaving. Click for the list">{(sum.clipMs / 1000).toFixed(1)}s clipped</button>}
                 {r.steps.length > 0 && sum.gcdUptimePct < 99.5 && <span>GCD rolling {sum.gcdUptimePct.toFixed(0)}%</span>}
               </div>
@@ -338,14 +343,16 @@ export function Timeline(p: Props) {
                 const pet = petOf.get(s.stepId)?.actions.filter((y) => y.potency);
                 const ghosted = mine.some((h) => h.ghosted && h.kind === "direct") || (mine.length > 0 && mine.every((h) => h.ghosted)) || !!pet?.every((y) => y.lost);
                 const gcd = a?.kind === "gcd";
-                const w = gcd && !s.problem ? (Math.max(s.recastMs, s.castMs) / 1000) * zoom - 1 : gcd ? 32 : weaveSize;
+                // A limit break shows all the time it takes: the cast, then the lock.
+                const lb = !!a?.limitBreak && !s.problem;
+                const w = lb ? ((s.freeMs - s.pressMs) / 1000) * zoom - 1 : gcd && !s.problem ? (Math.max(s.recastMs, s.castMs) / 1000) * zoom - 1 : gcd ? 32 : weaveSize;
                 const isLow = low.has(s.stepId), drop = isLow ? WEAVE_STEP : 0;
                 const icon = a && iconFor(a);
-                const cls = ["block", icon && "has-icon", gcd ? "gcd" : "ogcd", !gcd && w < 26 && "small", `t-${a?.tone ?? "utility"}`, p.sel.ids.has(s.stepId) && active && "sel", s.problem && "broken", ghosted && "ghosted", s.warnings.length > 0 && "warned", r.steps[n]?.atMs !== undefined && "free"];
+                const cls = ["block", icon && "has-icon", gcd ? "gcd" : "ogcd", !gcd && w < 26 && "small", lb && "lb", `t-${a?.tone ?? "utility"}`, p.sel.ids.has(s.stepId) && active && "sel", s.problem && "broken", ghosted && "ghosted", s.warnings.length > 0 && "warned", r.steps[n]?.atMs !== undefined && "free"];
                 return (
-                  <button key={s.stepId} data-step={s.stepId} className={cls.filter(Boolean).join(" ")} style={gcd ? { left: x(s.pressMs), width: w } : { left: x(s.pressMs), width: w, height: w, top: WEAVE_TOP + drop, zIndex: isLow ? 4 : 5, "--stem": `${drop + 6}px` } as React.CSSProperties} draggable
+                  <button key={s.stepId} data-step={s.stepId} className={cls.filter(Boolean).join(" ")} style={gcd ? { left: x(s.pressMs), width: w } : { left: x(s.pressMs), width: w, height: lb ? weaveSize : w, top: WEAVE_TOP + drop, zIndex: isLow ? 4 : 5, "--stem": `${drop + 6}px` } as React.CSSProperties} draggable
                     aria-label={`${a?.name ?? s.actionId} at ${formatTime(s.pressMs, 1)}${s.problem ? `. ${s.problem.text}` : ""}`}
-                    {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: mine, lateMs: lateBy.get(s.stepId) }) : {})}
+                    {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: mine, lateMs: lateBy.get(s.stepId), dealt: a.limitBreak && r.steps.find((y) => y.id === s.stepId)?.dealt }) : {})}
                     aria-pressed={p.sel.ids.has(s.stepId)}
                     onClick={(e) => {
                       const ids = new Set(e.ctrlKey && active ? p.sel.ids : []);
@@ -369,7 +376,7 @@ export function Timeline(p: Props) {
                     onDragEnd={() => { freeDrag.current = chainDrag.current = null; setDropAt(null); }}
                   >
                     {icon && w >= 9 && <img src={icon} alt="" draggable={false} />}
-                    {icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}
+                    {lb ? (w > 56 || !icon) && <span>{w > 150 ? a!.name : a!.short}</span> : icon ? gcd && w > 118 && <span>{a!.name}</span> : w > 14 && (gcd && w > 96 ? a!.name : a?.short ?? "?")}
                     {s.castMs > 0 && !s.problem && <i className="cast" style={{ width: (s.castMs / 1000) * zoom }} />}
                     {!r.log && r.steps[n]?.atMs !== undefined && <i className="unlocked"><LockIcon open /></i>}
                     {lateBy.has(s.stepId) && w >= 24 && <i className="late">+{lateText(lateBy.get(s.stepId)!)}</i>}
@@ -377,7 +384,7 @@ export function Timeline(p: Props) {
                   </button>
                 );
               })}
-              {sim.hits.filter((h) => h.ghosted && h.kind !== "auto").map((h, n) => <i key={n} className="ghost-mark" style={{ left: x(h.impactMs) }} title={h.kind === "tick" ? `${h.name} lost: the boss is gone or the phase changed` : `${h.name} would land here, but nothing can be hit`} />)}
+              {sim.hits.filter((h) => h.ghosted && h.kind !== "auto" && h.impactMs <= end).map((h, n) => <i key={n} className="ghost-mark" style={{ left: x(h.impactMs) }} title={h.kind === "tick" ? `${h.name} lost: the boss is gone or the phase changed` : `${h.name} would land here, but nothing can be hit`} />)}
               {dropAt?.free && dropAt.rowId === r.id && dropAt.blocked?.map((b) => <i key={b.startMs} className="no-go" style={{ left: x(b.startMs), width: ((b.endMs - b.startMs) / 1000) * zoom }} />)}
               {dropAt?.free && dropAt.rowId === r.id && <i className="caret free-line" ref={freeLine} />}
               {caret !== null && <i className="caret" style={{ left: x(caretTime(sim, caret, from)) }} />}
@@ -400,6 +407,9 @@ const WEAVE_MAX = 28;
 const WEAVE_STEP = WEAVE_MAX + 3;
 /** Fixed, so nothing moves up or down when you zoom. */
 const BARS_TOP = WEAVE_TOP + WEAVE_STEP + WEAVE_MAX + 5;
+
+/** Enough for everything the row's heading can say. */
+const MIN_ROW_H = 218;
 
 /** Weaves alternate high and low, starting high after every GCD. */
 export function lowWeaves(sim: SimResult, job: JobData): Set<string> {
@@ -426,6 +436,9 @@ function drawn(job: JobData, sim: SimResult) {
   kept.set(sim, made);
   return made;
 }
+
+/** FF Logs writes jobs without spaces. */
+const spaced = (job: string) => job.replace(/([a-z])([A-Z])/g, "$1 $2");
 
 /** Short, because it has to fit on an icon. */
 const lateText = (ms: number) => (ms < 9950 ? (ms / 1000).toFixed(1) : `${Math.round(ms / 1000)}`);

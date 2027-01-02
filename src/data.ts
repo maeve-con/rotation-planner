@@ -39,9 +39,10 @@ import dummy from "../data/fights/striking-dummy.json";
 import ghost from "../data/fights/ghosting-test.json";
 import { withTotals, type GearLibrary } from "./engine/gear";
 import { BuildSchema, FightSchema, GearSetSchema, type GearSet, type JobData } from "./engine/types";
+import { withLimitBreaks } from "./limitBreaks";
 import { withPotion } from "./potions";
 
-export const JOBS: Record<string, JobData> = Object.fromEntries([pld, war, drk, gnb, drg, rpr, sam, mnk, nin, vpr, mch, dnc, brd, rdm, pct, smn, blm].map((j) => [j.job, withPotion(j as unknown as JobData)]));
+export const JOBS: Record<string, JobData> = Object.fromEntries([pld, war, drk, gnb, drg, rpr, sam, mnk, nin, vpr, mch, dnc, brd, rdm, pct, smn, blm].map((j) => [j.job, withLimitBreaks(withPotion(j as unknown as JobData))]));
 export const PRESET_FIGHTS = [umad, fru, top, dsr, tea, uwu, ucob, dummy, ghost].map((f) => FightSchema.parse(f));
 
 const LIBRARIES = [fending, maiming, striking, scouting, aiming, casting] as unknown as GearLibrary[];

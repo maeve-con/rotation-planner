@@ -2,7 +2,12 @@
 // tools/fetch-fight.mjs. It never sees the key: whoever calls it passes `query`,
 // which sends one request and returns FF Logs' reply.
 import { convertFight, LOCK_NAME, measureDelays } from "./convert-fight.mjs";
+import LB from "../data/limit-breaks.json" with { type: "json" };
 
+/** Every job's limit breaks, healers' too. */
+const LIMIT_BREAKS = new Set([LB.roles, LB.third].flatMap((x) => Object.values(x)).flatMap((x) => x.levels ?? [x]).map((x) => x.gameId).concat(LB.healers).filter(Boolean));
+/** A limit break's damage shows up within this long of its cast. */
+const LB_LANDS_MS = 8000;
 const MAX_REQUESTS = 60; // safety stop, so a bug can't use up the hourly limit
 
 /** Takes only the report code and fight number out of a link. The link itself is never opened. No number = the whole report. */
@@ -118,11 +123,21 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
   const lockIds = abilities.filter((a) => LOCK_NAME.test(a.name)).map((a) => Number(a.gameID)).filter(Number.isInteger);
   const lockEvents = lockIds.length ? await bothSides("One-boss debuffs", `filterExpression:"ability.id in (${lockIds.join(",")})"`) : [];
 
+  // Limit breaks. The cast is filed under who pressed it, and the damage under the party.
+  const lbIds = abilities.map((a) => Number(a.gameID)).filter((id) => LIMIT_BREAKS.has(id));
+  const lbEvents = lbIds.length ? await events("Limit breaks", `dataType:Casts,hostilityType:Friendlies,filterExpression:"ability.id in (${lbIds.join(",")})"`) : [];
+  const limitBreaks = lbEvents.filter((e) => e.type === "cast" && there.some((a) => a.id === e.sourceID)).map((e) => {
+    const began = lbEvents.findLast((x) => x.type === "begincast" && x.sourceID === e.sourceID && x.abilityGameID === e.abilityGameID && x.timestamp <= e.timestamp && e.timestamp - x.timestamp < 6000);
+    const hits = partyDamage.filter((x) => x.type === "damage" && x.abilityGameID === e.abilityGameID && x.timestamp >= e.timestamp - 50 && x.timestamp < e.timestamp + LB_LANDS_MS);
+    return { by: e.sourceID, gameId: e.abilityGameID, began: began?.timestamp ?? e.timestamp, cast: e.timestamp, landed: hits[0]?.timestamp ?? null, amount: hits.length ? hits.reduce((n, x) => n + (x.amount ?? 0) + (x.absorbed ?? 0), 0) : null };
+  });
+
   const names = new Map(abilities.map((a) => [a.gameID, a.name]));
   const abilityName = (x) => names.get(x) ?? `Unknown ${x}`;
   const phaseNames = new Map((info.phases ?? []).find((p) => p.encounterID === fight.encounterID)?.phases.map((p) => [p.id, p.name]) ?? []);
   const converted = convertFight({ code, fight, actors, abilities, phaseNames, partyDamage, enemyCasts, targetability, lockEvents, playerId: anyone });
   const at = (e) => Math.round(e.timestamp - fight.startTime), enemyIds = new Set(actors.filter((a) => a.type === "NPC" || a.type === "Boss").map((a) => a.id));
+  if (limitBreaks.length) converted.fight.limitBreaks = limitBreaks.map((x) => ({ name: abilityName(x.gameId).slice(0, 120), job: there.find((a) => a.id === x.by)?.subType ?? null, startMs: Math.max(0, Math.round(x.began - fight.startTime)), endMs: Math.max(0, Math.round(x.cast - fight.startTime)), amount: x.amount })).slice(0, 50);
   // Only for the timing reports, so a problem with the buffs never stops an import.
   const unlanded = [];
   let debuffs = null, buffsMissing = false;
@@ -157,6 +172,7 @@ export async function downloadFight({ link, job, jobs = null, query, onProgress 
         ...(e.overkill ? { overkill: e.overkill } : {}), ...(e.sourceID === me ? {} : { pet: true }), ...(e.tick ? { tick: true } : {}), ...(e.hitType === 2 ? { crit: true } : {}), ...(e.directHit ? { direct: true } : {}), ...(e.multiplier === undefined ? {} : { multiplier: e.multiplier }),
       })),
       buffs: buffs.map((e) => ({ t: at(e), type: e.type, name: abilityName(e.abilityGameID), on: e.targetID === me ? "you" : enemyIds.has(e.targetID) ? "enemy" : "someone else", ...(e.stack === undefined ? {} : { stacks: e.stack }) })).sort((a, b) => a.t - b.t),
+      limitBreaks: limitBreaks.filter((x) => x.by === me && x.landed !== null).map((x) => ({ t: Math.round(x.cast - fight.startTime), gameId: x.gameId, amount: x.amount, landedMs: Math.round(x.landed - fight.startTime) })),
       petHits: mine.filter((e) => pets.includes(e.sourceID) && e.type === "calculateddamage").map((e) => ({ t: Math.round(e.timestamp - fight.startTime), name: abilityName(e.abilityGameID) })),
     };
   };

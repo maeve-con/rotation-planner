@@ -26,6 +26,8 @@ export const FightSchema = z.object({
   bossCasts: z.array(z.object({ name, startMs: ms, endMs: ms })).max(3000),
   /** Debuffs on the player that let them hurt only one enemy, such as Epic Hero in UMAD phase 3. */
   locks: z.array(z.object({ name, startMs: ms, endMs: ms })).max(100).optional(),
+  /** From a log: everyone's limit breaks, without names. `amount`: damage, if it did any. */
+  limitBreaks: z.array(z.object({ name, job: z.string().max(30).nullable(), startMs: ms, endMs: ms, amount: z.number().min(0).max(1e10).nullable() })).max(50).optional(),
   /** From a log: what FF Logs calls each job whose pull was saved with it. */
   logJobs: z.array(z.string().max(30)).max(30).optional(),
 });
@@ -41,6 +43,7 @@ export const PullsSchema = z.object({
     castStarts: z.array(z.object({ t: logTime, name: logName })).max(20_000),
     hits: z.array(z.object({ t: logTime, name: logName, amount: z.number(), crit: z.boolean().optional(), tick: z.boolean().optional(), pet: z.boolean().optional() })).max(50_000),
     buffs: z.array(z.object({ t: logTime, type: z.string().max(30), name: logName, on: z.string().max(20) })).max(50_000),
+    limitBreaks: z.array(z.object({ t: logTime, gameId: z.number(), amount: z.number(), landedMs: logTime })).max(50).optional(),
   })).max(30),
 });
 export type Pulls = z.infer<typeof PullsSchema>;
@@ -111,6 +114,8 @@ export const StepSchema = z.object({
   /** Decides a song's Repertoire chances one by one: 1 = yes, 0 = no, - = the average. */
   /** From a log: it was instant there, whatever PPDP thinks. */
   instant: z.boolean().optional(),
+  /** From a log: the damage a limit break really did, and when it landed after the press. */
+  dealt: z.object({ amount: z.number().min(0).max(1e10), afterMs: z.number().int().min(0).max(30_000) }).optional(),
   rolls: z.string().regex(/^[01-]{0,20}$/).optional(),
 });
 export type Step = z.infer<typeof StepSchema>;
@@ -352,7 +357,13 @@ export interface ActionDef {
   replaces?: string;
   summon?: Summon;
   ticks?: { potency: number; immediate: boolean; count: number; intervalMs: number; /** Your next action ends it, such as Flamethrower. */ channel?: boolean; /** Skills with the same family replace each other's, such as Thunder spells. */ family?: string };
-  panel: "main" | "ogcd" | "situational";
+  /** "none": not in the panel, such as the lower limit breaks. */
+  panel: "main" | "ogcd" | "situational" | "none";
+  /**
+   * A limit break. After its cast, animationLockMs is how long nothing else works. Its damage comes from the whole
+   * party's weapons, so it has no potency and isn't in your DPS. `times`: how much more than `than` it does.
+   */
+  limitBreak?: { level: number; times?: number; than?: string; mitigation?: number; durationMs?: number };
   panelOrder: number;
   unverified: string[];
   note?: string;

@@ -17,11 +17,11 @@
     { "name": "Xivgear", "url": "https://xivgear.app", "for": "Gear links, best-in-slot lists, stat formulas and the rules for item level sync" },
     { "name": "Etro", "url": "https://etro.gg", "for": "Gear links and stat checks" },
     { "name": "Icy Veins", "url": "https://www.icy-veins.com/ffxiv/", "for": "Job guides, and Black Mage's best-in-slot sets" },
-    { "name": "Console Games Wiki", "url": "https://ffxiv.consolegameswiki.com", "for": "Relic weapon steps and fight details" },
+    { "name": "Console Games Wiki", "url": "https://ffxiv.consolegameswiki.com", "for": "Relic weapon steps, fight details and limit break timings" },
     { "name": "XIV Analysis", "url": "https://xivanalysis.com", "for": "The idea of showing uses out of how many would have fit" }
   ] },
   { "title": "Damage formulas", "items": [
-    { "name": "AkhMorning", "url": "https://www.akhmorning.com/allagan-studies/", "for": "Stat and damage formulas" },
+    { "name": "AkhMorning", "url": "https://www.akhmorning.com/allagan-studies/", "for": "Stat and damage formulas, and limit breaks" },
     { "name": "Ama's Combat Sim", "url": "https://github.com/Amarantine-xiv/Amas-FF14-Combat-Sim_source", "for": "Checking formulas, skills and damage delays, and the idea of showing a spread of DPS", "licence": "Apache License 2.0" },
     { "name": "Character Panel Refined", "url": "https://github.com/Kouzukii/ffxiv-characterstatus-refined", "for": "Checking stat formulas" },
     { "name": "Final Fantasy Wiki", "url": "https://finalfantasy.fandom.com/wiki/Final_Fantasy_XIV_attributes", "for": "Checking stat formulas" }

@@ -6,6 +6,11 @@ const s = (ms: number) => `${+(ms / 1000).toFixed(2)}s`;
 /** The facts at the top of a tooltip. */
 export function stats(a: ActionDef): [string, string][] {
   const out: [string, string][] = [];
+  if (a.limitBreak) {
+    const { times, than, level } = a.limitBreak;
+    return [...(times ? [["Damage", times === 1 ? "The weakest of the three" : `${times} times ${than}`] as [string, string]] : []), ["Level", `${level} of 3`], ["Cast", a.castMs ? s(a.castMs) : "Instant"], ["Locked after", s(a.animationLockMs!)],
+      ...(times ? [["Range", `${a.rangeYalms}y${a.radiusYalms ? `, ${a.radiusYalms}y area` : a.shape === "aoe" ? ", in a line" : ""}`] as [string, string]] : [])];
+  }
   const byStack = a.potencyByStacks?.potencies ?? (Array.isArray(a.growsWithCost) ? a.growsWithCost : null);
   if (byStack) out.push(["Potency", `${byStack.map((n) => n.toLocaleString()).join(", ")} with 1, 2 or 3 ${a.potencyByStacks ? "Coda" : gaugeLabel(a.costs[0]!.gauge)}`]);
   else if (a.growsWithCost) out.push(["Potency", `${a.potency!.base} with ${a.costs[0]!.amount} ${gaugeLabel(a.costs[0]!.gauge)}, ${(a.potency!.base * 100) / a.costs[0]!.amount} with 100`]);
@@ -29,6 +34,13 @@ export function stats(a: ActionDef): [string, string][] {
 export function lines(a: ActionDef, job: JobData): string[] {
   const name = (id: string) => job.actions.find((x) => x.id === id)?.name ?? id;
   const out: string[] = [];
+  if (a.limitBreak) {
+    const { mitigation, durationMs, times } = a.limitBreak;
+    if (mitigation) out.push(`Everyone takes ${mitigation}% less damage for ${s(durationMs!)}`);
+    if (times) out.push("The damage comes from your whole party's weapons, so buffs and gear don't change it. It isn't in your DPS");
+    out.push("Doesn't use the GCD, but nothing else works until it's done", "PPDP doesn't know how full the limit gauge is");
+    return out;
+  }
   if (a.combo) out.push(`Must follow ${follows(a).map(name).join(" or ")}`);
   if (a.positional) out.push(`Use it from the ${a.positional}. PPDP assumes you do`);
   for (const r of a.requires) out.push(`Needs ${statusLabel(r.status)}`);

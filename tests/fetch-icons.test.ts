@@ -33,10 +33,12 @@ it("downloads every icon once, and refuses anything that isn't an image", async 
   expect(first).toMatchObject({ code: 1, text: expect.stringMatching(/Hard Slash: not a PNG/) });
   expect(asked).toContain("/api/asset?path=ui/icon/003000/003051_hr1.tex&format=png");
   expect((await readdir(dir)).sort()).toEqual(["999999.png", "food", "gear", "items", "job"]);
+  // The limit break icon is the same for every job, so it isn't in their own folders.
+  expect(await readdir(join(dir, "job"))).toContain("103.png");
   expect(await readdir(join(dir, "food"))).toHaveLength(new Set(food.map((f) => f.iconId)).size);
   expect(await readdir(join(dir, "items"))).toHaveLength(5);
-  expect(await readdir(join(dir, "job", "drk"))).toHaveLength(of("DRK") - 1);
-  for (const j of ["WAR", "GNB", "PLD", "DRG"]) expect(await readdir(join(dir, "job", j.toLowerCase()))).toHaveLength(of(j));
+  expect(await readdir(join(dir, "job", "drk"))).toHaveLength(of("DRK") - 2);
+  for (const j of ["WAR", "GNB", "PLD", "DRG"]) expect(await readdir(join(dir, "job", j.toLowerCase()))).toHaveLength(of(j) - 1);
   expect(await readdir(join(dir, "gear", "fending"))).toHaveLength(armour);
   expect(await readdir(join(dir, "gear", "maiming"))).toHaveLength(count(false, maiming.items));
   expect(await readdir(join(dir, "gear", "weapons"))).toHaveLength(weapons);

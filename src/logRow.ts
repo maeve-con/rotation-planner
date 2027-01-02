@@ -8,6 +8,8 @@ export interface LogReport {
   castStarts: { t: number; name: string }[];
   hits: { t: number; name: string; amount: number; crit?: boolean; tick?: boolean; pet?: boolean }[];
   buffs: { t: number; type: string; name: string; on: string }[];
+  /** What your limit breaks did. FF Logs files their damage under the party, not you. Missing in logs imported before 2 January 2027. */
+  limitBreaks?: { t: number; gameId: number; amount: number; landedMs: number }[] | undefined;
 }
 export interface LogSteps {
   steps: Step[];
@@ -66,6 +68,8 @@ export function logSteps(job: JobData, log: LogReport): LogSteps {
       const ms = off ? off.t - c.t : SHIELD_MS;
       if (ms > SHIELD_ENDS_MS) step.shieldBreaks = false; else step.shieldBreakMs = ms;
     }
+    const dealt = a.limitBreak && log.limitBreaks?.find((x) => x.gameId === c.gameId && Math.abs(x.t - c.t) < 100);
+    if (dealt) step.dealt = { amount: dealt.amount, afterMs: Math.max(0, dealt.landedMs - atMs) };
     steps.push(step);
   });
   return { steps: steps.sort((a, b) => a.atMs - b.atMs), before: [], skipped };

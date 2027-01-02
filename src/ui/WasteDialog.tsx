@@ -1,4 +1,4 @@
-import { formatTime, statusLabel, type SimResult } from "../engine/simulate";
+import { countedHits, formatTime, statusLabel, type SimResult } from "../engine/simulate";
 import type { ActionDef, JobData, Row } from "../engine/types";
 import type { Waste } from "../engine/waste";
 import { Dialog } from "./Dialog";
@@ -70,6 +70,42 @@ export function ClipsDialog({ job, row, sim, onShow, onClose }: { job: JobData; 
           <tr key={s.stepId}><td><button onClick={() => onShow(s.stepId)}>{formatTime(s.pressMs, 1)}</button></td><th><Skill of={[a]} /></th><td>{(s.clipMs / 1000).toFixed(2)}s</td><td>{weaves.map((w) => w.name).join(", ") || "A long cast or lock"}</td></tr>
         ))}</tbody>
       </table>
+    </Dialog>
+  );
+}
+
+/** Hits, ticks and pet attacks that found nothing to hit, and what they would have been worth. */
+export function LostDialog({ job, row, sim, untilMs, onShow, onClose }: { job: JobData; row: Row; sim: SimResult; untilMs: number; onShow: (stepId: string) => void; onClose: () => void }) {
+  const byId = new Map(job.actions.map((a) => [a.id, a])), stepOf = new Map(sim.steps.map((s) => [s.stepId, s]));
+  const potency = (list: { potency: number }[]) => Math.round(list.reduce((n, h) => n + h.potency, 0)).toLocaleString();
+  const lost = sim.hits.filter((h) => h.ghosted && h.stepId && h.impactMs <= sim.windowEndMs);
+  const ghosts = countedHits(sim, Math.min(untilMs, sim.windowEndMs)).filter((h) => h.ghosted && h.kind === "direct" && h.stepId);
+  /** Each use of a skill, with the ticks it lost. */
+  const ticks = [...new Set(lost.filter((h) => h.kind === "tick").map((h) => h.stepId!))].map((id) => ({ id, lost: lost.filter((h) => h.kind === "tick" && h.stepId === id), all: sim.hits.filter((h) => h.kind === "tick" && h.stepId === id).length }));
+  const pets = sim.pets.map((p) => ({ id: p.stepId, lost: p.actions.filter((x) => x.lost && (x.startMs === null || x.startMs < sim.windowEndMs)) })).filter((p) => p.lost.length);
+  const at = (id: string) => <td><button onClick={() => onShow(id)}>{formatTime(stepOf.get(id)!.pressMs, 1)}</button></td>;
+  const skill = (id: string) => <th><Skill of={[byId.get(stepOf.get(id)!.actionId)!]} /></th>;
+  return (
+    <Dialog title={`Lost hits: ${row.label}`} onClose={onClose}>
+      {ghosts.length > 0 && (
+        <table className="waste-table">
+          <thead><tr><th>Used at</th><th>Ghosted</th><th>Would land</th><th>Potency lost</th></tr></thead>
+          <tbody>{ghosts.map((h, i) => <tr key={i}>{at(h.stepId!)}{skill(h.stepId!)}<td>{formatTime(h.impactMs, 2)}</td><td>{potency([h])}</td></tr>)}</tbody>
+        </table>
+      )}
+      {ticks.length > 0 && (
+        <table className="waste-table">
+          <thead><tr><th>Used at</th><th>Damage over time</th><th>Ticks lost</th><th>When</th><th>Potency lost</th></tr></thead>
+          <tbody>{ticks.map((t) => <tr key={t.id}>{at(t.id)}{skill(t.id)}<td>{t.lost.length} of {t.all}</td><td>{formatTime(t.lost[0]!.impactMs)}{t.lost.length > 1 && ` to ${formatTime(t.lost.at(-1)!.impactMs)}`}</td><td>{potency(t.lost)}</td></tr>)}</tbody>
+        </table>
+      )}
+      {pets.length > 0 && (
+        <table className="waste-table">
+          <thead><tr><th>Used at</th><th>Pet</th><th>Attacks lost</th></tr></thead>
+          <tbody>{pets.map((p) => <tr key={p.id}>{at(p.id)}{skill(p.id)}<td>{p.lost.map((x) => (x.startMs === null ? `${x.name} (the pet left first)` : x.name)).join(", ")}</td></tr>)}</tbody>
+        </table>
+      )}
+      <p className="note">There was nothing to hit when these landed: the boss was gone, or the phase had changed. Ghosted skills still give their gauge, buffs and combo.</p>
     </Dialog>
   );
 }

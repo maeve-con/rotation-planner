@@ -34,6 +34,8 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             {unsnapped ? <TimeBox key={step.id} ms={step.atMs && step.atMs > 0 ? step.atMs : result.pressMs} onTime={onTime} /> : <span>at {formatTime(result.pressMs, 2)}</span>}
             {mine.length > 0 && <span>{Math.round(potency)} potency{mine[0] && !mine[0].ghosted && mine.length === 1 ? `, lands ${formatTime(mine[0].impactMs, 2)}` : ""}</span>}
             {castText(result) && <span>{castText(result)}</span>}
+            {step.dealt && <span>{Math.round(step.dealt.amount).toLocaleString()} damage</span>}
+            {a.limitBreak && <label>Level<select value={a.id} onChange={(e) => onChange({ actionId: e.target.value, dealt: undefined })}>{job.actions.filter((x) => x.limitBreak).map((x) => <option key={x.id} value={x.id}>{x.limitBreak!.level}: {x.name}</option>)}</select></label>}
             {snap}
             {!unsnapped && <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}
             {a.shape === "aoe" && !result.problem && (

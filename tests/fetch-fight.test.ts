@@ -16,7 +16,9 @@ const hit = (t: number, src: number, tgt: number, ability: number, packetID: num
   { type: "calculateddamage", timestamp: T0 + t, sourceID: src, targetID: tgt, abilityGameID: ability, packetID },
   { type: "damage", timestamp: T0 + t + delay, sourceID: src, targetID: tgt, abilityGameID: ability, packetID, amount: 1000 },
 ];
-const damage = [...hit(0, 1, 10, 7392, 1, 800), ...hit(2500, 1, 10, 7392, 2, 802), ...hit(5000, 1, 10, 3617, 3, 580), ...hit(6800, 5, 10, 17904, 4, 700), ...hit(20_000, 2, 11, 99, 5, 600), ...hit(22_000, 2, 11, 99, 6, 600)];
+// FF Logs files a limit break's damage under an actor of its own.
+const lbHit = { type: "damage", timestamp: T0 + 26_000, sourceID: 77, targetID: 11, abilityGameID: 202, amount: 900_000, packetID: 9 };
+const damage = [...hit(0, 1, 10, 7392, 1, 800), ...hit(2500, 1, 10, 7392, 2, 802), ...hit(5000, 1, 10, 3617, 3, 580), ...hit(6800, 5, 10, 17904, 4, 700), ...hit(20_000, 2, 11, 99, 5, 600), ...hit(22_000, 2, 11, 99, 6, 600), lbHit];
 
 beforeAll(async () => {
   server = createServer(async (req, res) => {
@@ -38,12 +40,13 @@ beforeAll(async () => {
       fights: [{ id: 8, name: "Dancing Mad", kill: true, encounterID: 7, startTime: T0, endTime: T0 + 40_000, friendlyPlayers: alone ? [1] : [1, 2], phaseTransitions: [{ id: 1, startTime: T0 }, { id: 2, startTime: T0 + 15_000 }] }],
       masterData: {
         actors: [{ id: 1, name: "Secret Tankname", type: "Player", subType: "DarkKnight" }, { id: 2, name: "Other Person", type: "Player", subType: "Monk" }, { id: 5, name: "Esteem", type: "Pet", petOwner: 1 }, { id: 10, name: "Kefka", type: "NPC" }, { id: 11, name: "Kefka", type: "NPC" }],
-        abilities: [{ gameID: 7392, name: "Bloodspiller" }, { gameID: 3617, name: "Hard Slash" }, { gameID: 17904, name: "Abyssal Drain" }, { gameID: 50, name: "Light of Judgment" }, { gameID: 99, name: "x" }, { gameID: 1004192, name: "Epic Hero" }, { gameID: 1004194, name: "Fated Hero" }],
+        abilities: [{ gameID: 7392, name: "Bloodspiller" }, { gameID: 3617, name: "Hard Slash" }, { gameID: 17904, name: "Abyssal Drain" }, { gameID: 50, name: "Light of Judgment" }, { gameID: 99, name: "x" }, { gameID: 202, name: "Final Heaven" }, { gameID: 4241, name: "Dark Force" }, { gameID: 1004192, name: "Epic Hero" }, { gameID: 1004194, name: "Fated Hero" }],
       },
     });
     const page = (data: unknown[], next: number | null = null) => report({ events: { data, nextPageTimestamp: next } });
     if (query.includes("dataType:Buffs")) return page([{ type: "applybuff", timestamp: T0 + 100, sourceID: 1, targetID: 1, abilityGameID: 1000001 }, { type: "removebuff", timestamp: T0 + 20_800, sourceID: 1, targetID: 1, abilityGameID: 1000001 }]);
     if (query.includes("dataType:Debuffs")) return buffsFail ? send({ errors: [{ message: "busy" }] }) : page([{ type: "applydebuff", timestamp: T0 + 50, sourceID: 2, targetID: 10, abilityGameID: 1000002 }, { type: "applydebuff", timestamp: T0 + 60, sourceID: 1, targetID: 10, abilityGameID: 1000002 }]);
+    if (query.includes("ability.id in (202,4241)")) return page([{ type: "begincast", timestamp: T0 + 20_000, sourceID: 2, abilityGameID: 202 }, { type: "cast", timestamp: T0 + 24_000, sourceID: 2, abilityGameID: 202 }, { type: "cast", timestamp: T0 + 30_000, sourceID: 1, abilityGameID: 4241 }]);
     if (query.includes("DamageDone")) return variables.from === T0 ? page(damage.slice(0, 5), T0 + 4000) : page(damage.slice(5));
     if (query.includes("targetabilityupdate")) return page(withTargetability && query.includes("hostilityType:Enemies") ? [{ type: "targetabilityupdate", timestamp: T0 + 12_000, sourceID: 10, targetID: 10, targetable: 0 }, { type: "targetabilityupdate", timestamp: T0 + 18_000, sourceID: 11, targetID: 11, targetable: 1 }] : []);
     if (query.includes("ability.id in (1004192,1004194)")) return page(query.includes("hostilityType:Friendlies") ? [] : [
@@ -75,7 +78,10 @@ it("builds a fight the planner accepts, with delays and no names", async () => {
   expect(fight.bossCasts).toEqual([{ name: "Light of Judgment", startMs: 8000, endMs: 12_000 }]);
   // Only this player's debuffs. One that never drops lasts to the end.
   expect(fight.locks).toEqual([{ name: "Epic Hero", startMs: 19_000, endMs: 25_000 }, { name: "Fated Hero", startMs: 35_000, endMs: 40_000 }]);
+  // Everyone's limit breaks, by job and not by name.
+  expect(fight.limitBreaks).toEqual([{ name: "Final Heaven", job: "Monk", startMs: 20_000, endMs: 24_000, amount: 900_000 }, { name: "Dark Force", job: "DarkKnight", startMs: 30_000, endMs: 30_000, amount: null }]);
   const report = JSON.parse(files.report!);
+  expect(report.limitBreaks).toEqual([]);
   expect(report.damageDelays).toMatchObject([{ name: "Bloodspiller", samples: 2, minMs: 800, maxMs: 802 }, { name: "Hard Slash", medianMs: 580 }]);
   expect(report.petDamageDelays).toMatchObject([{ name: "Abyssal Drain", medianMs: 700 }]);
   expect(report.hits[0]).toEqual({ t: 800, name: "Bloodspiller", amount: 1000 });
@@ -205,4 +211,8 @@ it("keeps the real MP of each cast, and does without if FF Logs won't send it", 
   noResources = true;
   expect(await casts()).toEqual([{ t: 0, gameId: 7392, name: "Bloodspiller" }]);
   noResources = false;
+});
+it("your own limit break comes with its damage", async () => {
+  const { files } = await run("s3cret", "Monk");
+  expect(JSON.parse(files.report!).limitBreaks).toEqual([{ t: 24_000, gameId: 202, amount: 900_000, landedMs: 26_000 }]);
 });

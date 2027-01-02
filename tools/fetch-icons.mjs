@@ -35,6 +35,7 @@ for (const job of await readAll(join(root, "data", "jobs"))) {
   want(`job/${job.job.toLowerCase()}`, job.iconId, job.name);
   for (const a of [...job.actions, ...job.statuses, ...job.actions.flatMap((a) => a.summon?.actions ?? [])]) want(`job/${job.job.toLowerCase()}`, a.iconId, a.name ?? `${a.id} buff`);
 }
+want("job", JSON.parse(await readFile(join(root, "data", "limit-breaks.json"), "utf8")).iconId, "Limit Break");
 const potions = JSON.parse(await readFile(join(root, "data", "potions.json"), "utf8"));
 for (const p of Object.values(potions.potions)) want("items", p.iconId, p.name);
 want("items", potions.buffIconId, "Medicated buff");

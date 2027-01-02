@@ -26,7 +26,7 @@ import { ContextMenu } from "./ContextMenu";
 import { KillTimes } from "./KillTimes";
 import { Luck } from "./Luck";
 import { SpreadDialog } from "./SpreadDialog";
-import { ClipsDialog, WasteDialog } from "./WasteDialog";
+import { ClipsDialog, LostDialog, WasteDialog } from "./WasteDialog";
 import { LockIcon } from "./LockIcon";
 import { SideMenu } from "./SideMenu";
 import { ZoomControl } from "./ZoomControl";
@@ -37,7 +37,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "lost"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -418,6 +418,9 @@ export function App() {
     if (k === "escape") return setSel({ ...sel, ids: new Set() });
     if (k === "arrowleft" || k === "arrowright") {
       return hit(() => {
+        // The action that was clicked still has the keyboard's focus, and its outline looks like a selection.
+        const focused = document.activeElement?.closest<HTMLElement>(".block");
+        focused?.blur();
         const to = Math.max(0, Math.min(row.steps.length, caret + (k === "arrowleft" ? -1 : 1)));
         const s = row.steps[to - 1];
         setSel({ rowId: row.id, ids: new Set(s ? [s.id] : []), caret: to });
@@ -474,6 +477,7 @@ export function App() {
             onSpread={(r) => setDialog({ kind: "spread", rowId: r.id })}
             onWaste={(r) => setDialog({ kind: "waste", rowId: r.id })}
             onClips={(r) => setDialog({ kind: "clips", rowId: r.id })}
+            onLost={(r) => setDialog({ kind: "lost", rowId: r.id })}
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={duplicate}
@@ -525,10 +529,11 @@ export function App() {
       )}
       {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={useFight} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
-      {(dialog?.kind === "waste" || dialog?.kind === "clips") && (() => {
+      {(dialog?.kind === "waste" || dialog?.kind === "clips" || dialog?.kind === "lost") && (() => {
         const i = plan.rows.findIndex((r) => r.id === dialog.rowId), r = plan.rows[i];
         if (!r) return null;
         const show = (id: string) => { setSel({ rowId: r.id, ids: new Set([id]), caret: r.steps.findIndex((s) => s.id === id) + 1 }); setDialog(null); };
+        if (dialog.kind === "lost") return <LostDialog job={JOB} row={r} sim={sims[i]!} untilMs={untilMs} onClose={() => setDialog(null)} onShow={show} />;
         return dialog.kind === "clips" ? <ClipsDialog job={JOB} row={r} sim={sims[i]!} onClose={() => setDialog(null)} onShow={show} />
           : <WasteDialog row={r} sim={sims[i]!} waste={waste[i]!} onClose={() => setDialog(null)} onShow={show} />;
       })()}

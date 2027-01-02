@@ -175,7 +175,8 @@ export const cooldownKey = (a: ActionDef) => a.recastGroup ?? a.id;
 
 export function formatTime(ms: number, decimals = 0): string {
   const sign = ms < 0 ? "-" : "";
-  const total = Math.abs(ms) / 1000;
+  // Rounded before it's split, or 2:59.6 would read 2:60.
+  const total = +(Math.abs(ms) / 1000).toFixed(decimals);
   const m = Math.floor(total / 60);
   const s = (total - m * 60).toFixed(decimals);
   return `${sign}${m}:${s.padStart(decimals ? 3 + decimals : 2, "0")}`;
@@ -879,7 +880,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
       cd.charges--;
     }
     const recastMs = a.ninjutsu ? prepMs + (chain && a.ninjutsu.steps < 3 ? CHAIN_MS : NINJUTSU_MS) : isGcd ? (a.recastScalesWithSpeed ? quicker(variant?.recastMs ?? a.recastMs, t, faster?.speeds!.percent) : a.recastMs) : 0;
-    const lock = prepMs + (castMs ? castMs + 100 : a.animationLockMs ?? job.defaults.animationLockMs) + settings.extraLockMs;
+    const lock = prepMs + (castMs ? castMs + (a.limitBreak ? a.animationLockMs! : 100) : a.animationLockMs ?? job.defaults.animationLockMs) + settings.extraLockMs;
     // In a log, the last moment before the press counts, and a few hundredths are only the server's timing.
     const late = Math.max(0, (input.happened ? Math.min(now, t) : now) - gcdReady), clipMs = isGcd && seenGcd && !(input.happened && late < LOG_SLACK_MS) ? late : 0;
     const snapshotMs = t + castLocks(castMs) + prepMs;
@@ -1052,7 +1053,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     }
     if (job.dualcast && castMs && a.category === "spell") grant(job.dualcast.status, done, job.dualcast.durationMs, 1);
     if (a.channel) for (let i = 1; i <= a.channel.count; i++) for (const [gauge, amount] of Object.entries(a.channel.gauges)) pending.push({ at: t + i * a.channel.everyMs, gauge, amount, warnings, channel: true });
-    if (!lands) warnings.push("Ghosted: the target is gone when this lands, so it does 0 damage. You still get its gauge and combo");
+    if (!lands) warnings.push(a.limitBreak ? "The target is gone when this lands, so it does nothing" : "Ghosted: the target is gone when this lands, so it does 0 damage. You still get its gauge and combo");
 
     if (a.comboTrack || !a.preservesCombo) {
       if (leadsOn(job, a)) combos.set(track, { id: a.id, at: t });
@@ -1062,7 +1063,8 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     // A cast longer than the GCD, such as Soulsow, holds the next one up. That isn't clipping.
     if (isGcd) { gcdReady = t + Math.max(recastMs, castMs ? lock : 0); seenGcd = true; }
     // An unsnapped weave in empty time starts afresh. The time before it was left empty on purpose, so it isn't clipping.
-    else if ((base.heldMs > 0 || input.happened) && t > gcdReady) seenGcd = false;
+    // A limit break holds the next GCD up on purpose, so that isn't clipping either.
+    else if (a.limitBreak || ((base.heldMs > 0 || input.happened) && t > gcdReady)) seenGcd = false;
     now = t + lock;
     lastActionEndMs = Math.max(lastActionEndMs, Math.min(windowEndMs, Math.max(now, isGcd ? gcdReady : 0)));
     // Nothing else can be pressed during a cast, so "after" it includes what it gives.
@@ -1125,7 +1127,7 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, windows, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
 }
 
-const countedHits = (sim: SimResult, end: number) => sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
+export const countedHits = (sim: SimResult, end: number) => sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
 /** Everything that counts for DPS up to a moment. */
 export const landedHits = (sim: SimResult, untilMs: number) => countedHits(sim, Math.min(untilMs, sim.windowEndMs)).filter((h) => !h.ghosted);
 
@@ -1222,7 +1224,14 @@ export const tryPlace = (input: SimInput, index: number, step: Step, breakCombo 
 
 const LABELS: Record<string, string> = { mp: "MP", blood: "Blood", beast: "Beast", cartridges: "Cartridges", focus: "Focus", soul: "Soul", shroud: "Shroud", void_shroud: "Void Shroud", opo_opo_fury: "Opo-opo's Fury", palette: "Palette", depictions: "Creatures", demi: "Demi-summons", umbral_hearts: "Umbral Hearts", raptor_fury: "Raptor's Fury", coeurl_fury: "Coeurl's Fury" };
 /** The cast of one step, in words. */
-export const castText = (s: StepResult) => (s.problem ? null : s.castMs ? `${(s.castMs / 1000).toFixed(2)}s cast until ${formatTime(s.pressMs + s.castMs, 2)}, move from ${formatTime(s.pressMs + castLocks(s.castMs), 2)}` : s.instantFrom ? `Instant, uses ${statusLabel(s.instantFrom)}` : null);
+/** Only limit breaks hold you for this long after their cast. */
+const LONG_LOCK_MS = 1800;
+export const castText = (s: StepResult) => {
+  if (s.problem) return null;
+  const held = s.freeMs - s.pressMs - s.castMs > LONG_LOCK_MS, bar = `${(s.castMs / 1000).toFixed(2)}s cast until ${formatTime(s.pressMs + s.castMs, 2)}`;
+  if (held) return `${s.castMs ? `${bar}, then l` : "L"}ocked until ${formatTime(s.freeMs, 2)}`;
+  return s.castMs ? `${bar}, move from ${formatTime(s.pressMs + castLocks(s.castMs), 2)}` : s.instantFrom ? `Instant, uses ${statusLabel(s.instantFrom)}` : null;
+};
 export const gaugeLabel = (id: string) => LABELS[id] ?? statusLabel(id);
 /** "1 Coil", "2 Coils". */
 export const gaugeCount = (n: number, id: string) => `${n.toLocaleString("en-US")} ${n === 1 ? gaugeLabel(id).replace(/([^su])s$/, "$1") : gaugeLabel(id)}`;
