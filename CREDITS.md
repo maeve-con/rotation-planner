@@ -34,6 +34,7 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 | [Etro](https://etro.gg) | Gear links and stat checks |  |
 | [Icy Veins](https://www.icy-veins.com/ffxiv/) | Job guides, and Black Mage's best-in-slot sets |  |
 | [Console Games Wiki](https://ffxiv.consolegameswiki.com) | Relic weapon steps and fight details |  |
+| [XIV Analysis](https://xivanalysis.com) | The idea of showing uses out of how many would have fit |  |
 
 ## Damage formulas
 

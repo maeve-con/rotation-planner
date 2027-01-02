@@ -19,10 +19,11 @@ Last updated: 1 January 2027. Version 0.1.0, first prototype.
 - Cast bars on the timeline: how long you cast and when it ends. When you can move is in the details
 - Combos fill themselves in, and can only be broken on purpose
 - The next step of a combo and skills with a proc are outlined, like in the game
-- Cooldown drift and unused buffs: on the timeline, and as a list for each row. Click **drift** under a row's DPS
+- Cooldown drift and missed uses, such as 18 of 19: on the timeline, and as a list for each row. Click **drift** or **clipped** under a row's DPS
 - The first GCD starts before the pull, so its damage lands at 0:00.10, or anywhere from 0 to 0.2s
 - Cleave windows from the log, with "Enemies hit" capped to match
 - Real UMAD timings at full length, with kill times for the phases that end on a kill
+- Kill times guessed from your group's own pulls: fast, expected and slow, in the Kill times panel
 - Unsnapping actions, to test a moment without filling the time before it
 - Drag to select, and paste by right-click, including into another row or later in the fight
 - Folders for fights and saved plans. Right-click a plan to rename, export or delete it
@@ -160,3 +161,7 @@ See [to-verify.md](to-verify.md).
 | 1 Jan 2027 | Drift only counts waits of 2.5s or more, when the skill could have been used |
 | 1 Jan 2027 | A GCD added or moved into a row goes after the weaves there, instead of taking them over |
 | 1 Jan 2027 | A refused action no longer moves time forward, so weaves after it don't get MP or procs early |
+| 1 Jan 2027 | Guessed kill times are offered, never applied by themselves. Wipes only count with fewer than 3 real kills |
+| 1 Jan 2027 | UMAD P3 can't be set to end before 4:51.5, because no pull did |
+| 1 Jan 2027 | Skills that another skill gives you have no drift. They count as used or missed |
+| 1 Jan 2027 | Uses are shown out of how many would have fit, counted from the first use |

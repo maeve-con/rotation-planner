@@ -366,6 +366,7 @@ These are the totals for the main FRU preset of each job, with food and without 
 ## Fights
 
 - [x] **UMAD timings.** Seven kills by six groups (UMAD logs, 1 January 2027) match PPDP's casts: typically within 0.3s in P2 to P5, and about 0.6s early in P1. I don't know why P1 differs, maybe where the log starts. Casts whose order is random couldn't be compared.
+- [x] **P3 can't end before about 4:51.7.** UMAD logs, 1 January 2027: in 8 of 13 pulls both bosses were down earlier, by up to 37s, and it still ended at 4:51.7 to 4:52.1. In the other 5 it ended with the last hit. So 4:51.5 is now the earliest kill time. PPDP still lets me hit them until then.
 - [~] **Phase 2 Kefka leaves at 2:52.5.** *Log.* In seven kills the last hit that hurt him came 2:42 to 2:48 into the phase (UMAD logs, 1 January 2027). After that he's at 1 HP and hits do 0 or 1 damage. So it's really a kill time, and PPDP gives up to 5s too much.
 - [x] **A kill still counts after the final enrage goes off,** as long as the boss can be targeted and someone is alive. I confirmed this, 29 December 2026.
 - [~] **Phase 3 bosses die 0.7s apart.** In seven kills Chaos died at 4:51 and Exdeath at 4:52, give or take 0.5s (UMAD logs, 1 January 2027). PPDP's usual time is 5:01.5.
@@ -383,6 +384,8 @@ These are the totals for the main FRU preset of each job, with food and without 
 ### FRU, TOP, DSR, TEA and UWU
 
 Every kill time is from one log. A second log for each would settle most of this.
+
+- [ ] **Guessing kill times from a report** needs FF Logs to name the phases like PPDP does. *Log.* Tested with UMAD only. UWU's P5 and DSR from the checkpoint are the likeliest to have gaps.
 
 - [~] **FRU P4 can end from the second Morn Afah (2:42) until the enrage (2:55).** *Game.* Two guides ([NAUR](https://naurffxiv.com/ultimate/fru/guide/p4), [dynamis.gg](https://dynamis.gg/fru/p4/)) say the bosses stop at 1 HP before that. Cactbot and Thaliak agree on the enrage. Thaliak has Pandora 1:17 after it, the same gap as the log.
 - [~] **FRU's intermission: the Ice Veil can be broken until its enrage** (1:07 after P2 ends). *Log.* The log's group needed nearly all of it. The four crystals count as one enemy.
