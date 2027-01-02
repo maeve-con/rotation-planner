@@ -80,7 +80,7 @@ export function LogDialog({ job, jobs, hasKey, fightId, onKeySaved, onImported, 
       : hasKey === null ? <p className="note">Checking for a saved key…</p>
       : done ? (
         <>
-          <p>Imported <b>{done.fight.name}</b>. {fightId === done.fight.id ? "It's now the fight for this plan." : <>Your plan has unsaved changes, so it keeps its own fight. <button className="link" onClick={() => onUse(done.fight)}>Use this one instead</button></>}</p>
+          <p>Imported <b>{done.fight.name}</b>. {fightId === done.fight.id ? "Your plan uses it now." : <>Your plan has unsaved changes, so it stays open. <button className="link" onClick={() => onUse(done.fight)}>Start a blank plan for this fight</button></>}</p>
           {done.notes.length > 0 && <ul className="log-notes">{done.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
           {row && <p role="status">{row}</p>}
           {done.reports.length > 0 && (
@@ -93,8 +93,8 @@ export function LogDialog({ job, jobs, hasKey, fightId, onKeySaved, onImported, 
             {error ? <span className="bad" role="alert">{error}</span> : saved && <span role="status">{saved}</span>}
             <button disabled={!!busy} onClick={() => void work("Saving", async () => setSaved(`Saved ${await putReport(done, done.reports.length ? done.reports : [done.report])}.`))}>Save timing report</button>
             <button onClick={() => { setDone(null); setRow(null); setError(null); setLink(""); setSaved(null); }}>Import another</button>
-            {done.report.job === job && !row && <button className="primary" onClick={() => addRow(done)}>{fightId === done.fight.id ? "Add this pull as a row" : "Use this fight and add the pull as a row"}</button>}
-            <button className={done.report.job === job && !row ? undefined : "primary"} onClick={onClose}>Done</button>
+            {done.report.job === job && fightId === done.fight.id && !row && <button className="primary" onClick={() => addRow(done)}>Add this pull as a row</button>}
+            <button className={done.report.job === job && fightId === done.fight.id && !row ? undefined : "primary"} onClick={onClose}>Done</button>
           </footer>
         </>
       ) : hasKey && list ? (

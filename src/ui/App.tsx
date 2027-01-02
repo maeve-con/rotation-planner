@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "../data";
+import { DEFAULT_GEAR, defaultGear, fitToLevel, GEAR_LIBRARY, gearFor, jobAt, JOBS, PRESET_FIGHTS, withRealLevel } from "../data";
 import { syncedSet, syncLevel } from "../engine/gear";
 import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, tryPlaces, type Settings, type SimInput, type SimResult } from "../engine/simulate";
 import { cooldownCheck, effectsOf, indexAtTime, moveSlot, slotFor } from "../engine/checks";
@@ -8,8 +8,8 @@ import { wasteOf } from "../engine/waste";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, JobData, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
-import { recastWithSpeed } from "../engine/damage";
-import { addRow, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, reducer, removeRow, removeSteps, rollProcs } from "../state";
+import { levelOf, recastWithSpeed } from "../engine/damage";
+import { addRow, blankFor, editRow, editStep, moveSteps, placeAt, snapBack, newId, newPlan, newRow, planFromLog, reducer, removeRow, removeSteps, rollProcs } from "../state";
 import { canUseLogs, hasKey, type LogImport } from "../fflogs";
 import { gcdFromLog, playLog, type LogReport } from "../logRow";
 import { download, loadAll, loadPulls, readImport, remove, removePulls, save, savePulls } from "../storage";
@@ -60,7 +60,6 @@ export function App() {
     return { past: [], plan, future: [], saved: plan };
   });
   const { plan } = h;
-  const JOB = JOBS[plan.job] ?? JOBS.DRK!;
   const [plans, setPlans] = useState<Plan[]>([]);
   const [myFights, setMyFights] = useState<Fight[]>([]);
   const [myGear, setMyGear] = useState<GearSet[]>([]);
@@ -109,9 +108,10 @@ export function App() {
     void (async () => {
       try {
         const [p, f, g, d] = await Promise.all([loadAll("plans"), loadAll("fights"), loadAll("gear"), loadAll("draft")]);
-        setPlans(p.items); setMyFights(f.items); setMyGear(g.items);
+        setPlans(p.items); setMyFights(f.items.map(withRealLevel)); setMyGear(g.items);
         const draft = d.items[0];
-        if (draft && (draft.killTimes || draft.rows.some((r) => r.steps.length))) dispatch({ do: "load", plan: draft, saved: false });
+        const at = (draft && [...PRESET_FIGHTS, ...f.items.map(withRealLevel)].find((x) => x.id === draft.fightId)?.levelSync) ?? 100;
+        if (draft && (draft.killTimes || draft.rows.some((r) => r.steps.length))) dispatch({ do: "load", plan: fitToLevel(draft, at), saved: false });
         const bad = p.bad + f.bad + g.bad + d.bad;
         if (bad) say(`${bad} saved file${bad > 1 ? "s" : ""} couldn't be read and ${bad > 1 ? "were" : "was"} skipped`, "bad");
       } catch (e) { say(`Couldn't load your saved plans: ${errorText(e)}`, "bad"); }
@@ -135,6 +135,8 @@ export function App() {
   const gearSets = useMemo(() => [...DEFAULT_GEAR, ...myGear].filter((g) => g.job === plan.job), [myGear, plan.job]);
   const fullFight = fights.find((f) => f.id === plan.fightId) ?? PRESET_FIGHTS[0]!;
   const fight = useMemo(() => withKillTimes(fullFight, plan.killTimes), [fullFight, plan.killTimes]);
+  /** The job as it is at this fight's level. */
+  const JOB = jobAt(JOBS[plan.job] ? plan.job : "DRK", fight.levelSync);
   const gearOf = useCallback((id: string | null) => gearSets.find((g) => g.id === (id ?? plan.gearSetId)) ?? gearSets[0]!, [gearSets, plan.gearSetId]);
   /** The item level this fight lowers gear to. Saved sets always keep their full stats. */
   const syncTo = syncLevel(GEAR_LIBRARY[JOB.job]!, fight);
@@ -200,13 +202,14 @@ export function App() {
     const row: Row = { ...newRow("Real pull", log.steps), prepullMs: Math.min(30_000, Math.ceil(Math.max(0, -log.steps[0]!.atMs!) / 500) * 500), log: true };
     return { row, log };
   };
-  /** Draws an imported pull as a row. Returns what's worth knowing about it. */
-  const addLogRow = (logFight: Fight, report: LogReport): string => {
+  /** Draws an imported pull of the plan's own fight as a row. Returns what's worth knowing about it. */
+  const addLogRow = (imported: Fight, report: LogReport): string => {
+    const logFight = withRealLevel(imported);
     if (full) throw new Error(`A plan can have ${MAX_ROWS} rows. Remove one first`);
-    const gear = inFight(gearOf(null)), { row: added, log } = pullRow(JOB, logFight, gear, report), gcd = gcdFromLog(JOB, report), mine = recastWithSpeed(2500, gear.stats.skillSpeed);
-    edit((p) => ({ ...p, ...(p.fightId === logFight.id ? {} : { fightId: logFight.id, killTimes: undefined, focus: null }), rows: [...p.rows, added] }));
+    const job = jobAt(plan.job, logFight.levelSync), lib = GEAR_LIBRARY[plan.job]!, gear = syncedSet(lib, job, gearOf(null), syncLevel(lib, logFight)), { row: added, log } = pullRow(job, logFight, gear, report), gcd = gcdFromLog(job, report), mine = recastWithSpeed(2500, gear.stats.skillSpeed, 0, levelOf(job));
+    edit((p) => ({ ...p, rows: [...p.rows, added] }));
     setSel({ rowId: added.id, ids: new Set(), caret: 0 });
-    return [`Added ${log.steps.length} skills as a row.`, log.before.length ? `Logs start at the pull, so PPDP worked out what came before it: ${log.before.join(", ")}.` : "", gcd && !JOB.haste && Math.abs(gcd - mine) > 25 ? `Your GCD was about ${(gcd / 1000).toFixed(2)}s, and this plan's gear gives ${(mine / 1000).toFixed(2)}s.` : ""].filter(Boolean).join(" ");
+    return [`Added ${log.steps.length} skills as a row.`, log.before.length ? `Logs start at the pull, so PPDP worked out what came before it: ${log.before.join(", ")}.` : "", gcd && !job.haste && Math.abs(gcd - mine) > 25 ? `Your GCD was about ${(gcd / 1000).toFixed(2)}s, and this plan's gear gives ${(mine / 1000).toFixed(2)}s.` : ""].filter(Boolean).join(" ");
   };
   /**
    * Makes a change to a row if it works. Refuses when a changed action can't be used there, or
@@ -317,7 +320,8 @@ export function App() {
     say(`Copied ${plural(chosen.length)}. Right-click where you want ${chosen.length > 1 ? "them" : "it"}, or press Ctrl+V to paste at the line`);
   };
   const openPlan = (p: Plan, saved: boolean) => {
-    dispatch({ do: "load", plan: p, saved });
+    setToast(null);
+    dispatch({ do: "load", plan: fitToLevel(p, fights.find((f) => f.id === p.fightId)?.levelSync ?? 100), saved });
     setSel({ rowId: p.rows[0]!.id, ids: new Set(), caret: p.rows[0]!.log ? 0 : p.rows[0]!.steps.length });
   };
   /** Work that would be missed: unsaved, and more than an empty plan. */
@@ -325,15 +329,16 @@ export function App() {
   /** Asks first if that would take unsaved work away. */
   const guard = (ask: { title: string; note: string; go: string; noSave?: boolean }, run: () => void) => (atRisk ? setDialog({ kind: "unsaved", ...ask, run }) : run());
   /** Opens one job's pull from an imported log, without downloading it again. Next to your plan if it's for the same job and fight, or else as a new one. */
-  const loadAs = async (logFight: Fight, logName: string) => {
-    const job = Object.values(JOBS).find((j) => j.logName === logName)!;
+  const loadAs = async (imported: Fight, logName: string) => {
+    const logFight = withRealLevel(imported);
+    const job = jobAt(Object.values(JOBS).find((j) => j.logName === logName)!.job, logFight.levelSync);
     try {
       const report = (await loadPulls(logFight.id))?.jobs.find((x) => x.job === logName);
       if (!report) throw new Error("That pull isn't saved on this PC. Import the log again to get it back");
       if (job.job === plan.job && logFight.id === plan.fightId && !full && plan.rows.some((r) => r.steps.length) && !plan.rows.some((r) => r.log)) { const text = addLogRow(logFight, report); setDialog(null); say(text); return; }
       guard({ title: `Load the log as ${job.name}?`, note: "It opens as a new plan, in place of this one.", go: "Load" }, () => {
         try {
-          const set = [...DEFAULT_GEAR, ...myGear].find((g) => g.id === defaultGear(job.job, logFight.id))!, lib = GEAR_LIBRARY[job.job]!;
+          const set = [...DEFAULT_GEAR, ...myGear].find((g) => g.id === gearFor(job.job, logFight))!, lib = GEAR_LIBRARY[job.job]!;
           const { row } = pullRow(job, logFight, syncedSet(lib, job, set, syncLevel(lib, logFight)), report);
           openPlan({ ...newPlan(logFight.id, set.id, job.patch, job.job), name: `${logFight.name}, ${job.name}`.slice(0, 120), rows: [row] }, true);
           setDialog(null);
@@ -344,18 +349,27 @@ export function App() {
   /** Skills don't carry over to another job, so a plan with any in it is left alone and a new one starts. */
   const switchJob = (job: string) => guard({ title: `Switch to ${JOBS[job]!.name}?`, note: "Skills don't carry over to another job, so this starts a new plan in place of this one.", go: "Switch" }, () => {
     clipboard.current = [];
-    const next = newPlan(plan.fightId, defaultGear(job, plan.fightId), JOBS[job]!.patch, job);
+    const next = newPlan(plan.fightId, gearFor(job, fullFight), JOBS[job]!.patch, job);
     if (!plan.rows.some((r) => r.steps.length)) { openPlan({ ...next, id: plan.id, name: plan.name, killTimes: plan.killTimes }, false); return; }
     openPlan({ ...next, killTimes: plan.killTimes }, true);
     say(`Started a new ${JOBS[job]!.name} plan`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) });
   });
-  /** A built-in set follows the fight if the new fight has its own preset, or the old one's preset is in use. Your own sets stay. */
-  const switchFight = (id: string) => id !== plan.fightId && guard({ title: `Change the fight to ${fights.find((f) => f.id === id)!.name}?`, note: "Your skills stay, but they move to fit the new fight, and its kill times and section are reset.", go: "Change" }, () => {
-    const g = gearOf(null), best = defaultGear(plan.job, id), forNew = gearSets.find((x) => x.id === best)!;
-    const swap = g.origin === "default" && g.fight !== forNew.fight;
-    edit((p) => ({ ...p, fightId: id, focus: null, killTimes: undefined, ...(swap ? { gearSetId: best } : {}) }));
-    if (swap) say(`Gear changed to ${forNew.name}`, "info", { label: "Keep the old gear", run: () => edit((p) => ({ ...p, gearSetId: g.id })) });
-  });
+  /**
+   * Starts a blank plan for another fight. Nothing in the rows carries over, because it was planned
+   * around the old fight. A built-in set follows the fight if the new fight has its own preset, or
+   * the old one's preset is in use. Your own sets stay.
+   */
+  const openFight = (to: Fight) => {
+    const g = gearOf(null), best = gearFor(plan.job, to), forNew = gearSets.find((x) => x.id === best)!;
+    const swap = g.origin === "default" && g.fight !== forNew.fight, had = plan.rows.some((r) => r.steps.length);
+    openPlan(blankFor(plan, to.id, swap ? best : plan.gearSetId, plans.some((p) => p.id === plan.id)), true);
+    if (had) say(`Started a blank plan for ${to.name}`, "info", { label: "Go back", run: () => dispatch({ do: "undo" }) });
+    else if (swap) say(`Gear changed to ${forNew.name}`, "info", { label: "Keep the old gear", run: () => edit((p) => ({ ...p, gearSetId: g.id })) });
+  };
+  const switchFight = (id: string) => {
+    const to = fights.find((f) => f.id === id);
+    if (to && id !== plan.fightId) guard({ title: `Change the fight to ${to.name}?`, note: "This starts a blank plan for the new fight, in place of this one.", go: "Change" }, () => openFight(to));
+  };
   const savePlan = async (asNew: boolean) => {
     const p = { ...plan, id: asNew ? newId() : plan.id === "current" ? newId() : plan.id, name: asNew ? `${plan.name} (copy)`.slice(0, 120) : plan.name, updatedAt: new Date().toISOString() };
     try {
@@ -399,15 +413,16 @@ export function App() {
       } catch (e) { say(`Couldn't bring it back: ${errorText(e)}`, "bad"); }
     })() });
   };
-  /** Uses a fight for this plan. Importing the same one again keeps the section you were working on. */
-  const useFight = (f: Fight) => edit((p) => ({ ...p, fightId: f.id, killTimes: undefined, focus: p.fightId === f.id && p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
-  /** Saves an imported fight. It only becomes this plan's fight by itself if no unsaved work is in the way. */
-  const addFight = async (f: Fight): Promise<boolean> => {
+  /** Importing the plan's own fight again keeps the plan, and the section you were working on if it still fits. */
+  const refreshFight = (f: Fight) => edit((p) => ({ ...p, killTimes: undefined, focus: p.focus && p.focus.endMs <= f.durationMs ? p.focus : null }));
+  /** Saves an imported fight. It only opens by itself if no unsaved work is in the way. */
+  const addFight = async (added: Fight): Promise<boolean> => {
+    const f = withRealLevel(added);
     if (PRESET_FIGHTS.some((x) => x.id === f.id)) throw new Error("A built-in fight already uses that ID");
     await save("fights", f);
     setMyFights((all) => [...all.filter((x) => x.id !== f.id), f]);
     if (atRisk) return false;
-    useFight(f);
+    if (f.id === plan.fightId) refreshFight(f); else openFight(f);
     return true;
   };
   const importLogFight = async (r: LogImport) => {
@@ -563,7 +578,7 @@ export function App() {
           {toast.action && <button onClick={() => { setToast(null); toast.action!.run(); }}>{toast.action.label}</button>}
         </div>
       )}
-      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={useFight} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={(f) => switchFight(f.id)} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
       {(dialog?.kind === "waste" || dialog?.kind === "clips" || dialog?.kind === "lost") && (() => {
         const i = plan.rows.findIndex((r) => r.id === dialog.rowId), r = plan.rows[i];

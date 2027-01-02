@@ -12,6 +12,12 @@ export const newPlan = (fightId: string, gearSetId: string, patch: string, job =
   fightId, gearSetId, focus: null, rows: [newRow("Rotation A")],
 });
 
+/** An empty plan for another fight, with the same job. `saved`: the old plan is in the saved list, so this one can't take its place there. */
+export const blankFor = (p: Plan, fightId: string, gearSetId: string, saved: boolean): Plan => {
+  const next = newPlan(fightId, gearSetId, p.patch, p.job);
+  return saved || p.rows.some((r) => r.steps.length) ? next : { ...next, id: p.id, name: p.name };
+};
+
 export interface History { past: Plan[]; plan: Plan; future: Plan[]; saved: Plan | null }
 export type Action =
   | { do: "edit"; change: (p: Plan) => Plan }
