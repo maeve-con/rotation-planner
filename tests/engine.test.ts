@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import * as D from "../src/engine/damage";
-import { cleaveWindows, downtimes, secondsLeft, simulate, totals, tryInsert, tryPlace, type SimInput } from "../src/engine/simulate";
+import { cleaveWindows, downtimes, lostHits, secondsLeft, simulate, totals, tryInsert, tryPlace, type SimInput } from "../src/engine/simulate";
 import { packBars, unlockedBy } from "../src/ui/BuffBars";
 import { repairFight } from "../src/repair";
 import type { ActionDef, Fight, JobData, Step } from "../src/engine/types";
@@ -390,6 +390,13 @@ describe("DoTs are debuffs on the boss", () => {
     expect(r.steps[1]!.after.statuses.find((s) => s.id === "salted_earth")!.remainingMs).toBe(15_000 - r.steps[1]!.pressMs);
     expect(r.buffs[0]).toEqual({ id: "salted_earth", startMs: 0, endMs: 15_000, away: [{ startMs: 4000, endMs: 9000 }] });
     expect(totals(r, f, 60_000)).toMatchObject({ potency: 120 + 4 * 50, lostTicks: 2, ghosted: 0 });
+  });
+  it("counts the ticks a kill cut off, but not what comes after a section", () => {
+    const f = fightWith([0, 6000]), r = run(["salted_earth"], { fight: { ...f, durationMs: 6000 } });
+    expect(totals(r, { ...f, durationMs: 6000 }, 60_000)).toMatchObject({ lostTicks: 3 });
+    expect(lostHits(r, { ...f, durationMs: 6000 }).ticks.every((h) => h.impactMs > 6000)).toBe(true);
+    const section = run(["salted_earth"], { focus: { ...at(0, {}), endMs: 6000 } });
+    expect(totals(section, dummy, 60_000).lostTicks).toBe(0);
   });
   it("a phase change removes one on the boss, even with no downtime", () => {
     const f = { ...fightWith([0, 60_000]), phases: phases([0, 9000], [9000, 60_000]) }, gnb = JOBS.GNB!;

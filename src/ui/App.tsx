@@ -533,7 +533,7 @@ export function App() {
         const i = plan.rows.findIndex((r) => r.id === dialog.rowId), r = plan.rows[i];
         if (!r) return null;
         const show = (id: string) => { setSel({ rowId: r.id, ids: new Set([id]), caret: r.steps.findIndex((s) => s.id === id) + 1 }); setDialog(null); };
-        if (dialog.kind === "lost") return <LostDialog job={JOB} row={r} sim={sims[i]!} untilMs={untilMs} onClose={() => setDialog(null)} onShow={show} />;
+        if (dialog.kind === "lost") return <LostDialog job={JOB} row={r} sim={sims[i]!} fight={fight} onClose={() => setDialog(null)} onShow={show} />;
         return dialog.kind === "clips" ? <ClipsDialog job={JOB} row={r} sim={sims[i]!} onClose={() => setDialog(null)} onShow={show} />
           : <WasteDialog row={r} sim={sims[i]!} waste={waste[i]!} onClose={() => setDialog(null)} onShow={show} />;
       })()}

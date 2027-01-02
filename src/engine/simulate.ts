@@ -1127,9 +1127,24 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
   return { steps: results, hits, windowStartMs, windowEndMs, lastActionEndMs, gaugeLog, buffs, windows, pets, cuts, chances, skillSpeed: gear.stats.skillSpeed };
 }
 
-export const countedHits = (sim: SimResult, end: number) => sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
+const countedHits = (sim: SimResult, end: number) => sim.hits.filter((h) => h.impactMs <= (h.kind === "direct" ? sim.windowEndMs : end));
 /** Everything that counts for DPS up to a moment. */
 export const landedHits = (sim: SimResult, untilMs: number) => countedHits(sim, Math.min(untilMs, sim.windowEndMs)).filter((h) => !h.ghosted);
+
+/**
+ * Everything that found nothing to hit. When the timeline runs to the end of the fight, that includes what was still
+ * on its way or ticking when the boss died. A section that ends earlier says nothing about what comes after it.
+ */
+export function lostHits(sim: SimResult, fight: Fight) {
+  const over = (at: number) => sim.windowEndMs >= fight.durationMs && at > sim.windowEndMs;
+  const lost = sim.hits.filter((h) => h.stepId && (over(h.impactMs) || (h.ghosted && h.impactMs <= sim.windowEndMs)));
+  return {
+    over,
+    ghosts: lost.filter((h) => h.kind === "direct"),
+    ticks: lost.filter((h) => h.kind === "tick"),
+    pets: sim.pets.map((p) => ({ stepId: p.stepId, actions: p.actions.filter((x) => x.lost && (x.startMs === null || x.startMs < sim.windowEndMs || over(x.startMs))) })).filter((p) => p.actions.length),
+  };
+}
 
 /**
  * Totals up to a moment. Give every row the same moment, or the comparison is unfair.
@@ -1141,10 +1156,9 @@ export const landedHits = (sim: SimResult, untilMs: number) => countedHits(sim, 
 export function totals(sim: SimResult, fight: Fight, untilMs: number): Totals {
   const end = Math.min(untilMs, sim.windowEndMs);
   const spanMs = Math.max(1, end - sim.windowStartMs);
-  const counted = countedHits(sim, end), landed = landedHits(sim, end);
+  const landed = landedHits(sim, end), { ghosts, ticks, pets } = lostHits(sim, fight);
   // Auto-attacks count for DPS but not potency, because the player doesn't plan them.
   const planned = landed.filter((h) => h.kind !== "auto");
-  const ghosts = counted.filter((h) => h.ghosted && h.kind === "direct");
   const down = downtimes(fight, sim.windowStartMs, end).reduce((n, d) => n + d.endMs - d.startMs, 0);
   const rolling = sim.steps
     .filter((s) => !s.problem && s.recastMs)
@@ -1156,8 +1170,8 @@ export function totals(sim: SimResult, fight: Fight, untilMs: number): Totals {
     pps: potency / (spanMs / 1000),
     dps: sum(landed, (h) => h.damage) / (spanMs / 1000),
     ghosted: ghosts.length,
-    lostTicks: sim.hits.filter((h) => h.ghosted && h.kind === "tick" && h.impactMs <= sim.windowEndMs).length,
-    lostPetHits: sim.pets.reduce((n, p) => n + p.actions.filter((x) => x.lost && (x.startMs === null || x.startMs < sim.windowEndMs)).length, 0),
+    lostTicks: ticks.length,
+    lostPetHits: pets.reduce((n, p) => n + p.actions.length, 0),
     ghostedPotency: sum(ghosts, (h) => h.potency),
     clipMs: sim.steps.reduce((n, s) => n + s.clipMs, 0),
     gcdUptimePct: Math.min(100, (rolling / Math.max(1, spanMs - down)) * 100),
