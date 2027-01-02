@@ -9,7 +9,7 @@
   "phases": [
     { "id": "p1", "name": "P1: Kefka", "from": 0, "to": 197.3, "enemies": ["Kefka"] },
     { "id": "p2", "name": "P2: Forsaken Kefka", "from": 307.6, "to": 480.1, "enemies": ["Kefka"] },
-    { "id": "p3", "name": "P3: Exdeath and Chaos", "from": 640.3, "to": 951.8, "endsOnKill": true, "usualKill": 941.8, "enemies": ["Chaos", "Exdeath"],
+    { "id": "p3", "name": "P3: Exdeath and Chaos", "from": 640.3, "to": 951.8, "endsOnKill": true, "usualKill": 941.8, "earliestKill": 931.8, "enemies": ["Chaos", "Exdeath"],
       "leavesEarly": { "Chaos": 941.8 }, "extraCasts": [{ "name": "Meteor", "from": 941.8, "to": 951.8 }],
       "oneTarget": [{ "name": "Epic Hero or Fated Hero", "from": 643.5, "to": 675.0 }, { "name": "Epic Hero or Fated Hero", "from": 757.7, "to": 941.8 }] },
     { "id": "p4", "name": "P4: Kefka Says", "from": 1089.9, "to": 1221.7, "enemies": ["Kefka"] },

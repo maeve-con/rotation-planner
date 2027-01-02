@@ -27,7 +27,8 @@
    "startMs": 427898,
    "endMs": 743912,
    "latestKillMs": 739458,
-   "usualKillMs": 729458
+   "usualKillMs": 729458,
+   "earliestKillMs": 719398
   },
   {
    "id": "p4",

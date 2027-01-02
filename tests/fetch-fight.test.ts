@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { FightSchema } from "../src/engine/types";
 import { targetWindows } from "../tools/convert-fight.mjs";
-import { downloadFight, fightLink, listFights, parseLink, parseReport } from "../tools/download-fight.mjs";
+import { downloadFight, fightLink, listFights, listPulls, parseLink, parseReport } from "../tools/download-fight.mjs";
 
 let server: Server, host: string, sawSecretInUrl = false, withTargetability = true, buffsFail = false, alone = false, noResources = false;
 const T0 = 1000;
@@ -165,6 +165,20 @@ it("lists a whole report's fights without any names", async () => {
   ] });
   expect(sent.every((q) => q.startsWith("query(") && q.length <= 4000)).toBe(true);
   await expect(listFights({ link: `https://www.fflogs.com/reports/${CODE}`, query: async () => ({ data: { reportData: { report: null } } }) })).rejects.toThrow(/private/);
+});
+it("lists every boss pull with its phases, in one request and without names", async () => {
+  const sent: string[] = [];
+  const reply = { phases: [{ encounterID: 7, phases: [{ id: 1, name: "P1: Kefka" }, { id: 2, name: "P2: Forsaken Kefka" }] }], fights: [
+    { id: 1, name: "Striking Dummy", kill: null, encounterID: 0, startTime: 0, endTime: 120_400 },
+    { id: 2, name: "Dancing Mad", kill: false, encounterID: 7, startTime: 200_000, endTime: 500_000, bossPercentage: 41.5, phaseTransitions: [{ id: 1, startTime: 200_000 }, { id: 2, startTime: 408_800 }] },
+    { id: 3, name: "Dancing Mad", kill: false, encounterID: 7, startTime: 600_000, endTime: 610_000 },
+  ] };
+  expect(await listPulls({ link: `https://www.fflogs.com/reports/${CODE}`, query: async (q: string) => { sent.push(q); return { data: { reportData: { report: reply } } }; } })).toEqual([
+    { fight: "Dancing Mad", key: `${CODE}#2`, kill: false, durationMs: 300_000, bossPercent: 41.5, phases: [{ name: "P1: Kefka", startMs: 0 }, { name: "P2: Forsaken Kefka", startMs: 208_800 }] },
+    { fight: "Dancing Mad", key: `${CODE}#3`, kill: false, durationMs: 10_000, bossPercent: null, phases: [] },
+  ]);
+  expect(sent).toHaveLength(1);
+  expect(sent[0]!.startsWith("query(") && sent[0]!.length <= 4000 && !/masterData|friendlyPlayers/.test(sent[0]!)).toBe(true);
 });
 it("refuses anything that isn't an FF Logs report link", () => {
   for (const l of ["", "javascript:alert(1)", "file:///C:/x?fight=8", `https://evil.example/fflogs.com/reports/${CODE}?fight=8`, `https://fflogs.com.evil.example/reports/${CODE}?fight=8`, `https://evilfflogs.com/reports/${CODE}?fight=8`, `https://www.fflogs.com@evil.example/reports/${CODE}?fight=8`, "https://www.fflogs.com/reports/../../x?fight=8"])

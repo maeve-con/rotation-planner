@@ -512,7 +512,7 @@ describe("windows for follow-up skills", () => {
   });
   it("Delirium ends when its third stack is used", () => {
     const r = run(["delirium", "scarlet_delirium", "comeuppance", "torcleaver"]);
-    expect(bar(r, "delirium")).toEqual([{ id: "delirium", startMs: 0, endMs: r.steps[3]!.pressMs }]);
+    expect(bar(r, "delirium")).toEqual([{ id: "delirium", startMs: 0, endMs: r.steps[3]!.pressMs, stacks: 3 }]);
   });
   it("Dark Arts ends when Edge uses it", () => {
     const r = run([S("the_blackest_night", { shieldBreakMs: 0 }), "hard_slash", "edge_of_shadow"]);
@@ -554,6 +554,7 @@ describe("combos fill themselves in", () => {
   it("fits a whole combo in the middle of a row without breaking what follows", () => {
     const combo = ["hard_slash", "syphon_strike", "souleater"];
     const r = tryPlace(input([...combo, ...combo]), 3, S("souleater"));
-    expect([r.fill.length, r.breaks]).toEqual([2, 0]);
+    expect(r.fill.length).toBe(2);
+    expect(run([...combo, ...combo, ...combo]).steps.every((s) => !s.problem)).toBe(true);
   });
 });

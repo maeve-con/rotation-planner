@@ -3,7 +3,7 @@ import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { moveSlot, slotFor } from "../src/engine/checks";
 import { hints } from "../src/engine/hints";
 import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
-import { cooldownUse, unusedBuffs } from "../src/engine/waste";
+import { cooldownUse, grants, wasteOf } from "../src/engine/waste";
 import type { InitialState } from "../src/engine/types";
 import { FROM_ZERO } from "./settings";
 
@@ -14,7 +14,7 @@ const input = (code: string, ids: string[], state?: Partial<InitialState>): SimI
 });
 const lit = (code: string, ids: string[], state?: Partial<InitialState>, index = ids.length) => {
   const i = input(code, ids, state), sim = simulate(i);
-  return [...hints(i.job, sim, () => index, new Map(i.job.actions.map((a) => [a.id, tryPlace(i, index, { id: "probe", actionId: a.id }, sim)])), i.focus?.initialState).keys()].sort();
+  return [...hints(i.job, sim, () => index, new Map(i.job.actions.map((a) => [a.id, tryPlace(i, index, { id: "probe", actionId: a.id })])), i.focus?.initialState).keys()].sort();
 };
 
 describe("outlined skills", () => {
@@ -66,10 +66,22 @@ describe("drift and unused buffs", () => {
     expect(late.idle).toEqual([{ startMs: 80_000, endMs: 90_000, lateMs: 10_000, stepId: "2" }]);
     expect(use(["hard_slash@0", "delirium@20", "delirium@82", "hard_slash@83"], "Delirium")!.idle).toEqual([]);
   });
-  it("says when more uses would have fit, and counts the time at the end", () => {
+  it("says how many uses would have fit, and counts the time at the end", () => {
     const d = use(["delirium@1", "hard_slash@190"], "Delirium")!;
-    expect(d).toMatchObject({ uses: 1, room: 2 });
+    expect(d).toMatchObject({ uses: 1, most: 4 });
     expect(d.idle.at(-1)!.stepId).toBeNull();
+    expect(use(["delirium@1", "delirium@61", "delirium@121", "delirium@181", "hard_slash@190"], "Delirium")).toMatchObject({ uses: 4, most: 4 });
+    // Drifting a little each time costs the last one.
+    expect(use(["delirium@1", "delirium@70", "delirium@140", "hard_slash@190"], "Delirium")).toMatchObject({ uses: 3, most: 4 });
+  });
+  it("counts from the first use, or from the start if that came too late", () => {
+    expect(use(["hard_slash@0", "living_shadow@20", "living_shadow@140", "hard_slash@150"], "Living Shadow")).toMatchObject({ uses: 2, most: 2 });
+    expect(use(["hard_slash@0", "living_shadow@130", "hard_slash@150"], "Living Shadow")).toMatchObject({ uses: 1, most: 2 });
+  });
+  it("lists a cooldown that was never used, but doesn't count it as missed", () => {
+    const i = input("DRK", ["delirium@1", "scarlet_delirium@2", "comeuppance", "torcleaver", "delirium@61", "hard_slash@62"]), w = wasteOf(i.job, i.fight, simulate(i));
+    expect(w.cooldowns.find((c) => c.action.name === "Carve and Spit")).toMatchObject({ uses: 0, most: 1, idle: [] });
+    expect(w.missed).toBe(0);
   });
   it("with charges, only time with all of them counts", () => {
     expect(use(["hard_slash@0", "shadowbringer@10", "shadowbringer@60", "hard_slash@61"], "Shadowbringer", { statuses: [{ id: "darkside", remainingMs: 600_000 }] })!.idle).toEqual([]);
@@ -80,15 +92,28 @@ describe("drift and unused buffs", () => {
   });
   it("mitigation, movement and potions are left out", () => {
     const i = input("DRK", ["the_blackest_night@1", "potion@2", "shadowstride@4", "hard_slash@300"]);
-    expect(cooldownUse(i.job, i.fight, simulate(i))).toEqual([]);
+    expect(cooldownUse(i.job, i.fight, simulate(i)).filter((c) => c.uses)).toEqual([]);
   });
-  it("buffs that ran out, with or without stacks used", () => {
-    const go = (ids: string[]) => { const i = input("DRK", ids); return unusedBuffs(i.job, simulate(i)); };
-    expect(go(["delirium@1", "hard_slash@30"])).toMatchObject([{ id: "delirium", left: null }]);
-    expect(go(["delirium@1", "scarlet_delirium@3", "hard_slash@30"])).toMatchObject([{ id: "delirium", left: 2 }]);
-    expect(go(["delirium@1", "scarlet_delirium@3", "comeuppance", "torcleaver", "hard_slash@30"])).toEqual([]);
+  const given = (code: string, ids: string[], id: string) => { const i = input(code, ids); return grants(i.job, simulate(i)).find((g) => g.id === id); };
+  it("skills another one gives you have no drift, only whether they were used", () => {
+    const i = input("DRG", ["true_thrust@0", "geirskogul@1", "stardiver@15", "true_thrust@40"]), w = wasteOf(i.job, i.fight, simulate(i));
+    expect(w.cooldowns.some((c) => c.action.id === "stardiver")).toBe(false);
+    expect(w.grants.find((g) => g.id === "life_of_the_dragon")).toMatchObject({ given: 1, used: 1, missed: [] });
+    expect(given("DRG", ["true_thrust@0", "geirskogul@1", "true_thrust@40"], "life_of_the_dragon")).toMatchObject({ given: 1, used: 0, missed: [{ what: "Stardiver", left: null }] });
+    expect(given("DRK", ["living_shadow@1", "hard_slash@40"], "scorn")).toMatchObject({ given: 1, used: 0 });
+    // Darkside is nearly always up, so Shadowbringer keeps its drift.
+    expect(given("DRK", ["edge_of_shadow@1", "hard_slash@40"], "darkside")).toBeUndefined();
+  });
+  it("each skill of a trance counts by itself", () => {
+    const i = input("SMN", ["summon_solar_bahamut@0", "umbral_impulse@3", "enkindle_solar_bahamut@4", "ruin_iii@20"]);
+    expect(grants(i.job, simulate(i)).filter((g) => g.id === "lightwyrm_trance").map((g) => [g.actions[0]!.name, g.used, g.given])).toEqual([["Enkindle Solar Bahamut", 1, 1], ["Sunflare", 0, 1]]);
+  });
+  it("counts stacks that were left", () => {
+    expect(given("DRK", ["delirium@1", "hard_slash@30"], "delirium")).toMatchObject({ given: 3, used: 0, missed: [{ left: null }] });
+    expect(given("DRK", ["delirium@1", "scarlet_delirium@3", "hard_slash@30"], "delirium")).toMatchObject({ given: 3, used: 1, missed: [{ left: 2 }] });
+    expect(given("DRK", ["delirium@1", "scarlet_delirium@3", "comeuppance", "torcleaver", "hard_slash@30"], "delirium")).toMatchObject({ given: 3, used: 3, missed: [] });
     // Still up at the end, so there's time to use it.
-    expect(go(["delirium@1", ...filler(2)])).toEqual([]);
+    expect(given("DRK", ["delirium@1", ...filler(2)], "delirium")).toBeUndefined();
   });
 });
 

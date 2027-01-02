@@ -1,4 +1,4 @@
-import { follows, secondsLeft, type Insertion } from "../engine/simulate";
+import { follows, secondsLeft, type Placement } from "../engine/simulate";
 import type { Hint } from "../engine/hints";
 import type { ActionDef, JobData } from "../engine/types";
 import { iconFor } from "./icons";
@@ -24,7 +24,7 @@ function chains(actions: ActionDef[]): ActionDef[][] {
 
 export function SkillPanel({ job, availability, hints, rowId, rowLabel, tip, onPlace }: {
   job: JobData; rowId: string; rowLabel: string; tip: (c: TipContent) => object; onPlace: (a: ActionDef) => void;
-  availability: Map<string, Insertion & { fill: ActionDef[] }>;
+  availability: Map<string, Placement>;
   /** Skills to outline, as the game does for combos and procs. */
   hints: Map<string, Hint>;
 }) {

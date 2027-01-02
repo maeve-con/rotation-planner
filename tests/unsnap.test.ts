@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, JOBS, PRESET_FIGHTS } from "../src/data";
 import { killablePhases, setKillTime } from "../src/engine/killTimes";
-import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
+import { simulate, tryInsert, type SimInput } from "../src/engine/simulate";
 import { PlanSchema, type Step } from "../src/engine/types";
 import { newPlan, placeAt, removeSteps, snapBack } from "../src/state";
 
@@ -35,7 +35,7 @@ describe("unsnapped actions", () => {
     const steps = [S("hard_slash"), S("living_shadow", { atMs: 100_000 })];
     const more = [steps[0]!, S("syphon_strike"), S("souleater"), steps[1]!];
     expect(times(more).at(-1)).toEqual(["living_shadow", 100_000, null]);
-    expect(tryPlace(input(steps), 1, S("syphon_strike")).breaks).toBe(0);
+    expect(tryInsert(input(steps), 1, S("syphon_strike")).breaks).toBe(0);
   });
   it("dragging one out of a chain closes the gap it leaves", () => {
     const steps = put([S("hard_slash"), S("syphon_strike"), S("souleater"), S("bloodspiller")], ["bloodspiller"], 200_000);
@@ -70,8 +70,8 @@ describe("unsnapped actions", () => {
   });
   it("stays at the same place in its phase when a kill time changes", () => {
     const p5 = umad.phases[4]!.startMs - 10_000; // as shown with P3's usual kill
-    const plan = setKillTime(planOf([S("hard_slash", { atMs: p5 + 5000 }), S("living_shadow", { atMs: 1000 })]), umad, "p3", killablePhases(umad)[0]!.usualMs - 20_000);
-    expect(plan.rows[0]!.steps.map((s) => s.atMs)).toEqual([p5 - 15_000, 1000]);
+    const plan = setKillTime(planOf([S("hard_slash", { atMs: p5 + 5000 }), S("living_shadow", { atMs: 1000 })]), umad, "p3", killablePhases(umad)[0]!.usualMs - 8_000);
+    expect(plan.rows[0]!.steps.map((s) => s.atMs)).toEqual([p5 - 3_000, 1000]);
     expect(() => PlanSchema.parse(plan)).not.toThrow();
   });
 });

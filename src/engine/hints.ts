@@ -1,12 +1,12 @@
 // Which skills to outline in the panel, the way the game does on your hotbar: the next step of a
 // combo, and whatever a buff made ready. Only skills that can be used right there are outlined.
-import { comboNext, follows, gaugeCount, statusLabel, type Insertion, type SimResult, type StepResult } from "./simulate";
+import { comboNext, follows, gaugeCount, statusLabel, type Placement, type SimResult, type StepResult } from "./simulate";
 import type { ActionDef, InitialState, JobData } from "./types";
 
 export interface Hint { text: string }
 
 /** `indexOf`: where each skill would go. `places`: what happens to each skill there, from tryPlace. */
-export function hints(job: JobData, sim: SimResult, indexOf: (a: ActionDef) => number, places: Map<string, Insertion & { fill: ActionDef[] }>, initial?: InitialState): Map<string, Hint> {
+export function hints(job: JobData, sim: SimResult, indexOf: (a: ActionDef) => number, places: Map<string, Placement>, initial?: InitialState): Map<string, Hint> {
   const byId = new Map(job.actions.map((a) => [a.id, a])), lasts = new Map<number, StepResult | undefined>();
   /** The action right before it. */
   const lastOf = (a: ActionDef) => { const i = indexOf(a); if (!lasts.has(i)) lasts.set(i, sim.steps.slice(0, i).findLast((s) => !s.problem)); return lasts.get(i); };

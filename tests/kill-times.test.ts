@@ -60,7 +60,7 @@ describe("kill times", () => {
     expect(f.durationMs).toBe(umad.durationMs - 40_000);
     expect(withKillTimes(umad, { p3: 999_999 })).toBe(umad);
     expect(shown.durationMs).toBe(umad.durationMs - 10_000);
-    expect(killablePhases(withKillTimes(umad, { p3: 1 }))[0]!.longestMs).toBe(30_000);
+    expect(killablePhases(withKillTimes(umad, { p3: 1 }))[0]!.longestMs).toBe(killablePhases(umad)[0]!.earliestMs);
     f.bossCasts.forEach((c) => expect(c.endMs > c.startMs && c.endMs <= f.durationMs).toBe(true));
   });
   it("a focused section stays with its phase", () => {

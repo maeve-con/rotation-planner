@@ -33,7 +33,7 @@ describe("breaking a combo", () => {
   it("placing a later combo skill starts its combo from the beginning", () => {
     const at = input("DRG", ["true_thrust", "spiral_blow"]), step = { id: "new", actionId: "heavens_thrust" };
     expect(tryPlace(at, 2, step).problem?.code).toBe("combo");
-    const r = tryPlace(at, 2, step, undefined, true);
+    const r = tryPlace(at, 2, step, true);
     expect(r.problem).toBeNull();
     expect(r.fill.map((a) => a.id)).toEqual(["true_thrust", "lance_barrage"]);
   });

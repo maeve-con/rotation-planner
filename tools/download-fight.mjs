@@ -37,6 +37,24 @@ export async function listFights({ link, query }) {
   })) };
 }
 
+/** Every boss pull in a report, for working out kill times: how long, how far, and when each phase began. One request, no player names. */
+export async function listPulls({ link, query }) {
+  const { code } = parseReport(link);
+  const body = await query(
+    `query($code:String!){reportData{report(code:$code){
+      phases{encounterID phases{id name}}
+      fights{id name kill encounterID startTime endTime bossPercentage phaseTransitions{id startTime}}
+    }}}`, { code });
+  if (body?.errors) throw new Error(`FF Logs: ${body.errors.map((e) => e.message).join("; ")}`);
+  const report = body?.data?.reportData?.report;
+  if (!report) throw new Error("FF Logs can't find that report, or it's private");
+  const names = new Map((report.phases ?? []).map((e) => [e.encounterID, new Map(e.phases.map((p) => [p.id, p.name]))]));
+  return report.fights.filter((f) => f.encounterID > 0).map((f) => ({
+    fight: f.name, key: `${code}#${f.id}`, kill: !!f.kill, durationMs: Math.round(f.endTime - f.startTime), bossPercent: Number.isFinite(f.bossPercentage) ? f.bossPercentage : null,
+    phases: (f.phaseTransitions ?? []).map((p) => ({ name: names.get(f.encounterID)?.get(p.id) ?? `Phase ${p.id}`, startMs: Math.round(p.startTime - f.startTime) })).sort((a, b) => a.startMs - b.startMs),
+  }));
+}
+
 /**
  * @param {{ link: string, job: string, jobs?: string[] | null, query: (q: string, variables: object) => Promise<any>, onProgress?: (label: string, events?: number) => void }} options
  */

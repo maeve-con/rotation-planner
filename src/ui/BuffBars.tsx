@@ -67,7 +67,7 @@ export function BuffBars({ job, bars, unused, endMs, x, top, onPick }: {
     const names = !b.def || b.def.damageMultiplier ? [] : unlockedBy(job, b.id).map((a) => a.name);
     const openTo = names.length ? b.usedMs ?? b.endMs : null;
     const what = names.join(" or ");
-    const icon = iconFor(b), lost = b.def && unused.find((u) => u.id === b.id && u.endMs === b.endMs), lostText = lost && (lost.left === null ? "Never used" : `${lost.left} left unused`);
+    const icon = iconFor(b), lost = b.def && unused.find((u) => u.id === b.id && u.endMs === b.endMs), lostText = lost && (lost.left === null ? (lost.what && !b.def!.readyFor ? `${lost.what} not used` : "Never used") : `${lost.left} left unused`);
     const acts = b.pet?.actions.filter((p) => p.startMs !== null && p.startMs >= b.startMs && p.startMs < b.endMs) ?? [];
     const size = acts.length > 1 ? Math.min(20, at(acts[1]!.startMs!) - at(acts[0]!.startMs!) - 1) : 20;
     return (

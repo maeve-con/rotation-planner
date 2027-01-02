@@ -135,8 +135,8 @@ it("the default set: a two-handed weapon, no tenacity", () => {
 });
 it("stays quick on a long row", () => {
   const loop = [...SPIRAL, "drakesbane"], ids = [...loop, ...Array.from({ length: 36 }, (_, i) => ["raiden_thrust", ...(i % 2 ? SPIRAL : LANCE).slice(1), "drakesbane"]).flat()];
-  const i = input(ids), t = performance.now(), before = simulate(i);
-  for (const a of job.actions) tryPlace(i, ids.length, { id: "x", actionId: a.id }, before);
+  const i = input(ids), t = performance.now();
+  for (const a of job.actions) tryPlace(i, ids.length, { id: "x", actionId: a.id });
   const ms = performance.now() - t; console.log(`${ids.length} actions, every skill checked in ${ms.toFixed(0)}ms`);
   expect(ms).toBeLessThan(1500);
 });

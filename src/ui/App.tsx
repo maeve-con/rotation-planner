@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { DEFAULT_GEAR, defaultGear, GEAR_LIBRARY, JOBS, PRESET_FIGHTS } from "../data";
 import { syncedSet, syncLevel } from "../engine/gear";
-import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, type Settings, type SimInput } from "../engine/simulate";
+import { DEFAULT_SETTINGS, MAX_PULL_HIT_MS, formatTime, secondsLeft, simulate, totals, tryInsert, tryPlace, tryPlaces, type Settings, type SimInput, type SimResult } from "../engine/simulate";
 import { cooldownCheck, effectsOf, indexAtTime, moveSlot, slotFor } from "../engine/checks";
 import { hints } from "../engine/hints";
-import { cooldownUse, unusedBuffs } from "../engine/waste";
+import { wasteOf } from "../engine/waste";
 import { setKillTime, withKillTimes } from "../engine/killTimes";
 import type { ActionDef, Fight, GearSet, JobData, Plan, Row, Step } from "../engine/types";
 import { MAX_ROWS } from "../engine/types";
@@ -26,7 +26,7 @@ import { ContextMenu } from "./ContextMenu";
 import { KillTimes } from "./KillTimes";
 import { Luck } from "./Luck";
 import { SpreadDialog } from "./SpreadDialog";
-import { WasteDialog } from "./WasteDialog";
+import { ClipsDialog, WasteDialog } from "./WasteDialog";
 import { LockIcon } from "./LockIcon";
 import { SideMenu } from "./SideMenu";
 import { ZoomControl } from "./ZoomControl";
@@ -37,7 +37,7 @@ import { Timeline } from "./Timeline";
 /** The default gear set of a job. */
 export interface Selection { rowId: string; ids: Set<string>; caret: number }
 export interface Toast { text: string; tone: "info" | "bad"; action?: { label: string; run: () => void } }
-type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
+type Dialog = { kind: "gear"; rowId: string | null } | { kind: "focus" } | { kind: "spread"; rowId: string } | { kind: "waste"; rowId: string } | { kind: "clips"; rowId: string } | { kind: "log" } | { kind: "credits" } | { kind: "forget-key" } | { kind: "delete-plan"; plan: Plan } | { kind: "delete-row"; row: Row } | { kind: "unsaved"; title: string; note: string; go: string; /** Saving first would only bring back the same plan. */ noSave?: boolean; run: () => void } | null;
 
 const SETTINGS_KEY = "rotation-planner:settings";
 function loadSettings(): Settings {
@@ -126,12 +126,21 @@ export function App() {
   const inputOf = useCallback((r: Row): SimInput => ({
     job: JOB, fight, gear: inFight(gearOf(r.gearSetId)), steps: r.steps, prepullMs: r.prepullMs, focus: plan.focus, settings, procs: plan.procRates, happened: !!r.log,
   }), [JOB, fight, gearOf, inFight, plan.focus, plan.procRates, settings]);
-  const sims = useMemo(() => plan.rows.map((r) => simulate(inputOf(r))), [plan.rows, inputOf]);
+  // Each row is only worked out again when it changes, and a change that was tried first is already there.
+  const known = useMemo(() => { void inputOf; return new WeakMap<Step[], { row: Row; sim: SimResult }>(); }, [inputOf]);
+  const simOf = useCallback((r: Row): SimResult => {
+    const was = known.get(r.steps);
+    if (was && was.row.gearSetId === r.gearSetId && was.row.prepullMs === r.prepullMs && !was.row.log === !r.log) return was.sim;
+    const sim = simulate(inputOf(r));
+    known.set(r.steps, { row: r, sim });
+    return sim;
+  }, [known, inputOf]);
+  const sims = useMemo(() => plan.rows.map(simOf), [plan.rows, simOf]);
   // Every row is measured up to the same moment: the end of the longest one.
   const untilMs = Math.max(...sims.map((s) => s.lastActionEndMs));
   const sums = useMemo(() => sims.map((s) => totals(s, fight, untilMs)), [sims, fight, untilMs]);
 
-  const waste = useMemo(() => sims.map((s) => ({ cooldowns: cooldownUse(JOB, fight, s, plan.focus?.initialState), buffs: unusedBuffs(JOB, s) })), [JOB, fight, sims, plan.focus]);
+  const waste = useMemo(() => sims.map((s) => wasteOf(JOB, fight, s, plan.focus?.initialState)), [JOB, fight, sims, plan.focus]);
 
   /** What the row the gear window is open for (or the selected one) does with another set. */
   const gearRowId = dialog?.kind === "gear" ? dialog.rowId ?? sel.rowId : null;
@@ -148,8 +157,10 @@ export function App() {
   /** The first selected action. Unsnapping and dragging act on it, and the others follow. */
   const lead = row.steps.find((s) => sel.ids.has(s.id));
   const availability = useMemo(() => {
-    const input = inputOf(row);
-    return new Map(JOB.actions.map((a) => [a.id, tryPlace(input, slotFor(JOB, row.steps, sims[rowIndex]!, caret, a.id), { id: "probe", actionId: a.id }, sims[rowIndex])]));
+    // A real pull can't be changed, so there's nothing to try.
+    if (row.log) return new Map();
+    const places = tryPlaces(inputOf(row), JOB.actions.map((a) => ({ index: slotFor(JOB, row.steps, sims[rowIndex]!, caret, a.id), step: { id: "probe", actionId: a.id } })));
+    return new Map(JOB.actions.map((a, i) => [a.id, places[i]!]));
   }, [JOB, inputOf, row, rowIndex, sims, caret]);
   const lit = useMemo(() => (row.log ? new Map() : hints(JOB, sims[rowIndex]!, (a) => slotFor(JOB, row.steps, sims[rowIndex]!, caret, a.id), availability, plan.focus?.initialState)), [JOB, row, sims, rowIndex, caret, availability, plan.focus]);
 
@@ -187,7 +198,7 @@ export function App() {
    */
   const attempt = (r: Row, steps: Step[], changed: Set<string>, opts: { select: Set<string>; anyway?: string; fix?: (() => Toast["action"]) | undefined; reorder?: boolean }) => {
     if (fromLog(r)) return;
-    const before = simulate(inputOf(r)), after = simulate(inputOf({ ...r, steps }));
+    const before = simOf(r), after = simOf({ ...r, steps });
     const { own, tooSoon, broken } = effectsOf(JOB, before, after, changed);
     const commit = () => {
       edit(editRow(r.id, (x) => ({ ...x, steps })));
@@ -209,9 +220,9 @@ export function App() {
   };
   const place = (target: Row, at: number, a: ActionDef, waitMs = 0, breakCombo = false) => {
     if (fromLog(target)) return;
-    const index = slotFor(JOB, target.steps, simulate(inputOf(target)), at, a.id);
+    const index = slotFor(JOB, target.steps, simOf(target), at, a.id);
     const step: Step = { id: newId(), actionId: a.id, ...(waitMs ? { waitMs } : {}) };
-    const r = tryPlace(inputOf(target), index, step, undefined, breakCombo);
+    const r = tryPlace(inputOf(target), index, step, breakCombo);
     if (r.problem) {
       const wait = r.waitMs;
       say(r.problem.text, "bad", wait > 0 ? { label: `Place it ${secondsLeft(wait)}s later`, run: () => place(target, index, a, wait, breakCombo) }
@@ -225,11 +236,11 @@ export function App() {
   /** Would it work here if the combo under way were dropped? */
   const canBreakFor = (target: Row, index: number, a: ActionDef) => {
     const input = inputOf(target), probe = { id: "probe", actionId: a.id };
-    return tryPlace(input, index, probe).problem?.code === "combo" && !tryPlace(input, index, probe, undefined, true).problem;
+    return tryPlace(input, index, probe).problem?.code === "combo" && !tryPlace(input, index, probe, true).problem;
   };
   /** For a toast: offers the closest time that isn't on cooldown. */
   const offerNearest = (r: Row, a: ActionDef | undefined, ignore: Set<string>, ms: number, go: (ms: number) => void) => (): Toast["action"] => {
-    const near = a && cooldownCheck(JOB, simulate(inputOf(r)), a, ignore, plan.focus?.initialState).nearest(ms);
+    const near = a && cooldownCheck(JOB, simOf(r), a, ignore, plan.focus?.initialState).nearest(ms);
     return near === undefined || near === null || near === ms ? undefined : { label: `Put it at ${formatTime(near, 1)}`, run: () => go(near) };
   };
   /** The earliest time an unsnapped action can have: where the row starts. */
@@ -237,11 +248,11 @@ export function App() {
   /** Drops a skill from the panel at a time, unsnapped. A later combo skill brings the ones before it. */
   const placeFree = (target: Row, a: ActionDef, ms: number, breakCombo = false) => {
     if (fromLog(target)) return;
-    const input = inputOf(target), sim = simulate(input);
+    const input = inputOf(target), sim = simOf(target);
     const at = Math.max(floorOf(target), Math.round(ms)), index = indexAtTime(target.steps, sim, at);
     const alone: Step = { id: newId(), actionId: a.id, atMs: at };
     const combo = tryInsert(input, index, alone, sim).problem?.code === "combo";
-    const fill = combo ? tryPlace(input, index, { id: alone.id, actionId: a.id }, sim, breakCombo).fill : [];
+    const fill = combo ? tryPlace(input, index, { id: alone.id, actionId: a.id }, breakCombo).fill : [];
     const added: Step[] = fill.length ? [...fill.map((f, i) => ({ id: newId(), actionId: f.id, ...(i ? {} : { atMs: at }) })), { id: alone.id, actionId: a.id }] : [alone];
     if (breakCombo) added[0] = { ...added[0]!, breaksCombo: true };
     const offerBreak = combo && !fill.length && !breakCombo && canBreakFor(target, index, a) ? (): Toast["action"] => ({ label: "Break the combo", run: () => placeFree(target, a, ms, true) }) : undefined;
@@ -262,11 +273,11 @@ export function App() {
     if (!lead) return;
     const at = Math.max(floorOf(r), Math.min(sim.windowEndMs - 1000, Math.round(ms)));
     const tried = placeAt(r.id, ids, at, sim)(plan).rows.find((y) => y.id === r.id)!;
-    const real = simulate(inputOf(tried)).steps.find((s) => s.stepId === lead.id)!.pressMs;
+    const real = simOf(tried).steps.find((s) => s.stepId === lead.id)!.pressMs;
     const steps = tried.steps.map((s) => (s.id === lead.id ? { ...s, atMs: Math.max(at, real) } : s));
     attempt(r, steps, ids, { select: ids, fix: offerNearest(r, JOB.actions.find((x) => x.id === lead.actionId), ids, at, (t) => putAt(r, ids, t)) });
   };
-  const moveInChain = (r: Row, ids: Set<string>, index: number) => attempt(r, moveSteps(r.id, ids, moveSlot(JOB, r.steps, simulate(inputOf(r)), ids, index))(plan).rows.find((x) => x.id === r.id)!.steps, ids, { select: ids, anyway: "Move it anyway", reorder: true });
+  const moveInChain = (r: Row, ids: Set<string>, index: number) => attempt(r, moveSteps(r.id, ids, moveSlot(JOB, r.steps, simOf(r), ids, index))(plan).rows.find((x) => x.id === r.id)!.steps, ids, { select: ids, anyway: "Move it anyway", reorder: true });
   const toggleSnap = () => {
     if (!lead) return;
     if (lead.atMs === undefined) putAt(row, sel.ids, sims[rowIndex]!.steps.find((s) => s.stepId === lead.id)!.pressMs);
@@ -279,7 +290,7 @@ export function App() {
     if (!copied.length) return say("Nothing copied yet. Select some actions and press Ctrl+C");
     const at = atMs === undefined ? undefined : Math.round(atMs);
     const steps = copied.map(({ step, afterMs }, i): Step => ({ ...step, id: newId(), ...(i ? {} : { waitMs: undefined }), atMs: at === undefined || (i && step.atMs === undefined) ? undefined : at + afterMs }));
-    const where = at === undefined ? slotFor(JOB, target.steps, simulate(inputOf(target)), index, steps[0]!.actionId) : indexAtTime(target.steps, simulate(inputOf(target)), at);
+    const where = at === undefined ? slotFor(JOB, target.steps, simOf(target), index, steps[0]!.actionId) : indexAtTime(target.steps, simOf(target), at);
     const ids = new Set(steps.map((s) => s.id));
     attempt(target, [...target.steps.slice(0, where), ...steps, ...target.steps.slice(where)], ids, { select: ids, anyway: "Paste anyway", reorder: true });
   };
@@ -435,7 +446,9 @@ export function App() {
         <button className={plan.focus ? "on" : ""} onClick={() => setDialog({ kind: "focus" })} title="Plan only part of the fight">
           <small>Showing</small>{plan.focus ? `${formatTime(plan.focus.startMs)} to ${formatTime(plan.focus.endMs)}` : "Whole fight"}
         </button>
-        <KillTimes fight={fullFight} times={plan.killTimes ?? {}} onSet={(phase, ms) => edit((p) => setKillTime(p, fullFight, phase, ms))} />
+        <KillTimes fight={fullFight} times={plan.killTimes ?? {}} onSet={(phase, ms) => edit((p) => setKillTime(p, fullFight, phase, ms))}
+          logs={!canUseLogs ? "no" : logKey ? "yes" : "no-key"} onKey={() => setDialog({ kind: "log" })}
+          onSetAll={(times) => edit((p) => Object.entries(times).reduce((q, [phase, ms]) => setKillTime(q, fullFight, phase, ms), p))} />
         <Luck job={JOB} rates={plan.procRates ?? {}} sim={sims[rowIndex]!} row={row} crit={inFight(gearOf(row.gearSetId)).stats.crit}
           onRate={(id, v) => edit((p) => { const rates = { ...p.procRates }; if (v === undefined) delete rates[id]; else rates[id] = v; return { ...p, procRates: Object.keys(rates).length ? rates : undefined }; })}
           onRoll={(roll) => edit(rollProcs(row.id, sims[rowIndex]!, roll))} />
@@ -460,6 +473,7 @@ export function App() {
             onGear={(r) => setDialog({ kind: "gear", rowId: r.id })}
             onSpread={(r) => setDialog({ kind: "spread", rowId: r.id })}
             onWaste={(r) => setDialog({ kind: "waste", rowId: r.id })}
+            onClips={(r) => setDialog({ kind: "clips", rowId: r.id })}
             onRename={(r, label) => edit(editRow(r.id, (x) => ({ ...x, label })))}
             onPrepull={(r, prepullMs) => edit(editRow(r.id, (x) => ({ ...x, prepullMs })))}
             onDuplicate={duplicate}
@@ -511,10 +525,12 @@ export function App() {
       )}
       {dialog?.kind === "log" && <LogDialog job={JOB.logName} jobs={Object.values(JOBS).map((j) => j.logName)} hasKey={logKey} onKeySaved={() => setLogKey(true)} fightId={plan.fightId} onImported={importLogFight} onUse={useFight} onRow={(r) => addLogRow(r.fight, r.report)} onLoadAs={(f, job) => void loadAs(f, job)} onClose={() => setDialog(null)} />}
       {dialog?.kind === "spread" && <SpreadDialog rows={plan.rows.map((r, i) => ({ id: r.id, label: r.label, sim: sims[i]! }))} rowId={dialog.rowId} untilMs={untilMs} procs={!!JOB.chances} onClose={() => setDialog(null)} />}
-      {dialog?.kind === "waste" && (() => {
+      {(dialog?.kind === "waste" || dialog?.kind === "clips") && (() => {
         const i = plan.rows.findIndex((r) => r.id === dialog.rowId), r = plan.rows[i];
-        return r && <WasteDialog row={r} sim={sims[i]!} {...waste[i]!} onClose={() => setDialog(null)}
-          onShow={(id) => { setSel({ rowId: r.id, ids: new Set([id]), caret: r.steps.findIndex((s) => s.id === id) + 1 }); setDialog(null); }} />;
+        if (!r) return null;
+        const show = (id: string) => { setSel({ rowId: r.id, ids: new Set([id]), caret: r.steps.findIndex((s) => s.id === id) + 1 }); setDialog(null); };
+        return dialog.kind === "clips" ? <ClipsDialog job={JOB} row={r} sim={sims[i]!} onClose={() => setDialog(null)} onShow={show} />
+          : <WasteDialog row={r} sim={sims[i]!} waste={waste[i]!} onClose={() => setDialog(null)} onShow={show} />;
       })()}
       {dialog?.kind === "credits" && <CreditsDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === "forget-key" && <ForgetKeyDialog onClose={() => setDialog(null)} onForgotten={() => { setLogKey(false); setDialog(null); say("Your FF Logs key was removed from this PC"); }} />}

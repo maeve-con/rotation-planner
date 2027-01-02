@@ -1,8 +1,9 @@
 // FF Logs from inside the desktop app. The key and every request live in Rust
 // (src-tauri/src/fflogs.rs). This page can only save, forget or use the key, never read it.
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { downloadFight, fightLink, listFights, parseReport } from "../tools/download-fight.mjs";
+import { downloadFight, fightLink, listFights, listPulls, parseReport } from "../tools/download-fight.mjs";
 import { FightSchema, type Fight } from "./engine/types";
+import type { Pull } from "./engine/guessKills";
 import type { LogReport } from "./logRow";
 
 export const canUseLogs = isTauri();
@@ -18,6 +19,10 @@ export { fightLink };
 export const isOneFight = (link: string) => parseReport(link).fightId !== null;
 export const reportFights = (link: string): Promise<{ code: string; fights: ReportFight[] }> =>
   listFights({ link, query: (query: string, variables: object) => invoke("fflogs_query", { query, variables }) });
+
+/** Every boss pull in a report, to guess kill times from. */
+export const reportPulls = (link: string): Promise<(Pull & { fight: string })[]> =>
+  listPulls({ link, query: (query: string, variables: object) => invoke("fflogs_query", { query, variables }) });
 
 /** Downloads a fight and checks it like any other outside file. `jobs`: measure one of each of these, not only `job`. */
 export async function importLog(link: string, job: string, onProgress: (text: string) => void, jobs: string[] | null = null): Promise<LogImport> {

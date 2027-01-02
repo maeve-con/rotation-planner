@@ -7,7 +7,7 @@ import { BAR_H, BuffBars, packBars } from "./BuffBars";
 import { ResourceLegend, ResourceStrip } from "./ResourceStrip";
 import { MAX_ZOOM, MIN_ZOOM } from "./ZoomControl";
 import { cooldownCheck, moveSlot, slotFor, type CooldownCheck } from "../engine/checks";
-import type { CooldownUse, UnusedBuff } from "../engine/waste";
+import type { Waste } from "../engine/waste";
 import { LockIcon } from "./LockIcon";
 import { iconFor } from "./icons";
 import type { TipContent } from "./Tooltip";
@@ -25,7 +25,7 @@ const END_PX = 180;
 const HEAD = 232;
 
 interface Props {
-  job: JobData; plan: Plan; fight: Fight; sims: SimResult[]; sums: Totals[]; waste: { cooldowns: CooldownUse[]; buffs: UnusedBuff[] }[]; untilMs: number; zoom: number; sel: Selection;
+  job: JobData; plan: Plan; fight: Fight; sims: SimResult[]; sums: Totals[]; waste: Waste[]; untilMs: number; zoom: number; sel: Selection;
   gearName: (r: Row) => string;
   tip: (c: TipContent) => object;
   onZoom: (z: number) => void;
@@ -36,7 +36,7 @@ interface Props {
   /** Right-click on an empty part of a row. `free`: far enough from other actions to stand alone. */
   onLaneMenu: (r: Row, spot: { index: number; ms: number; free: boolean }, x: number, y: number) => void;
   onMove: (r: Row, ids: Set<string>, index: number) => void;
-  onGear: (r: Row) => void; onSpread: (r: Row) => void; onWaste: (r: Row) => void;
+  onGear: (r: Row) => void; onSpread: (r: Row) => void; onWaste: (r: Row) => void; onClips: (r: Row) => void;
   onRename: (r: Row, label: string) => void;
   onPrepull: (r: Row, ms: number) => void;
   onDuplicate: (r: Row) => void;
@@ -137,6 +137,7 @@ export function Timeline(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [caretMs, p.sel.rowId]);
 
+  const actionOf = new Map(p.job.actions.map((a) => [a.id, a]));
   const weaveSize = Math.max(18, Math.min(WEAVE_MAX, zoom * 0.68));
   const ticks: { ms: number; label: boolean }[] = [];
   for (let t = Math.ceil(from / 5000) * 5000; t <= end; t += 5000) {
@@ -252,13 +253,11 @@ export function Timeline(p: Props) {
           if (rowId === r.id && freeDrag.current) p.onPutAt(r, new Set(ids), freeMs(r, e.clientX, e.currentTarget));
           else if (rowId === r.id) p.onMove(r, new Set(ids), index);
         };
-        const { cooldowns, buffs: unused } = p.waste[i]!;
+        const { cooldowns, grants, missed, lateMs: driftMs } = p.waste[i]!, unused = grants.flatMap((g) => g.missed);
         const lateBy = new Map(cooldowns.flatMap((c) => c.idle.flatMap((d) => (d.stepId ? [[d.stepId, d.lateMs] as const] : []))));
-        const driftMs = cooldowns.reduce((n, c) => n + c.lateMs, 0);
         // The selected skill shows every stretch where it sat ready.
         const picked = active && p.sel.ids.size === 1 ? cooldowns.find((c) => p.job.actions.some((a) => a.id === r.steps.find((s) => p.sel.ids.has(s.id))?.actionId && cooldownKey(a) === c.key)) : undefined;
-        const low = lowWeaves(sim, p.job);
-        const { bars, lanes } = packBars(p.job, sim);
+        const { hitsOf, petOf, low, bars, lanes } = drawn(p.job, sim);
         const caret = dropAt?.rowId === r.id ? (dropAt.free ? null : dropAt.index) : active ? p.sel.caret : null;
         return (
           <section key={r.id} className={active ? "row active" : "row"} style={{ width: width + HEAD, height: BARS_TOP + lanes * BAR_H + 5 }} aria-label={r.label}>
@@ -278,8 +277,8 @@ export function Timeline(p: Props) {
                 {sum.ghosted > 0 && <span className="ghost">{sum.ghosted} ghosted</span>}
                 {sum.lostTicks > 0 && <span className="ghost">{sum.lostTicks} tick{sum.lostTicks > 1 ? "s" : ""} lost</span>}
                 {sum.lostPetHits > 0 && <span className="ghost" title="The pet had nothing to hit, or left before getting to them">{sum.lostPetHits} pet hit{sum.lostPetHits > 1 ? "s" : ""} lost</span>}
-                {(driftMs > 0 || unused.length > 0) && <button onClick={() => p.onWaste(r)} title="Cooldowns that were used late, and buffs that ran out. Click for the list">{[driftMs > 0 && `${Math.round(driftMs / 1000)}s drift`, unused.length > 0 && `${unused.length} buff${unused.length > 1 ? "s" : ""} unused`].filter(Boolean).join(", ")}</button>}
-                {sum.clipMs > 0 && <span className="warn-text">{(sum.clipMs / 1000).toFixed(1)}s clipped</span>}
+                {(driftMs > 0 || missed > 0) && <button onClick={() => p.onWaste(r)} title="Cooldowns used late, and uses you missed. Click for the list">{[driftMs > 0 && `${Math.round(driftMs / 1000)}s drift`, missed > 0 && `${missed} use${missed > 1 ? "s" : ""} missed`].filter(Boolean).join(", ")}</button>}
+                {sum.clipMs > 0 && <button onClick={() => p.onClips(r)} title="GCDs that came late because of weaving. Click for the list">{(sum.clipMs / 1000).toFixed(1)}s clipped</button>}
                 {r.steps.length > 0 && sum.gcdUptimePct < 99.5 && <span>GCD rolling {sum.gcdUptimePct.toFixed(0)}%</span>}
               </div>
               <div className="row-foot">
@@ -333,10 +332,10 @@ export function Timeline(p: Props) {
               <BuffBars job={p.job} bars={bars} unused={unused} endMs={sim.lastActionEndMs} x={x} top={BARS_TOP} onPick={(id) => p.onSelect({ rowId: r.id, ids: new Set([id]), caret: sim.steps.findIndex((s) => s.stepId === id) + 1 })} />
               {picked?.idle.map((d) => <i key={d.startMs} className="idle" style={{ left: x(d.startMs), width: ((d.endMs - d.startMs) / 1000) * zoom }}><span>{picked.action.name} ready</span></i>)}
               {sim.steps.map((s, n) => {
-                const a = p.job.actions.find((y) => y.id === s.actionId);
-                const mine = sim.hits.filter((h) => h.stepId === s.stepId);
+                const a = actionOf.get(s.actionId);
+                const mine = hitsOf.get(s.stepId) ?? [];
                 // A DoT or pet that loses only some of its hits isn't faded.
-                const pet = sim.pets.find((y) => y.stepId === s.stepId)?.actions.filter((y) => y.potency);
+                const pet = petOf.get(s.stepId)?.actions.filter((y) => y.potency);
                 const ghosted = mine.some((h) => h.ghosted && h.kind === "direct") || (mine.length > 0 && mine.every((h) => h.ghosted)) || !!pet?.every((y) => y.lost);
                 const gcd = a?.kind === "gcd";
                 const w = gcd && !s.problem ? (Math.max(s.recastMs, s.castMs) / 1000) * zoom - 1 : gcd ? 32 : weaveSize;
@@ -346,7 +345,7 @@ export function Timeline(p: Props) {
                 return (
                   <button key={s.stepId} data-step={s.stepId} className={cls.filter(Boolean).join(" ")} style={gcd ? { left: x(s.pressMs), width: w } : { left: x(s.pressMs), width: w, height: w, top: WEAVE_TOP + drop, zIndex: isLow ? 4 : 5, "--stem": `${drop + 6}px` } as React.CSSProperties} draggable
                     aria-label={`${a?.name ?? s.actionId} at ${formatTime(s.pressMs, 1)}${s.problem ? `. ${s.problem.text}` : ""}`}
-                    {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: sim.hits.filter((h) => h.stepId === s.stepId), lateMs: lateBy.get(s.stepId) }) : {})}
+                    {...(a ? p.tip({ action: a, rowId: r.id, result: s, hits: mine, lateMs: lateBy.get(s.stepId) }) : {})}
                     aria-pressed={p.sel.ids.has(s.stepId)}
                     onClick={(e) => {
                       const ids = new Set(e.ctrlKey && active ? p.sel.ids : []);
@@ -411,6 +410,21 @@ export function lowWeaves(sim: SimResult, job: JobData): Set<string> {
     else if (n++ % 2) low.add(s.stepId);
   }
   return low;
+}
+
+/** Everything about a row that only changes with the row itself. Kept, so selecting something doesn't work it all out again. */
+const kept = new WeakMap<SimResult, ReturnType<typeof draw>>();
+function draw(job: JobData, sim: SimResult) {
+  const hitsOf = new Map<string, SimResult["hits"]>();
+  for (const h of sim.hits) if (h.stepId) { const l = hitsOf.get(h.stepId); if (l) l.push(h); else hitsOf.set(h.stepId, [h]); }
+  return { hitsOf, petOf: new Map(sim.pets.map((x) => [x.stepId, x])), low: lowWeaves(sim, job), ...packBars(job, sim) };
+}
+function drawn(job: JobData, sim: SimResult) {
+  const have = kept.get(sim);
+  if (have) return have;
+  const made = draw(job, sim);
+  kept.set(sim, made);
+  return made;
 }
 
 /** Short, because it has to fit on an icon. */

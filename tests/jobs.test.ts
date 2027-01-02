@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, defaultGear, JOBS, PRESET_FIGHTS } from "../src/data";
 import { gearTotals } from "../src/engine/gear";
 import { GEAR_LIBRARY } from "../src/data";
-import { simulate, tryPlace, type SimInput } from "../src/engine/simulate";
+import { simulate, tryPlace, tryPlaces, type SimInput } from "../src/engine/simulate";
 import { DEFAULT_SETTINGS } from "./settings";
 import type { ActionDef, JobData } from "../src/engine/types";
 import { lines, stats } from "../src/ui/describe";
@@ -27,6 +27,16 @@ describe.each(Object.values(JOBS).map((j) => [j.job, j] as const))("%s", (code, 
       const r = simulate({ ...i, steps: [step] });
       if (a.potency) expect(r.hits.filter((h) => h.stepId === "x" && h.damage > 0).length, a.name).toBeGreaterThan(0);
     }
+  });
+  it("trying skills in the middle of a row gives the same answer as really adding them", () => {
+    const base = { ...ready(job, job.actions[0]!), focus: null }, steps: { id: string; actionId: string }[] = [];
+    // A row with a bit of everything that works.
+    for (let n = 0; n < 60; n++) { const a = job.actions[(n * 7) % job.actions.length]!, r = tryPlace({ ...base, steps }, steps.length, { id: "q", actionId: a.id }); if (!r.problem) for (const x of [...r.fill, a]) steps.push({ id: `${steps.length}`, actionId: x.id }); }
+    const at = Math.floor(steps.length / 2), places = tryPlaces({ ...base, steps }, job.actions.map((a) => ({ index: at, step: { id: "x", actionId: a.id } })));
+    job.actions.forEach((a, i) => {
+      const added = [...places[i]!.fill.map((f, k) => ({ id: `f${k}`, actionId: f.id })), { id: "x", actionId: a.id }], real = simulate({ ...base, steps: [...steps.slice(0, at), ...added, ...steps.slice(at)] }).steps[at + added.length - 1]!;
+      expect([places[i]!.problem, places[i]!.atMs], a.name).toEqual([real.problem, real.pressMs]);
+    });
   });
   it("every skill has a tooltip with no blanks in it", () => {
     for (const a of job.actions) expect([...stats(a).flat(), ...lines(a, job)].join("\n"), a.name).not.toMatch(/undefined|NaN|null|Infinity/);

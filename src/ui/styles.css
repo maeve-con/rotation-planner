@@ -190,6 +190,9 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .caret::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top: 7px solid var(--bone); }
 .hint { position: absolute; left: 200px; top: 57px; margin: 0; color: var(--muted); pointer-events: none; white-space: nowrap; }
 .strip { position: absolute; left: 0; top: 7px; pointer-events: none; }
+.slide .guess { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .slide .guess button { padding: 2px 8px; font-size: 13px; color: var(--bone); } .slide .guess small { display: inline; margin-left: 4px; } .slide .guess b { font-weight: 600; }
+.from-pulls { margin: 4px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); } .from-pulls h3 { margin: 0 0 6px; } .from-pulls p { margin: 0 0 8px; font-size: 13px; color: var(--muted); } .from-pulls p.bad { margin: 8px 0 0; color: var(--bad); }
+.from-pulls form { display: flex; gap: 6px; } .from-pulls form input { flex: 1; min-width: 0; } .from-pulls .set-all button { margin-left: 6px; padding: 2px 10px; color: var(--bone); } .from-pulls .link { margin-left: 10px; background: none; padding: 0; color: var(--bone); text-decoration: underline; }
 .strip-hit { position: absolute; left: 0; top: 2px; height: 41px; }
 .strip-at { stroke: var(--bone); stroke-width: 1; opacity: .7; } .strip-dot { stroke: var(--track-on); stroke-width: 1.5; }
 .strip-tip { position: absolute; top: 44px; z-index: 7; display: flex; gap: 14px; margin-left: 8px; padding: 4px 10px; border-radius: 4px; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgba(0, 0, 0, .45); color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
@@ -326,8 +329,9 @@ dialog { background: var(--bar); color: var(--bone); border: 0; border-radius: 8
 .load-as { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
 .load-as button { display: inline-flex; align-items: center; gap: 6px; }
 
-/* Drift and unused buffs */
+/* Drift, missed uses and clips */
 .flags button { padding: 0; background: none; color: var(--warn); font-size: 13px; line-height: 1.3; text-decoration: underline dotted; text-underline-offset: 3px; } .flags button:hover:not(:disabled) { background: none; color: var(--bone); }
 .waste-table { width: 100%; border-collapse: collapse; } .waste-table th, .waste-table td { padding: 6px 14px 6px 0; text-align: left; vertical-align: top; font-weight: 400; } .waste-table thead th { color: var(--muted); font-size: 13px; }
 .waste-table tbody th { white-space: nowrap; font-weight: 600; } .waste-table img { width: 24px; height: 24px; margin-right: 8px; vertical-align: -7px; border-radius: 3px; } .waste-table td small { display: block; color: var(--warn); }
-.waste-table tbody tr { border-top: 1px solid var(--line); } .waste-table button, .waste-buffs button { margin: 0 5px 5px 0; padding: 2px 8px; font-size: 13px; } .waste-buffs small { color: var(--muted); }
+.waste-table tbody tr { border-top: 1px solid var(--line); } .waste-table button { margin: 0 5px 5px 0; padding: 2px 8px; font-size: 13px; } .waste-table + .waste-table { margin-top: 18px; } .waste-table td { white-space: nowrap; } .waste-table td:last-child { white-space: normal; } .waste-table .short b { color: var(--warn); } .waste-table .quiet { color: var(--muted); }
+.waste-table th small { margin-left: 8px; font-weight: 400; color: var(--muted); } .waste-table thead th { white-space: nowrap; }
