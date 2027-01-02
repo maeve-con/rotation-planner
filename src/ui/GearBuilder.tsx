@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { damageModel, statEffects } from "../engine/damage";
-import { allowed, bestFirst, clanBonus, CLANS, CURRENT_FROM, fits, isOffered, MAIN_STAT, gearTotals, itemTotals, slotsOf, usesTenacity, socketsOf, SUBSTATS, statNames, syncedSet, wear, withTotals, type Food, type GearItem, type GearLibrary, type Slot, type Substat } from "../engine/gear";
+import { allowed, bestFirst, clanBonus, CLANS, CURRENT_FROM, fits, isOffered, MAIN_STAT, gearTotals, itemTotals, slotsOf, usesTenacity, socketsOf, SUBSTATS, statNames, subLimit, syncedSet, wear, withTotals, type Food, type GearItem, type GearLibrary, type Slot, type Substat } from "../engine/gear";
 import { GearSetSchema, type Build, type BuildItem, type GearSet, type JobData } from "../engine/types";
 import { Dialog } from "./Dialog";
 import { iconFor } from "./icons";
@@ -58,7 +58,7 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
   const now = useMemo(() => (total.weaponDamage ? rate(withTotals(lib, job, start, build)) : null), [rate, lib, job, start, build, total.weaponDamage]);
   const before = useMemo(() => rate(was), [rate, was]);
   const isFood = slot === "food", food = lib.food.find((f) => f.id === build.food);
-  const put = (s: Slot, x: GearItem): Build => { const b = wear(lib, build, s, x), old = kept[`${s} ${x.id}`]; return old ? { ...b, items: { ...b.items, [s]: old } } : b; };
+  const put = (s: Slot, x: GearItem): Build => { const b = wear(lib, build, s, x, syncTo), old = kept[`${s} ${x.id}`]; return old ? { ...b, items: { ...b.items, [s]: old } } : b; };
   const worn = isFood ? undefined : build.items[slot], item = lib.items.find((x) => x.id === worn?.id);
   const slotName = isFood ? "Food" : SLOT_LABELS[slot];
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
@@ -123,7 +123,7 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
           {item && worn && (
             <div className="gear-worn">
               <h3>{slotName}: {item.name}</h3>
-              {item.relic && <RelicStats gearClass={lib.gearClass} key={item.id} rule={item.relic} value={worn.relic ?? {}} onChange={(relic) => change({ ...worn, relic })} />}
+              {item.relic && <RelicStats gearClass={lib.gearClass} key={item.id} rule={item.relic} limit={subLimit(lib, item, syncTo)} value={worn.relic ?? {}} onChange={(relic) => change({ ...worn, relic })} />}
               {syncTo && item.ilvl > syncTo && <p className="note">Lowered to item level {syncTo} in this fight{socketsOf(item) > 0 ? ", so its materia does nothing here" : ""}.</p>}
               {socketsOf(item) > 0 && (
                 <div className="gear-materia">

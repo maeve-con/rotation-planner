@@ -75,7 +75,7 @@ function build(lib: GearLibrary, raw: Partial<Record<Slot, BuildItem>>, food: nu
     const materia = b.materia.slice(0, socketsOf(item)).map((id) => { const known = lib.materia.some((m) => m.id === id); if (id > 0 && !known) strange++; return known ? id : 0; });
     const relic = item.relic && cleanRelic(item.relic, b.relic ?? {});
     items[slot] = { id: b.id, materia, ...(relic ? { relic } : {}) };
-    if (relic && Object.entries(b.relic ?? {}).some(([s, v]) => v && relic[s as Substat] !== v)) notes.push("Some of the relic weapon's stats can't be picked in the game, so they were left at 0.");
+    if (relic && Object.entries(b.relic ?? {}).some(([s, v]) => v && relic[s as Substat] !== v)) notes.push("Some of the relic weapon's stats aren't possible in the game, so they were lowered.");
   }
   if (missing.length) notes.push(`Not in PPDP's gear library, so left empty: ${missing.join(", ")}.`);
   if (strange) notes.push(`${strange} materia ${strange > 1 ? "aren't" : "isn't"} in PPDP's library and ${strange > 1 ? "were" : "was"} left out.`);

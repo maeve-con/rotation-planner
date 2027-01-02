@@ -77,6 +77,16 @@ describe("fight presets", () => {
     const lib = GEAR_LIBRARY.DRK!, old = lib.items.find((x) => x.ilvl === 630)!;
     expect([isOffered(old), isOffered(old, 735), isOffered(old, 635), isOffered(old, 605), isOffered(lib.items[0]!, 375)]).toEqual([false, false, true, false, true]);
   });
+  it("offers Shadowbringers and Endwalker relics in every fight that lowers them", () => {
+    const at = (job: string, sync?: number) => [...new Set(GEAR_LIBRARY[job]!.items.filter((x) => x.relic && isOffered(x, sync)).map((x) => x.ilvl))];
+    expect([at("DRG"), at("DRG", 735), at("DRG", 635), at("DRG", 605), at("DRG", 475), at("DRG", 345)]).toEqual([[795], [795], [795, 665, 645], [795, 665, 645], [795, 665, 645, 535, 515], [795, 665, 645, 535, 515]]);
+    // These jobs came later than the weapons.
+    expect([at("RPR", 375), at("VPR", 375), at("PCT", 375)]).toEqual([[795, 665, 645], [795], [795]]);
+  });
+  it("has a set with an older relic for every job that has one", () => {
+    const names = (job: string, fight: string) => DEFAULT_GEAR.filter((g) => g.job === job && g.fight === fight).map((g) => g.name.replace(/^\S+ \S+ /, ""));
+    expect([names("DRK", "uwu"), names("DRK", "top"), names("RPR", "ucob"), names("PCT", "tea")]).toEqual([["Blade's relic", "Phantom relic", "no relic"], ["Phantom relic", "Manderville relic", "no relic"], ["Phantom relic", "Manderville relic", "no relic"], ["Phantom relic", "no relic"]]);
+  });
   it("stops when a list changes", () => {
     const sheet = { job: "DRK", ilvlSync: 735, sets: [{ name: "New", items: {}, food: 1 }] };
     expect(() => convert(sheet, "fru", "DRK", [["Old", "x"]], GEAR_LIBRARY.DRK, 735)).toThrow(/no set called "Old"/);

@@ -10,6 +10,8 @@ export const SUBSTATS = ["crit", "determination", "directHit", "skillSpeed", "te
 export type Substat = (typeof SUBSTATS)[number];
 type Stats = GearSet["stats"];
 
+/** large: the most one stat can have. With `small`, two stats get that and a third gets the small value. With `total`, points are spread freely. */
+export interface RelicRule { stats: Substat[]; large: number; small?: number; total?: number }
 export interface GearItem {
   id: number; iconId: number; name: string; ilvl: number;
   /** Both ring slots use "ring". */
@@ -27,8 +29,8 @@ export interface GearItem {
   unique?: boolean;
   /** Paladin's sword, which leaves room for a shield. */
   oneHanded?: boolean;
-  /** Relic weapons: the player picks from these stats. Two can be large and one small. */
-  relic?: { stats: Substat[]; large: number; small: number };
+  /** Relic weapons: the player picks from these stats. */
+  relic?: RelicRule;
   weaponDamage?: number; delayMs?: number;
 }
 export interface Materia { id: number; name: string; stat: Substat; value: number; /** Doesn't fit in the later overmeld slots. */ big: boolean; /** The item levels this grade is the best for. Missing = any. */ from?: number; to?: number }
@@ -38,8 +40,8 @@ export const bestFirst = <T extends { ilvl: number; name: string }>(list: T[], d
 
 /** Gear below this is only in the library for the fights it was current in. */
 export const CURRENT_FROM = 730;
-/** Is it worth offering here? Older gear only is in a fight that syncs to its item level, where it keeps its materia. */
-export const isOffered = (x: GearItem, syncTo?: number) => x.ilvl >= CURRENT_FROM || (syncTo !== undefined && syncTo < CURRENT_FROM && x.ilvl <= syncTo && x.ilvl >= syncTo - 25);
+/** Is it worth offering here? Older gear only is in a fight that syncs to its item level, where it keeps its materia. Older relics are in every fight that lowers them. */
+export const isOffered = (x: GearItem, syncTo?: number) => x.ilvl >= CURRENT_FROM || (syncTo !== undefined && syncTo < CURRENT_FROM && (x.relic ? x.ilvl > syncTo : x.ilvl <= syncTo && x.ilvl >= syncTo - 25));
 
 /** effect is the game's number for what the food does. Etro uses it instead of the item number. */
 export interface Food { id: number; iconId: number; effect: number; name: string; ilvl: number; bonus: { stat: Substat; percent: number; max: number }[] }
@@ -111,19 +113,34 @@ export function itemTotals(lib: GearLibrary, b: BuildItem, syncTo?: number): Ite
 export type RelicStats = NonNullable<BuildItem["relic"]>;
 /** Casters and healers have spell speed. It's saved as skillSpeed too, because no job uses both. */
 export const statNames = (gearClass: string): Record<Substat, string> => ({ crit: "Critical hit", determination: "Determination", directHit: "Direct hit", skillSpeed: gearClass === "casting" || gearClass === "healing" ? "Spell speed" : "Skill speed", tenacity: "Tenacity" });
+/** Points that are left to spend on a relic that lets you spread them. */
+export const pointsLeft = (rule: RelicRule, now: RelicStats) => (rule.total ?? 0) - rule.stats.reduce((n, s) => n + (now[s] ?? 0), 0);
+/** Sets one stat of a relic with points to spend, as close as the game allows. */
+export const spend = (rule: RelicRule, now: RelicStats, stat: Substat, value: number): RelicStats =>
+  ({ ...now, [stat]: Math.max(0, Math.min(Math.round(value) || 0, rule.large, (now[stat] ?? 0) + Math.max(0, pointsLeft(rule, now)))) });
 /** The right arrow on a relic's stat. Fills it, or goes to the small value once two others are full. Returns why it can't if it can't. */
-export function raiseRelic(rule: NonNullable<GearItem["relic"]>, now: RelicStats, stat: Substat, NAMES = statNames("")): RelicStats | string {
+export function raiseRelic(rule: RelicRule, now: RelicStats, stat: Substat, NAMES = statNames("")): RelicStats | string {
   const others = rule.stats.filter((s) => s !== stat && now[s]), full = others.filter((s) => now[s] === rule.large);
   if (now[stat] === rule.large) return `${NAMES[stat]} is already at its highest`;
   if (others.length >= 3) return "Only 3 stats can be used at once. Set one to 0 first";
   if (full.length < 2) return { ...now, [stat]: rule.large };
   if (now[stat] === rule.small) return `${NAMES[full[0]!]} and ${NAMES[full[1]!].toLowerCase()} are already full. Set one to 0 to fill ${NAMES[stat].toLowerCase()}`;
-  return { ...now, [stat]: rule.small };
+  return { ...now, [stat]: rule.small! };
 }
-/** Leaves only what the game allows: two large stats, one small. */
-export function cleanRelic(rule: NonNullable<GearItem["relic"]>, from: RelicStats): RelicStats {
+/** Stats for a relic you're switching to, in the order the old weapon had the most of them. `most`: the limit in this fight, since points past it do nothing. */
+export function startRelic(rule: RelicRule, old: Partial<Stats>, most = Infinity): RelicStats {
+  const order = rule.stats.filter((s) => old[s]).sort((a, b) => old[b]! - old[a]!);
+  // A normal weapon has two. Speed changes the GCD, so that's left for you to add.
+  const third = rule.stats.find((s) => s !== "skillSpeed" && !order.includes(s));
+  if (order.length === 2 && third) order.push(third);
+  if (!rule.total) return Object.fromEntries(order.slice(0, 3).map((s, i) => [s, i < 2 ? rule.large : rule.small!]));
+  return order.reduce<RelicStats>((now, s) => spend(rule, now, s, most), {});
+}
+/** Leaves only what the game allows. */
+export function cleanRelic(rule: RelicRule, from: RelicStats): RelicStats {
+  if (rule.total) return Object.fromEntries(Object.entries(rule.stats.reduce<RelicStats>((now, s) => (from[s] ? spend(rule, now, s, from[s]!) : now), {})).filter(([, v]) => v));
   const of = (v: number, most: number) => rule.stats.filter((s) => from[s] === v).slice(0, most).map((s) => [s, v]);
-  return Object.fromEntries([...of(rule.large, 2), ...of(rule.small, 1)]);
+  return Object.fromEntries([...of(rule.large, 2), ...of(rule.small!, 1)]);
 }
 
 export interface GearTotals {
@@ -162,12 +179,15 @@ export const syncedSet = (lib: GearLibrary, job: JobData, set: GearSet, syncTo?:
 /** The item level a fight lowers gear to, if PPDP can do it. */
 export const syncLevel = (lib: GearLibrary, fight: { itemLevelSync?: number }) => (fight.itemLevelSync && lib.sync[fight.itemLevelSync] ? fight.itemLevelSync : undefined);
 
+/** The most of one substat this item can give in a fight. */
+export const subLimit = (lib: GearLibrary, item: GearItem, syncTo?: number) => (syncTo !== undefined && item.ilvl > syncTo ? lib.sync[syncTo]?.caps[item.oneHanded ? "oneHanded" : item.slot]?.[1] ?? item.cap : item.cap);
+
 /** Swaps an item. Materia that still fits stays. */
-export function wear(lib: GearLibrary, build: Build, slot: Slot, item: GearItem | null): Build {
+export function wear(lib: GearLibrary, build: Build, slot: Slot, item: GearItem | null, syncTo?: number): Build {
   const items = { ...build.items }, old = items[slot];
   if (!item) { delete items[slot]; return { ...build, items }; }
   const materia = (old?.materia ?? []).filter((_, i) => i < socketsOf(item)).map((id, i) => { const m = lib.materia.find((x) => x.id === id); return m && allowed(item, i, m) ? id : 0; });
-  items[slot] = { id: item.id, materia, ...(item.relic ? { relic: old?.relic ?? {} } : {}) };
+  items[slot] = { id: item.id, materia, ...(item.relic ? { relic: startRelic(item.relic, old?.relic ?? lib.items.find((x) => x.id === old?.id)?.stats ?? {}, subLimit(lib, item, syncTo)) } : {}) };
   // The game doesn't let you wear two of a unique ring.
   const other = slot === "ringLeft" ? "ringRight" : slot === "ringRight" ? "ringLeft" : null;
   if (other && item.unique && items[other]?.id === item.id) delete items[other];

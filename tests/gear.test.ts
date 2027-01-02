@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GEAR, GEAR_LIBRARY, JOBS } from "../src/data";
 import { damageModel } from "../src/engine/damage";
-import { allowed, bestFirst, CLANS, raiseRelic, gearTotals, itemTotals, socketsOf, wear, withTotals } from "../src/engine/gear";
+import { allowed, bestFirst, cleanRelic, pointsLeft, spend, startRelic, subLimit, CLANS, raiseRelic, gearTotals, itemTotals, socketsOf, wear, withTotals } from "../src/engine/gear";
 import type { Build } from "../src/engine/types";
 import { addRow, newPlan, removeRow } from "../src/state";
 import { parseGearLink, readEtro, readXivgear } from "../src/gearLinks";
@@ -70,6 +70,29 @@ describe("gear stats", () => {
     expect(step(three, "crit")).toMatch(/already at its highest/);
     expect(step({ ...three, crit: 0 }, "tenacity")).toEqual({ crit: 0, determination: 447, tenacity: 447 });
     expect(step({ ...three, crit: 0 }, "skillSpeed")).toEqual({ crit: 0, determination: 447, tenacity: 108, skillSpeed: 447 });
+  });
+  it("Shadowbringers relics have points to spread, with a limit per stat", () => {
+    const blade = LIB.items.find((x) => x.name === "Blade's Justice")!, rule = blade.relic!;
+    expect(rule).toEqual({ stats: ["crit", "determination", "tenacity", "skillSpeed"], large: 210, total: 468 });
+    const full = spend(rule, spend(rule, spend(rule, {}, "crit", 999), "determination", 210), "tenacity", 210);
+    expect(full).toEqual({ crit: 210, determination: 210, tenacity: 48 });
+    expect([pointsLeft(rule, full), spend(rule, full, "skillSpeed", 5).skillSpeed, spend(rule, full, "crit", 100).crit]).toEqual([0, 0, 100]);
+    expect(cleanRelic(rule, { crit: 300, determination: 200, tenacity: 100, directHit: 50 })).toEqual({ crit: 210, determination: 200, tenacity: 58 });
+    // In UWU only 136 of a stat counts, so three stats fit.
+    expect(subLimit(LIB, blade, 375)).toBe(136);
+    expect(itemTotals(LIB, { id: blade.id, materia: [], relic: full }, 375)!.stats).toMatchObject({ crit: 136, determination: 136, tenacity: 48 });
+  });
+  it("the Shadowbringers points split over Paladin's sword and shield like the published sets", () => {
+    const of = (name: string) => GEAR_LIBRARY.PLD!.items.find((x) => x.name === name)!;
+    expect([of("Blade's Honor").relic!.total, of("Blade's Fortitude").relic!.total]).toEqual([87 + 91 + 65 + 91, 36 + 36 + 26 + 36]);
+  });
+  it("switching between relics keeps your order of stats", () => {
+    const of = (name: string) => LIB.items.find((x) => x.name === name)!, phantom = { crit: 447, determination: 108, tenacity: 447 };
+    expect(startRelic(of("Mandervillous Greatsword").relic!, phantom)).toEqual({ crit: 306, tenacity: 306, determination: 72 });
+    expect(startRelic(of("Blade's Justice").relic!, phantom, 136)).toEqual({ crit: 136, tenacity: 136, determination: 136 });
+    // From a normal weapon, its two stats and the next best one.
+    expect(startRelic(of("Blade's Justice").relic!, { crit: 300, skillSpeed: 200 }, 136)).toEqual({ crit: 136, skillSpeed: 136, determination: 136 });
+    expect(startRelic(of("Blade's Justice").relic!, {})).toEqual({});
   });
   it("Paladin has a shield, and its weapon doesn't count twice", () => {
     const g = DEFAULT_GEAR.find((x) => x.job === "PLD")!, lib = GEAR_LIBRARY.PLD!, t = gearTotals(lib, JOBS.PLD!, g.build!);
