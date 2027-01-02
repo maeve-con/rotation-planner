@@ -5,6 +5,7 @@ import { GearSetSchema, type Build, type BuildItem, type GearSet, type JobData }
 import { Dialog } from "./Dialog";
 import { iconFor } from "./icons";
 import { RelicStats } from "./RelicStats";
+import { Select } from "./Select";
 
 const SLOT_LABELS: Record<Slot, string> = { weapon: "Weapon", offhand: "Shield", head: "Head", body: "Body", hands: "Hands", legs: "Legs", feet: "Feet", ears: "Ears", neck: "Neck", wrists: "Wrists", ringLeft: "Left ring", ringRight: "Right ring" };
 type Pick = Slot | "food";
@@ -88,9 +89,8 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
       <div className="fields">
         <label>Name<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
         <label>Clan
-          <select value={build.clan} onChange={(e) => setBuild({ ...build, clan: e.target.value })}>
-            {CLANS.map(([n]) => { const s = clanBonus(n, job); return <option key={n} value={n}>{n} ({s >= 0 ? "+" : "−"}{Math.abs(s)} {MAIN_STAT[job.gearClass]})</option>; })}
-          </select>
+          <Select value={build.clan} onChange={(clan) => setBuild({ ...build, clan })}
+            options={CLANS.map(([n]) => { const s = clanBonus(n, job); return { value: n, label: `${n} (${s >= 0 ? "+" : "−"}${Math.abs(s)} ${MAIN_STAT[job.gearClass]})` }; })} />
         </label>
       </div>
 
@@ -128,10 +128,8 @@ export function GearBuilder({ job, lib, syncTo, start, was, isNew, notes, rate, 
                 <div className="gear-materia">
                   {Array.from({ length: socketsOf(item) }, (_, i) => (
                     <label key={i}>{i < item.sockets ? `Materia ${i + 1}` : `Overmeld ${i + 1}`}
-                      <select value={worn.materia[i] || ""} onChange={(e) => setMateria(i, +e.target.value)}>
-                        <option value="">Empty</option>
-                        {lib.materia.filter((m) => allowed(item, i, m)).sort((a, b) => b.value - a.value).map((m) => { const gone = lost(i, m.id); return <option key={m.id} value={m.id}>{SHORT[m.stat]} +{m.value}{gone ? ` (${gone} wasted)` : ""}</option>; })}
-                      </select>
+                      <Select value={String(worn.materia[i] || "")} onChange={(v) => setMateria(i, +v)} options={[{ value: "", label: "Empty" },
+                        ...lib.materia.filter((m) => allowed(item, i, m)).sort((a, b) => b.value - a.value).map((m) => { const gone = lost(i, m.id); return { value: String(m.id), label: `${SHORT[m.stat]} +${m.value}${gone ? ` (${gone} wasted)` : ""}` }; })]} />
                     </label>
                   ))}
                 </div>

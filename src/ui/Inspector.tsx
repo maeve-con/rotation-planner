@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { LockIcon } from "./LockIcon";
 import { parseTime } from "./parseTime";
 import { NumberInput } from "./NumberInput";
+import { Select } from "./Select";
 
 export function Inspector({ job, step, result, hits, pet, last, count, unsnapped, onChange, onDelete, onUnsnap, onSnap, onTime }: {
   job: JobData; step: Step | null; result: StepResult | null; hits: Hit[]; pet?: PetWindow; last: StepResult | null; count: number;
@@ -36,7 +37,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             {mine.length > 0 && <span>{Math.round(potency)} potency{mine[0] && !mine[0].ghosted && mine.length === 1 ? `, lands ${formatTime(mine[0].impactMs, 2)}` : ""}</span>}
             {castText(result) && <span>{castText(result)}</span>}
             {step.dealt && <span>{Math.round(step.dealt.amount).toLocaleString()} damage</span>}
-            {a.limitBreak && <label>Level<select value={a.id} onChange={(e) => onChange({ actionId: e.target.value, dealt: undefined })}>{job.actions.filter((x) => x.limitBreak).map((x) => <option key={x.id} value={x.id}>{x.limitBreak!.level}: {x.name}</option>)}</select></label>}
+            {a.limitBreak && <label>Level<Select value={a.id} onChange={(actionId) => onChange({ actionId, dealt: undefined })} options={job.actions.filter((x) => x.limitBreak).map((x) => ({ value: x.id, label: `${x.limitBreak!.level}: ${x.name}` }))} /></label>}
             {snap}
             {!unsnapped && <label>Extra wait<NumberInput min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}
             {a.shape === "aoe" && !result.problem && (
@@ -65,7 +66,8 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             {(step.breaksCombo || (result.problem?.code === "combo" && result.problem.canBreak)) && <label><input type="checkbox" checked={!!step.breaksCombo} onChange={(e) => onChange({ breaksCombo: e.target.checked || undefined })} />Allow it to break the combo</label>}
             {result.chance && (
               <label title={`Happens ${(result.chance.p * 100).toFixed(1)}% of the time`}>{job.chances!.find((c) => c.id === result.chance!.id)!.on}
-                <select value={step.proc === undefined ? "" : String(step.proc)} onChange={(e) => onChange({ proc: e.target.value ? e.target.value === "true" : undefined })}><option value="">On average{result.chance.got === 1 || result.chance.got === 0 ? `: ${result.chance.got ? "yes" : "no"}` : ""}</option><option value="true">Yes</option><option value="false">No</option></select>
+                <Select value={step.proc === undefined ? "" : String(step.proc)} onChange={(v) => onChange({ proc: v ? v === "true" : undefined })}
+                  options={[{ value: "", label: `On average${result.chance.got === 1 || result.chance.got === 0 ? `: ${result.chance.got ? "yes" : "no"}` : ""}` }, { value: "true", label: "Yes" }, { value: "false", label: "No" }]} />
               </label>
             )}
             {result.rolls && result.rolls.ticks.length > 0 && (

@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { Select } from "./Select";
 
 /** Pixels per second at 100%. */
 const BASE = 36;
@@ -13,9 +14,7 @@ export function ZoomControl({ zoom, onZoom }: { zoom: number; onZoom: (z: number
   return (
     <span className="zoom" role="group" aria-label="Zoom">
       <button aria-label="Zoom out" title="Zoom out (Ctrl+wheel)" disabled={smaller === undefined} onClick={() => set(smaller!)}><Icon name="minus" /></button>
-      <select aria-label="Zoom level" value={pct} onChange={(e) => set(+e.target.value)}>
-        {[...new Set([...STEPS, pct])].sort((a, b) => a - b).map((s) => <option key={s} value={s}>{s}%</option>)}
-      </select>
+      <Select label="Zoom level" value={String(pct)} onChange={(v) => set(+v)} options={[...new Set([...STEPS, pct])].sort((a, b) => a - b).map((s) => ({ value: String(s), label: `${s}%` }))} />
       <button aria-label="Zoom in" title="Zoom in (Ctrl+wheel)" disabled={larger === undefined} onClick={() => set(larger!)}><Icon name="plus" /></button>
     </span>
   );

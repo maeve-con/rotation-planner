@@ -4,6 +4,7 @@ import type { Fight, InitialState, JobData, Plan } from "../engine/types";
 import { Dialog } from "./Dialog";
 import { parseTime } from "./parseTime";
 import { NumberInput } from "./NumberInput";
+import { Select } from "./Select";
 
 type Focus = NonNullable<Plan["focus"]>;
 
@@ -31,10 +32,8 @@ export function FocusDialog({ job, fight, focus, onApply, onClose }: { job: JobD
         <label>To<input value={to} onChange={(e) => setTo(e.target.value)} /></label>
         {fight.phases.length > 1 && (
           <label>Or a phase
-            <select value="" onChange={(e) => { const f = fight.phases.find((x) => x.id === e.target.value); if (f) { setFrom(formatTime(f.startMs)); setTo(formatTime(f.endMs)); } }}>
-              <option value="">Choose…</option>
-              {fight.phases.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-            </select>
+            <Select value="" options={[{ value: "", label: "Choose…" }, ...fight.phases.map((f) => ({ value: f.id, label: f.name }))]}
+              onChange={(v) => { const f = fight.phases.find((x) => x.id === v); if (f) { setFrom(formatTime(f.startMs)); setTo(formatTime(f.endMs)); } }} />
           </label>
         )}
       </div>
@@ -44,10 +43,8 @@ export function FocusDialog({ job, fight, focus, onApply, onClose }: { job: JobD
         {job.gauges.map((g) => <label key={g.id}>{gaugeLabel(g.id)}<NumberInput min={0} max={g.highest ?? g.max} value={state.gauges[g.id] ?? 0} onChange={(e) => setState({ ...state, gauges: { ...state.gauges, [g.id]: num(e.target.value, g.highest ?? g.max) } })} /></label>)}
         {tracks.map((t) => (
           <label key={t ?? "main"}>{t ? `${statusLabel(t)} combo` : "Combo"}
-            <select value={comboOf(t)} onChange={(e) => setCombo(t, e.target.value)}>
-              <option value="">Not started</option>
-              {starters.filter((x) => x.comboTrack === t).map((x) => <option key={x.id} value={x.id}>After {x.name}</option>)}
-            </select>
+            <Select value={comboOf(t)} onChange={(v) => setCombo(t, v)}
+              options={[{ value: "", label: "Not started" }, ...starters.filter((x) => x.comboTrack === t).map((x) => ({ value: x.id, label: `After ${x.name}` }))]} />
           </label>
         ))}
       </div>
