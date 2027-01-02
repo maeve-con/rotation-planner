@@ -3,6 +3,7 @@ import { cooldownKey, hasCooldown, formatTime, gaugeLabel, leadsOn, statusLabel 
 import type { Fight, InitialState, JobData, Plan } from "../engine/types";
 import { Dialog } from "./Dialog";
 import { parseTime } from "./parseTime";
+import { NumberInput } from "./NumberInput";
 
 type Focus = NonNullable<Plan["focus"]>;
 
@@ -40,7 +41,7 @@ export function FocusDialog({ job, fight, focus, onApply, onClose }: { job: JobD
       <h3>What you have at the start</h3>
       <p className="note">Type anything you want to test. It doesn't have to be reachable from the pull.</p>
       <div className="fields">
-        {job.gauges.map((g) => <label key={g.id}>{gaugeLabel(g.id)}<input type="number" min={0} max={g.highest ?? g.max} value={state.gauges[g.id] ?? 0} onChange={(e) => setState({ ...state, gauges: { ...state.gauges, [g.id]: num(e.target.value, g.highest ?? g.max) } })} /></label>)}
+        {job.gauges.map((g) => <label key={g.id}>{gaugeLabel(g.id)}<NumberInput min={0} max={g.highest ?? g.max} value={state.gauges[g.id] ?? 0} onChange={(e) => setState({ ...state, gauges: { ...state.gauges, [g.id]: num(e.target.value, g.highest ?? g.max) } })} /></label>)}
         {tracks.map((t) => (
           <label key={t ?? "main"}>{t ? `${statusLabel(t)} combo` : "Combo"}
             <select value={comboOf(t)} onChange={(e) => setCombo(t, e.target.value)}>
@@ -55,8 +56,8 @@ export function FocusDialog({ job, fight, focus, onApply, onClose }: { job: JobD
           <h3>Buffs, seconds left</h3>
           {job.statuses.map((s) => (
             <div key={s.id} className="line-field"><span>{statusLabel(s.id)}</span>
-              <input type="number" min={0} max={600} aria-label={`${statusLabel(s.id)} seconds`} value={(status(s.id)?.remainingMs ?? 0) / 1000} onChange={(e) => setStatus(s.id, { remainingMs: num(e.target.value, 600) * 1000, ...(s.maxStacks ? { stacks: status(s.id)?.stacks ?? s.maxStacks } : {}) })} />
-              {s.maxStacks ? <input type="number" min={1} max={s.maxStacks} aria-label={`${statusLabel(s.id)} stacks`} title="Stacks" disabled={!status(s.id)} value={status(s.id)?.stacks ?? s.maxStacks} onChange={(e) => setStatus(s.id, { remainingMs: status(s.id)!.remainingMs, stacks: Math.max(1, Math.round(num(e.target.value, s.maxStacks!))) })} /> : <i />}
+              <NumberInput min={0} max={600} aria-label={`${statusLabel(s.id)} seconds`} value={(status(s.id)?.remainingMs ?? 0) / 1000} onChange={(e) => setStatus(s.id, { remainingMs: num(e.target.value, 600) * 1000, ...(s.maxStacks ? { stacks: status(s.id)?.stacks ?? s.maxStacks } : {}) })} />
+              {s.maxStacks ? <NumberInput min={1} max={s.maxStacks} aria-label={`${statusLabel(s.id)} stacks`} title="Stacks" disabled={!status(s.id)} value={status(s.id)?.stacks ?? s.maxStacks} onChange={(e) => setStatus(s.id, { remainingMs: status(s.id)!.remainingMs, stacks: Math.max(1, Math.round(num(e.target.value, s.maxStacks!))) })} /> : <i />}
             </div>
           ))}
         </div>
@@ -66,8 +67,8 @@ export function FocusDialog({ job, fight, focus, onApply, onClose }: { job: JobD
             const key = cooldownKey(x);
             return (
               <div key={key} className="line-field"><span>{x.name}</span>
-                <input type="number" min={0} max={(x.cooldownMs ?? x.recastMs) / 1000} aria-label={`${x.name} cooldown`} value={(cd(key)?.remainingMs ?? 0) / 1000} onChange={(e) => setCd(key, { remainingMs: num(e.target.value, (x.cooldownMs ?? x.recastMs) / 1000) * 1000, ...(x.charges > 1 ? { charges: cd(key)?.charges ?? x.charges - 1 } : {}) })} />
-                {x.charges > 1 ? <input type="number" min={0} max={x.charges - 1} aria-label={`${x.name} charges`} title="Charges ready" disabled={!cd(key)} value={cd(key)?.charges ?? x.charges} onChange={(e) => setCd(key, { remainingMs: cd(key)!.remainingMs, charges: Math.round(num(e.target.value, x.charges - 1)) })} /> : <i />}
+                <NumberInput min={0} max={(x.cooldownMs ?? x.recastMs) / 1000} aria-label={`${x.name} cooldown`} value={(cd(key)?.remainingMs ?? 0) / 1000} onChange={(e) => setCd(key, { remainingMs: num(e.target.value, (x.cooldownMs ?? x.recastMs) / 1000) * 1000, ...(x.charges > 1 ? { charges: cd(key)?.charges ?? x.charges - 1 } : {}) })} />
+                {x.charges > 1 ? <NumberInput min={0} max={x.charges - 1} aria-label={`${x.name} charges`} title="Charges ready" disabled={!cd(key)} value={cd(key)?.charges ?? x.charges} onChange={(e) => setCd(key, { remainingMs: cd(key)!.remainingMs, charges: Math.round(num(e.target.value, x.charges - 1)) })} /> : <i />}
               </div>
             );
           })}

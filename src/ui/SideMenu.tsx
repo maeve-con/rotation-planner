@@ -5,6 +5,7 @@ import { Folder } from "./Folder";
 import { ContextMenu } from "./ContextMenu";
 import { JobIcon } from "./JobPicker";
 import { JOBS } from "../data";
+import { NumberInput } from "./NumberInput";
 
 const FOLDERS = [{ id: "ultimate", name: "Ultimates" }, { id: "savage", name: "Savage" }, { id: "practice", name: "Practice" }, { id: "log", name: "From logs" }] as const;
 const folderOf = (f: Fight) => (f.source === "log" ? "log" : f.category ?? "practice");
@@ -36,10 +37,10 @@ export function SideMenu(p: {
       <div className="menu-inner">
       <h2>Timing</h2>
       <label className="setting">Ping added to each action
-        <span><input type="number" min={0} max={500} step={10} value={p.settings.extraLockMs} onChange={(e) => p.onSettings({ ...p.settings, extraLockMs: Math.max(0, Math.min(500, Math.round(+e.target.value))) })} />ms</span>
+        <span><NumberInput min={0} max={500} step={10} value={p.settings.extraLockMs} onChange={(e) => p.onSettings({ ...p.settings, extraLockMs: Math.max(0, Math.min(500, Math.round(+e.target.value))) })} />ms</span>
       </label>
       <label className="setting" title="Your first GCD starts a little before the pull, so its damage lands at this time. From 0 to 0.2s">First hit lands at
-        <span><input type="number" min={0} max={MAX_PULL_HIT_MS / 1000} step={0.01} value={(p.settings.pullHitMs ?? DEFAULT_SETTINGS.pullHitMs!) / 1000} onChange={(e) => p.onSettings({ ...p.settings, pullHitMs: Math.max(0, Math.min(MAX_PULL_HIT_MS, Math.round(+e.target.value * 1000))) })} />s</span>
+        <span><NumberInput min={0} max={MAX_PULL_HIT_MS / 1000} step={0.01} value={(p.settings.pullHitMs ?? DEFAULT_SETTINGS.pullHitMs!) / 1000} onChange={(e) => p.onSettings({ ...p.settings, pullHitMs: Math.max(0, Math.min(MAX_PULL_HIT_MS, Math.round(+e.target.value * 1000))) })} />s</span>
       </label>
       <label className="setting"><span><input type="checkbox" checked={p.settings.partyBonusPct > 0} onChange={(e) => p.onSettings({ ...p.settings, partyBonusPct: e.target.checked ? 5 : 0 })} />5% party stat bonus</span></label>
 

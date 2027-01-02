@@ -6,6 +6,7 @@ import { canUseLinks, fetchGear, parseGearLink, type FoundSet, type GearLink } f
 import { newId } from "../state";
 import { Dialog } from "./Dialog";
 import { GearBuilder, statLabel, type Rating } from "./GearBuilder";
+import { NumberInput } from "./NumberInput";
 
 const pageOf = (l: GearLink) => (l.kind === "etro" ? `https://etro.gg/gearset/${l.id}` : l.kind === "xivgear" ? `https://xivgear.app/?page=sl|${l.id}` : `https://xivgear.app/?page=bis|${l.id.replaceAll("/", "|")}`);
 
@@ -67,8 +68,8 @@ export function GearDialog({ job, lib, fight, syncTo, sets, planSetId, row, rate
       <Dialog title={isNew ? "New gear set" : "Edit gear set"} onClose={() => edit(null)}>
         <div className="fields">
           <label className="full">Name<input value={draft.name} maxLength={120} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-          {[["main", ""] as const, ...SUBSTATS.map((k) => [k, statNames(job.gearClass)[k]] as const)].filter(([k]) => k !== "tenacity" || usesTenacity(lib)).map(([k, label]) => <label key={k}>{label || `${statLabel(MAIN_STAT[job.gearClass]!)} (no party bonus)`}<input type="number" value={draft.stats[k]} onChange={(e) => setDraft({ ...draft, stats: { ...draft.stats, [k]: Math.round(+e.target.value) } })} /><small>{valid && effects[k]}</small></label>)}
-          <label>Weapon damage<input type="number" value={draft.weaponDamage} onChange={(e) => setDraft({ ...draft, weaponDamage: Math.round(+e.target.value) })} /></label>
+          {[["main", ""] as const, ...SUBSTATS.map((k) => [k, statNames(job.gearClass)[k]] as const)].filter(([k]) => k !== "tenacity" || usesTenacity(lib)).map(([k, label]) => <label key={k}>{label || `${statLabel(MAIN_STAT[job.gearClass]!)} (no party bonus)`}<NumberInput value={draft.stats[k]} onChange={(e) => setDraft({ ...draft, stats: { ...draft.stats, [k]: Math.round(+e.target.value) } })} /><small>{valid && effects[k]}</small></label>)}
+          <label>Weapon damage<NumberInput value={draft.weaponDamage} onChange={(e) => setDraft({ ...draft, weaponDamage: Math.round(+e.target.value) })} /></label>
         </div>
         {syncTo && <p className="note warn-text">This fight lowers gear to item level {syncTo}. That can't be worked out from typed stats, so enter the ones you see inside the fight.</p>}
         <p className="note">{valid ? line(draft) : "Fill in every field with a whole number."}</p>

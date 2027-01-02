@@ -3,6 +3,7 @@ import { SHIELD_BREAK_MS, type JobData, type Step } from "../engine/types";
 import { useEffect, useState } from "react";
 import { LockIcon } from "./LockIcon";
 import { parseTime } from "./parseTime";
+import { NumberInput } from "./NumberInput";
 
 export function Inspector({ job, step, result, hits, pet, last, count, unsnapped, onChange, onDelete, onUnsnap, onSnap, onTime }: {
   job: JobData; step: Step | null; result: StepResult | null; hits: Hit[]; pet?: PetWindow; last: StepResult | null; count: number;
@@ -37,10 +38,10 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             {step.dealt && <span>{Math.round(step.dealt.amount).toLocaleString()} damage</span>}
             {a.limitBreak && <label>Level<select value={a.id} onChange={(e) => onChange({ actionId: e.target.value, dealt: undefined })}>{job.actions.filter((x) => x.limitBreak).map((x) => <option key={x.id} value={x.id}>{x.limitBreak!.level}: {x.name}</option>)}</select></label>}
             {snap}
-            {!unsnapped && <label>Extra wait<input type="number" min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}
+            {!unsnapped && <label>Extra wait<NumberInput min={0} max={600} step={0.1} value={(step.waitMs ?? 0) / 1000} onChange={(e) => onChange({ waitMs: Math.round(Math.max(0, Math.min(600, +e.target.value)) * 1000) || undefined })} />s</label>}
             {a.shape === "aoe" && !result.problem && (
               <label title={most > 1 ? undefined : "Only one enemy can be hit when this lands"}>Enemies hit
-                <input type="number" min={1} max={most} disabled={most === 1} value={Math.min(step.targets ?? 1, most)} onChange={(e) => onChange({ targets: Math.max(1, Math.min(most, Math.round(+e.target.value))) })} />
+                <NumberInput min={1} max={most} disabled={most === 1} value={Math.min(step.targets ?? 1, most)} onChange={(e) => onChange({ targets: Math.max(1, Math.min(most, Math.round(+e.target.value))) })} />
                 {most > 1 && `of ${most}`}
               </label>
             )}
@@ -48,7 +49,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
               <span className="pet-targets">Enemies hit
                 {pet.actions.map((x, i) => x.aoe && x.startMs !== null && (
                   <label key={x.name} title={x.maxTargets > 1 ? `Up to ${x.maxTargets} at ${formatTime(x.startMs, 1)}` : "Only one enemy can be hit when this lands"}>{x.name}
-                    <input type="number" min={1} max={x.maxTargets} disabled={x.maxTargets === 1} value={x.targets}
+                    <NumberInput min={1} max={x.maxTargets} disabled={x.maxTargets === 1} value={x.targets}
                       onChange={(e) => onChange({ petTargets: pet.actions.map((_, j) => (i === j ? Math.max(1, Math.min(x.maxTargets, Math.round(+e.target.value))) : step.petTargets?.[j] ?? 1)) })} />
                   </label>
                 ))}
@@ -56,7 +57,7 @@ export function Inspector({ job, step, result, hits, pet, last, count, unsnapped
             )}
             {pet?.actions.some((x) => x.lost) && <span className="warn-text">Lost: {pet.actions.filter((x) => x.lost).map((x) => x.name).join(", ")}</span>}
             {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />Shield breaks</label>}
-            {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && step.shieldBreaks !== false && <label title="Dark Arts starts when the shield breaks. 4s unless you change it">after<input type="number" min={0} max={7.4} step={0.5} value={(step.shieldBreakMs ?? SHIELD_BREAK_MS) / 1000} onChange={(e) => onChange({ shieldBreakMs: Math.round(Math.max(0, Math.min(7.4, +e.target.value)) * 1000) })} />s</label>}
+            {a.effects.some((e) => e.type === "grantStatus" && e.ifShieldBreaks) && step.shieldBreaks !== false && <label title="Dark Arts starts when the shield breaks. 4s unless you change it">after<NumberInput min={0} max={7.4} step={0.5} value={(step.shieldBreakMs ?? SHIELD_BREAK_MS) / 1000} onChange={(e) => onChange({ shieldBreakMs: Math.round(Math.max(0, Math.min(7.4, +e.target.value)) * 1000) })} />s</label>}
             {a.effects.some((e) => e.type === "changeGauge" && e.ifHit) && <label><input type="checkbox" checked={step.shieldBreaks !== false} onChange={(e) => onChange({ shieldBreaks: e.target.checked })} />You get hit</label>}
             {a.shape === "single" && most > 1 && !result.problem && a.effects.some((e) => e.type === "grantStatus" && job.statuses.find((d) => d.id === e.status)?.others) && (
               <label><input type="checkbox" checked={!!step.otherEnemy} onChange={(e) => onChange({ otherEnemy: e.target.checked || undefined })} />On the other enemy</label>

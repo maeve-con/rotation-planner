@@ -11,6 +11,7 @@ import type { Waste } from "../engine/waste";
 import { LockIcon } from "./LockIcon";
 import { iconFor } from "./icons";
 import type { TipContent } from "./Tooltip";
+import { NumberInput } from "./NumberInput";
 
 export const SKILL_MIME = "application/x-rp-skill";
 /** A drag's data can't be read until it's dropped, but its types can. So the skill is also in a type. */
@@ -295,7 +296,7 @@ export function Timeline(p: Props) {
                 </button>
                 {!plan.focus && (
                   <label title="How long before the pull this row starts">Prepull
-                    <input type="number" min={0} max={30} step={0.5} value={r.prepullMs / 1000} onChange={(e) => p.onPrepull(r, Math.round(Math.max(0, Math.min(30, +e.target.value)) * 1000))} />s
+                    <NumberInput min={0} max={30} step={0.5} value={r.prepullMs / 1000} onChange={(e) => p.onPrepull(r, Math.round(Math.max(0, Math.min(30, +e.target.value)) * 1000))} />s
                   </label>
                 )}
               </div>
