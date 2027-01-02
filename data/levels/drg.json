@@ -27,7 +27,8 @@
      "potency": {
       "base": 140,
       "combo": 250
-     }
+     },
+     "applicationDelayMs": 1649
     }
    ],
    "actions": {
@@ -92,7 +93,8 @@
      "potency": {
       "base": 100,
       "combo": 380
-     }
+     },
+     "applicationDelayMs": 1113
     },
     {
      "id": "chaos_thrust",
@@ -119,7 +121,8 @@
        "at": "press",
        "durationMs": 24000
       }
-     ]
+     ],
+     "applicationDelayMs": 1648
     }
    ],
    "newStatuses": [

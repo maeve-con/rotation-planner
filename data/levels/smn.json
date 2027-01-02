@@ -13,7 +13,8 @@
      "learnedAt": 10,
      "potency": {
       "base": 340
-     }
+     },
+     "applicationDelayMs": 936
     }
    ],
    "actions": {

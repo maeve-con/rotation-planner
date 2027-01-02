@@ -185,6 +185,7 @@
        {
         "name": "Flood of Shadow",
         "gameId": 17907,
+        "delayMs": 510,
         "iconId": 3085,
         "potency": 340,
         "aoe": true

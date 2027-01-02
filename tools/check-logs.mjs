@@ -8,7 +8,7 @@ const only = process.argv[2]?.toUpperCase(), dir = process.env.LOGS ?? "data/log
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error", optimizeDeps: { noDiscovery: true } });
 try {
   const load = (p) => server.ssrLoadModule(p);
-  const { JOBS, jobAt, withRealLevel, DEFAULT_GEAR, defaultGear, gearFor, GEAR_LIBRARY } = await load("/src/data.ts"), { playLog } = await load("/src/logRow.ts"), { syncedSet, syncLevel } = await load("/src/engine/gear.ts"), { formatTime } = await load("/src/engine/simulate.ts");
+  const { JOBS, jobAt, withRealLevel, DEFAULT_GEAR, defaultGear, gearFor, GEAR_LIBRARY } = await load("/src/data.ts"), { playLog } = await load("/src/logRow.ts"), { syncedSet, syncLevel } = await load("/src/engine/gear.ts"), { formatTime } = await load("/src/engine/simulate.ts"), { recastWithSpeed, levelOf } = await load("/src/engine/damage.ts");
   const seen = new Set(), pulls = [];
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) for (const { fight: raw, jobs } of JSON.parse(readFileSync(`${dir}/${f}`, "utf8")).reports ?? []) for (const report of jobs ?? []) {
     const fight = withRealLevel(raw);
@@ -24,7 +24,12 @@ try {
     for (const { fight, report } of mine) {
       // A fight with no item level, such as a dummy, uses the job's usual set.
       const at = jobAt(job.job, fight.levelSync), lib = GEAR_LIBRARY[job.job], id = fight.levelSync < 100 ? gearFor(job.job, fight) : defaultGear(job.job, "umad");
-      const { sim, log, gcdMs } = playLog({ job: at, fight, gear: fight.levelSync < 100 ? syncedSet(lib, at, DEFAULT_GEAR.find((g) => g.id === id), syncLevel(lib, fight)) : DEFAULT_GEAR.find((g) => g.id === id) }, report);
+      const usual = DEFAULT_GEAR.find((g) => g.id === id), gear = fight.levelSync < 100 ? syncedSet(lib, at, usual, syncLevel(lib, fight)) : usual;
+      // Logs don't show gear. When much of the pull is too fast for the usual set, they had more speed: the least that fits.
+      const play = (skillSpeed) => playLog({ job: at, fight, gear: { ...gear, stats: { ...gear.stats, skillSpeed } } }, report), tooFast = (r) => r.sim.steps.filter((x) => x.earlyMs > 150).length / r.sim.steps.length;
+      let played = play(gear.stats.skillSpeed), speed = gear.stats.skillSpeed;
+      if (tooFast(played) > 0.05) { for (let most = speed + 2000; speed < most && tooFast(played) > 0.01; speed += 40) played = play(speed + 40); if (only) console.log(`\nNeeds about ${speed} speed, ${((recastWithSpeed(2500, speed, 0, levelOf(at))) / 1000).toFixed(2)}s`); }
+      const { sim, log, gcdMs } = played;
       n += sim.steps.length;
       if (only) console.log(`\n${fight.id} GCD ${(gcdMs / 1000).toFixed(2)}s. Before the pull: ${log.before.join(", ") || "nothing"}. Left out: ${Object.entries(log.skipped).map(([k, v]) => `${k} x${v}`).join(", ")}`);
       for (const s of sim.steps) {

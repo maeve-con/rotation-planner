@@ -221,7 +221,8 @@
      "learnedAt": 4,
      "potency": {
       "base": 240
-     }
+     },
+     "applicationDelayMs": 625
     },
     {
      "id": "rook_autoturret",
@@ -244,19 +245,35 @@
      ],
      "summon": {
       "durationMs": 11000,
-      "firstActionMs": 3000,
-      "intervalMs": 3000,
+      "firstActionMs": 2570,
+      "intervalMs": 1605,
       "color": "#3f8fc4",
       "ignoresStatuses": [],
       "atMs": [
-       3000,
-       6000,
-       9000,
-       9000
+       2570,
+       4170,
+       5780,
+       7390,
+       8990,
+       9270
       ],
       "grows": "battery",
-      "finish": 3,
+      "finish": 5,
       "actions": [
+       {
+        "name": "Volley Fire",
+        "gameId": 2891,
+        "iconId": 3026,
+        "potency": 35,
+        "delayMs": 700
+       },
+       {
+        "name": "Volley Fire",
+        "gameId": 2891,
+        "iconId": 3026,
+        "potency": 35,
+        "delayMs": 700
+       },
        {
         "name": "Volley Fire",
         "gameId": 2891,
@@ -288,8 +305,7 @@
       ]
      },
      "unverified": [
-      "animationLockMs",
-      "summon"
+      "animationLockMs"
      ]
     },
     {

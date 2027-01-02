@@ -14,7 +14,15 @@ const ENOUGH = 3;
 const MIN_GONE = 0.4, MIN_UP_MS = 60_000;
 
 const plain = (s: string) => s.toLowerCase().replace(/\(ultimate\)/g, "").replace(/^the /, "").replace(/[^a-z0-9]/g, "");
-export const sameFight = (a: string, b: string) => plain(a) === plain(b);
+/** FF Logs names these two after their last boss. */
+const LOG_NAMES: Record<string, string> = { [plain("The Ultima Weapon")]: plain("The Weapon's Refrain"), [plain("Bahamut Prime")]: plain("The Unending Coil of Bahamut") };
+const known = (name: string) => LOG_NAMES[plain(name)] ?? plain(name);
+export const sameFight = (a: string, b: string) => known(a) === known(b);
+/** Whether a name from FF Logs is this fight. Some reports have a list of enemies there instead, such as "living liquid / liquid hand / ...". */
+export const isFight = (fight: Pick<Fight, "name" | "targets">, name: string) => {
+  const enemies = name.includes(" / ") ? name.split(" / ").map(plain).filter(Boolean) : [];
+  return sameFight(fight.name, name) || (enemies.length > 1 && enemies.every((e) => fight.targets.some((t) => plain(t.name) === e)));
+};
 
 /** Where each of PPDP's phases is in a pull. By name first, or by order if there are just as many. */
 function match(fight: Fight, pulls: Pull[]): (pull: Pull, phase: number) => number {

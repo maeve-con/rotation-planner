@@ -17,7 +17,8 @@
      "falloff": null,
      "shape": "single",
      "rangeYalms": 3,
-     "radiusYalms": 0
+     "radiusYalms": 0,
+     "applicationDelayMs": 625
     }
    ],
    "actions": {
@@ -132,7 +133,8 @@
      "falloff": null,
      "shape": "single",
      "rangeYalms": 3,
-     "radiusYalms": 0
+     "radiusYalms": 0,
+     "applicationDelayMs": 891
     }
    ],
    "actions": {

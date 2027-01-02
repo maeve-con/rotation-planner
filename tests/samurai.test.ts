@@ -17,6 +17,11 @@ const has = (r: ReturnType<typeof run>, i: number, s: string) => r.steps[i]!.aft
 const all = { setsu: 1, getsu: 1, ka: 1 };
 
 describe("Fuka", () => {
+  it("comes back from Kasha on the last Meikyo Shisui stack too", () => {
+    const r = run(["meikyo_shisui", "gekko", "gekko", "kasha"]);
+    expect([!!has(r, 2, "fuka"), !!has(r, 3, "fuka"), has(r, 3, "meikyo_shisui")]).toEqual([false, true, undefined]);
+    expect(has(run(["meikyo_shisui", "kasha", "kasha", "gekko"]), 3, "fugetsu")).toBeTruthy();
+  });
   it("makes GCDs, casts and auto-attacks 13% shorter, from the next one on", () => {
     expect(usualGcdMs(job, gear.stats.skillSpeed)).toBe(2140);
     const r = run(["gyofu", "shifu", "kasha", "higanbana", "gyofu"]);

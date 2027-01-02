@@ -20,7 +20,8 @@
       "count": 9,
       "intervalMs": 3000,
       "family": "thunder"
-     }
+     },
+     "applicationDelayMs": 1025
     },
     {
      "id": "thunder_iv",

@@ -93,12 +93,20 @@ describe("rules below level 100", () => {
   });
   it("MCH: the Rook grows with the Battery it got", () => {
     const at = (battery: number) => run("MCH", 70, ["rook_autoturret", "drill", "heated_split_shot", "heated_slug_shot", "heated_clean_shot", "heated_split_shot", "heated_slug_shot"], { gauges: { battery, heat: 0 } }).hits.filter((h) => /Volley|Overload/.test(h.name));
-    expect(at(50).map((h) => h.potency)).toEqual([35, 35, 35, 160]);
-    expect(at(100).map((h) => h.potency)).toEqual([70, 70, 70, 320]);
+    expect(at(50).map((h) => h.potency)).toEqual([35, 35, 35, 35, 35, 160]);
+    expect(at(100).map((h) => h.potency)).toEqual([70, 70, 70, 70, 70, 320]);
+    // From a UCoB log: when each one lands after the press.
+    const rook = run("MCH", 70, ["rook_autoturret", "drill", "heated_split_shot", "heated_slug_shot", "heated_clean_shot", "heated_split_shot", "heated_slug_shot"], { gauges: { battery: 50, heat: 0 } }), press = rook.steps[0]!.pressMs;
+    rook.hits.filter((h) => /Volley|Overload/.test(h.name)).forEach((h, i) => expect(Math.abs(h.impactMs - press - [3270, 4870, 6480, 8090, 9700, 10_270][i]!)).toBeLessThan(40));
   });
 });
 
 describe("plans and logs", () => {
+  it("knows UWU and UCoB by what FF Logs calls them", () => {
+    const log = (name: string) => withRealLevel({ ...PRESET_FIGHTS[0]!, id: "log-x-1", source: "log", name: `${name} (log, fight 3)`, levelSync: 100, itemLevelSync: undefined });
+    expect([log("The Ultima Weapon"), log("Bahamut Prime"), log("The Epic of Alexander"), log("living liquid / liquid hand / ... ")].map((f) => [f.name, f.levelSync, f.itemLevelSync])).toEqual([["The Weapon's Refrain (log, fight 3)", 70, 375], ["The Unending Coil of Bahamut (log, fight 3)", 70, 345], ["The Epic of Alexander (log, fight 3)", 80, 475], ["The Epic of Alexander (log, fight 3)", 80, 475]]);
+    expect(log("living liquid / someone else").levelSync).toBe(100);
+  });
   const plan = (code: string, fightId: string, ids: string[]): Plan => { const p = newPlan(fightId, defaultGear(code, fightId), "7.5", code); return { ...p, rows: [{ ...p.rows[0]!, steps: ids.map((actionId, i) => ({ id: `${i}`, actionId })) }] }; };
   const ids = (p: Plan) => p.rows[0]!.steps.map((s) => s.actionId);
   it("swaps skills for what they're called at that level, and back", () => {

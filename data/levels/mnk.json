@@ -13,7 +13,8 @@
      "learnedAt": 1,
      "potency": {
       "base": 220
-     }
+     },
+     "applicationDelayMs": 1113
     },
     {
      "id": "true_strike",
@@ -37,7 +38,8 @@
      "learnedAt": 6,
      "potency": {
       "base": 330
-     }
+     },
+     "applicationDelayMs": 757
     },
     {
      "id": "elixir_field",
@@ -49,7 +51,8 @@
      "learnedAt": 60,
      "potency": {
       "base": 800
-     }
+     },
+     "applicationDelayMs": 1071
     }
    ],
    "actions": {
@@ -92,7 +95,8 @@
      "learnedAt": 60,
      "potency": {
       "base": 800
-     }
+     },
+     "applicationDelayMs": 535
     },
     {
      "id": "tornado_kick",
@@ -105,7 +109,8 @@
      "potency": {
       "base": 1200
      },
-     "preservesCombo": true
+     "preservesCombo": true,
+     "applicationDelayMs": 1692
     },
     {
      "id": "arm_of_the_destroyer",
@@ -123,7 +128,8 @@
       "next": "raptor_form",
       "chakra": "opo_opo_chakra",
       "potency": 10
-     }
+     },
+     "applicationDelayMs": 535
     }
    ],
    "actions": {

@@ -138,7 +138,7 @@ export function gcdFromLog(job: JobData, log: LogReport): number | null {
   const normal = new Map(job.actions.filter((a) => a.kind === "gcd" && a.recastMs === 2500 && a.recastScalesWithSpeed && !a.castMs).map((a) => [a.gameId, a]));
   const gcds = log.casts.filter((c) => job.actions.some((a) => a.gameId === c.gameId && a.kind === "gcd"));
   const gaps = gcds.slice(1).map((c, i) => ({ from: gcds[i]!, ms: c.t - gcds[i]!.t })).filter((x) => normal.has(x.from.gameId) && x.ms > 1900 && x.ms < 2600).map((x) => x.ms).sort((a, b) => a - b);
-  return gaps.length < 20 ? null : gaps[Math.floor(gaps.length * 0.3)]!;
+  return gaps.length < 10 ? null : gaps[Math.floor(gaps.length * 0.3)]!;
 }
 
 export function playLog(from: Pick<SimInput, "job" | "fight" | "gear"> & Partial<SimInput>, report: LogReport): { sim: SimResult; log: LogSteps; gcdMs: number } {

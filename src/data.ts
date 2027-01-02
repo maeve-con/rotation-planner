@@ -57,7 +57,7 @@ import dummy from "../data/fights/striking-dummy.json";
 import ghost from "../data/fights/ghosting-test.json";
 import { withTotals, type GearLibrary } from "./engine/gear";
 import { BuildSchema, FightSchema, GearSetSchema, type Fight, type GearSet, type JobData, type Plan } from "./engine/types";
-import { sameFight } from "./engine/guessKills";
+import { isFight } from "./engine/guessKills";
 import { atLevel, sameSkills, type LevelFile } from "./levels";
 import { withLimitBreaks } from "./limitBreaks";
 import { withPotion } from "./potions";
@@ -79,11 +79,13 @@ export function jobAt(job: string, level: number): JobData {
 }
 export const PRESET_FIGHTS = [umad, fru, top, dsr, tea, uwu, ucob, dummy, ghost].map((f) => FightSchema.parse(f));
 
+const LOG_END = /\s*\(log.*$/;
 /** The built-in version of a fight from a log. Logs don't say which level a fight syncs you to, but the built-in one does. */
-const builtIn = (f: Fight) => (f.source === "log" ? PRESET_FIGHTS.find((p) => p.itemLevelSync && sameFight(p.name, f.name.replace(/ \(log.*$/, ""))) : f);
+const builtIn = (f: Fight) => (f.source === "log" ? PRESET_FIGHTS.find((p) => p.itemLevelSync && isFight(p, f.name.replace(LOG_END, ""))) : f);
 export function withRealLevel(f: Fight): Fight {
   const b = f.source === "log" && !f.itemLevelSync ? builtIn(f) : undefined;
-  return b ? { ...f, levelSync: b.levelSync, itemLevelSync: b.itemLevelSync } : f;
+  // FF Logs has other names for some. This way they all look the same in the menu.
+  return b ? { ...f, name: `${b.name}${LOG_END.exec(f.name)?.[0].replace(/^\s*/, " ") ?? ""}`.slice(0, 120), levelSync: b.levelSync, itemLevelSync: b.itemLevelSync } : f;
 }
 /** A plan whose skills don't exist at its fight's level uses the ones you have there instead, such as Edge of Darkness for Edge of Shadow. */
 export function fitToLevel(plan: Plan, level: number): Plan {

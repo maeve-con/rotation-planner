@@ -33,7 +33,8 @@
        "durationMs": 15000,
        "fromLanding": true
       }
-     ]
+     ],
+     "applicationDelayMs": 802
     }
    ],
    "newStatuses": [

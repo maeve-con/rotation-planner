@@ -819,6 +819,8 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const cutShort = pending.filter((p) => p.channel);
     if (cutShort.length) { cutShort[0]!.warnings.push(`Cut short: ${new Set(cutShort.map((p) => p.at)).size} ticks were left when you used ${a.name}`); pending = pending.filter((p) => !p.channel); }
     const before = { ...gauges };
+    // Looked up first, so a buff's last stack still counts.
+    const during = new Set(a.effects.flatMap((e) => ("during" in e && e.during && active(e.during, t) ? [e.during] : [])));
     if (freed) spend(freed, 1, t);
     const left = breath?.ticks.filter((x) => x >= t).length;
     if (left) { breath!.dot.replacedMs = t; breath!.warnings.push(`Cut short: ${left} ticks were left when you used ${a.name}`); const s = active(breath!.id, t); if (s) spend(s, s.stacks, t); }
@@ -828,7 +830,6 @@ export function simulate(input: SimInput, probes?: Map<number, (attempt: Try) =>
     const surge = a.category === "weaponskill" ? job.statuses.find((d) => d.nextWeaponskillCrits && active(d.id, t)) : undefined;
     if (surge) spend(active(surge.id, t)!, 1, t);
     const sure = !!sureBuff || a.sureHit === true || (!!a.sureHit && !!active(a.sureHit.during, t));
-    const during = new Set(a.effects.flatMap((e) => ("during" in e && e.during && active(e.during, t) ? [e.during] : [])));
     const stacked = a.potencyByStacks && a.potencyByStacks.potencies[(active(a.potencyByStacks.status, t)?.stacks ?? 1) - 1];
     const manyHits = a.hitsWith && !!active(a.hitsWith.status, t) ? a.hitsWith.hits : a.hits ?? 1;
     const quick = instantBuff(a, t), usual = castTime(a, t), castMs = step.instant ? 0 : usual, faster = speedUp(a, t);

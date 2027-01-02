@@ -51,5 +51,7 @@ describe("kill times from your own pulls", () => {
   it("knows a fight by its name, with or without (Ultimate)", () => {
     expect(sameFight("The Omega Protocol (Ultimate)", "The Omega Protocol")).toBe(true);
     expect(sameFight("Futures Rewritten", "Dancing Mad")).toBe(false);
+    // What FF Logs calls UWU and UCoB.
+    expect([sameFight("The Ultima Weapon", "The Weapon's Refrain"), sameFight("The Unending Coil of Bahamut", "Bahamut Prime")]).toEqual([true, true]);
   });
 });

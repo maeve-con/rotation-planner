@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { guessKills, sameFight, type Guess, type Pull } from "../engine/guessKills";
+import { guessKills, isFight, type Guess, type Pull } from "../engine/guessKills";
 import { killablePhases, type KillTimes as Times } from "../engine/killTimes";
 import { formatTime } from "../engine/simulate";
 import type { Fight } from "../engine/types";
@@ -49,7 +49,7 @@ function FromPulls({ fight, pulls, guesses, logs, onKey, onPulls, onAll }: { fig
   const read = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setError(null);
     try {
-      const all = await reportPulls(link), found = all.filter((p) => sameFight(p.fight, fight.name));
+      const all = await reportPulls(link), found = all.filter((p) => isFight(fight, p.fight));
       if (!found.length) { const there = [...new Set(all.map((p) => p.fight))]; throw new Error(there.length ? `No pulls of ${fight.name} in that report. It has ${there.slice(0, 3).join(", ")}` : "That report has no boss pulls yet"); }
       const known = new Set(found.map((p) => p.key));
       onPulls([...pulls.filter((p) => !known.has(p.key)), ...found.map(({ fight: _, ...p }) => p)].slice(-MAX_PULLS));
