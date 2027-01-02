@@ -2,12 +2,14 @@
   { "title": "Game data and art", "note": "FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.", "items": [
     { "name": "Square Enix", "url": "https://na.finalfantasyxiv.com/jobguide/battle/", "for": "The game, its icons, skill text and numbers" },
     { "name": "ffxiv-datamining", "url": "https://github.com/xivapi/ffxiv-datamining", "for": "The game's data tables: skills, statuses, traits and gear" },
+    { "name": "ffxiv-datamining-ko", "url": "https://github.com/Ra-Workspace/ffxiv-datamining-ko", "for": "Potencies below level 100, from the game's Korean tables" },
+    { "name": "ffxiv-datamining-cn", "url": "https://github.com/thewakingsands/ffxiv-datamining-cn", "for": "A second check of potencies below level 100" },
     { "name": "XIVAPI", "url": "https://v2.xivapi.com", "for": "Skill, buff and gear icons, and checking the game data" }
   ] },
   { "title": "Fights", "items": [
     { "name": "cactbot", "url": "https://github.com/OverlayPlugin/cactbot", "for": "Fight timelines, reworked here into phases and targetable times", "licence": "Apache License 2.0" },
     { "name": "FF Logs", "url": "https://www.fflogs.com", "for": "Logs, through its API" },
-    { "name": "Thaliak", "url": "https://thaliak.com", "for": "Dancing Mad phases and mechanics" },
+    { "name": "Thaliak", "url": "https://thaliak.com", "for": "Phases and mechanics of Dancing Mad, Futures Rewritten, The Omega Protocol and The Weapon's Refrain" },
     { "name": "NAUR", "url": "https://naurffxiv.com", "for": "Futures Rewritten phase 4 rules" },
     { "name": "dynamis.gg", "url": "https://dynamis.gg", "for": "Futures Rewritten phase 4 rules" },
     { "name": "Gamer Escape", "url": "https://ffxiv.gamerescape.com", "for": "Dancing Mad details, and the strength of Army's Muse" }

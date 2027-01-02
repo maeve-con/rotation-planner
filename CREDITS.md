@@ -12,6 +12,8 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 |---|---|---|
 | [Square Enix](https://na.finalfantasyxiv.com/jobguide/battle/) | The game, its icons, skill text and numbers |  |
 | [ffxiv-datamining](https://github.com/xivapi/ffxiv-datamining) | The game's data tables: skills, statuses, traits and gear |  |
+| [ffxiv-datamining-ko](https://github.com/Ra-Workspace/ffxiv-datamining-ko) | Potencies below level 100, from the game's Korean tables |  |
+| [ffxiv-datamining-cn](https://github.com/thewakingsands/ffxiv-datamining-cn) | A second check of potencies below level 100 |  |
 | [XIVAPI](https://v2.xivapi.com) | Skill, buff and gear icons, and checking the game data |  |
 
 ## Fights
@@ -20,7 +22,7 @@ FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
 |---|---|---|
 | [cactbot](https://github.com/OverlayPlugin/cactbot) | Fight timelines, reworked here into phases and targetable times | Apache License 2.0 |
 | [FF Logs](https://www.fflogs.com) | Logs, through its API |  |
-| [Thaliak](https://thaliak.com) | Dancing Mad phases and mechanics |  |
+| [Thaliak](https://thaliak.com) | Phases and mechanics of Dancing Mad, Futures Rewritten, The Omega Protocol and The Weapon's Refrain |  |
 | [NAUR](https://naurffxiv.com) | Futures Rewritten phase 4 rules |  |
 | [dynamis.gg](https://dynamis.gg) | Futures Rewritten phase 4 rules |  |
 | [Gamer Escape](https://ffxiv.gamerescape.com) | Dancing Mad details, and the strength of Army's Muse |  |

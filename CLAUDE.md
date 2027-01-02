@@ -36,9 +36,10 @@ PPDP (PuPu Damage Planner), an FFXIV damage rotation planner. The repo is still 
 - Keep the app identifier `com.ppdp.rotation-planner`. It decides where saved plans and the FF Logs key live. If it ever changes, `move_from_older` in `lib.rs` moves them, as long as the new one also starts with `com.` and ends with `.rotation-planner`.
 - Don't save calculated totals or start times in plans.
 - The app must not go online while in use, except for FF Logs, pasted gear links and looking for a newer version. New data goes into the build through `tools/sources.mjs`.
-- Run `npm run check-jobs` after changing anything in `data/jobs`. `npm run check-xivapi` checks the game data itself against XIVAPI. It needs v2.xivapi.com, which Claude's cloud workspace can't reach.
+- Levels 90, 80 and 70 are changes on top of level 100, in `data/levels/<job>.json`, each level on top of the one above it. `src/levels.ts` explains the format. A change to a skill in `data/jobs` carries down unless a level changes that field too.
+- Run `npm run check-jobs` after changing anything in `data/jobs` or `data/levels`. `npm run check-xivapi` checks the game data itself against XIVAPI. It needs v2.xivapi.com, which Claude's cloud workspace can't reach.
 - If there are logs in `data/logs/`, run `npm run check-logs` after changing a rule. A new refusal means the rule is wrong.
-- Never edit `data/gear/library-*.json` by hand. Run `npm run build-gear`. The same goes for `data/gear/bis-*.json` and `npm run build-bis`.
+- Never edit `data/gear/library-*.json` by hand. Run `npm run build-gear`. The same goes for `data/gear/bis-*.json` and `npm run build-bis`, and `data/gear/synced.json` and `npm run build-synced`.
 - Credit every new source or tool in `data/credits.json` and `CREDITS.md`. Add the licence text to `src/assets/licenses.txt` if its work ships inside the app. For Rust libraries, run `npm run licences`.
 - Updates must never lose what people saved. New fields in `types.ts` are optional, and old ones are converted, never dropped. `tests/saved/` holds files from older versions that have to keep opening. Never change those to make a test pass.
 - Add what testers will notice to the top of `CHANGELOG.md`. Releasing is in `docs/releasing.md`.

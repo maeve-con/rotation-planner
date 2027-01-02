@@ -225,3 +225,25 @@ Rules of the game that PPDP follows, apart from the numbers. Formulas are in [ga
 - **A boss that can't be targeted, or is invincible, takes no damage at all.** Hits already in the air, new hits and DoTs already on it all do nothing. *User*
 - **A skill that goes off counts, even if its hit finds nothing.** It still continues the combo and gives its gauge, MP and stacks. Only the damage is lost. *User*
 - **Pets wait when there's nothing to hit.** They start again after your next hit. *User*
+
+## Below level 100
+
+What works differently at 90, 80 and 70, apart from potencies and skills you don't have yet. All from the game's text at that level, except where it says otherwise. The unsure ones are in [to-verify.md](to-verify.md#levels-70-80-and-90).
+
+- **DRK:** below 96, Delirium makes Bloodspiller and Quietus free and gives MP back, instead of turning them into Scarlet Delirium and Impalement. At 70 there's no Living Shadow.
+- **WAR:** no Burgeoning Fury below 96. At 70 Infuriate gives no Nascent Chaos, and Mythril Tempest gives no Beast Gauge.
+- **GNB:** below 88 the gauge holds 2 cartridges, and Bloodfest gives 2 and raises the limit to 4. At 70 there's no Bloodfest.
+- **PLD:** Requiescat instead of Imperator below 96, with the same four stacks. At 70 Prominence gives no Divine Might.
+- **DRG:** no Firstminds' Focus below 90. Coerthan Torment gives no Draconian Fire below 82, and Drakesbane none below 76. One Life Surge and Winged Glide at 80.
+- **MNK:** below 88, Brotherhood gives your own weaponskills the same 20% as everyone else's. At 70, 80% of critical hits open a chakra, and you're 15% faster instead of 20%.
+- **NIN:** Trick Attack instead of Kunai's Bane below 92, on one enemy, from behind. Meisui gives no stronger Bhavacakra below 88. Finishers give 10 Ninki at 80 and 5 at 70. Kassatsu works with Katon and Hyoton at 70.
+- **SAM:** Hissatsu: Senei and Guren take 120s below 94. At 70, Fugetsu and Fuka are 10% instead of 13%, Iaijutsu take 1.8s, there's no Meditation or Tsubame-gaeshi, and Meikyo Shisui has one charge.
+- **RPR:** below 96, Gluttony gives two Soul Reavers. No Void Shroud at 80. No Shroud Gauge at all at 70.
+- **VPR:** Reawaken gives four Anguine Tributes below 96. At 80 there's no Serpent Offerings Gauge or Rattling Coil. At 70 there's no Twinfang or Twinblood.
+- **MCH:** a Rook Autoturret instead of the Queen at 70, and Wildfire counts 100 potency for each weaponskill instead of 240.
+- **DNC:** the stronger Esprit gains come at 84, and Esprit itself at 76.
+- **BRD:** no Coda at 80. At 70 there's no Soul Voice or Army's Muse, and only Heavy Shot and Quick Nock can give Hawk's Eye, at 20%.
+- **RDM:** Jolt II, Verthunder and Veraero below 82 to 84. The rest stays the same.
+- **PCT:** two creatures and then Mog below 96. No Rainbow Bright at 90, no Hyperphantasia or hammer combo at 80, no White Paint at 70.
+- **SMN:** Bahamut and Phoenix take turns at 80 and 90. At 70 it's always Bahamut. The primals' favours come at 86.
+- **BLM:** no Astral Soul below 100. Two Polyglots at 80 and 90, one at 70. No Paradox below 90. Despair has a cast time below 100, and so does Foul at 70.

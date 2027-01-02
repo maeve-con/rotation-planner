@@ -2,6 +2,14 @@
 
 The part about the newest version is shown in the app when it offers an update.
 
+## 0.2.0
+
+- Every Ultimate now uses the skills, potencies and stats of its own level: 90 in The Omega Protocol and Dragonsong's Reprise, 80 in The Epic of Alexander, and 70 in The Weapon's Refrain and The Unending Coil of Bahamut. This works for all 17 jobs
+- Gear is lowered to each fight's item level, and every job has new sets for the old fights. Older gear and its materia are there too
+- A plan you made before for one of those fights opens with the skills you really have there. Skills that don't exist at that level are marked
+- The Weapon's Refrain: Garuda and Ifrit now leave when they should, and Lahabrea can be hit
+- Changing the fight now starts a blank plan, and asks first if you have unsaved changes. Skills and real pulls no longer carry over from the old fight
+
 ## 0.1.1
 
 - The first update, to test updating

@@ -113,6 +113,7 @@ Kept apart by kind. All JSON, never containing code.
 
 | Kind | Where | Notes |
 |---|---|---|
+| Job below level 100 | `data/levels/<job>.json` | What's different at 90, 80 and 70, each on top of the level above |
 | Job | `data/jobs/<job>.<mode>.json` | One per job, patch and mode, because 8.0 splits jobs into Reborn and Evolved |
 | Fight | `data/fights/`, or imported | Presets and logs use the same shape. Downtime isn't stored: it is any time with nothing targetable |
 | Pulls | With an imported fight, same ID | Each job's casts, hits and buffs from the log, for **Load as…**. Read only when needed. No player names |

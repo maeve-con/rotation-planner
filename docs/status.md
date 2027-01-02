@@ -1,15 +1,15 @@
 # Status
 
-Last updated: 2 January 2027. Version 0.1.0, first prototype.
+Last updated: 2 January 2027. Version 0.2.0.
 
 ## Works
 
-- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai, Monk, Ninja, Viper, Machinist, Dancer, Bard, Red Mage, Pictomancer, Summoner and Black Mage at level 100. Every skill matches the game's own data (`npm run check-jobs`). Everything up to Monk was also checked against XIVAPI, on 30 December 2026, patch 7.58 (`npm run check-xivapi`): 189 skills, 112 traits, 790 items, food, potions and the item level limits
-- Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB
+- Jobs: Dark Knight, Warrior, Gunbreaker, Paladin, Dragoon, Reaper, Samurai, Monk, Ninja, Viper, Machinist, Dancer, Bard, Red Mage, Pictomancer, Summoner and Black Mage, at levels 100, 90, 80 and 70. Every skill at every level matches the game's own data (`npm run check-jobs`). Everything up to Monk was also checked against XIVAPI, on 30 December 2026, patch 7.58 (`npm run check-xivapi`): 189 skills, 112 traits, 790 items, food, potions and the item level limits
+- Built-in Ultimates, all seven: UMAD, FRU, TOP, DSR (from the checkpoint), TEA, UWU and UCoB, each with the skills, formulas and gear limits of its own level. Changing to a fight of another level swaps skills for what they're called there, such as Edge of Shadow and Edge of Darkness
 - Engine: GCDs, weaving, clipping, cooldowns, charges, combos, MP and Blood, buffs, Living Shadow, Salted Earth, casts, downtime, ghosting
 - Timeline with up to 4 rows, drag and drop, copy and paste, undo, zoom
 - Potency, PPS and DPS per row, compared with the first row
-- Gear per row, with custom sets
+- Gear per row, with custom sets. Every fight that syncs gear has its own sets for every job, and the ones below level 100 are worked out by PPDP (`npm run build-synced`)
 - Gear sets from Xivgear and Etro links, and a gear library to build your own: items, materia, food, relic stats and clan, with what each stat does (critical hit rate and damage, GCD and so on), and the change in stats and in your rotation's DPS. Relic stats are picked with arrows and meters like in the game. Items and food are listed by item level, then best damage, then most materia slots
 - Focus on a time range or phase, starting with any resources
 - Job, skill, gear and food icons, and tooltips with potency, damage and timing
@@ -33,7 +33,8 @@ Last updated: 2 January 2027. Version 0.1.0, first prototype.
 - Save, autosave, export and import
 - Import from FF Logs inside the app, with the key saved once. Works with a real UMAD log. Or only save timing reports: hit delays, casts, hits and buffs, for checking a job, straight into `data/logs/` when the app runs from the project. A link to a whole report lists its fights, to search and save many at once
 
-- Load a real pull as a row: import a log, then **Add this pull as a row**. Every skill sits where it really happened, with a note if PPDP wouldn't have allowed it, and what was used before the pull is worked out. Duplicate the row to get a copy you can edit
+- Changing the fight starts a blank plan. Only loading a log as a job opens a plan with something in it. To take skills to another fight, copy and paste them
+- Load a real pull: import a log, then **Load it as** a job. If your plan already uses that fight, **Add this pull as a row** puts it next to your own rows. Every skill sits where it really happened, with a note if PPDP wouldn't have allowed it, and what was used before the pull is worked out. Duplicate the row to get a copy you can edit
 - Load an imported log as any job in it that PPDP supports: right-click it under Fights, then **Load as…**. Importing measures them all at once, so nothing is downloaded again
 - Copy an imported log's link from the same menu, to open it in a browser, or delete the log. Plans that use a deleted log are kept, and open again once it's imported again
 - Asks before unsaved work would be replaced (another fight, job or plan) and before a row with actions is deleted
@@ -59,7 +60,7 @@ See [to-verify.md](to-verify.md).
 - AoE hits one enemy unless you raise "Enemies hit" on that action
 - "Enemies hit" doesn't know how far apart bosses are, only whether they can be hurt
 - Kill times can only be set on built-in fights, not imported logs
-- Levels other than 100 need their own potencies. Synced fights (every Ultimate except UMAD and FRU) say so in the side menu
+- Rules below level 100 match the game's text, but no log of an old fight has been played through them yet
 - Rows in a plan share one job
 - Paladin's Requiescat and Divine Might matter, but MP, Oath and defensive skills aren't included for any tank
 - Built and tested on Linux. The user runs it on Windows
@@ -174,3 +175,8 @@ See [to-verify.md](to-verify.md).
 | 1 Jan 2027 | UMAD P3 can't be set to end before 4:51.5, because no pull did |
 | 1 Jan 2027 | Skills that another skill gives you have no drift. They count as used or missed |
 | 1 Jan 2027 | Uses are shown out of how many would have fit, counted from the first use |
+| 2 Jan 2027 | Levels 90, 80 and 70 are lists of changes on top of level 100 (`data/levels/`), so a balance patch is fixed in one place |
+| 2 Jan 2027 | Numbers at lower levels come from the Korean tables, the only official and current source that has them |
+| 2 Jan 2027 | PPDP works out its own gear sets for the old fights, because the published lists use made-up items to stand for synced gear. They were as good or better than 42 of the 46 published sets that could be compared, and within 0.1% of the rest |
+| 2 Jan 2027 | Old gear is only offered in the fights it was current in |
+| 2 Jan 2027 | UWU: Garuda leaves 2.6s sooner, Ifrit 10s sooner, and Lahabrea can be hit. From Thaliak |

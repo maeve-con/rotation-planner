@@ -16,7 +16,8 @@ Needs Node 20.19+ and Rust 1.97+ (`rustup update stable`).
 | `npm run tauri build` | Makes a Windows installer for yourself. To share one, see [docs/releasing.md](docs/releasing.md) |
 | `npm run build-fight -- <recipe> <log fight>` | Builds a built-in fight. See [docs/adding-a-fight.md](docs/adding-a-fight.md) |
 | `npm run build-potions` | Rebuilds the potions from the game's data. `npm run sync -- --apply` does this too |
-| `npm run build-bis` | Rebuilds the gear presets for fights that sync gear, such as FRU |
+| `npm run build-bis` | Rebuilds the FRU gear presets from the published lists |
+| `npm run build-synced` | Works out the best gear for the fights below level 100, for every job. Run it again after `build-gear` or a change to `data/levels` |
 | `npm run build-gear` | Rebuilds the gear library from the saved game data. `npm run sync -- --apply` does this too |
 | `npm run fetch-fight -- "<FF Logs link>"` | The same as Import from FF Logs in the app, but saves to `data/logs/` |
 
@@ -36,7 +37,7 @@ These are for whoever works on the app. They use saved copies, so they work offl
 |---|---|
 | `npm run sync` | Looks for newer cactbot timelines and game data, and says what changed. Saves nothing |
 | `npm run sync -- --apply` | Saves them, rebuilds the gear library and compares every skill with the game's data |
-| `npm run check-jobs` | Compares the skills with the saved game data, and lists what the game doesn't say |
+| `npm run check-jobs` | Compares the skills with the saved game data at levels 100, 90, 80 and 70, and lists what the game doesn't say. `npm run check-jobs -- DRK 80` checks one |
 | `npm run check-logs` | Plays every pull in `data/logs/` through PPDP's rules, and lists the skills it would refuse. Add a job for details: `npm run check-logs -- RPR` |
 | `npm run check-xivapi` | Compares the saved game data with XIVAPI, as a second source |
 

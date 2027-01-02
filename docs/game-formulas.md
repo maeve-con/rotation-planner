@@ -81,7 +81,7 @@ AkhMorning has no main stat page yet, and calls it the hardest stat to work out.
 
 ## Item level sync
 
-What happens to gear above a duty's item level. PPDP does this in FRU. Fights below level 100 also need lower-level skills first. Source: [XG]'s [Item Level Sync page](https://github.com/xiv-gear-planner/gear-planner/blob/main/docs/xiv-docs/Item-Level-Syncing.md) and its tests, some with values read in game.
+What happens to gear above a duty's item level. PPDP does this in every Ultimate. Source: [XG]'s [Item Level Sync page](https://github.com/xiv-gear-planner/gear-planner/blob/main/docs/xiv-docs/Item-Level-Syncing.md) and its tests, some with values read in game.
 
 1. Items at or below the limit don't change, and keep their materia.
 2. An item above it loses **all** its materia.
@@ -93,7 +93,7 @@ cap = round(⌊⌊ItemLevel stat × MeldParam / 100⌋ × slot % / 100⌋ / 10)
 
 `ItemLevel stat` is from the ItemLevel table's row for the synced level. `MeldParam` (picked by the item's BaseParamModifier) and `slot %` are from BaseParam. Weapon damage uses the same formula.
 
-- **Checked 30 December 2026:** at an item's own level, the cap has to equal its Strength and its biggest substat. That held for all 1,438 values on 719 items in the gear library.
+- **Checked 30 December 2026:** at an item's own level, the cap has to equal its Strength and its biggest substat. That held for all 1,438 values on 719 items in the gear library. On 2 January 2027 the limits at 345, 375, 475, 605 and 635 were checked the same way, against the real gear of those item levels, weapons included. A test does it for every level.
 - **Relics** follow the same rule. A stat under the cap, such as the small 108, stays. *[XG], and confirmed by the user*
 - **Food and potions** aren't changed by the sync. *Confirmed by the user, and [XG] does the same*
 - **Level sync:** at a lower level with no item level given, the highest item level for that level is used. *[XG]*
@@ -243,8 +243,6 @@ Your gear is scaled down to this in each Ultimate. The numbers come from [GAME],
 
 ## Not here yet
 
-- Potencies at 70, 80 and 90, apart from Living Shadow's
-- Stat caps for each gear slot when synced down
 - Potions and food
 - Savage item level caps
 
@@ -271,16 +269,17 @@ These aren't fully independent: Xivgear and Ama's sim both credit AkhMorning for
 
 ## Where lower-level skill values come from
 
-Checked 30 December 2026, for levels 70 (UWU, UCoB), 80 (TEA) and 90 (DSR, TOP).
+For levels 70 (UWU, UCoB), 80 (TEA) and 90 (DSR, TOP). Settled on 2 January 2027.
 
-| Source | What it gives | What it doesn't |
-|---|---|---|
-| XIVAPI and ffxiv-datamining (the same game tables) | The level each skill and trait is learned, which skill replaces which, cast times and recasts, and "Increases the potency of X to Y" for each trait | A skill's text is only stored for level 100. Potency before the first trait, and most combo and positional potencies at lower levels, aren't there |
-| Xivgear's simulator | Dragoon and all four tanks at 70, 80 and 90 | Reaper, Samurai |
-| Ama's Combat Sim | Every job at 90 | Nearly everything at 70 and 80 |
+Since patch 7.4 the English tables only have each skill's text for level 100. The Korean tables still have the game's own rules for every level, such as "300 from level 94, 180 from 84, or else 150", and are from patch 7.58.
 
-From trait text alone, damage skills with a known potency at level 90: Dark Knight 9 of 14, Warrior 10 of 15, Gunbreaker 8 of 19, Paladin 12 of 19, Dragoon 13 of 19, Reaper 15 of 26. At 70 and 80 about half are missing.
+| Source | What it gives |
+|---|---|
+| [Korean tables](https://github.com/Ra-Workspace/ffxiv-datamining-ko) | Today's numbers at every level |
+| [English tables from patch 7.35](https://github.com/xivapi/ffxiv-datamining/tree/a9b1180) | The same rules with English words, so the checker can read them. Where a number differs, the Korean one is used |
+| [Chinese tables](https://github.com/thewakingsands/ffxiv-datamining-cn) | A second opinion. At 70, 80 and 90 they agree with the Korean ones for all 480 skills but one: Aeolian Edge from behind without its combo, where the Chinese text says 280. The Korean and English texts both say 200 |
+| The current tables | The level of each skill and trait, cooldowns, charges, and what upgrades what |
 
-- **Plan:** unlock levels and upgrades from the game's tables, potencies from the simulators, and trait text to check them. A conflict goes in [to-verify.md](to-verify.md), and the game's own text wins.
-- **Gap:** Reaper and Samurai at 70 and 80. The game shows those values while you're synced, so they can be read from the tooltips.
+At level 100 the Korean potencies match today's English text for all 480 skills. `tools/level-text.mjs` puts the two together, and `npm run check-jobs` compares every skill at every level.
+
 - **Not in the tables at all:** how much MP a skill gives (The Balance has it), what Enshroud locks out, Grim Reaping's GCD, and Soul when a boss dies with Death's Design.
