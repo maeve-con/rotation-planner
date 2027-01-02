@@ -1,0 +1,70 @@
+{
+ "schemaVersion": 1,
+ "id": "log-madeupcode123456-8",
+ "name": "Made-up fight (log, fight 8)",
+ "source": "log",
+ "levelSync": 100,
+ "itemLevelSync": 735,
+ "durationMs": 600000,
+ "phases": [
+  {
+   "id": "p1",
+   "name": "P1",
+   "startMs": 0,
+   "endMs": 300000,
+   "latestKillMs": 300000,
+   "usualKillMs": 290000,
+   "earliestKillMs": 200000
+  },
+  {
+   "id": "p2",
+   "name": "P2",
+   "startMs": 300000,
+   "endMs": 600000,
+   "sameBoss": true
+  }
+ ],
+ "targets": [
+  {
+   "id": "boss",
+   "name": "Boss",
+   "targetable": [
+    {
+     "startMs": 0,
+     "endMs": 290000
+    },
+    {
+     "startMs": 310000,
+     "endMs": 600000
+    }
+   ]
+  }
+ ],
+ "bossCasts": [
+  {
+   "name": "Cast",
+   "startMs": 10000,
+   "endMs": 14000
+  }
+ ],
+ "locks": [
+  {
+   "name": "Lock",
+   "startMs": 400000,
+   "endMs": 420000
+  }
+ ],
+ "limitBreaks": [
+  {
+   "name": "Dark Force",
+   "job": "DarkKnight",
+   "startMs": 100000,
+   "endMs": 100000,
+   "amount": null
+  }
+ ],
+ "logJobs": [
+  "DarkKnight"
+ ],
+ "logLink": "https://www.fflogs.com/reports/MadeUpCode123456?fight=8"
+}

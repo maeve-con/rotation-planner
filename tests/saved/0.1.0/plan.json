@@ -1,0 +1,103 @@
+{
+ "schemaVersion": 1,
+ "id": "plan-1",
+ "name": "My plan",
+ "updatedAt": "2027-01-02T00:00:00.000Z",
+ "job": "DRK",
+ "mode": "reborn",
+ "patch": "7.5",
+ "fightId": "log-madeupcode123456-8",
+ "gearSetId": "my-set-1",
+ "killTimes": {
+  "p3": 300000
+ },
+ "procRates": {
+  "mana": 50
+ },
+ "focus": {
+  "startMs": 60000,
+  "endMs": 120000,
+  "initialState": {
+   "gauges": {
+    "blood": 50
+   },
+   "statuses": [
+    {
+     "id": "darkside",
+     "remainingMs": 20000,
+     "stacks": 1
+    }
+   ],
+   "cooldowns": [
+    {
+     "key": "shadowbringer",
+     "remainingMs": 5000,
+     "charges": 1
+    }
+   ],
+   "combos": [
+    "syphon_strike"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "r1",
+   "label": "Rotation A",
+   "gearSetId": null,
+   "prepullMs": 5000,
+   "steps": [
+    {
+     "id": "s1",
+     "actionId": "hard_slash"
+    },
+    {
+     "id": "s2",
+     "actionId": "syphon_strike",
+     "waitMs": 100,
+     "breaksCombo": true
+    },
+    {
+     "id": "s3",
+     "actionId": "the_blackest_night",
+     "shieldBreaks": true,
+     "shieldBreakMs": 3000
+    },
+    {
+     "id": "s4",
+     "actionId": "limit_break_3",
+     "atMs": 30000,
+     "dealt": {
+      "amount": 1234567,
+      "afterMs": 6000
+     }
+    },
+    {
+     "id": "s5",
+     "actionId": "living_shadow",
+     "petTargets": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "s6",
+     "actionId": "unleash",
+     "targets": 3,
+     "otherEnemy": true,
+     "proc": false,
+     "instant": true,
+     "rolls": "1-0"
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "label": "Real pull",
+   "gearSetId": "my-set-2",
+   "prepullMs": 0,
+   "log": true,
+   "steps": []
+  }
+ ]
+}

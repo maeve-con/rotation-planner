@@ -112,7 +112,7 @@ export function App() {
         setPlans(p.items); setMyFights(f.items); setMyGear(g.items);
         const draft = d.items[0];
         if (draft && (draft.killTimes || draft.rows.some((r) => r.steps.length))) dispatch({ do: "load", plan: draft, saved: false });
-        const bad = p.bad + f.bad + g.bad;
+        const bad = p.bad + f.bad + g.bad + d.bad;
         if (bad) say(`${bad} saved file${bad > 1 ? "s" : ""} couldn't be read and ${bad > 1 ? "were" : "was"} skipped`, "bad");
       } catch (e) { say(`Couldn't load your saved plans: ${errorText(e)}`, "bad"); }
       ready.current = true;

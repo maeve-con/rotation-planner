@@ -1,0 +1,13 @@
+{
+ "id": "log-madeupcode123456-8",
+ "jobs": [
+  {
+   "job": "DarkKnight",
+   "casts": [{ "t": 0, "gameId": 3617, "name": "Hard Slash" }, { "t": 100000, "gameId": 4241, "name": "Dark Force" }],
+   "castStarts": [{ "t": 50000, "name": "Unmend" }],
+   "hits": [{ "t": 700, "name": "Hard Slash", "amount": 12345, "crit": true }, { "t": 3000, "name": "Salted Earth", "amount": 2000, "tick": true }, { "t": 9000, "name": "Shadowstride", "amount": 3000, "pet": true }],
+   "buffs": [{ "t": 100, "type": "applybuff", "name": "Blood Weapon", "on": "you" }],
+   "limitBreaks": [{ "t": 100000, "gameId": 4241, "amount": 0, "landedMs": 100500 }]
+  }
+ ]
+}

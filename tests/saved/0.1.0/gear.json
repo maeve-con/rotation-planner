@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "my-set-1",
+ "name": "My set",
+ "job": "DRK",
+ "origin": "link",
+ "sourceUrl": "https://xivgear.app/?page=bis|drk|current",
+ "fight": "fru",
+ "weaponDamage": 158,
+ "weaponDelayMs": 2960,
+ "racialBonus": 3,
+ "stats": {
+  "main": 6300,
+  "crit": 3200,
+  "determination": 2500,
+  "directHit": 1400,
+  "skillSpeed": 420,
+  "tenacity": 900
+ },
+ "note": "A note"
+}

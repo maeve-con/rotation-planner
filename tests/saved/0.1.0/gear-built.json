@@ -1,0 +1,103 @@
+{
+ "schemaVersion": 1,
+ "id": "my-set-2",
+ "name": "My set",
+ "job": "DRK",
+ "origin": "custom",
+ "sourceUrl": "https://xivgear.app/?page=bis|drk|current",
+ "fight": "fru",
+ "weaponDamage": 158,
+ "weaponDelayMs": 2960,
+ "racialBonus": 3,
+ "stats": {
+  "main": 6300,
+  "crit": 3200,
+  "determination": 2500,
+  "directHit": 1400,
+  "skillSpeed": 420,
+  "tenacity": 900
+ },
+ "note": "A note",
+ "build": {
+  "clan": "The Lost",
+  "food": 49240,
+  "items": {
+   "weapon": {
+    "id": 51010,
+    "materia": [],
+    "relic": {
+     "crit": 447,
+     "determination": 447,
+     "tenacity": 108
+    }
+   },
+   "head": {
+    "id": 47108,
+    "materia": [
+     41772,
+     41771
+    ]
+   },
+   "body": {
+    "id": 49604,
+    "materia": []
+   },
+   "hands": {
+    "id": 47110,
+    "materia": [
+     41772,
+     41772
+    ]
+   },
+   "legs": {
+    "id": 47111,
+    "materia": [
+     41771,
+     41771
+    ]
+   },
+   "feet": {
+    "id": 47112,
+    "materia": [
+     41772,
+     41771
+    ]
+   },
+   "ears": {
+    "id": 43081,
+    "materia": [
+     41772,
+     41771
+    ]
+   },
+   "neck": {
+    "id": 43163,
+    "materia": [
+     41771,
+     41771
+    ]
+   },
+   "wrists": {
+    "id": 43091,
+    "materia": [
+     41771,
+     41771
+    ]
+   },
+   "ringLeft": {
+    "id": 43096,
+    "materia": [
+     41771,
+     41771
+    ]
+   },
+   "ringRight": {
+    "id": 43173,
+    "materia": [
+     41772,
+     41771
+    ]
+   }
+  }
+ }
+}

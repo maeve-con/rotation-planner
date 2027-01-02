@@ -159,11 +159,51 @@ fn move_from_older(root: &Path) {
     }
 }
 
+/// How many versions' backups are kept.
+const BACKUPS: usize = 2;
+
+/// The first start of another version copies everything saved to backups/before-<version>, before anything can
+/// change it. The files themselves stay where they are.
+fn back_up(root: &Path, version: &str) -> std::io::Result<()> {
+    let seen = root.join("version.txt");
+    if fs::read_to_string(&seen).is_ok_and(|v| v.trim() == version) {
+        return Ok(());
+    }
+    let all = root.join("backups");
+    let (done, half) = (all.join(format!("before-{version}")), all.join("unfinished"));
+    if KINDS.iter().any(|k| root.join(k).is_dir()) && !done.exists() {
+        // Built under another name first, so a backup is either whole or not there.
+        let _ = fs::remove_dir_all(&half);
+        for kind in KINDS.iter().filter(|k| root.join(k).is_dir()) {
+            fs::create_dir_all(half.join(kind))?;
+            for entry in fs::read_dir(root.join(kind))?.flatten() {
+                if entry.path().extension().is_some_and(|x| x == "json") {
+                    fs::copy(entry.path(), half.join(kind).join(entry.file_name()))?;
+                }
+            }
+        }
+        fs::rename(&half, &done)?;
+        let mut kept: Vec<_> = fs::read_dir(&all)?.flatten().filter(|e| e.file_name().to_string_lossy().starts_with("before-") && e.path() != done).collect();
+        kept.sort_by_key(|e| std::cmp::Reverse(e.metadata().and_then(|m| m.modified()).ok()));
+        for old in kept.iter().skip(BACKUPS - 1) {
+            let _ = fs::remove_dir_all(old.path());
+        }
+    }
+    fs::create_dir_all(root)?;
+    fs::write(seen, version)
+}
+
 /// Every store command goes through here, so the move always happens before anything is read.
 fn root(app: &AppHandle) -> Result<PathBuf, String> {
     static MOVED: Once = Once::new();
     let root = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    MOVED.call_once(|| move_from_older(&root));
+    MOVED.call_once(|| {
+        move_from_older(&root);
+        // A full disk shouldn't keep anyone out of their plans. It tries again at the next start.
+        if let Err(e) = back_up(&root, &app.package_info().version.to_string()) {
+            eprintln!("Couldn't back up the saved items: {e}");
+        }
+    });
     Ok(root)
 }
 
@@ -266,6 +306,35 @@ mod tests {
         assert_eq!(read(&old, "plans", "b").as_deref(), Some("old b"));
         assert_eq!(read(&other, "plans", "x").as_deref(), Some("x"));
         fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn a_new_version_backs_up_first() {
+        let root = std::env::temp_dir().join(format!("rp-backup-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        // A first install has nothing to back up.
+        back_up(&root, "0.1.0").unwrap();
+        assert!(!root.join("backups").exists());
+        save(&root, "plans", "a", "mine").unwrap();
+        save(&root, "pulls", "log-1", "pull").unwrap();
+        // The same version does nothing.
+        back_up(&root, "0.1.0").unwrap();
+        assert!(!root.join("backups").exists());
+        back_up(&root, "0.1.1").unwrap();
+        save(&root, "plans", "a", "changed later").unwrap();
+        back_up(&root, "0.1.1").unwrap();
+        let old = |v: &str, k: &str, id: &str| fs::read_to_string(root.join("backups").join(format!("before-{v}")).join(k).join(format!("item-{id}.json"))).ok();
+        assert_eq!(old("0.1.1", "plans", "a").as_deref(), Some("mine"));
+        assert_eq!(old("0.1.1", "pulls", "log-1").as_deref(), Some("pull"));
+        assert_eq!(read(&root, "plans", "a").unwrap().as_deref(), Some("changed later"));
+        for v in ["0.1.2", "0.1.3"] {
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            back_up(&root, v).unwrap();
+        }
+        assert_eq!(old("0.1.3", "plans", "a").as_deref(), Some("changed later"));
+        assert!(old("0.1.2", "plans", "a").is_some() && old("0.1.1", "plans", "a").is_none());
+        assert_eq!(fs::read_dir(root.join("backups")).unwrap().count(), BACKUPS);
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
